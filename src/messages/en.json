@@ -87,6 +87,7 @@
         "signIn": "Sign In",
         "loginSuccess": "Signed in! Welcome back.",
         "back": "Back",
+        "adminPortal": "Admin portal",
         "nameTitle": "One more step",
         "namePrompt": "Your account is ready. Enter the name shown on your profile and orders.",
         "nameLabel": "Full name",
