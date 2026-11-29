@@ -4,7 +4,7 @@ import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 
 import { AnimatePresence, motion, useMotionValue, useSpring, useTransform, type MotionValue } from "motion/react";
 import Image from "next/image";
 import { useTranslations } from "next-intl";
-import { CalendarDays, CheckCircle2, CreditCard, Mic2, Music2, QrCode, Sparkles, Ticket } from "lucide-react";
+import { CalendarDays, CheckCircle2, CreditCard, MapPin, Mic2, Music2, QrCode, Sparkles, Ticket, Users } from "lucide-react";
 import { Link } from "@/i18n/navigation";
 import { useReducedMotionSafe } from "@/hooks/use-reduced-motion-safe";
 import { useLandingConcerts } from "@/components/landing/motion/landing-data";
@@ -212,7 +212,7 @@ export function CreatorHero() {
 
       <motion.div
         style={reduce ? undefined : { rotateX: tiltX, rotateY: tiltY, transformPerspective: 1200 }}
-        className="relative mx-auto flex min-h-[min(760px,calc(100svh-72px))] max-w-4xl flex-col items-center justify-center px-5 py-20 text-center sm:py-24"
+        className="relative mx-auto flex max-w-4xl flex-col items-center justify-center px-5 py-10 text-center sm:py-14 lg:min-h-[min(640px,calc(100svh-72px))]"
       >
         {/* logo Wavy Creator (kanvas 1:1, logo di pita tengah → dipotong ke ±2.2:1) */}
         <div className="relative aspect-[2.2/1] w-[180px] overflow-hidden sm:w-[240px]">
@@ -227,51 +227,48 @@ export function CreatorHero() {
         </div>
         <h1
           id="creator-hero-title"
-          className="mt-4 font-display text-[2.25rem] font-extrabold leading-[1.1] tracking-tight text-foreground sm:text-6xl lg:text-[4.25rem]"
+          className="mt-2 font-display text-[2.25rem] font-extrabold leading-[1.1] tracking-tight text-foreground sm:text-6xl lg:text-[4.25rem]"
         >
           <span className="block">{t("titleBefore")}</span>
           <RotatingWord words={words} reduce={reduce} />
           <span className="block">{t("titleAfter")}</span>
         </h1>
-        <p className="mt-6 max-w-2xl text-base leading-7 text-foreground/70 sm:text-lg">{t("subtitle")}</p>
+        <p className="mt-4 max-w-2xl text-base leading-7 text-foreground/70 sm:text-lg">{t("subtitle")}</p>
 
-        <div className="mt-9 flex flex-wrap items-center justify-center gap-3">
+        {/* dua kartu statistik dari data asli (GET /concerts) */}
+        <div className="mt-7 w-full max-w-2xl">
+        <div className="grid gap-3 sm:grid-cols-2 sm:gap-4">
+          {[
+            { label: t("statEvents"), value: list.length, caption: t("statEventsCaption"), Icon: Users, tone: "text-primary", chip: "bg-primary/10" },
+            { label: t("statVenues"), value: venues, caption: t("statVenuesCaption"), Icon: MapPin, tone: "text-info", chip: "bg-info-subtle" },
+          ].map(({ label, value, caption, Icon, tone, chip }) => (
+            <div
+              key={label}
+              className="flex flex-col items-center rounded-2xl border border-border/70 bg-background px-6 py-5 text-center shadow-[0_20px_44px_-26px_color-mix(in_oklab,var(--foreground)_50%,transparent)]"
+            >
+              <p className="text-sm font-semibold text-foreground sm:text-base">{label}</p>
+              <div className="mt-3 flex items-center gap-3">
+                <span className={`flex size-12 items-center justify-center rounded-2xl ${chip} ${tone}`}>
+                  <Icon className="size-6" aria-hidden />
+                </span>
+                {concerts.loading ? (
+                  <span className="h-12 w-16 animate-pulse rounded-lg bg-muted" />
+                ) : (
+                  <span className={`font-display text-5xl font-extrabold leading-none sm:text-6xl ${tone}`}>
+                    {concerts.error ? "–" : value.toLocaleString("id-ID")}
+                  </span>
+                )}
+              </div>
+              <p className="mt-3 text-sm font-bold text-foreground sm:text-base">{caption}</p>
+            </div>
+          ))}
+        </div>
           <Link
             href="/admin/login"
-            className="group relative overflow-hidden rounded-full bg-primary px-7 py-3.5 text-sm font-bold text-primary-foreground shadow-[0_14px_32px_-12px_var(--primary)] transition-[filter,translate] hover:brightness-110 motion-safe:hover:-translate-y-0.5 sm:text-base"
+            className="mt-4 flex w-full items-center justify-center rounded-lg bg-primary px-6 py-3.5 text-base font-bold text-primary-foreground shadow-[0_16px_34px_-14px_var(--primary)] transition-[filter,translate] hover:brightness-110 motion-safe:hover:-translate-y-0.5 sm:text-lg"
           >
-            <span className="pointer-events-none absolute inset-0 -translate-x-full bg-[linear-gradient(110deg,transparent_30%,color-mix(in_oklab,white_35%,transparent)_50%,transparent_70%)] transition-transform duration-700 group-hover:translate-x-full" />
-            <span className="relative">{t("cta")}</span>
+            {t("statsCta")}
           </Link>
-          <a
-            href="#creator-steps"
-            className="rounded-full border border-foreground/15 bg-background/80 px-7 py-3.5 text-sm font-semibold text-foreground backdrop-blur-sm transition-colors hover:border-info/40 hover:bg-background hover:text-info sm:text-base"
-          >
-            {t("secondary")}
-          </a>
-        </div>
-
-        {/* statistik dari data asli (GET /concerts); tidak tampil bila gagal/kosong */}
-        <div className="mt-12 flex min-h-14 flex-wrap items-center justify-center gap-x-10 gap-y-4">
-          {concerts.loading ? (
-            <>
-              <span className="h-12 w-36 animate-pulse rounded-lg bg-muted" />
-              <span className="h-12 w-36 animate-pulse rounded-lg bg-muted" />
-            </>
-          ) : list.length > 0 ? (
-            <>
-              <div className="text-left">
-                <p className="font-display text-3xl font-bold text-primary">{list.length.toLocaleString("id-ID")}</p>
-                <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-muted-foreground">{t("statEvents")}</p>
-              </div>
-              {venues > 0 && (
-                <div className="text-left">
-                  <p className="font-display text-3xl font-bold text-info">{venues.toLocaleString("id-ID")}</p>
-                  <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-muted-foreground">{t("statVenues")}</p>
-                </div>
-              )}
-            </>
-          ) : null}
         </div>
 
       </motion.div>

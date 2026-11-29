@@ -4,6 +4,7 @@ import Navbar from "@/components/landing/navbar";
 import Footer from "@/components/landing/footer";
 import ScrollToTop from "@/components/scroll-to-top";
 import { PricingBanner, PricingCalculator, PricingFees } from "@/components/creator/creator-pricing";
+import { CreatorCta } from "@/components/creator/creator-sections";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale } = await params;
@@ -12,15 +13,16 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
 }
 
 // Kalkulator pendapatan event (tujuan tombol "Coba Hitung Sendiri" di /creator):
-// banner → biaya layanan per metode pembayaran → kalkulator multi-kategori + model biaya → ringkasan.
+// hero (satu-satunya yang pakai gambar latar) → biaya layanan → kalkulator + ringkasan → CTA warna solid.
 export default function CreatorPricingPage() {
   return (
     <>
-      <Navbar />
+      <Navbar variant="creator" />
       <main className="flex-1 overflow-x-clip">
         <PricingBanner />
         <PricingFees />
         <PricingCalculator />
+        <CreatorCta />
       </main>
       <Footer />
       <ScrollToTop />

@@ -69,6 +69,8 @@ Didefinisikan sekali di `wavy-next/src/app/globals.css`, di-expose lewat `@theme
 | `--info-subtle` | `#EFF6FF` | `rgb(96 165 250 / 0.14)` | Latar chip/banner informasi (countdown, kategori, pencarian trending, banner checkout) |
 | `--chart-1` | = `--primary` | = `--primary` | |
 | `--chart-2` | = `--primary-glow` | = `--primary-glow` | |
+| `--pastel-blue` / `-yellow` / `-green` / `-peach` | `#EAF2FF` / `#FFF6DA` / `#E6F6EC` / `#FFEDE4` | warna yang sama, alpha 0.12 | Latar kartu fitur di `/creator` |
+| `--starburst` | `#FF8A3D` | `#FF9A57` | Dekorasi bintang oranye di banner guidebook `/creator` |
 | `--chart-3` | `#FF9AAE` | `#FFB3C1` | Turunan primary, lebih muda |
 | `--chart-4` | = `--muted-foreground` | = `--muted-foreground` | Netral |
 | `--chart-5` | = `--foreground` | = `--foreground` | Netral |

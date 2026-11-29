@@ -63,7 +63,10 @@
         "profile": "Profile & Level",
         "language": "Language",
         "accountMenu": "Account menu",
-        "kerjasama": "Partner with us"
+        "kerjasama": "Partner with us",
+        "explore": "Explore Events",
+        "register": "Sign up",
+        "login": "Log in"
     },
     "Auth": {
         "welcomeBack": "Welcome back!",
@@ -1089,25 +1092,27 @@
                 "Album Tour"
             ],
             "subtitle": "Manage events, ticket categories, payments, and gate scanning from one portal. You focus on the stage, Wavy handles the rest.",
-            "cta": "Create your event now!",
-            "secondary": "See how it works",
             "statEvents": "events live on Wavy",
             "statVenues": "venues already used",
             "cardTicket": "Tickets sold",
             "cardScan": "Valid scan",
-            "cardPayment": "Payment received"
+            "cardPayment": "Payment received",
+            "statEventsCaption": "Event Creators across Indonesia!",
+            "statVenuesCaption": "Events in Indonesia",
+            "statsCta": "Create Your Event Now!"
         },
         "showcase": {
             "title": "All kinds of concerts are <accent>live on Wavy</accent>",
             "empty": "No events are live yet.",
-            "by": "By {name}",
             "capacity": "Up to {count, number} attendees",
             "typeFallback": "Concert",
             "prev": "Previous event",
             "next": "Next event",
-            "goTo": "Go to event {n}",
             "focus": "Show {title}",
-            "carouselLabel": "Events live on Wavy"
+            "carouselLabel": "Events live on Wavy",
+            "rowCreator": "Event Creator",
+            "rowVisitors": "Visitors",
+            "rowType": "Event Type"
         },
         "estimator": {
             "title": "Estimate Your Event <accent>Revenue</accent>",
@@ -1120,79 +1125,89 @@
             "totalSales": "Total Sales",
             "serviceFee": "Wavy Service Fee ({rate})",
             "free": "Free",
-            "net": "Net Revenue",
-            "note": "An estimate, excluding local entertainment tax.",
-            "minimumNote": "Min. commission {min} applies"
+            "net": "Your Revenue",
+            "minimumNote": "Min. commission {min} applies",
+            "feeNote": "Wavy Service Fee ({rate}) — Min. commission of {min} applies."
         },
         "features": {
-            "title": "Everything you need to sell tickets",
-            "subtitle": "The same features the Wavy team uses every day to run events.",
+            "eyebrow": "Everything you need to sell tickets",
+            "title": "Level up your event with standout features",
             "items": {
-                "dashboard": {
-                    "title": "Real-time sales dashboard",
-                    "body": "Track revenue, tickets sold, remaining quota, and daily check-ins on one screen."
+                "gate": {
+                    "title": "Wavy Gate",
+                    "body": "A handy check-in app to scan tickets at the entrance and monitor attendee arrivals in real time."
                 },
-                "tickets": {
-                    "title": "Ticket categories & quotas",
-                    "body": "Create multiple categories with their own price and quota. Quotas are locked per transaction, so there is no overselling."
+                "ticketbox": {
+                    "title": "Ticketbox",
+                    "body": "Sell tickets on the spot at your venue."
+                },
+                "form": {
+                    "title": "Additional Data Form",
+                    "body": "Collect extra information from your ticket buyers."
+                },
+                "payout": {
+                    "title": "Fund Withdrawal",
+                    "body": "Withdraw your ticket sales revenue after the event."
                 },
                 "payment": {
-                    "title": "Online payments",
-                    "body": "Buyers pay through Midtrans: QRIS, e-wallets, virtual accounts, and cards. Orders are marked paid automatically."
+                    "title": "Multiple Payment Methods",
+                    "body": "Buyers can pay with their favorite payment method."
                 },
-                "scan": {
-                    "title": "Gate ticket scanning",
-                    "body": "Point the camera at the ticket QR. Duplicate tickets or tickets for another event are rejected instantly."
+                "app": {
+                    "title": "Ticket Access via the Wavy App",
+                    "body": "Attendees just show their ticket QR code in the Wavy app to enter the venue."
                 },
-                "sales": {
-                    "title": "Sales control",
-                    "body": "Set the sales window, close sales at any time, and reopen them when needed."
+                "promo": {
+                    "title": "Create Promo Codes",
+                    "body": "Create and manage promo codes to boost sales."
+                },
+                "monitor": {
+                    "title": "Real-Time Sales Monitoring",
+                    "body": "Track ticket sales straight from your dashboard."
+                },
+                "partner": {
+                    "title": "Special Promos from Payment Partners",
+                    "body": "Attractive promos from payment partners for your ticket buyers."
+                },
+                "access": {
+                    "title": "Manage Access",
+                    "body": "Manage access and permissions for your event team."
                 }
+            },
+            "art": {
+                "checkin": "Attendee check-in",
+                "live": "Live",
+                "valid": "Valid ticket",
+                "eticket": "E-Ticket",
+                "showQr": "Show QR"
             }
         },
-        "steps": {
-            "title": "Start selling in 4 steps",
-            "items": [
-                {
-                    "title": "Sign in to the portal",
-                    "body": "Sign in to the Wavy portal with the account our team gave you."
-                },
-                {
-                    "title": "Create an event",
-                    "body": "Enter the title, artist, venue, concert date, poster, and sales window. The event is saved as a draft."
-                },
-                {
-                    "title": "Add ticket categories",
-                    "body": "Set the price and quota for each category. Events without ticket categories cannot be published."
-                },
-                {
-                    "title": "Publish & monitor",
-                    "body": "Publish the event, follow sales on the dashboard, then scan fans' tickets on the day."
-                }
-            ]
+        "guide": {
+            "eyebrow": "Wavy Guidebook",
+            "title": "Get the guidebook packed with insights & best practices for a successful event.",
+            "button": "Learn more"
         },
-        "faq": {
-            "title": "Frequently asked questions",
+        "testimonials": {
+            "title": "With Wavy, they brought their dream events to life",
+            "subtitle": "Many event creators have experienced how easy it is, and you can be one of them too. Get inspired:",
             "items": [
                 {
-                    "q": "Who can create events on Wavy?",
-                    "a": "Events are currently managed through the Wavy portal. Sign in with the portal account our team gave you to create and manage events."
+                    "quote": "Our concert tickets sold out in two days. The dashboard told us exactly when to push a promo.",
+                    "name": "Raka Pratama",
+                    "role": "Promoter",
+                    "event": "Senandung Kota Fest"
                 },
                 {
-                    "q": "Which payment methods are supported?",
-                    "a": "Buyers pay through Midtrans: QRIS, e-wallets, bank virtual accounts, and credit/debit cards."
+                    "quote": "Scanning tickets at the entrance was fast, and the queue was much shorter than at our previous events.",
+                    "name": "Nadia Putri",
+                    "role": "Event Manager",
+                    "event": "Malam Akustik Bandung"
                 },
                 {
-                    "q": "Can tickets sell beyond the quota?",
-                    "a": "No. Every order locks the quota in the database, so tickets sold never exceed a category's quota."
-                },
-                {
-                    "q": "How are tickets checked at the entrance?",
-                    "a": "Open Scan in the portal and point the camera at the ticket QR. Tickets already scanned or for another event are rejected."
-                },
-                {
-                    "q": "Can sales be closed and reopened?",
-                    "a": "Yes. Sales can be closed at any time from the portal and reopened without creating a new event."
+                    "quote": "Payments settle automatically and the reports are tidy, so our team can focus on the stage production.",
+                    "name": "Dimas Aditya",
+                    "role": "Founder",
+                    "event": "Riuh Records Showcase"
                 }
             ]
         },
@@ -1204,53 +1219,39 @@
         "pricing": {
             "metaTitle": "Event Revenue Calculator · Wavy",
             "banner": {
-                "back": "Back to Partnership",
                 "title": "Make Your Event a Success <accent>with Wavy</accent>",
                 "subtitle": "Check the service fees and estimate your event revenue before you start selling tickets.",
                 "logoAlt": "Wavy Creator"
             },
             "fees": {
-                "title": "Ticket Service Fees",
-                "subtitle": "The Wavy service fee is the same for every available payment method.",
-                "colMethod": "Payment method",
-                "colChannels": "Channels",
-                "colFee": "Wavy service fee",
+                "title": "Ticket Service Fee",
+                "colMethod": "Payment Method",
+                "colFee": "Service Fee",
                 "free": "Free",
-                "groups": {
-                    "qris": "QRIS",
-                    "virtualAccount": "Virtual account",
-                    "ewallet": "E-wallet",
-                    "card": "Credit/debit card"
-                },
-                "minimum": "Min. commission per event",
+                "other": "Other",
+                "feeFormula": "x Total Sales",
+                "minimum": "Min. commission {min}/event",
+                "explain": "Transaction fees depend on the payment method your event's ticket buyers choose.",
                 "notes": {
-                    "transaction": {
-                        "title": "How the commission works",
-                        "body": "A {rate} service fee is charged on each event's total ticket sales, with a minimum commission of {min}."
-                    },
-                    "tax": {
-                        "title": "Taxes",
-                        "body": "Ticket prices exclude local entertainment tax. Wavy does not calculate tax automatically."
-                    },
-                    "payout": {
-                        "title": "Payments",
-                        "body": "Orders are marked paid automatically via Midtrans; admins can still verify manually as a fallback."
-                    }
-                }
+                    "sales": "Total Sales = Total Tickets Sold x Ticket Price",
+                    "vat": "Fees already include VAT",
+                    "tax": "PB1 (entertainment tax) is the event creator's responsibility"
+                },
+                "promo": "Your event can be promoted across Wavy's platforms. Choose any support or placement you need on Wavy for an additional fee."
             },
             "calc": {
                 "title": "Event Revenue Calculator",
                 "subtitle": "Add ticket categories, enter their price and quantity, then choose who covers the service fee.",
                 "categoriesTitle": "Ticket Categories",
-                "add": "Add",
-                "name": "Category name",
+                "add": "Add Category",
+                "name": "Ticket name",
                 "defaultName": "Category {n}",
                 "remove": "Remove {name}",
-                "price": "Ticket price",
-                "quantity": "Number of tickets",
+                "price": "Price (IDR)",
+                "quantity": "Quantity",
                 "subtotal": "Subtotal",
                 "breakdownTitle": "Revenue Breakdown",
-                "modelLabel": "Service fee model",
+                "modelLabel": "Service Fee Model",
                 "model": {
                     "creator": {
                         "title": "Covered by the Event Creator",
@@ -1261,25 +1262,26 @@
                         "body": "The fee is added to the ticket price the buyer pays."
                     }
                 },
-                "gmv": "Total ticket sales (GMV)",
-                "fee": "Wavy service fee ({rate})",
+                "gmv": "Total Ticket Sales",
+                "fee": "Ticket Service Fee ({rate})",
                 "free": "Free",
-                "minimum": "Min. commission",
-                "notApplicable": "Not applicable",
-                "applied": "applied",
-                "buyerPays": "Total paid by buyers",
-                "net": "Estimated net revenue",
-                "how": {
-                    "creator": "A {rate} service fee on total sales is deducted from your revenue. If that comes in below the minimum commission, the minimum is used. Buyers pay the ticket price as listed.",
-                    "customer": "A {rate} service fee (or the minimum commission, if higher) is added to the ticket price and paid by buyers, so you receive your full ticket sales."
-                },
-                "summaryTitle": "Summary",
-                "sumCategories": "Ticket categories",
-                "sumTickets": "Total tickets",
-                "sumFee": "Ticket service fee",
+                "buyerPays": "Buyers pay a total of {total}",
+                "net": "Total you receive",
+                "sumCategories": "Ticket Categories",
+                "sumTickets": "Number of Tickets",
+                "sumFee": "Ticket Service Fee ({rate})",
                 "summaryText": "{categories, plural, one {# category} other {# categories}} with {tickets, plural, one {# ticket} other {# tickets}} bring in {sales} in sales. Buyers pay {buyer} in total and you receive about {net}.",
-                "ctaText": "Numbers look right? Time to create your event.",
-                "cta": "Create your event now!"
+                "calculate": "Calculate Revenue",
+                "commission": {
+                    "title": "How Commission Works",
+                    "rate": "{rate} commission applies to your total sales (GMV)",
+                    "minimum": "Minimum commission: {min}/Event"
+                },
+                "minimumApplied": "Min. commission of {min} applies",
+                "netNote": {
+                    "creator": "Estimated net revenue if the fee is covered by the Event Creator",
+                    "customer": "Estimated net revenue if the fee is paid by customers"
+                }
             }
         }
     }

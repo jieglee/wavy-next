@@ -63,7 +63,10 @@
         "profile": "Profil & Level",
         "language": "Bahasa",
         "accountMenu": "Menu akun",
-        "kerjasama": "Kerjasama dengan kami"
+        "kerjasama": "Kerjasama dengan kami",
+        "explore": "Jelajahi Event",
+        "register": "Daftar",
+        "login": "Masuk"
     },
     "Auth": {
         "welcomeBack": "Selamat datang kembali!",
@@ -1089,25 +1092,27 @@
                 "Tur Album"
             ],
             "subtitle": "Atur event, kategori tiket, pembayaran, sampai scan tiket di gate dari satu portal. Kamu fokus di panggung, sisanya biar Wavy yang urus.",
-            "cta": "Buat event sekarang!",
-            "secondary": "Lihat cara kerjanya",
             "statEvents": "event tayang di Wavy",
             "statVenues": "venue sudah dipakai",
             "cardTicket": "Tiket terjual",
             "cardScan": "Scan valid",
-            "cardPayment": "Pembayaran lunas"
+            "cardPayment": "Pembayaran lunas",
+            "statEventsCaption": "Event Creators di seluruh Indonesia!",
+            "statVenuesCaption": "Event di Indonesia",
+            "statsCta": "Buat Event Sekarang!"
         },
         "showcase": {
             "title": "Beragam konser sudah <accent>tayang di Wavy</accent>",
             "empty": "Belum ada event yang tayang.",
-            "by": "Oleh {name}",
             "capacity": "Hingga {count, number} penonton",
             "typeFallback": "Konser",
             "prev": "Event sebelumnya",
             "next": "Event berikutnya",
-            "goTo": "Ke event {n}",
             "focus": "Tampilkan {title}",
-            "carouselLabel": "Event yang tayang di Wavy"
+            "carouselLabel": "Event yang tayang di Wavy",
+            "rowCreator": "Event Creator",
+            "rowVisitors": "Jumlah pengunjung",
+            "rowType": "Tipe Event"
         },
         "estimator": {
             "title": "Hitung Perkiraan <accent>Pendapatan</accent> Event Kamu",
@@ -1120,79 +1125,89 @@
             "totalSales": "Total Penjualan",
             "serviceFee": "Biaya Layanan Wavy ({rate})",
             "free": "Gratis",
-            "net": "Pendapatan Bersih",
-            "note": "Perkiraan, belum termasuk pajak hiburan daerah.",
-            "minimumNote": "Min. komisi {min} berlaku"
+            "net": "Pendapatan Kamu",
+            "minimumNote": "Min. komisi {min} berlaku",
+            "feeNote": "Biaya Layanan Wavy ({rate}) — Min. komisi {min} berlaku."
         },
         "features": {
-            "title": "Semua yang kamu butuhkan untuk jualan tiket",
-            "subtitle": "Fitur yang sama dipakai tim Wavy setiap hari untuk menjalankan event.",
+            "eyebrow": "Semua yang kamu butuhkan untuk jualan tiket",
+            "title": "Tingkatkan event dengan fitur unggulan",
             "items": {
-                "dashboard": {
-                    "title": "Dasbor penjualan real-time",
-                    "body": "Pantau pendapatan, tiket terjual, kuota tersisa, dan check-in per hari dalam satu layar."
+                "gate": {
+                    "title": "Wavy Gate",
+                    "body": "Aplikasi check-in praktis untuk scan tiket di pintu masuk dan pantau kedatangan penonton secara real-time."
                 },
-                "tickets": {
-                    "title": "Kategori & kuota tiket",
-                    "body": "Buat banyak kategori dengan harga dan kuota sendiri. Kuota dikunci per transaksi, jadi tidak ada overselling."
+                "ticketbox": {
+                    "title": "Ticketbox",
+                    "body": "Jual tiket langsung di lokasi event."
+                },
+                "form": {
+                    "title": "Formulir Data Tambahan",
+                    "body": "Kumpulkan informasi tambahan dari pembeli tiketmu."
+                },
+                "payout": {
+                    "title": "Penarikan Dana",
+                    "body": "Tarik hasil penjualan tiket setelah event selesai."
                 },
                 "payment": {
-                    "title": "Pembayaran online",
-                    "body": "Pembeli bayar lewat Midtrans: QRIS, e-wallet, virtual account, dan kartu. Order lunas otomatis."
+                    "title": "Beragam Metode Pembayaran",
+                    "body": "Pembeli bisa bayar dengan metode pembayaran favoritnya."
                 },
-                "scan": {
-                    "title": "Scan tiket di gate",
-                    "body": "Arahkan kamera ke QR tiket. Tiket ganda atau milik event lain langsung ditolak."
+                "app": {
+                    "title": "Akses Tiket Lewat Aplikasi Wavy",
+                    "body": "Penonton cukup tunjukkan QR code tiket dari aplikasi Wavy untuk masuk ke venue."
                 },
-                "sales": {
-                    "title": "Kendali penjualan",
-                    "body": "Atur tenggat penjualan, tutup penjualan kapan saja, dan buka lagi bila perlu."
+                "promo": {
+                    "title": "Bisa Buat Kode Promo",
+                    "body": "Buat dan atur kode promo untuk mendongkrak penjualan."
+                },
+                "monitor": {
+                    "title": "Pantau Penjualan Real-Time",
+                    "body": "Lihat perkembangan penjualan tiket langsung dari dasbor."
+                },
+                "partner": {
+                    "title": "Promo Spesial dari Payment Partner",
+                    "body": "Promo menarik dari mitra pembayaran untuk pembeli tiketmu."
+                },
+                "access": {
+                    "title": "Manage Access",
+                    "body": "Atur akses dan izin anggota tim eventmu."
                 }
+            },
+            "art": {
+                "checkin": "Check-in penonton",
+                "live": "Live",
+                "valid": "Tiket valid",
+                "eticket": "E-Ticket",
+                "showQr": "Tunjukkan QR"
             }
         },
-        "steps": {
-            "title": "Mulai jualan dalam 4 langkah",
-            "items": [
-                {
-                    "title": "Masuk ke portal",
-                    "body": "Masuk ke portal Wavy dengan akun yang sudah diberikan tim kami."
-                },
-                {
-                    "title": "Buat event",
-                    "body": "Isi judul, artis, venue, tanggal konser, poster, dan tenggat penjualan. Event tersimpan sebagai draft."
-                },
-                {
-                    "title": "Tambah kategori tiket",
-                    "body": "Tentukan harga dan kuota tiap kategori. Event tanpa kategori tiket tidak bisa dipublikasikan."
-                },
-                {
-                    "title": "Publikasikan & pantau",
-                    "body": "Publikasikan event, pantau penjualan di dasbor, lalu scan tiket penonton di hari-H."
-                }
-            ]
+        "guide": {
+            "eyebrow": "Guidebook Wavy",
+            "title": "Akses guidebook penuh insight & best practice untuk event sukses.",
+            "button": "Pelajari lebih lanjut"
         },
-        "faq": {
-            "title": "Pertanyaan yang sering ditanyakan",
+        "testimonials": {
+            "title": "Bareng Wavy, mereka mewujudkan event impian",
+            "subtitle": "Banyak event creator yang telah merasakan kemudahannya, dan kamu juga bisa menjadi seperti mereka. Simak inspirasinya:",
             "items": [
                 {
-                    "q": "Siapa yang bisa membuat event di Wavy?",
-                    "a": "Saat ini event dikelola lewat portal Wavy. Masuk dengan akun portal yang diberikan tim kami untuk membuat dan mengatur event."
+                    "quote": "Tiket konser kami habis dalam dua hari. Dari dasbor kami tahu kapan harus mendorong promo.",
+                    "name": "Raka Pratama",
+                    "role": "Promotor",
+                    "event": "Senandung Kota Fest"
                 },
                 {
-                    "q": "Metode pembayaran apa saja yang didukung?",
-                    "a": "Pembeli membayar lewat Midtrans: QRIS, e-wallet, virtual account bank, dan kartu kredit/debit."
+                    "quote": "Scan tiket di pintu masuk jadi cepat, antrean penonton jauh lebih pendek dibanding event sebelumnya.",
+                    "name": "Nadia Putri",
+                    "role": "Event Manager",
+                    "event": "Malam Akustik Bandung"
                 },
                 {
-                    "q": "Apakah tiket bisa terjual melebihi kuota?",
-                    "a": "Tidak. Setiap order mengunci kuota di database, jadi jumlah tiket terjual tidak akan melewati kuota kategori."
-                },
-                {
-                    "q": "Bagaimana cara memeriksa tiket di pintu masuk?",
-                    "a": "Buka menu Scan di portal dan arahkan kamera ke QR tiket. Tiket yang sudah dipindai atau milik event lain ditolak."
-                },
-                {
-                    "q": "Bisakah penjualan ditutup lalu dibuka lagi?",
-                    "a": "Bisa. Penjualan bisa ditutup kapan saja dari portal dan dibuka lagi tanpa membuat event baru."
+                    "quote": "Pembayaran lunas otomatis dan laporannya rapi, jadi tim kami bisa fokus ke produksi panggung.",
+                    "name": "Dimas Aditya",
+                    "role": "Founder",
+                    "event": "Riuh Records Showcase"
                 }
             ]
         },
@@ -1204,53 +1219,39 @@
         "pricing": {
             "metaTitle": "Kalkulator Pendapatan Event · Wavy",
             "banner": {
-                "back": "Kembali ke Kerja sama",
                 "title": "Sukseskan Event Kamu <accent>Bersama Wavy</accent>",
                 "subtitle": "Cek biaya layanan dan hitung perkiraan pendapatan eventmu sebelum mulai jualan tiket.",
                 "logoAlt": "Wavy Creator"
             },
             "fees": {
                 "title": "Biaya Layanan Tiket",
-                "subtitle": "Biaya layanan Wavy sama untuk setiap metode pembayaran yang tersedia.",
-                "colMethod": "Metode pembayaran",
-                "colChannels": "Kanal",
-                "colFee": "Biaya layanan Wavy",
+                "colMethod": "Metode Pembayaran",
+                "colFee": "Biaya Layanan",
                 "free": "Gratis",
-                "groups": {
-                    "qris": "QRIS",
-                    "virtualAccount": "Virtual account",
-                    "ewallet": "E-wallet",
-                    "card": "Kartu kredit/debit"
-                },
-                "minimum": "Min. komisi per event",
+                "other": "Lainnya",
+                "feeFormula": "x Total Penjualan",
+                "minimum": "Min. komisi {min}/event",
+                "explain": "Biaya transaksi tergantung metode pembayaran yang dipilih oleh pembeli tiket event kamu.",
                 "notes": {
-                    "transaction": {
-                        "title": "Cara hitung komisi",
-                        "body": "Biaya layanan {rate} dihitung dari total penjualan tiket per event, dengan minimal komisi {min}."
-                    },
-                    "tax": {
-                        "title": "Pajak",
-                        "body": "Harga tiket belum termasuk pajak hiburan daerah. Wavy tidak menghitung pajak secara otomatis."
-                    },
-                    "payout": {
-                        "title": "Pembayaran",
-                        "body": "Order lunas otomatis lewat Midtrans; admin tetap bisa verifikasi manual sebagai cadangan."
-                    }
-                }
+                    "sales": "Total Sales = Total Tiket Terjual x Harga Tiket",
+                    "vat": "Biaya sudah termasuk PPN",
+                    "tax": "PB1 (pajak hiburan) menjadi tanggung jawab event creator"
+                },
+                "promo": "Event kamu bisa dipromosikan oleh berbagai platform di Wavy, lho. Kamu bisa memilih support atau placement apa saja yang kamu butuhkan di Wavy dengan biaya tambahan."
             },
             "calc": {
                 "title": "Kalkulator Pendapatan Event",
                 "subtitle": "Tambahkan kategori tiket, isi harga dan jumlahnya, lalu pilih siapa yang menanggung biaya layanan.",
                 "categoriesTitle": "Kategori Tiket",
-                "add": "Tambah",
-                "name": "Nama kategori",
+                "add": "Tambah Kategori",
+                "name": "Nama tiket",
                 "defaultName": "Kategori {n}",
                 "remove": "Hapus {name}",
-                "price": "Harga tiket",
-                "quantity": "Jumlah tiket",
+                "price": "Harga (IDR)",
+                "quantity": "Jumlah",
                 "subtotal": "Subtotal",
                 "breakdownTitle": "Rincian Pendapatan",
-                "modelLabel": "Model biaya layanan",
+                "modelLabel": "Model Biaya Layanan",
                 "model": {
                     "creator": {
                         "title": "Ditanggung Event Creator",
@@ -1261,25 +1262,26 @@
                         "body": "Biaya ditambahkan ke harga tiket yang dibayar pembeli."
                     }
                 },
-                "gmv": "Total penjualan tiket (GMV)",
-                "fee": "Biaya layanan Wavy ({rate})",
+                "gmv": "Total Penjualan Tiket",
+                "fee": "Biaya Layanan Tiket ({rate})",
                 "free": "Gratis",
-                "minimum": "Min. komisi",
-                "notApplicable": "Tidak berlaku",
-                "applied": "dipakai",
-                "buyerPays": "Total dibayar pembeli",
-                "net": "Estimasi pendapatan bersih",
-                "how": {
-                    "creator": "Biaya layanan {rate} dari total penjualan dipotong dari pendapatanmu. Bila hasilnya di bawah minimal komisi, yang dipakai minimal komisi. Pembeli membayar harga tiket apa adanya.",
-                    "customer": "Biaya layanan {rate} (atau minimal komisi bila lebih besar) ditambahkan ke harga tiket dan dibayar pembeli, jadi kamu menerima total penjualan tiket secara penuh."
-                },
-                "summaryTitle": "Ringkasan",
-                "sumCategories": "Total kategori tiket",
-                "sumTickets": "Total tiket",
-                "sumFee": "Biaya layanan tiket",
+                "buyerPays": "Pembeli membayar total {total}",
+                "net": "Total yang kamu terima",
+                "sumCategories": "Kategori Tiket",
+                "sumTickets": "Jumlah Tiket",
+                "sumFee": "Biaya Layanan Tiket ({rate})",
                 "summaryText": "{categories, plural, other {# kategori}} dengan {tickets, plural, other {# tiket}} menghasilkan penjualan {sales}. Pembeli membayar total {buyer} dan kamu menerima sekitar {net}.",
-                "ctaText": "Angkanya sudah cocok? Saatnya bikin eventmu.",
-                "cta": "Buat event sekarang!"
+                "calculate": "Hitung Pendapatan",
+                "commission": {
+                    "title": "How Commission Works",
+                    "rate": "{rate} commission applies to your total sales (GMV)",
+                    "minimum": "Minimum commission: {min}/Event"
+                },
+                "minimumApplied": "Min. komisi {min} berlaku",
+                "netNote": {
+                    "creator": "Estimasi pendapatan bersih jika biaya ditanggung Event Creator",
+                    "customer": "Estimasi pendapatan bersih jika biaya dibayar pelanggan"
+                }
             }
         }
     }

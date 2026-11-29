@@ -16,7 +16,7 @@ export function CreatorEstimator() {
   const { ticketSales, fee, net } = calcServiceFee(EXAMPLE.price * EXAMPLE.qty, "creator");
 
   return (
-    <section aria-labelledby="creator-estimator-title" className="relative overflow-x-clip bg-background py-16 sm:py-24">
+    <section aria-labelledby="creator-estimator-title" className="relative overflow-x-clip bg-background py-12 sm:py-16">
       <div className="mx-auto grid max-w-6xl items-center gap-10 px-4 sm:px-6 md:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] lg:gap-16 lg:px-8">
         {/* kiri: judul, deskripsi, CTA */}
         <motion.div
@@ -31,7 +31,7 @@ export function CreatorEstimator() {
           <p className="mt-4 max-w-md text-base leading-7 text-muted-foreground">{t("subtitle")}</p>
           <Link
             href="/creator/pricing"
-            className="mt-8 inline-flex items-center gap-2 rounded-full bg-primary px-6 py-3 text-sm font-bold text-primary-foreground shadow-[0_12px_28px_-12px_var(--primary)] transition-[filter,translate] hover:brightness-110 motion-safe:hover:-translate-y-0.5 sm:text-base"
+            className="mt-8 inline-flex items-center gap-2 rounded-lg bg-primary px-6 py-3 text-sm font-bold text-primary-foreground shadow-[0_12px_28px_-12px_var(--primary)] transition-[filter,translate] hover:brightness-110 motion-safe:hover:-translate-y-0.5 sm:text-base"
           >
             <Calculator className="size-4.5" aria-hidden />
             {t("tryButton")}
@@ -92,11 +92,13 @@ export function CreatorEstimator() {
             </div>
           </dl>
 
-          <div className="mt-5 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-primary/15 bg-linear-to-r from-primary/8 to-info/10 px-4 py-4 sm:px-5">
+          <p className="mt-5 border-t border-dashed border-border pt-4 text-xs font-medium leading-5 text-muted-foreground sm:text-sm">
+            {t("feeNote", { rate: formatPercent(WAVY_SERVICE_FEE.rate), min: formatRupiah(WAVY_SERVICE_FEE.minimum) })}
+          </p>
+          <div className="mt-2 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-success/20 bg-success/8 px-4 py-4 sm:px-5">
             <span className="text-sm font-semibold text-foreground">{t("net")}</span>
-            <span className="break-all font-mono text-xl font-extrabold text-primary sm:text-2xl">{formatRupiah(net)}</span>
+            <span className="break-all font-mono text-xl font-extrabold text-success sm:text-2xl">{formatRupiah(net)}</span>
           </div>
-          <p className="mt-3 text-xs leading-5 text-muted-foreground">{t("note")}</p>
         </motion.div>
       </div>
     </section>

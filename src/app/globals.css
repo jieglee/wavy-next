@@ -33,6 +33,11 @@
   --color-info: var(--info);
   --color-info-foreground: var(--info-foreground);
   --color-info-subtle: var(--info-subtle);
+  --color-pastel-blue: var(--pastel-blue);
+  --color-pastel-yellow: var(--pastel-yellow);
+  --color-pastel-green: var(--pastel-green);
+  --color-pastel-peach: var(--pastel-peach);
+  --color-starburst: var(--starburst);
   --color-warning: var(--warning);
   --color-destructive: var(--destructive);
   --color-border: var(--border);
@@ -293,6 +298,13 @@ body {
   --info-foreground: #FFFFFF;
   --info-subtle: #EFF6FF;
 
+  /* Latar kartu fitur /creator (pastel) + aksen starburst banner guidebook. */
+  --pastel-blue: #EAF2FF;
+  --pastel-yellow: #FFF6DA;
+  --pastel-green: #E6F6EC;
+  --pastel-peach: #FFEDE4;
+  --starburst: #FF8A3D;
+
   --chart-3: #FF9AAE;
 }
 
@@ -317,6 +329,12 @@ body {
   --info: #60A5FA;
   --info-foreground: #14131C;
   --info-subtle: rgb(96 165 250 / 0.14);
+
+  --pastel-blue: rgb(96 165 250 / 0.12);
+  --pastel-yellow: rgb(251 191 36 / 0.12);
+  --pastel-green: rgb(52 211 153 / 0.12);
+  --pastel-peach: rgb(255 138 61 / 0.12);
+  --starburst: #FF9A57;
 
   --chart-3: #FFB3C1;
 }

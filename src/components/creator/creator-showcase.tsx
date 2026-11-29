@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { motion } from "motion/react";
 import { useTranslations } from "next-intl";
-import { ChevronLeft, ChevronRight, Music2, Users } from "lucide-react";
+import { ChevronLeft, ChevronRight } from "lucide-react";
 import { useRouter } from "@/i18n/navigation";
 import { apiGet } from "@/lib/api";
 import { useApiResource } from "@/hooks/use-api-resource";
@@ -51,43 +51,50 @@ function useStageSize() {
     return () => window.removeEventListener("resize", on);
   }, []);
   if (w < 640) return { card: Math.min(300, w - 72), step: Math.min(300, w - 72) * 0.86, side: 1 };
-  if (w < 1024) return { card: 300, step: 210, side: 1 };
-  return { card: 320, step: 230, side: 2 };
+  if (w < 1024) return { card: 320, step: 230, side: 1 };
+  // desktop: kartu utama lebih besar, kartu samping menumpuk rapat di belakangnya
+  return { card: 360, step: 250, side: 2 };
 }
 
+/** Padding banner (px) — dipakai juga untuk menghitung tinggi kartu & posisi panah. */
+const BANNER_PAD = 14;
+
+/**
+ * Kartu event: banner gelap (`stage`) berisi poster rounded + judul putih di tengah,
+ * lalu tiga baris info (label tebal kiri, nilai kanan) di atas latar putih.
+ */
 function ShowcaseCard({ e, focused }: { e: ShowcaseEvent; focused: boolean }) {
   const t = useTranslations("Creator.showcase");
+  const rows = [
+    { label: t("rowCreator"), value: e.artist_name || "–" },
+    { label: t("rowVisitors"), value: e.capacity !== null ? t("capacity", { count: e.capacity }) : "–" },
+    { label: t("rowType"), value: [e.category || t("typeFallback"), e.genre].filter(Boolean).join(" · ") },
+  ];
   return (
     <div
       className={cn(
-        "flex h-full flex-col overflow-hidden rounded-2xl border bg-card transition-[box-shadow,border-color] duration-300",
+        "flex h-full flex-col overflow-hidden rounded-3xl bg-card transition-shadow duration-300",
         focused
-          ? "border-primary/20 shadow-[0_28px_60px_-28px_color-mix(in_oklab,var(--primary)_55%,transparent)]"
-          : "border-border shadow-[0_16px_40px_-28px_color-mix(in_oklab,var(--foreground)_45%,transparent)]",
+          ? "shadow-[0_30px_60px_-24px_color-mix(in_oklab,var(--foreground)_40%,transparent)] ring-1 ring-primary/15"
+          : "shadow-[0_16px_36px_-24px_color-mix(in_oklab,var(--foreground)_35%,transparent)]",
       )}
     >
-      <div className="relative aspect-[4/3] bg-muted">
-        <EventArtwork poster={e.poster_url} banner={e.banner_url} title={e.title} ratio={4 / 3} />
-        <span className="absolute left-3 top-3 inline-flex items-center gap-1 rounded-full bg-background/90 px-2.5 py-1 font-mono text-[10px] font-semibold uppercase tracking-[0.12em] text-foreground backdrop-blur-sm">
-          <Music2 className="size-3 text-primary" aria-hidden />
-          {e.category || t("typeFallback")}
-        </span>
-      </div>
-      <div className="flex flex-1 flex-col gap-1 p-4">
-        <h3 className="line-clamp-1 font-display text-lg font-bold text-foreground">{e.title}</h3>
-        {e.artist_name && <p className="line-clamp-1 text-sm text-muted-foreground">{t("by", { name: e.artist_name })}</p>}
-        <div className="mt-auto flex flex-wrap items-center gap-x-3 gap-y-1.5 border-t border-dashed border-border pt-3 text-xs">
-          {e.capacity !== null && (
-            <span className="inline-flex items-center gap-1.5 font-medium text-foreground">
-              <Users className="size-3.5 text-info" aria-hidden />
-              {t("capacity", { count: e.capacity })}
-            </span>
-          )}
-          {e.genre && (
-            <span className="rounded-full bg-info-subtle px-2 py-0.5 font-medium text-info">{e.genre}</span>
-          )}
+      <div className="bg-stage" style={{ padding: BANNER_PAD }}>
+        <div className="relative aspect-[4/3] overflow-hidden rounded-2xl bg-muted">
+          <EventArtwork poster={e.poster_url} banner={e.banner_url} title={e.title} ratio={4 / 3} />
         </div>
+        <h3 className="mt-3 line-clamp-2 min-h-[3rem] px-2 text-center font-display text-base font-bold leading-6 text-primary-foreground sm:text-lg">
+          {e.title}
+        </h3>
       </div>
+      <dl className="flex flex-1 flex-col justify-center divide-y divide-border px-5 py-1.5 text-sm text-foreground">
+        {rows.map(({ label, value }) => (
+          <div key={label} className="grid grid-cols-[auto_minmax(0,1fr)] items-start gap-4 py-2.5">
+            <dt className="font-bold">{label}</dt>
+            <dd className="line-clamp-2 break-words text-right">{value}</dd>
+          </div>
+        ))}
+      </dl>
     </div>
   );
 }
@@ -99,7 +106,8 @@ function Coverflow({ items }: { items: ShowcaseEvent[] }) {
   const { card, step, side } = useStageSize();
   const [active, setActive] = useState(Math.min(1, items.length - 1));
   const n = items.length;
-  const cardH = Math.round(card * 0.75 + 150); // poster 4:3 + isi kartu
+  const posterH = (card - BANNER_PAD * 2) * 0.75;
+  const cardH = Math.round(posterH + BANNER_PAD * 2 + 60 + 150); // banner (poster 4:3 + judul 2 baris) + 3 baris info
   const go = useCallback((dir: number) => setActive((a) => (a + dir + n) % n), [n]);
 
   // swipe (sentuh & mouse): geser > 40px = pindah satu kartu
@@ -140,7 +148,7 @@ function Coverflow({ items }: { items: ShowcaseEvent[] }) {
         }}
         onPointerCancel={() => (start.current = null)}
         className="relative mx-auto touch-pan-y select-none rounded-2xl outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
-        style={{ height: cardH + 24 }}
+        style={{ height: cardH + 36 }}
       >
         {items.map((e, i) => {
           const d = offset(i);
@@ -153,8 +161,10 @@ function Coverflow({ items }: { items: ShowcaseEvent[] }) {
               aria-hidden={!focused}
               initial={false}
               animate={{
-                x: d * step,
-                scale: focused ? 1 : 1 - 0.1 * abs,
+                // jarak lapisan kedua lebih rapat supaya tumpukan terasa satu komposisi
+                x: Math.sign(d) * (abs <= 1 ? abs * step : step + (abs - 1) * step * 0.72),
+                y: abs * 14,
+                scale: focused ? 1 : 1 - 0.12 * abs,
                 opacity: visible ? 1 : 0,
                 // kartu belakang diredupkan lewat filter (bukan opacity) supaya kartu di bawahnya tidak tembus
                 filter: focused ? "brightness(1) saturate(1)" : abs === 1 ? "brightness(0.97) saturate(0.85)" : "brightness(0.93) saturate(0.7)",
@@ -194,28 +204,13 @@ function Coverflow({ items }: { items: ShowcaseEvent[] }) {
             onClick={() => go(dir)}
             aria-label={label}
             className="absolute z-20 flex size-11 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border border-border bg-background/95 text-foreground shadow-[0_8px_20px_-8px_color-mix(in_oklab,var(--foreground)_35%,transparent)] backdrop-blur-sm transition-[color,border-color,scale] hover:border-primary/40 hover:text-primary motion-safe:hover:scale-105 motion-safe:active:scale-95"
-            style={{ left, top: (card * 0.75) / 2 }}
+            style={{ left, top: BANNER_PAD + posterH / 2 }}
           >
             <Icon className="size-5" aria-hidden />
           </button>
         ))}
       </div>
 
-      {/* indikator posisi */}
-      <div className="mt-6 flex items-center justify-center">
-        <div className="flex items-center gap-1.5">
-          {items.map((e, i) => (
-            <button
-              key={e.id}
-              type="button"
-              onClick={() => setActive(i)}
-              aria-label={t("goTo", { n: i + 1 })}
-              aria-current={i === active}
-              className={cn("h-1.5 rounded-full transition-all duration-300", i === active ? "w-6 bg-primary" : "w-1.5 bg-input hover:bg-muted-foreground/40")}
-            />
-          ))}
-        </div>
-      </div>
       <p className="sr-only" aria-live="polite">
         {items[active]?.title}
       </p>
@@ -230,7 +225,7 @@ export function CreatorShowcase() {
   return (
     <section
       aria-labelledby="creator-showcase-title"
-      className="relative overflow-x-clip bg-background py-16 sm:py-24"
+      className="relative overflow-x-clip bg-background py-12 sm:py-16"
     >
       {/* latar lembut pink kiri, biru kanan */}
       <div
@@ -247,7 +242,7 @@ export function CreatorShowcase() {
             {t.rich("title", { accent: (chunks) => <span className="text-primary">{chunks}</span> })}
           </h2>
         </div>
-        <div className="mt-10 sm:mt-14">
+        <div className="mt-8 sm:mt-10">
           <AsyncContent resource={events} loadingRows={2} empty={<EmptyState title={t("empty")} />}>
             {(list) => <Coverflow items={list} />}
           </AsyncContent>

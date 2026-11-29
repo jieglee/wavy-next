@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useRef } from "react";
 import { AnimatePresence, motion } from "motion/react";
-import { Search, ChevronDown, User, Ticket, LogOut, Handshake } from "lucide-react";
+import { Search, ChevronDown, User, Ticket, LogOut, Handshake, Compass } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { Link, usePathname, useRouter } from "@/i18n/navigation";
 import { WavyIcon } from "@/components/landing/wavy-icon";
@@ -16,8 +16,17 @@ const NAVY = "var(--foreground)";
 const PINK = "var(--primary)";
 const WAVY_BLUE = "var(--primary)";
 
-export default function Navbar({ sticky = true, hideUser = false }: { sticky?: boolean; hideUser?: boolean } = {}) {
+/**
+ * `variant="creator"` (halaman /creator): latar & gaya navbar sama persis, hanya isinya: tanpa tombol Kategori, urutan
+ * Logo → Search → Jelajahi Event → Bahasa → Daftar → Masuk. Search, bahasa, dan menu akun tetap komponen yang sama.
+ */
+export default function Navbar({
+  sticky = true,
+  hideUser = false,
+  variant = "default",
+}: { sticky?: boolean; hideUser?: boolean; variant?: "default" | "creator" } = {}) {
   const t = useTranslations("Navbar");
+  const creator = variant === "creator";
   const pathname = usePathname();
   const router = useRouter();
 
@@ -127,6 +136,7 @@ export default function Navbar({ sticky = true, hideUser = false }: { sticky?: b
 
         {/* Di bawah lg panel diposisikan terhadap header (lebar penuh) supaya tidak keluar layar;
             mulai lg menempel di bawah tombol. */}
+        {!creator && (
         <div ref={catRef} className="shrink-0 max-sm:col-start-3 max-sm:row-start-1 max-sm:justify-self-end lg:relative">
           <button
             type="button"
@@ -162,6 +172,7 @@ export default function Navbar({ sticky = true, hideUser = false }: { sticky?: b
             )}
           </AnimatePresence>
         </div>
+        )}
 
         <div ref={searchWrapRef} className="relative col-span-3 flex w-full max-w-none sm:col-span-1 sm:mx-auto sm:max-w-xl">
           <form
@@ -193,6 +204,15 @@ export default function Navbar({ sticky = true, hideUser = false }: { sticky?: b
           )}
         </div>
 
+        {creator ? (
+          <Link
+            href="/concerts"
+            className="hidden shrink-0 items-center gap-1.5 text-sm font-bold text-foreground transition-colors hover:text-primary sm:flex lg:text-base"
+          >
+            <Compass className="h-4 w-4" aria-hidden />
+            <span className="max-lg:sr-only">{t("explore")}</span>
+          </Link>
+        ) : (
         <Link
           href="/creator"
           className={`hidden shrink-0 items-center gap-1.5 text-sm font-bold transition-colors hover:opacity-70 sm:flex lg:text-base ${pathname === "/creator" ? "text-primary" : "text-foreground"}`}
@@ -201,11 +221,12 @@ export default function Navbar({ sticky = true, hideUser = false }: { sticky?: b
           <span className="max-lg:hidden">{t("kerjasama")}</span>
           <span className="lg:hidden sr-only">{t("kerjasama")}</span>
         </Link>
+        )}
 
-        <LocaleMenu onOpen={() => setUserOpen(false)} />
+        <LocaleMenu onOpen={() => setUserOpen(false)} className={creator ? "max-sm:col-start-2 max-sm:row-start-1" : undefined} />
 
         {!hideUser && (
-        <div ref={userRef} className="relative shrink-0">
+        <div ref={userRef} className={`relative shrink-0 ${creator ? "max-sm:col-start-3 max-sm:row-start-1" : ""}`}>
           {currentUser ? (
             <button
               onClick={() => setUserOpen(!userOpen)}
@@ -220,6 +241,22 @@ export default function Navbar({ sticky = true, hideUser = false }: { sticky?: b
               <span className="hidden max-w-[100px] truncate md:inline">{currentUser.name || currentUser.email}</span>
               <ChevronDown className="h-3.5 w-3.5 text-muted-foreground" />
             </button>
+          ) : creator ? (
+            // login OTP via email sekaligus membuat akun baru, jadi Daftar & Masuk menuju halaman yang sama
+            <div className="flex items-center gap-2">
+              <Link
+                href="/auth/login"
+                className="hidden shrink-0 items-center rounded-lg border border-primary/40 bg-background/80 px-3.5 py-1.5 text-sm font-bold text-primary transition-colors hover:bg-primary/5 sm:flex"
+              >
+                {t("register")}
+              </Link>
+              <Link
+                href="/auth/login"
+                className="flex shrink-0 items-center rounded-lg bg-primary px-3.5 py-1.5 text-sm font-bold text-primary-foreground shadow-sm transition-[filter,scale] hover:brightness-110 active:scale-95"
+              >
+                {t("login")}
+              </Link>
+            </div>
           ) : (
             <Link
               href="/auth/login"
