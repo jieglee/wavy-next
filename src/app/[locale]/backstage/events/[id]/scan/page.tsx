@@ -2,17 +2,32 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
-import { Camera, CameraOff, CheckCircle2, Keyboard, XCircle } from "lucide-react";
+import { AlertTriangle, Camera, CameraOff, CheckCircle2, Keyboard, XCircle } from "lucide-react";
+import { ApiError } from "@/lib/api";
+import { useWorkspaceEvent } from "@/components/backstage/event-workspace";
 import type QrScannerType from "qr-scanner";
 import { bsPost } from "@/lib/backstage-session";
 import { cn } from "@/lib/utils";
 import { formatWib } from "@/lib/backoffice";
 import { useAdminError } from "@/hooks/use-admin-error";
-import { AdminPageHeader } from "@/components/admin/admin-ui";
 import { btn, inputCls, labelCls } from "@/components/admin/admin-ui";
 
-type ScanTicket = { id: number; order_id: number; event_id: number; title: string; date: string; venue: string; category_name?: string };
-type Result = { ok: true; ticket: ScanTicket; at: Date } | { ok: false; message: string; at: Date };
+type ScanTicket = {
+  id: number;
+  code: string;
+  order_id: number;
+  event_id: number;
+  title: string;
+  date: string;
+  venue: string;
+  category_name?: string;
+  owner_name?: string | null;
+};
+// VALID / SUDAH DIPAKAI / TIDAK VALID (sama dengan app staff)
+type Result =
+  | { ok: true; ticket: ScanTicket; at: Date }
+  | { ok: false; kind: "used" | "invalid"; message: string; scannedAt?: string; at: Date };
+type Mode = "camera" | "code";
 type CameraState = "idle" | "starting" | "on" | "denied" | "unavailable" | "in-use" | "insecure" | "engine" | "error";
 
 /**
@@ -31,11 +46,16 @@ function classifyCameraError(err: unknown): CameraState {
 const errorDetail = (err: unknown) =>
   err instanceof DOMException || err instanceof Error ? [err.name, err.message].filter(Boolean).join(": ") : String(err);
 
-/** Scan tiket (DESIGN §4: Axial) — kamera di tengah, hasil valid/invalid besar di bawahnya. */
-export default function StudioScanPage() {
+/**
+ * Validasi > Scan QR web (DESIGN §4 Axial): tab Kamera / Input kode, hasil besar di bawahnya.
+ * Hanya tiket event ruang kerja ini yang diterima (tiket event lain -> WRONG_EVENT).
+ */
+export default function EventScanPage() {
   const t = useTranslations("Studio.scan");
   const locale = useLocale();
   const adminError = useAdminError();
+  const { event } = useWorkspaceEvent();
+  const [mode, setMode] = useState<Mode>("camera");
   const videoRef = useRef<HTMLVideoElement>(null);
   const scannerRef = useRef<QrScannerType | null>(null);
   const busyRef = useRef(false);
@@ -48,8 +68,8 @@ export default function StudioScanPage() {
   const [checking, setChecking] = useState(false);
 
   const validate = useCallback(
-    async (code: string) => {
-      const qr = code.trim();
+    async (raw: string, kind: "qr" | "code" = "qr") => {
+      const qr = raw.trim();
       if (!qr || busyRef.current) return;
       // kamera membaca QR yang sama berkali-kali per detik: abaikan ulangan < 3 detik
       const now = Date.now();
@@ -59,19 +79,27 @@ export default function StudioScanPage() {
       setChecking(true);
       let r: Result;
       try {
-        const res = await bsPost<{ message: string; ticket: ScanTicket }>("/backstage/scan/validate", { qr_code: qr });
+        const body = kind === "code" ? { code: qr.toUpperCase(), event_id: event.id } : { qr_code: qr, event_id: event.id };
+        const res = await bsPost<{ message: string; ticket: ScanTicket }>("/backstage/scan/validate", body);
         r = { ok: true, ticket: res.ticket, at: new Date() };
         navigator.vibrate?.(80);
       } catch (err) {
-        r = { ok: false, message: adminError(err), at: new Date() };
-        navigator.vibrate?.([60, 60, 60]);
+        const used = err instanceof ApiError && err.code === "ALREADY_SCANNED";
+        r = {
+          ok: false,
+          kind: used ? "used" : "invalid",
+          message: adminError(err),
+          scannedAt: used && typeof err.details.scanned_at === "string" ? err.details.scanned_at : undefined,
+          at: new Date(),
+        };
+        navigator.vibrate?.(used ? [120, 60, 120] : [60, 60, 60]);
       }
       setResult(r);
       setHistory((h) => [r, ...h].slice(0, 10));
       setChecking(false);
       busyRef.current = false;
     },
-    [adminError]
+    [adminError, event.id]
   );
 
   async function startCamera() {
@@ -151,16 +179,40 @@ export default function StudioScanPage() {
   async function onManual(e: React.FormEvent) {
     e.preventDefault();
     lastCodeRef.current = null;
-    await validate(manual);
+    await validate(manual, "code");
     setManual("");
   }
 
   return (
     <>
-      <AdminPageHeader title={t("title")} description={t("subtitle")} />
+      <div className="mb-4">
+        <h2 className="font-display text-lg font-bold tracking-tight text-foreground">{t("title")}</h2>
+        <p className="text-sm text-muted-foreground">{t("subtitleEvent")}</p>
+      </div>
 
       <div className="mx-auto flex max-w-md flex-col items-stretch gap-4">
-        <div className="relative aspect-square w-full overflow-hidden rounded-2xl border border-border bg-stage">
+        <div role="tablist" aria-label={t("modeLabel")} className="grid grid-cols-2 gap-1 rounded-lg border border-border bg-background p-1">
+          {(["camera", "code"] as const).map((m) => (
+            <button
+              key={m}
+              type="button"
+              role="tab"
+              aria-selected={mode === m}
+              onClick={() => {
+                setMode(m);
+                if (m === "code") stopCamera();
+              }}
+              className={cn(
+                "inline-flex items-center justify-center gap-1.5 rounded-md px-3 py-2 text-sm font-semibold",
+                mode === m ? "bg-foreground text-background" : "text-muted-foreground hover:text-foreground"
+              )}
+            >
+              {m === "camera" ? <Camera className="h-4 w-4" /> : <Keyboard className="h-4 w-4" />}
+              {t(m === "camera" ? "modeCamera" : "modeCode")}
+            </button>
+          ))}
+        </div>
+        <div className={cn("relative aspect-square w-full overflow-hidden rounded-2xl border border-border bg-stage", mode !== "camera" && "hidden")}>
           <video ref={videoRef} className="h-full w-full object-cover" muted playsInline />
           {camera !== "on" && (
             <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 bg-stage p-6 text-center">
@@ -173,7 +225,7 @@ export default function StudioScanPage() {
             </div>
           )}
         </div>
-        {camera === "on" && (
+        {camera === "on" && mode === "camera" && (
           <button type="button" onClick={stopCamera} className={btn.outline}>
             <CameraOff className="h-4 w-4" />
             {t("stopCamera")}
@@ -194,13 +246,13 @@ export default function StudioScanPage() {
           )}
         </div>
 
-        <form onSubmit={onManual} className="rounded-2xl border border-border bg-background p-4">
+        <form onSubmit={onManual} className={cn("rounded-2xl border border-border bg-background p-4", mode !== "code" && "hidden")}>
           <label htmlFor="scan-manual" className={labelCls}>
             <Keyboard className="mr-1 inline h-3.5 w-3.5" />
             {t("manualLabel")}
           </label>
           <div className="flex gap-2">
-            <input id="scan-manual" className={`${inputCls} font-mono`} value={manual} onChange={(e) => setManual(e.target.value)} placeholder={t("manualPlaceholder")} autoComplete="off" />
+            <input id="scan-manual" className={`${inputCls} font-mono`} value={manual} onChange={(e) => setManual(e.target.value)} placeholder={t("codePlaceholder")} autoComplete="off" autoCapitalize="characters" maxLength={32} />
             <button type="submit" disabled={!manual.trim() || checking} className={btn.dark}>
               {t("check")}
             </button>
@@ -214,7 +266,7 @@ export default function StudioScanPage() {
               {history.slice(1).map((h, i) => (
                 <li key={i} className="flex items-center gap-2 px-3 py-2 text-xs">
                   {h.ok ? <CheckCircle2 className="h-4 w-4 shrink-0 text-success" /> : <XCircle className="h-4 w-4 shrink-0 text-destructive" />}
-                  <span className="min-w-0 flex-1 truncate text-foreground">{h.ok ? `${h.ticket.title} · #${h.ticket.id}` : h.message}</span>
+                  <span className="min-w-0 flex-1 truncate text-foreground">{h.ok ? `${h.ticket.code} · ${h.ticket.owner_name ?? ""}` : h.message}</span>
                   <span className="font-mono text-muted-foreground">{h.at.toLocaleTimeString(locale === "en" ? "en-GB" : "id-ID")}</span>
                 </li>
               ))}
@@ -228,6 +280,14 @@ export default function StudioScanPage() {
 
 function ResultCard({ result, locale }: { result: Result; locale: string }) {
   const t = useTranslations("Studio.scan");
+  if (!result.ok && result.kind === "used")
+    return (
+      <div role="alert" className="flex flex-col items-center gap-2 rounded-2xl border border-warning/30 bg-warning/10 p-6 text-center">
+        <AlertTriangle className="h-12 w-12 text-warning" />
+        <p className="font-display text-2xl font-bold tracking-tight text-warning">{t("used")}</p>
+        {result.scannedAt && <p className="font-mono text-xs text-foreground">{t("usedAt", { at: formatWib(result.scannedAt, locale) })}</p>}
+      </div>
+    );
   if (!result.ok)
     return (
       <div role="alert" className="flex flex-col items-center gap-2 rounded-2xl border border-destructive/30 bg-destructive/10 p-6 text-center">
@@ -241,11 +301,10 @@ function ResultCard({ result, locale }: { result: Result; locale: string }) {
     <div className="flex flex-col items-center gap-2 rounded-2xl border border-success/30 bg-success/10 p-6 text-center">
       <CheckCircle2 className="h-12 w-12 text-success" />
       <p className="font-display text-2xl font-bold tracking-tight text-success">{t("valid")}</p>
-      <p className="text-sm font-semibold text-foreground">{tk.title}</p>
+      {tk.owner_name && <p className="text-lg font-semibold text-foreground">{tk.owner_name}</p>}
       <p className="font-mono text-xs text-muted-foreground">
-        {[tk.category_name, `#${tk.id}`, `${t("order")} #${tk.order_id}`].filter(Boolean).join(" · ")}
+        {[tk.category_name, tk.code, `${t("order")} #${tk.order_id}`].filter(Boolean).join(" · ")}
       </p>
-      <p className="font-mono text-xs text-muted-foreground">{formatWib(tk.date, locale)} · {tk.venue}</p>
     </div>
   );
 }
