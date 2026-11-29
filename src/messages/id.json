@@ -1118,10 +1118,11 @@
             "price": "Harga",
             "quantity": "Jumlah Tiket",
             "totalSales": "Total Penjualan",
-            "serviceFee": "Biaya Layanan Wavy",
+            "serviceFee": "Biaya Layanan Wavy ({rate})",
             "free": "Gratis",
             "net": "Pendapatan Bersih",
-            "note": "Perkiraan, belum termasuk pajak hiburan daerah dan biaya lain di luar Wavy."
+            "note": "Perkiraan, belum termasuk pajak hiburan daerah.",
+            "minimumNote": "Min. komisi {min} berlaku"
         },
         "features": {
             "title": "Semua yang kamu butuhkan untuk jualan tiket",
@@ -1210,7 +1211,7 @@
             },
             "fees": {
                 "title": "Biaya Layanan Tiket",
-                "subtitle": "Biaya layanan Wavy yang berlaku untuk setiap metode pembayaran yang tersedia.",
+                "subtitle": "Biaya layanan Wavy sama untuk setiap metode pembayaran yang tersedia.",
                 "colMethod": "Metode pembayaran",
                 "colChannels": "Kanal",
                 "colFee": "Biaya layanan Wavy",
@@ -1221,11 +1222,11 @@
                     "ewallet": "E-wallet",
                     "card": "Kartu kredit/debit"
                 },
-                "minimum": "Biaya minimum per event",
+                "minimum": "Min. komisi per event",
                 "notes": {
                     "transaction": {
-                        "title": "Biaya transaksi",
-                        "body": "Pembeli membayar harga tiket × jumlah tiket. Wavy tidak menambahkan biaya transaksi terpisah di checkout."
+                        "title": "Cara hitung komisi",
+                        "body": "Biaya layanan {rate} dihitung dari total penjualan tiket per event, dengan minimal komisi {min}."
                     },
                     "tax": {
                         "title": "Pajak",
@@ -1263,14 +1264,14 @@
                 "gmv": "Total penjualan tiket (GMV)",
                 "fee": "Biaya layanan Wavy ({rate})",
                 "free": "Gratis",
-                "minimum": "Biaya minimum",
+                "minimum": "Min. komisi",
                 "notApplicable": "Tidak berlaku",
                 "applied": "dipakai",
                 "buyerPays": "Total dibayar pembeli",
                 "net": "Estimasi pendapatan bersih",
                 "how": {
-                    "creator": "Biaya layanan {rate} dari total penjualan dipotong dari pendapatanmu (minimal sebesar biaya minimum bila berlaku). Pembeli membayar harga tiket apa adanya.",
-                    "customer": "Biaya layanan {rate} ditambahkan ke harga tiket dan dibayar pembeli, jadi kamu menerima total penjualan tiket secara penuh."
+                    "creator": "Biaya layanan {rate} dari total penjualan dipotong dari pendapatanmu. Bila hasilnya di bawah minimal komisi, yang dipakai minimal komisi. Pembeli membayar harga tiket apa adanya.",
+                    "customer": "Biaya layanan {rate} (atau minimal komisi bila lebih besar) ditambahkan ke harga tiket dan dibayar pembeli, jadi kamu menerima total penjualan tiket secara penuh."
                 },
                 "summaryTitle": "Ringkasan",
                 "sumCategories": "Total kategori tiket",

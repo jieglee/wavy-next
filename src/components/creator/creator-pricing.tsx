@@ -100,7 +100,7 @@ export function PricingFees() {
               <Info className="mt-0.5 size-4 shrink-0 text-info" aria-hidden />
               <span>
                 <span className="block font-semibold text-foreground">{t(`notes.${k}.title`)}</span>
-                {t(`notes.${k}.body`)}
+                {t(`notes.${k}.body`, { rate, min: formatRupiah(WAVY_SERVICE_FEE.minimum) })}
               </span>
             </li>
           ))}

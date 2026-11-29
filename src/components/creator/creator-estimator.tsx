@@ -5,7 +5,7 @@ import { useTranslations } from "next-intl";
 import { Calculator, Ticket } from "lucide-react";
 import { Link } from "@/i18n/navigation";
 import { useReducedMotionSafe } from "@/hooks/use-reduced-motion-safe";
-import { WAVY_SERVICE_FEE, calcServiceFee, formatRupiah } from "@/lib/service-fee";
+import { WAVY_SERVICE_FEE, calcServiceFee, formatPercent, formatRupiah } from "@/lib/service-fee";
 
 const EXAMPLE = { price: 50_000, qty: 100 };
 
@@ -75,7 +75,12 @@ export function CreatorEstimator() {
               <dd className="font-mono font-bold text-foreground">{formatRupiah(ticketSales)}</dd>
             </div>
             <div className="flex items-center justify-between gap-3">
-              <dt className="text-muted-foreground">{t("serviceFee")}</dt>
+              <dt className="text-muted-foreground">
+                {t("serviceFee", { rate: formatPercent(WAVY_SERVICE_FEE.rate) })}
+                {WAVY_SERVICE_FEE.minimum > 0 && (
+                  <span className="block text-xs text-info">{t("minimumNote", { min: formatRupiah(WAVY_SERVICE_FEE.minimum) })}</span>
+                )}
+              </dt>
               <dd className="flex items-center gap-2">
                 {WAVY_SERVICE_FEE.rate === 0 && WAVY_SERVICE_FEE.minimum === 0 && (
                   <span className="rounded-full bg-info-subtle px-2 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-wider text-info">

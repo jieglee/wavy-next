@@ -1118,10 +1118,11 @@
             "price": "Price",
             "quantity": "Number of Tickets",
             "totalSales": "Total Sales",
-            "serviceFee": "Wavy Service Fee",
+            "serviceFee": "Wavy Service Fee ({rate})",
             "free": "Free",
             "net": "Net Revenue",
-            "note": "An estimate, excluding local entertainment tax and charges outside Wavy."
+            "note": "An estimate, excluding local entertainment tax.",
+            "minimumNote": "Min. commission {min} applies"
         },
         "features": {
             "title": "Everything you need to sell tickets",
@@ -1210,7 +1211,7 @@
             },
             "fees": {
                 "title": "Ticket Service Fees",
-                "subtitle": "The Wavy service fee for each available payment method.",
+                "subtitle": "The Wavy service fee is the same for every available payment method.",
                 "colMethod": "Payment method",
                 "colChannels": "Channels",
                 "colFee": "Wavy service fee",
@@ -1221,11 +1222,11 @@
                     "ewallet": "E-wallet",
                     "card": "Credit/debit card"
                 },
-                "minimum": "Minimum fee per event",
+                "minimum": "Min. commission per event",
                 "notes": {
                     "transaction": {
-                        "title": "Transaction fees",
-                        "body": "Buyers pay the ticket price × quantity. Wavy adds no separate transaction fee at checkout."
+                        "title": "How the commission works",
+                        "body": "A {rate} service fee is charged on each event's total ticket sales, with a minimum commission of {min}."
                     },
                     "tax": {
                         "title": "Taxes",
@@ -1263,14 +1264,14 @@
                 "gmv": "Total ticket sales (GMV)",
                 "fee": "Wavy service fee ({rate})",
                 "free": "Free",
-                "minimum": "Minimum fee",
+                "minimum": "Min. commission",
                 "notApplicable": "Not applicable",
                 "applied": "applied",
                 "buyerPays": "Total paid by buyers",
                 "net": "Estimated net revenue",
                 "how": {
-                    "creator": "A {rate} service fee on total sales is deducted from your revenue (at least the minimum fee, if any). Buyers pay the ticket price as listed.",
-                    "customer": "A {rate} service fee is added to the ticket price and paid by buyers, so you receive your full ticket sales."
+                    "creator": "A {rate} service fee on total sales is deducted from your revenue. If that comes in below the minimum commission, the minimum is used. Buyers pay the ticket price as listed.",
+                    "customer": "A {rate} service fee (or the minimum commission, if higher) is added to the ticket price and paid by buyers, so you receive your full ticket sales."
                 },
                 "summaryTitle": "Summary",
                 "sumCategories": "Ticket categories",

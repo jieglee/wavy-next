@@ -1,16 +1,16 @@
 /**
- * Biaya layanan Wavy — satu sumber untuk landing /creator dan kalkulator /creator/pricing.
+ * Biaya layanan Wavy untuk Event Creator — satu sumber untuk landing /creator dan kalkulator
+ * /creator/pricing. Kebijakan: 3,5% dari total penjualan tiket per event, minimal komisi Rp500.000.
  *
- * Nilai mengikuti logika yang berlaku sekarang: backend menagih `harga × jumlah` tanpa potongan
- * (orders.total_price) dan detail order menampilkan "Biaya layanan Wavy: Gratis". Ubah di sini
- * bila kebijakan fee berubah; semua halaman ikut.
+ * Catatan: ini komisi ke penyelenggara. Checkout pembeli (backend orders.total_price = harga × jumlah)
+ * dan detail order ("Biaya layanan Wavy: Gratis") tidak memakai nilai ini.
  */
-export const WAVY_SERVICE_FEE = {
-  /** persentase dari total penjualan (0.05 = 5%) */
-  rate: 0,
-  /** biaya minimum per event (Rupiah) */
-  minimum: 0,
-} as const;
+export const WAVY_SERVICE_FEE: { rate: number; minimum: number } = {
+  /** persentase dari total penjualan (0.035 = 3,5%) */
+  rate: 0.035,
+  /** komisi minimum per event (Rupiah) */
+  minimum: 500_000,
+};
 
 /** Metode pembayaran yang aktif (Midtrans Snap), dikelompokkan seperti logo di footer. */
 export const PAYMENT_METHOD_GROUPS = [
