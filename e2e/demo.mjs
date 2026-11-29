@@ -1,16 +1,20 @@
-// Skenario demo UKK (docs/PRD.md §7) end-to-end, headless. Dua role: admin (web) dan customer.
+// Skenario demo UKK v3 (docs/PRD.md §7) end-to-end, headless. Empat role:
+//   EO (daftar 2 tahap -> disetujui admin -> kelola event di Backstage),
+//   admin (verifikasi / suspend EO, platform), pelanggan (OTP -> checkout -> tiket QR),
+//   staff (app mobile; di sini lewat API yang sama dengan app: login, manifest, sinkron offline).
 //
 // Prasyarat (lihat e2e/README.md):
-//   - backend wavy-backend (skema v2, mis. chore/seed-demo-v2 atau lebih baru) jalan ke Postgres LOKAL *_test,
-//     dengan SMTP_HOST=127.0.0.1 SMTP_PORT=$E2E_SMTP_PORT (sink SMTP dijalankan skrip ini)
+//   - backend wavy-backend (skema v3, branch chore/seed-demo-v3 atau lebih baru) jalan ke Postgres LOKAL *_test,
+//     dengan SMTP_HOST=127.0.0.1 SMTP_PORT=$E2E_SMTP_PORT (sink SMTP dijalankan skrip ini) dan TICKET_SIGNING_KEY
 //   - frontend wavy-next jalan dengan NEXT_PUBLIC_API_URL menunjuk ke backend itu
 //
-// Env: E2E_WEB, E2E_API, E2E_DB_URL (wajib localhost & nama db *_test), E2E_SMTP_PORT,
+// Env: E2E_WEB, E2E_API, E2E_DB_URL (wajib localhost & nama db *_test), E2E_SMTP_PORT, E2E_IMG_PORT,
 //      CHROMIUM_PATH (opsional; default chromium dari ms-playwright), E2E_HEADED=1 untuk lihat browser.
 import fs from "node:fs";
 import http from "node:http";
 import os from "node:os";
 import path from "node:path";
+import { createPublicKey, verify as edVerify, randomUUID } from "node:crypto";
 import { fileURLToPath } from "node:url";
 import postgres from "postgres";
 import { chromium } from "playwright-core";
@@ -38,10 +42,13 @@ const msgEn = JSON.parse(fs.readFileSync(path.join(here, "../src/messages/en.jso
 const sql = postgres(DB_URL, { onnotice: () => {} });
 const RUN = Date.now().toString(36);
 const ADMIN = { email: `admin-${RUN}@wavy.test`, password: "admin-demo-123" };
+const EO = { name: `Gelombang E2E ${RUN}`, email: `eo-${RUN}@wavy.test`, password: "eo-rahasia-123" };
+const STAFF = { name: `Petugas E2E ${RUN}`, email: `staff-${RUN}@wavy.test`, password: "gate-rahasia-1" };
 const BUYER_A = `buyer-a-${RUN}@wavy.test`;
 const BUYER_B = `buyer-b-${RUN}@wavy.test`;
 const H = 60 * 60 * 1000;
 const wibInput = (d) => new Date(d.getTime() + 7 * H).toISOString().slice(0, 16);
+const B = msg.Backstage;
 
 const results = [];
 const ctx = {};
@@ -86,6 +93,11 @@ async function newPage(browser, label, viewport = { width: 1280, height: 900 }) 
   return page;
 }
 
+async function closePage(label) {
+  await ctx.pages[label]?.context().close();
+  delete ctx.pages[label];
+}
+
 // gambar uji dengan ukuran asli tertentu (SVG width/height = naturalWidth/Height), disajikan lokal
 const IMG_PORT = Number(process.env.E2E_IMG_PORT ?? 2526);
 const IMG = (w, h) => `http://127.0.0.1:${IMG_PORT}/img/${w}x${h}.svg`;
@@ -103,7 +115,6 @@ function startImageServer(port) {
 async function artwork(scope) {
   const frame = scope.locator("[data-fit]").first();
   await frame.waitFor({ timeout: 15000 });
-  // gambar lazy baru dimuat saat terlihat; tunggu selesai (maks 10 detik) lalu beri waktu rasio diukur
   await frame.scrollIntoViewIfNeeded();
   await frame.locator("img").last().evaluate(
     (img) =>
@@ -121,13 +132,28 @@ async function artwork(scope) {
 
 const overflowX = (page) => page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
 
-async function seed() {
+async function latestOtp(email, purpose) {
+  for (let i = 0; i < 40; i++) {
+    const [row] = await sql`SELECT code FROM otp_codes WHERE email = ${email} AND purpose = ${purpose} ORDER BY created_at DESC LIMIT 1`;
+    if (row?.code) return row.code;
+    await new Promise((r) => setTimeout(r, 250));
+  }
+  throw new Error(`kode OTP ${purpose} untuk ${email} tidak ditemukan`);
+}
+
+async function seedAdmin() {
   await sql`CREATE EXTENSION IF NOT EXISTS pgcrypto`;
-  const [artist] = await sql`INSERT INTO artists (name, genre) VALUES (${"Band Demo " + RUN}, 'Rock') RETURNING id`;
-  ctx.artistId = Number(artist.id);
   const [a] = await sql`INSERT INTO admins (name, email, password)
-                        VALUES ('Admin Demo', ${ADMIN.email}, crypt(${ADMIN.password}, gen_salt('bf', 10))) RETURNING id`;
+                        VALUES ('Admin E2E', ${ADMIN.email}, crypt(${ADMIN.password}, gen_salt('bf', 10))) RETURNING id`;
   ctx.adminId = Number(a.id);
+}
+
+/** Masuk Backstage lewat UI (pintu /creator/login untuk EO, /admin/login untuk admin). */
+async function backstageLogin(page, role, cred) {
+  await page.goto(`${WEB}/id/${role === "admin" ? "admin" : "creator"}/login`);
+  await page.locator(`#${role}-email`).fill(cred.email);
+  await page.locator(`#${role}-password`).fill(cred.password);
+  await page.getByRole("button", { name: msg.Creator.login.submit, exact: true }).click();
 }
 
 /** Login customer lewat OTP (kode dari DB). `name` diisi = akun baru: langkah isi nama wajib muncul. */
@@ -137,22 +163,12 @@ async function customerLogin(page, email, name) {
   await page.getByRole("button", { name: msg.Auth.continue, exact: true }).click();
   const boxes = page.locator('input[inputmode="numeric"][maxlength="1"]');
   await boxes.first().waitFor({ timeout: 15000 });
-  let code = null;
-  for (let i = 0; i < 20 && !code; i++) {
-    const [row] = await sql`SELECT code FROM otp_codes WHERE email = ${email} ORDER BY created_at DESC LIMIT 1`;
-    code = row?.code ?? null;
-    if (!code) await page.waitForTimeout(250);
-  }
-  expect(code, "kode OTP tidak ditemukan di otp_codes");
+  const code = await latestOtp(email, "customer_login");
   for (let i = 0; i < 6; i++) await boxes.nth(i).fill(code[i]);
   await page.getByRole("button", { name: msg.Auth.signIn, exact: true }).click();
   if (name) {
     const input = page.locator("#customer-name");
     await input.waitFor({ timeout: 15000 });
-    // nama terlalu pendek -> pesan per field, tidak terkirim
-    await input.fill("A");
-    await page.getByRole("button", { name: msg.Auth.nameSubmit, exact: true }).click();
-    await page.getByText(msg.Auth.nameTooShort).waitFor({ timeout: 5000 });
     await input.fill(name);
     await page.getByRole("button", { name: msg.Auth.nameSubmit, exact: true }).click();
   }
@@ -162,10 +178,8 @@ async function customerLogin(page, email, name) {
 /** Checkout lewat UI; mengembalikan id order baru, atau null bila tetap di halaman checkout. */
 async function checkout(page, eventId, categoryName, qty) {
   await page.goto(`${WEB}/id/concerts/${eventId}/checkout`);
-  // draft checkout sebelumnya (sessionStorage) dipulihkan halaman; mulai dari langkah 1 setiap kali
   await page.evaluate((key) => sessionStorage.removeItem(key), `wavy-checkout-${eventId}`);
   await page.reload();
-  // select jumlah di baris kategori yang namanya persis categoryName
   const qtySelect = page
     .locator(`xpath=//*[text()[normalize-space()='${categoryName}']]/ancestor::*[.//select][1]//select`)
     .first();
@@ -193,367 +207,461 @@ async function checkout(page, eventId, categoryName, qty) {
   }
 }
 
+/** Verifikasi tanda tangan QR seperti app staff: hanya public key dari GET /tickets/public-key. */
+function verifyQrOffline(token, keys) {
+  const [head, payload, sig] = token.split(".");
+  if (head !== "WV1" || !payload || !sig) return null;
+  const p = JSON.parse(Buffer.from(payload, "base64url").toString());
+  const key = keys.find((k) => k.kid === p.k);
+  if (!key) return null;
+  const pub = createPublicKey({ key: { kty: "OKP", crv: "Ed25519", x: key.public_key }, format: "jwk" });
+  return edVerify(null, Buffer.from(`${head}.${payload}`), pub, Buffer.from(sig, "base64url")) ? p : null;
+}
+
 async function main() {
   const smtp = await startSmtpSink(SMTP_PORT);
   const images = await startImageServer(IMG_PORT);
-  const exe =
-    process.env.CHROMIUM_PATH ??
-    path.join(os.homedir(), "AppData/Local/ms-playwright/chromium-1254/chrome-win64/chrome.exe");
+  const exe = process.env.CHROMIUM_PATH ?? path.join(os.homedir(), "AppData/Local/ms-playwright/chromium-1254/chrome-win64/chrome.exe");
   const browser = await chromium.launch({ executablePath: fs.existsSync(exe) ? exe : undefined, headless: !process.env.E2E_HEADED });
   ctx.pages = {};
-  console.log(`Wavy demo e2e — run ${RUN}\n  web ${WEB}\n  api ${API}\n`);
+  console.log(`Wavy demo e2e v3 — run ${RUN}\n  web ${WEB}\n  api ${API}\n`);
 
-  await step("0. seed artis & admin di DB uji", seed);
+  await step("0. seed admin di DB uji", seedAdmin);
 
+  // ------------------------------------------------------------------ EO: daftar 2 tahap
+  const eo = await newPage(browser, "eo");
+  await step("1a. EO daftar dari navbar Kerja sama -> /creator -> form -> OTP email -> menunggu admin", async () => {
+    await eo.goto(`${WEB}/id/concerts`);
+    await eo.getByRole("link", { name: msg.Navbar.partner, exact: true }).click();
+    await eo.waitForURL(/\/id\/creator$/, { timeout: 15000 });
+    await eo.getByRole("link", { name: msg.Creator.landing.register }).click();
+    await eo.waitForURL(/\/creator\/register/, { timeout: 15000 });
+    await eo.locator("#reg-organizer_name").fill(EO.name);
+    await eo.locator("#reg-email").fill(EO.email);
+    await eo.locator("#reg-password").fill(EO.password);
+    await eo.locator("#reg-confirm").fill("beda-sekali-123");
+    await eo.locator("#reg-whatsapp").fill("+62 812 3456 7890");
+    await eo.locator("#reg-event_types").fill("Konser musik indie");
+    await eo.getByRole("button", { name: msg.Creator.register.submit }).click();
+    await eo.getByText(msg.Creator.register.errConfirm).waitFor({ timeout: 5000 });
+    await eo.locator("#reg-confirm").fill(EO.password);
+    await eo.getByRole("button", { name: msg.Creator.register.submit }).click();
+    await eo.locator("#reg-code").waitFor({ timeout: 15000 });
+    await eo.locator("#reg-code").fill(await latestOtp(EO.email, "organizer_verify"));
+    await eo.getByRole("button", { name: msg.Creator.register.verify, exact: true }).click();
+    await eo.getByRole("heading", { name: msg.Creator.register.doneTitle }).waitFor({ timeout: 15000 });
+    const [o] = await sql`SELECT id, status, email_verified_at FROM organizers WHERE email = ${EO.email}`;
+    expect(o?.status === "pending" && o.email_verified_at, `organizer ${JSON.stringify(o)}`);
+    ctx.organizerId = Number(o.id);
+    expect(smtp.recipients.includes(EO.email), "email OTP verifikasi EO tidak terkirim");
+  });
+
+  await step("1b. EO belum disetujui -> login ditolak dengan penjelasan", async () => {
+    await backstageLogin(eo, "organizer", EO);
+    await eo.getByText(msg.Creator.login.pendingReview).waitFor({ timeout: 10000 });
+    expect(/\/creator\/login/.test(eo.url()), "EO pending masuk Backstage");
+  });
+
+  // ------------------------------------------------------------------ admin: verifikasi EO
   const admin = await newPage(browser, "admin");
-  await step("1a. admin login", async () => {
-    await admin.goto(`${WEB}/id/admin/login`);
-    await admin.locator('input[type="email"]').fill(ADMIN.email);
-    await admin.locator('input[type="password"]').fill(ADMIN.password);
-    await admin.locator('button[type="submit"]').click();
-    await admin.waitForURL(/\/admin\/dashboard/, { timeout: 20000 });
-    // sesi admin terpisah: login admin tidak mengisi slot sesi customer
-    expect((await admin.evaluate(() => localStorage.getItem("wavy_auth_token"))) === null, "login admin mengisi sesi customer");
-    const login = await api("/admin/login", { method: "POST", body: { email: ADMIN.email, password: ADMIN.password } });
+  await step("2a. admin login lewat /admin/login -> Backstage dengan menu platform", async () => {
+    await backstageLogin(admin, "admin", ADMIN);
+    await admin.waitForURL(/\/backstage\/dashboard/, { timeout: 20000 });
+    await admin.getByRole("link", { name: B.shell.nav.organizers }).first().waitFor({ timeout: 10000 });
+    expect((await admin.evaluate(() => localStorage.getItem("wavy_auth_token"))) === null, "login admin mengisi sesi pelanggan");
+    const login = await api("/backstage/login", { method: "POST", body: { role: "admin", ...ADMIN } });
     ctx.adminToken = login.json.access_token;
-    expect(ctx.adminToken, `POST /admin/login -> ${login.status}`);
+    expect(ctx.adminToken, `POST /backstage/login admin -> ${login.status}`);
   });
 
-  await step("1b. admin buat event (draft) dengan tenggat penjualan", async () => {
+  await step("2b. admin menyetujui EO di Verifikasi EO (email keputusan terkirim)", async () => {
+    smtp.recipients.length = 0;
+    await admin.goto(`${WEB}/id/backstage/organizers`);
+    await admin.getByRole("button", { name: new RegExp(EO.name) }).first().click();
+    await admin.getByRole("button", { name: B.organizers.approve, exact: true }).click();
+    await admin.getByText(B.organizers.done.approve).first().waitFor({ timeout: 10000 });
+    const [o] = await sql`SELECT status, reviewed_by FROM organizers WHERE id = ${ctx.organizerId}`;
+    expect(o.status === "active" && Number(o.reviewed_by) === ctx.adminId, `organizer ${JSON.stringify(o)}`);
+    expect(smtp.recipients.includes(EO.email), "email persetujuan tidak terkirim");
+  });
+
+  await step("2c. tolak pendaftaran wajib alasan (EO lain lewat API)", async () => {
+    const other = `eo-tolak-${RUN}@wavy.test`;
+    await api("/auth/organizer/register", {
+      method: "POST",
+      body: { organizer_name: "EO Ditolak", email: other, password: "rahasia-123", whatsapp: "08123456789", event_types: "Festival" },
+    });
+    const code = await latestOtp(other, "organizer_verify");
+    await api("/auth/organizer/verify-email", { method: "POST", body: { email: other, code } });
+    const [o] = await sql`SELECT id FROM organizers WHERE email = ${other}`;
+    const noReason = await api(`/admin/organizers/${o.id}/reject`, { token: ctx.adminToken, method: "POST", body: { reason: "" } });
+    expect(noReason.status === 400, `tolak tanpa alasan -> ${noReason.status}`);
+    const rej = await api(`/admin/organizers/${o.id}/reject`, { token: ctx.adminToken, method: "POST", body: { reason: "Data belum lengkap" } });
+    expect(rej.json.status === "rejected", `tolak -> ${JSON.stringify(rej.json)}`);
+    const login = await api("/backstage/login", { method: "POST", body: { role: "organizer", email: other, password: "rahasia-123" } });
+    expect(login.json.error?.code === "ORGANIZER_REJECTED" && login.json.error.reason === "Data belum lengkap", `login ditolak ${JSON.stringify(login.json)}`);
+  });
+
+  // ------------------------------------------------------------------ EO: kelola event
+  await step("3a. EO masuk Backstage; menu admin tidak tampil & /backstage/organizers dialihkan", async () => {
+    await backstageLogin(eo, "organizer", EO);
+    await eo.waitForURL(/\/backstage\/dashboard/, { timeout: 20000 });
+    expect((await eo.getByRole("link", { name: B.shell.nav.organizers }).count()) === 0, "menu Verifikasi EO tampil untuk EO");
+    await eo.goto(`${WEB}/id/backstage/organizers`);
+    await eo.waitForURL(/\/backstage\/dashboard/, { timeout: 15000 });
+    const login = await api("/backstage/login", { method: "POST", body: { role: "organizer", email: EO.email, password: EO.password } });
+    ctx.eoToken = login.json.access_token;
+    expect((await api("/admin/organizers", { token: ctx.eoToken })).status === 403, "EO bisa membuka /admin/organizers");
+  });
+
+  await step("3b. EO tambah artis lalu buat event (tab Informasi umum / Jadwal & lokasi / Penjualan) -> ke Kategori tiket", async () => {
+    await eo.goto(`${WEB}/id/backstage/artists`);
+    await eo.getByRole("button", { name: msg.Studio.artists.add }).first().click();
+    await eo.locator("#ar-name").fill(`Band E2E ${RUN}`);
+    await eo.getByRole("button", { name: msg.Studio.artists.save, exact: true }).click();
+    await eo.getByText(`Band E2E ${RUN}`).first().waitFor({ timeout: 10000 });
+    const [artist] = await sql`SELECT id, organizer_id FROM artists WHERE name = ${`Band E2E ${RUN}`}`;
+    expect(Number(artist.organizer_id) === ctx.organizerId, "artis bukan milik EO");
+    ctx.artistId = Number(artist.id);
+
     const now = new Date();
-    await admin.goto(`${WEB}/id/admin/events/new`);
-    await admin.locator("#ev-title").fill(`Konser Demo ${RUN}`);
-    await admin.locator("#ev-artist").selectOption(String(ctx.artistId));
-    await admin.locator("#ev-category").fill("Music");
-    await admin.locator("#ev-venue").fill("Jakarta");
-    // poster portrait + banner landscape: ukuran terdeteksi tampil di bawah input
-    await admin.locator("#ev-poster").fill(IMG(1080, 1350));
-    await admin.locator("#ev-banner").fill(IMG(1920, 1080));
-    await admin.locator("#ev-poster-status").getByText("1080 × 1350 px").waitFor({ timeout: 10000 });
-    await admin.locator("#ev-banner-status").getByText("1920 × 1080 px").waitFor({ timeout: 10000 });
-    await admin.locator("#ev-date").fill(wibInput(new Date(now.getTime() + 30 * 24 * H)));
-    await admin.locator("#ev-sales-start").fill(wibInput(new Date(now.getTime() - H)));
-    await admin.locator("#ev-sales-end").fill(wibInput(new Date(now.getTime() + 20 * 24 * H)));
-    await admin.getByRole("button", { name: msg.Studio.form.createDraft }).click();
-    await admin.waitForURL(/\/admin\/events\/\d+$/, { timeout: 20000 });
-    ctx.eventId = Number(admin.url().match(/events\/(\d+)$/)[1]);
-    const ev = await api(`/admin/events/${ctx.eventId}`, { token: ctx.adminToken });
-    expect(ev.json.status === "draft", `status event ${ev.json.status}, harusnya draft`);
-    expect(ev.json.sales_end_at, "sales_end_at tidak tersimpan");
-    expect(ev.json.poster_url === IMG(1080, 1350) && ev.json.banner_url === IMG(1920, 1080), `gambar ${ev.json.poster_url} / ${ev.json.banner_url}`);
-    const [row] = await sql`SELECT created_by FROM events WHERE id = ${ctx.eventId}`;
-    expect(Number(row.created_by) === ctx.adminId, `created_by ${row.created_by}, harusnya ${ctx.adminId}`);
-  });
-
-  await step("1c. publish tanpa kategori ditolak", async () => {
-    await admin.getByRole("button", { name: msg.Studio.detail.publish, exact: true }).click();
-    await admin.getByText(msg.Studio.errors.NO_TICKET_CATEGORY).waitFor({ timeout: 10000 });
-    const ev = await api(`/admin/events/${ctx.eventId}`, { token: ctx.adminToken });
-    expect(ev.json.status === "draft", "event berubah status padahal tanpa kategori");
-  });
-
-  await step("1d. admin tambah 2 kategori tiket (kuota 3)", async () => {
-    const c = msg.Studio.categories;
-    for (const [name, price] of [["VIP", "250000"], ["Reguler", "100000"]]) {
-      await admin.getByRole("button", { name: c.add }).click();
-      await admin.locator("#cat-name").fill(name);
-      await admin.locator("#cat-price").fill(price);
-      await admin.locator("#cat-quota").fill("3");
-      await admin.getByRole("button", { name: c.save, exact: true }).click();
-      await admin.getByText(name, { exact: true }).first().waitFor({ timeout: 10000 });
-      await admin.getByRole("button", { name: c.add }).waitFor({ timeout: 10000 });
+    await eo.goto(`${WEB}/id/backstage/events/new`);
+    await eo.locator("#ev-title").fill(`Konser E2E ${RUN}`);
+    await eo.locator("#ev-artist").selectOption(String(ctx.artistId));
+    await eo.locator("#ev-category").fill("Musik");
+    // banner & poster lewat cadangan URL
+    for (const [i, url] of [[0, IMG(1920, 1080)], [1, IMG(1080, 1350)]]) {
+      await eo.getByRole("button", { name: B.image.modeUrl }).nth(i).click();
+      await eo.getByPlaceholder("https://").nth(i).fill(url);
     }
-    const ev = await api(`/admin/events/${ctx.eventId}`, { token: ctx.adminToken });
+    await eo.getByText("1920×1080 px").first().waitFor({ timeout: 10000 });
+    await eo.getByRole("tab", { name: B.eventForm.tab.schedule }).click();
+    await eo.locator("#ev-date").fill(wibInput(new Date(now.getTime() + 30 * 24 * H)));
+    await eo.locator("#ev-venue").fill("Aula E2E, Jakarta");
+    await eo.getByRole("tab", { name: B.eventForm.tab.sales }).click();
+    await eo.locator("#ev-sales-start").fill(wibInput(new Date(now.getTime() - H)));
+    await eo.locator("#ev-sales-end").fill(wibInput(new Date(now.getTime() + 20 * 24 * H)));
+    await eo.getByRole("button", { name: B.eventForm.createDraft }).click();
+    await eo.waitForURL(/\/backstage\/events\/\d+\/tickets\?created=1/, { timeout: 20000 });
+    ctx.eventId = Number(eo.url().match(/events\/(\d+)\//)[1]);
+    await eo.getByText(B.tickets.createdTitle).waitFor({ timeout: 10000 });
+    const [row] = await sql`SELECT organizer_id, created_by, status, banner_url FROM events WHERE id = ${ctx.eventId}`;
+    expect(Number(row.organizer_id) === ctx.organizerId && row.created_by === null && row.status === "draft", `event ${JSON.stringify(row)}`);
+    expect(row.banner_url === IMG(1920, 1080), `banner ${row.banner_url}`);
+  });
+
+  await step("3c. publish terkunci tanpa kategori & deskripsi; tambah 2 kategori (kuota 3) + periode", async () => {
+    const publish = eo.getByRole("button", { name: B.workspace.publish, exact: true });
+    expect(await publish.isDisabled(), "tombol publish aktif tanpa kategori");
+    const api403 = await api(`/backstage/events/${ctx.eventId}/publish`, { token: ctx.eoToken, method: "POST" });
+    expect(api403.json.error?.code === "DESCRIPTION_REQUIRED", `publish API -> ${JSON.stringify(api403.json)}`);
+    for (const [name, price] of [["VIP", "250000"], ["Reguler", "100000"]]) {
+      await eo.getByRole("button", { name: B.tickets.add }).first().click();
+      await eo.locator("#cat-name").fill(name);
+      await eo.locator("#cat-price").fill(price);
+      await eo.locator("#cat-quota").fill("3");
+      await eo.getByRole("dialog").getByRole("button", { name: B.tickets.save, exact: true }).click();
+      await eo.getByRole("cell", { name }).or(eo.getByText(name, { exact: true })).first().waitFor({ timeout: 10000 });
+    }
+    const ev = await api(`/backstage/events/${ctx.eventId}`, { token: ctx.eoToken });
     expect(ev.json.ticket_categories?.length === 2, `jumlah kategori ${ev.json.ticket_categories?.length}`);
+    ctx.cat = Object.fromEntries(ev.json.ticket_categories.map((c) => [c.name, c.id]));
+    expect(await publish.isDisabled(), "publish aktif padahal deskripsi kosong");
   });
 
-  await step("1e. admin publish -> penjualan terbuka", async () => {
-    await admin.getByRole("button", { name: msg.Studio.detail.publish, exact: true }).click();
-    await admin.getByRole("button", { name: msg.Studio.detail.close }).waitFor({ timeout: 10000 });
+  await step("3d. EO isi deskripsi (editor), S&K, lalu publish -> pelanggan melihat EO & kategori", async () => {
+    await eo.goto(`${WEB}/id/backstage/events/${ctx.eventId}/description`);
+    const editor = eo.locator(".ProseMirror");
+    await editor.waitFor({ timeout: 15000 });
+    await editor.click();
+    await eo.keyboard.type("Konser e2e Wavy. ");
+    await eo.getByRole("button", { name: B.editor.tool.bold }).click();
+    await eo.keyboard.type("Pintu dibuka 18.00.");
+    await eo.getByRole("button", { name: B.content.save, exact: true }).click();
+    await eo.getByText(B.content.descriptionSaved).first().waitFor({ timeout: 10000 });
+    const [d] = await sql`SELECT description FROM events WHERE id = ${ctx.eventId}`;
+    expect(/<strong>Pintu dibuka 18\.00\.<\/strong>/.test(d.description), `deskripsi ${d.description}`);
+
+    await eo.goto(`${WEB}/id/backstage/events/${ctx.eventId}/terms`);
+    await eo.locator("#terms-g-0").fill("Tiket");
+    await eo.getByLabel(B.content.itemLabel.replace("{n}", "1"), { exact: true }).fill("Satu QR satu orang.");
+    await eo.getByRole("button", { name: B.content.save, exact: true }).click();
+    await eo.getByText(B.content.termsSaved).first().waitFor({ timeout: 10000 });
+
+    await eo.getByRole("button", { name: B.workspace.publish, exact: true }).click();
+    await eo.getByRole("button", { name: B.workspace.close }).waitFor({ timeout: 10000 });
     const pub = await api(`/concerts/${ctx.eventId}`);
-    expect(pub.json.sales_status === "open", `sales_status publik ${pub.json.sales_status}`);
-    expect(!("organizer_name" in pub.json), "respons konser masih memuat organizer_name");
-    ctx.categoryIds = pub.json.ticket_categories.map((c) => c.id);
+    expect(pub.json.sales_status === "open", `sales_status ${pub.json.sales_status}`);
+    expect(pub.json.organizer?.name === EO.name, `organizer ${JSON.stringify(pub.json.organizer)}`);
+    expect(pub.json.terms_conditions === "<h3>Tiket</h3><ol><li>Satu QR satu orang.</li></ol>", `terms ${pub.json.terms_conditions}`);
   });
 
-  await step("1f. poster/banner dipilih sesuai bingkai; gambar beda orientasi tidak dipotong (desktop & 360px)", async () => {
-    const guest = await newPage(browser, "guest");
-    // daftar konser (bingkai 2.26:1): banner dipilih, bukan poster portrait. 16:9 akan terpotong ±21%
-    // kalau di-cover, jadi tampil utuh (contain + latar blur)
-    await guest.goto(`${WEB}/id/concerts`);
-    const card = () => guest.locator(`a[href$="/concerts/${ctx.eventId}"]`).first();
-    let a = await artwork(card());
-    expect(a.src === IMG(1920, 1080) && a.fit === "contain", `kartu daftar ${JSON.stringify(a)}`);
-    // banner yang rasionya pas dengan bingkai mengisi penuh (cover)
-    await sql`UPDATE events SET banner_url = ${IMG(2260, 1000)} WHERE id = ${ctx.eventId}`;
-    await guest.reload();
-    a = await artwork(card());
-    expect(a.src === IMG(2260, 1000) && a.fit === "cover", `kartu daftar banner 2.26:1 ${JSON.stringify(a)}`);
-    await sql`UPDATE events SET banner_url = ${IMG(1920, 1080)} WHERE id = ${ctx.eventId}`;
-    // detail di 360px: bingkai 16:9 -> banner
-    const mobile = await newPage(browser, "guest360", { width: 360, height: 800 });
-    await mobile.goto(`${WEB}/id/concerts/${ctx.eventId}`);
-    a = await artwork(mobile.locator("#concert-hero"));
+  await step("3e. halaman pelanggan: poster/banner sesuai bingkai, nama EO tampil, tidak melebar di 360px", async () => {
+    const guest = await newPage(browser, "guest360", { width: 360, height: 800 });
+    await guest.goto(`${WEB}/id/concerts/${ctx.eventId}`);
+    const a = await artwork(guest.locator("#concert-hero"));
     expect(a.src === IMG(1920, 1080) && a.fit === "cover", `hero 360px ${JSON.stringify(a)}`);
-    expect((await overflowX(mobile)) <= 0, "detail konser melebar di 360px");
-
-    // hanya poster landscape 16:9 (banner kosong): dipakai juga di daftar; kartu portrait menampilkan utuh (contain)
-    await sql`UPDATE events SET poster_url = ${IMG(1600, 900)}, banner_url = '' WHERE id = ${ctx.eventId}`;
-    await guest.goto(`${WEB}/id/concerts`);
-    a = await artwork(guest.locator(`a[href$="/concerts/${ctx.eventId}"]`).first());
-    expect(a.src === IMG(1600, 900) && a.fit === "contain", `kartu daftar poster landscape ${JSON.stringify(a)}`);
-    await admin.goto(`${WEB}/id/admin/events/${ctx.eventId}/edit`);
-    await admin.getByText(msg.Studio.form.posterIsLandscape).waitFor({ timeout: 10000 });
-    a = await artwork(admin.locator("aside"));
-    expect(a.fit === "contain", `preview kartu portrait dengan poster landscape ${JSON.stringify(a)}`);
-    // hanya poster portrait: daftar (lebar) menampilkan utuh di atas latar blur
-    await sql`UPDATE events SET poster_url = ${IMG(1080, 1350)} WHERE id = ${ctx.eventId}`;
-    await mobile.goto(`${WEB}/id/concerts/${ctx.eventId}`);
-    a = await artwork(mobile.locator("#concert-hero"));
-    expect(a.src === IMG(1080, 1350) && a.fit === "contain", `hero 360px poster portrait ${JSON.stringify(a)}`);
-    await sql`UPDATE events SET poster_url = ${IMG(1080, 1350)}, banner_url = ${IMG(1920, 1080)} WHERE id = ${ctx.eventId}`;
-    await guest.context().close();
-    await mobile.context().close();
-    delete ctx.pages.guest;
-    delete ctx.pages.guest360;
+    await guest.getByText(msg.ConcertDetail.organizedBy.replace("{name}", EO.name)).first().waitFor({ timeout: 10000 });
+    expect((await overflowX(guest)) <= 0, "detail konser melebar di 360px");
+    await closePage("guest360");
   });
 
-  await step("1g. link Portal Admin di halaman login pelanggan & footer (id & en)", async () => {
-    const guest = await newPage(browser, "guestLogin", { width: 360, height: 800 });
-    await guest.goto(`${WEB}/id/auth/login`);
-    await guest.getByRole("link", { name: msg.Auth.adminPortal, exact: true }).click();
-    await guest.waitForURL(/\/id\/admin\/login/, { timeout: 10000 });
-    await guest.goto(`${WEB}/en/auth/login`);
-    await guest.getByRole("link", { name: msgEn.Auth.adminPortal, exact: true }).click();
-    await guest.waitForURL(/\/en\/admin\/login/, { timeout: 10000 });
-    await guest.goto(`${WEB}/id/concerts`);
-    await guest.locator("footer").getByRole("link", { name: msg.Footer.adminPortal, exact: true }).click();
-    await guest.waitForURL(/\/id\/admin\/login/, { timeout: 10000 });
-    await guest.context().close();
-    delete ctx.pages.guestLogin;
+  await step("3f. kepemilikan: EO tidak bisa membuka event Wavy Official / EO lain (403 NOT_OWNER)", async () => {
+    const [official] = await sql`SELECT id FROM organizers WHERE is_official`;
+    const [artist] = await sql`INSERT INTO artists (organizer_id, name) VALUES (${official.id}, ${"Official " + RUN}) RETURNING id`;
+    const created = await api("/backstage/events", {
+      token: ctx.adminToken,
+      method: "POST",
+      body: { title: `Official ${RUN}`, artist_id: Number(artist.id), category: "Musik", venue: "X", date: new Date(Date.now() + 40 * 24 * H).toISOString(), poster_url: "", description: "x" },
+    });
+    expect(created.status === 201, `admin buat event official -> ${created.status} ${JSON.stringify(created.json)}`);
+    ctx.officialEventId = created.json.id;
+    const res = await api(`/backstage/events/${ctx.officialEventId}`, { token: ctx.eoToken });
+    expect(res.status === 403 && res.json.error?.code === "NOT_OWNER", `EO buka event official -> ${res.status}`);
+    const list = await api("/backstage/events", { token: ctx.eoToken });
+    expect(list.json.every((e) => e.organizer_id === ctx.organizerId), "daftar event EO berisi event EO lain");
+    await eo.goto(`${WEB}/id/backstage/events/${ctx.officialEventId}`);
+    await eo.getByText(msg.Errors.codes.NOT_OWNER).first().waitFor({ timeout: 15000 });
   });
 
+  // ------------------------------------------------------------------ pelanggan
   const buyerA = await newPage(browser, "buyerA", { width: 360, height: 800 });
-  await step("2a. customer A baru: email -> OTP -> isi nama (360px)", async () => {
+  await step("4a. pelanggan A: email -> OTP -> isi nama -> checkout 2 VIP -> pending", async () => {
     await customerLogin(buyerA, BUYER_A, "Pembeli A");
-    const [c] = await sql`SELECT name FROM customers WHERE email = ${BUYER_A}`;
-    expect(c?.name === "Pembeli A", `nama customer ${c?.name}`);
-    expect((await overflowX(buyerA)) <= 0, "halaman melebar di 360px");
-  });
-
-  await step("2b. login ulang akun lama tanpa langkah nama; ubah nama di /me", async () => {
-    await buyerA.evaluate(() => localStorage.clear());
-    await customerLogin(buyerA, BUYER_A);
-    await buyerA.goto(`${WEB}/id/me`);
-    await buyerA.getByRole("heading", { name: "Pembeli A", exact: true }).waitFor({ timeout: 15000 });
-    await buyerA.getByRole("button", { name: msg.Profile.editName }).click();
-    await buyerA.locator("#profile-name").fill("Pembeli A Baru");
-    await buyerA.getByRole("button", { name: msg.Profile.save, exact: true }).click();
-    await buyerA.getByRole("heading", { name: "Pembeli A Baru", exact: true }).waitFor({ timeout: 10000 });
-    const [c] = await sql`SELECT name FROM customers WHERE email = ${BUYER_A}`;
-    expect(c.name === "Pembeli A Baru", `nama setelah ubah ${c.name}`);
-    expect((await overflowX(buyerA)) <= 0, "/me melebar di 360px");
-  });
-
-  await step("2c. customer A checkout 2 tiket VIP -> order pending", async () => {
     ctx.orderA = await checkout(buyerA, ctx.eventId, "VIP", 2);
-    expect(ctx.orderA, "tidak diarahkan ke halaman order setelah checkout");
+    expect(ctx.orderA, "tidak diarahkan ke halaman order");
     const [o] = await sql`SELECT status FROM orders WHERE id = ${ctx.orderA}`;
-    expect(o.status === "pending_payment", `status order ${o.status}`);
+    expect(o.status === "pending_payment", `status ${o.status}`);
+    expect((await overflowX(buyerA)) <= 0, "detail order melebar di 360px");
   });
 
-  await step("2d. admin approve pembayaran (verifikasi manual, verified_by tercatat)", async () => {
-    await admin.goto(`${WEB}/id/admin/orders`);
-    await admin.getByText(`#${ctx.orderA} ·`).first().click();
-    await admin.getByRole("button", { name: msg.Studio.orders.approve }).click();
-    await admin.getByText(msg.Studio.orders.approved).first().waitFor({ timeout: 10000 });
-    const [o] = await sql`SELECT status, paid_at, verified_by FROM orders WHERE id = ${ctx.orderA}`;
-    expect(o.status === "paid" && o.paid_at, `status ${o.status}, paid_at ${o.paid_at}`);
-    expect(Number(o.verified_by) === ctx.adminId, `verified_by ${o.verified_by}`);
+  await step("4b. EO memverifikasi pembayaran di Penjualan > Daftar transaksi (verified_by_organizer)", async () => {
+    await eo.goto(`${WEB}/id/backstage/events/${ctx.eventId}/transactions`);
+    await eo.getByText(`#${ctx.orderA} ·`).first().click();
+    await eo.getByRole("button", { name: msg.Studio.orders.approve }).click();
+    await eo.getByText(msg.Studio.orders.approved).first().waitFor({ timeout: 10000 });
+    const [o] = await sql`SELECT status, verified_by, verified_by_organizer FROM orders WHERE id = ${ctx.orderA}`;
+    expect(o.status === "paid" && o.verified_by === null && Number(o.verified_by_organizer) === ctx.organizerId, `order ${JSON.stringify(o)}`);
   });
 
-  await step("2e. tiket + QR muncul di Tiket saya", async () => {
+  await step("4c. tiket + QR Ed25519 + kode tiket muncul di Tiket saya", async () => {
     await buyerA.goto(`${WEB}/id/tickets`);
     const show = buyerA.getByRole("link", { name: msg.Tickets.showQr });
     await show.first().waitFor({ timeout: 15000 });
-    expect((await show.count()) >= 2, `jumlah link QR ${await show.count()}, harusnya ≥ 2`);
+    expect((await show.count()) >= 2, `jumlah link QR ${await show.count()}`);
     await show.first().click();
     await buyerA.waitForURL(/\/tickets\/\d+/, { timeout: 15000 });
-    await buyerA.getByText(msg.Tickets.gatePass).first().waitFor({ timeout: 10000 });
-    const qrSvg = buyerA.locator("svg[height][width]").filter({ has: buyerA.locator("path") });
-    await qrSvg.first().waitFor({ timeout: 10000 });
+    await buyerA.getByText(msg.Tickets.detail.code).first().waitFor({ timeout: 10000 });
+    ctx.tickets = await sql`SELECT id, code, qr_code FROM tickets WHERE order_id = ${ctx.orderA} ORDER BY id`;
+    const keys = (await api("/tickets/public-key")).json.keys;
+    const p = verifyQrOffline(ctx.tickets[0].qr_code, keys);
+    expect(p && p.t === ctx.tickets[0].code && p.e === ctx.eventId, `QR tidak lolos verifikasi offline ${JSON.stringify(p)}`);
+    await buyerA.getByText(ctx.tickets[0].code).or(buyerA.getByText(ctx.tickets[1].code)).first().waitFor({ timeout: 5000 });
     await buyerA.screenshot({ path: path.join(OUT, "tiket-qr.png") });
   });
 
   const buyerB = await newPage(browser, "buyerB", { width: 390, height: 844 });
-  await step("3. customer B beli melebihi sisa kuota -> ditolak dengan pesan jelas", async () => {
+  await step("5a. pelanggan B beli melebihi sisa kuota -> ditolak dengan pesan jelas", async () => {
     await customerLogin(buyerB, BUYER_B, "Pembeli B");
     const orderId = await checkout(buyerB, ctx.eventId, "VIP", 2); // VIP sisa 1
     expect(orderId === null, `order ${orderId} malah dibuat`);
     await buyerB.getByText(msg.Errors.codes.QUOTA_EXCEEDED).first().waitFor({ timeout: 10000 });
-    const [c] = await sql`SELECT COUNT(*)::int AS n FROM orders WHERE event_id = ${ctx.eventId} AND status <> 'expired'`;
-    expect(c.n === 1, `jumlah order aktif ${c.n}, harusnya 1`);
   });
 
-  await step("3b. customer B batalkan order pending -> cancelled, kuota langsung kembali; admin melihat cancelled", async () => {
-    const before0 = await api(`/concerts/${ctx.eventId}`);
-    const regulerId = before0.json.ticket_categories.find((c) => c.name === "Reguler").id;
-    const before = await api(`/concerts/${ctx.eventId}`);
-    const remainingBefore = before.json.ticket_categories.find((c) => c.id === regulerId).remaining;
-    const orderId = await checkout(buyerB, ctx.eventId, "Reguler", 2);
-    expect(orderId, "order Reguler tidak dibuat");
-    const held = await api(`/concerts/${ctx.eventId}`);
-    expect(held.json.ticket_categories.find((c) => c.id === regulerId).remaining === remainingBefore - 2, "kuota tidak tertahan");
-
-    const c = msg.OrderDetail.cancel;
-    await buyerB.getByRole("button", { name: c.cta }).click();
-    const dialog = buyerB.getByRole("alertdialog");
-    await dialog.getByText(c.confirmTitle).waitFor({ timeout: 5000 });
-    // "Tidak" = order tetap pending
-    await dialog.getByRole("button", { name: c.keep }).click();
-    expect((await sql`SELECT status FROM orders WHERE id = ${orderId}`)[0].status === "pending_payment", "order berubah padahal batal diurungkan");
-    await buyerB.getByRole("button", { name: c.cta }).click();
-    await buyerB.getByRole("alertdialog").getByRole("button", { name: c.confirm }).click();
-    await buyerB.getByText(msg.OrderDetail.cancelledTitle).first().waitFor({ timeout: 10000 });
-    const [o] = await sql`SELECT status FROM orders WHERE id = ${orderId}`;
-    expect(o.status === "cancelled", `status ${o.status}`);
-    const after = await api(`/concerts/${ctx.eventId}`);
-    expect(after.json.ticket_categories.find((c) => c.id === regulerId).remaining === remainingBefore, "kuota tidak kembali setelah batal");
-    expect((await overflowX(buyerB)) <= 0, "detail order melebar");
-    // detail dimuat ulang tetap "Dibatalkan" (bukan pending), riwayat juga
-    await buyerB.reload();
-    await buyerB.getByText(msg.OrderStatus.cancelled, { exact: true }).first().waitFor({ timeout: 10000 });
-    expect((await buyerB.getByText(msg.OrderStatus.pending_payment, { exact: true }).count()) === 0, "detail order masih menunggu bayar");
-    await buyerB.goto(`${WEB}/id/orders`);
-    const row = buyerB.locator(`a[href$="/orders/${orderId}"]`);
-    await row.getByText(msg.OrderStatus.cancelled, { exact: true }).first().waitFor({ timeout: 10000 });
-    expect((await row.getByText(msg.OrderStatus.pending_payment, { exact: true }).count()) === 0, "riwayat order masih menunggu bayar");
-
-    await admin.goto(`${WEB}/id/admin/orders`);
-    await admin.getByRole("tab", { name: msg.OrderStatus.cancelled }).click();
-    await admin.getByText(`#${orderId} ·`).first().waitFor({ timeout: 10000 });
-  });
-
-  await step("4. admin close sales -> order ditolak; buka lagi -> terbuka tanpa notifikasi ulang", async () => {
-    await admin.goto(`${WEB}/id/admin/events/${ctx.eventId}`);
-    await admin.getByRole("button", { name: msg.Studio.detail.close }).click();
-    await admin.getByRole("button", { name: msg.Studio.detail.reopen }).waitFor({ timeout: 10000 });
-    const buyerToken = await buyerB.evaluate(() => localStorage.getItem("wavy_auth_token"));
-    const res = await api("/orders", {
-      token: buyerToken,
-      method: "POST",
-      body: { event_id: ctx.eventId, ticket_category_id: ctx.categoryIds[1], quantity: 1, full_name: "B", email: BUYER_B, phone: "81223333444", id_number: "1", birth_date: "2000-01-01", gender: "L", wa_consent: "Tidak" },
-    });
-    expect(res.status >= 400 && res.status < 500 && res.json.error?.code === "SALES_CLOSED", `POST /orders -> ${res.status} ${JSON.stringify(res.json)}`);
-    await buyerB.goto(`${WEB}/id/concerts/${ctx.eventId}/checkout`);
-    await buyerB.getByText(msg.Errors.codes.SALES_CLOSED).first().waitFor({ timeout: 20000 });
-
-    const [{ n: before }] = await sql`SELECT COUNT(*)::int AS n FROM notifications`;
-    await admin.getByRole("button", { name: msg.Studio.detail.reopen }).click();
-    await admin.getByRole("button", { name: msg.Studio.detail.close }).waitFor({ timeout: 10000 });
+  await step("5b. kategori nonaktif disembunyikan dari pelanggan & order ditolak; aktifkan lagi", async () => {
+    await eo.goto(`${WEB}/id/backstage/events/${ctx.eventId}/tickets`);
+    await eo.getByRole("switch", { name: B.tickets.activeLabel.replace("{name}", "Reguler") }).first().click();
+    await eo.getByText(B.tickets.deactivated).first().waitFor({ timeout: 10000 });
     const pub = await api(`/concerts/${ctx.eventId}`);
-    expect(pub.json.sales_status === "open", `sales_status setelah buka lagi ${pub.json.sales_status}`);
-    const [{ n: after }] = await sql`SELECT COUNT(*)::int AS n FROM notifications`;
-    expect(after === before, `buka lagi mengirim ${after - before} notifikasi`);
+    expect(pub.json.ticket_categories.map((c) => c.name).join() === "VIP", `kategori publik ${pub.json.ticket_categories.map((c) => c.name)}`);
+    const token = await buyerB.evaluate(() => localStorage.getItem("wavy_auth_token"));
+    const res = await api("/orders", { token, method: "POST", body: { event_id: ctx.eventId, ticket_category_id: ctx.cat.Reguler, quantity: 1 } });
+    expect(res.json.error?.code === "CATEGORY_INACTIVE", `order kategori nonaktif -> ${JSON.stringify(res.json)}`);
+    await eo.getByRole("switch", { name: B.tickets.activeLabel.replace("{name}", "Reguler") }).first().click();
+    await eo.getByText(B.tickets.activated).first().waitFor({ timeout: 10000 });
   });
 
-  await step("5a. admin scan QR -> valid (scanned_at & scanned_by tercatat)", async () => {
-    const [t] = await sql`SELECT qr_code FROM tickets WHERE order_id = ${ctx.orderA} ORDER BY id LIMIT 1`;
-    ctx.qr = t.qr_code;
-    await admin.goto(`${WEB}/id/admin/scan`);
-    await admin.locator("#scan-manual").fill(ctx.qr);
-    await admin.getByRole("button", { name: msg.Studio.scan.check }).click();
-    await admin.getByText(msg.Studio.scan.valid).waitFor({ timeout: 10000 });
-    const [s] = await sql`SELECT is_scanned, scanned_at, scanned_by FROM tickets WHERE qr_code = ${ctx.qr}`;
-    expect(s.is_scanned && s.scanned_at && Number(s.scanned_by) === ctx.adminId, `scan ${JSON.stringify(s)}`);
+  await step("5c. EO tutup penjualan -> order ditolak; buka lagi -> terbuka", async () => {
+    await eo.getByRole("button", { name: B.workspace.close }).click();
+    await eo.getByRole("button", { name: B.workspace.reopen }).waitFor({ timeout: 10000 });
+    const token = await buyerB.evaluate(() => localStorage.getItem("wavy_auth_token"));
+    const res = await api("/orders", { token, method: "POST", body: { event_id: ctx.eventId, ticket_category_id: ctx.cat.Reguler, quantity: 1 } });
+    expect(res.json.error?.code === "SALES_CLOSED", `POST /orders -> ${JSON.stringify(res.json)}`);
+    await eo.getByRole("button", { name: B.workspace.reopen }).click();
+    await eo.getByRole("button", { name: B.workspace.close }).waitFor({ timeout: 10000 });
+    expect((await api(`/concerts/${ctx.eventId}`)).json.sales_status === "open", "penjualan tidak terbuka lagi");
   });
 
-  await step("5b. scan ulang -> ditolak (duplikat)", async () => {
-    await admin.waitForTimeout(3200); // lewati debounce kamera 3 detik
-    await admin.locator("#scan-manual").fill(ctx.qr);
-    await admin.getByRole("button", { name: msg.Studio.scan.check }).click();
-    await admin.getByText(msg.Studio.errors.ALREADY_SCANNED).first().waitFor({ timeout: 10000 });
-    const [t] = await sql`SELECT COUNT(*)::int AS n FROM tickets WHERE order_id = ${ctx.orderA} AND is_scanned`;
-    expect(t.n === 1, `tiket ter-scan ${t.n}, harusnya 1`);
+  // ------------------------------------------------------------------ staff
+  await step("6a. EO membuat staff & menugaskannya ke event", async () => {
+    await eo.goto(`${WEB}/id/backstage/staff`);
+    await eo.getByRole("button", { name: B.staff.add }).first().click();
+    await eo.locator("#st-name").fill(STAFF.name);
+    await eo.locator("#st-email").fill(STAFF.email);
+    await eo.locator("#st-password").fill(STAFF.password);
+    await eo.getByRole("button", { name: B.staff.save, exact: true }).click();
+    await eo.getByText(STAFF.email).first().waitFor({ timeout: 10000 });
+    await eo.goto(`${WEB}/id/backstage/events/${ctx.eventId}/staff`);
+    await eo.getByRole("button", { name: new RegExp(STAFF.name) }).click();
+    await eo.getByText(B.staff.assignedToast.replace("{name}", STAFF.name)).first().waitFor({ timeout: 10000 });
+    const [s] = await sql`SELECT s.id, s.organizer_id FROM staff s WHERE email = ${STAFF.email}`;
+    expect(Number(s.organizer_id) === ctx.organizerId, "staff bukan milik EO");
+    ctx.staffId = Number(s.id);
+    // penugasan dimundurkan supaya scan "offline" beberapa menit lalu jatuh di masa tugas
+    await sql`UPDATE event_staff SET assigned_at = now() - interval '1 hour' WHERE staff_id = ${ctx.staffId}`;
   });
 
-  await step("6a. dashboard admin: KPI sesuai data, tidak melebar di 360px", async () => {
-    const d = msg.Admin.dashboard;
-    await admin.goto(`${WEB}/id/admin/dashboard`);
-    await admin.getByText(d.checkedInNote.split("{sold}")[0].trim()).first().waitFor({ timeout: 15000 });
-    const dash = await api("/admin/dashboard", { token: ctx.adminToken });
-    const stats = await api("/admin/stats", { token: ctx.adminToken });
-    expect(dash.json.kpi.checked_in >= 1, `checked_in ${dash.json.kpi.checked_in}`);
-    expect(stats.json.ticket_sold >= 2, `ticket_sold ${stats.json.ticket_sold}`);
-    const sum = Object.values(stats.json.orders_by_status).reduce((a, b) => a + b, 0);
-    expect(sum === stats.json.order_count, `orders_by_status ${sum} != order_count ${stats.json.order_count}`);
-    await admin.screenshot({ path: path.join(OUT, "admin-dashboard-desktop.png"), fullPage: true });
-    await admin.setViewportSize({ width: 360, height: 800 });
-    await admin.waitForTimeout(500);
-    expect((await overflowX(admin)) <= 0, "dashboard melebar di 360px");
-    await admin.screenshot({ path: path.join(OUT, "admin-dashboard-360.png"), fullPage: true });
+  await step("6b. staff (app mobile): login, hanya event tugas, manifest tanpa data pribadi, token staff ditolak di Backstage", async () => {
+    const login = await api("/staff/login", { method: "POST", body: { email: STAFF.email, password: STAFF.password } });
+    expect(login.status === 200 && login.json.scope === "full", `staff login ${JSON.stringify(login.json)}`);
+    ctx.staffToken = login.json.access_token;
+    const events = await api("/staff/events", { token: ctx.staffToken });
+    expect(events.json.map((e) => e.id).join() === String(ctx.eventId), `event staff ${JSON.stringify(events.json.map((e) => e.id))}`);
+    const m = await api(`/staff/events/${ctx.eventId}/manifest`, { token: ctx.staffToken });
+    expect(m.json.tickets.length === 2, `manifest ${m.json.tickets?.length}`);
+    expect(!JSON.stringify(m.json).includes(BUYER_A) && !JSON.stringify(m.json).includes("3171000000000001"), "manifest memuat email/NIK");
+    expect((await api(`/staff/events/${ctx.officialEventId}/manifest`, { token: ctx.staffToken })).status === 403, "staff membuka manifest event lain");
+    expect((await api("/backstage/events", { token: ctx.staffToken })).status === 401, "token staff diterima Backstage");
+  });
+
+  await step("6c. scan offline lalu sinkron (idempoten) + scan web EO lewat Input kode: VALID lalu SUDAH DIPAKAI", async () => {
+    const offline = { client_scan_id: randomUUID(), ticket_code: ctx.tickets[0].code, event_id: ctx.eventId, scanned_at: new Date(Date.now() - 5 * 60 * 1000).toISOString() };
+    for (let i = 0; i < 2; i++) {
+      const res = await api("/staff/sync", { token: ctx.staffToken, method: "POST", body: { device_id: "hp-e2e", scans: [offline] } });
+      expect(res.json.results?.[0]?.status === "accepted", `sync ke-${i + 1} ${JSON.stringify(res.json)}`);
+    }
+    await eo.goto(`${WEB}/id/backstage/events/${ctx.eventId}/scan`);
+    await eo.getByRole("tab", { name: msg.Studio.scan.modeCode }).click();
+    await eo.locator("#scan-manual").fill(ctx.tickets[1].code.toLowerCase());
+    await eo.getByRole("button", { name: msg.Studio.scan.check }).click();
+    await eo.getByText(msg.Studio.scan.valid, { exact: true }).waitFor({ timeout: 10000 });
+    await eo.waitForTimeout(3200);
+    await eo.locator("#scan-manual").fill(ctx.tickets[0].code);
+    await eo.getByRole("button", { name: msg.Studio.scan.check }).click();
+    await eo.getByText(msg.Studio.scan.used, { exact: true }).waitFor({ timeout: 10000 });
+    const rows = await sql`SELECT is_scanned, scanned_by_staff, scanned_by_organizer, scanned_device FROM tickets WHERE order_id = ${ctx.orderA} ORDER BY id`;
+    expect(Number(rows[0].scanned_by_staff) === ctx.staffId && rows[0].scanned_device === "hp-e2e", `tiket 1 ${JSON.stringify(rows[0])}`);
+    expect(Number(rows[1].scanned_by_organizer) === ctx.organizerId && rows[1].scanned_device === "web", `tiket 2 ${JSON.stringify(rows[1])}`);
+  });
+
+  await step("6d. HP kedua sinkron scan ganda -> tercatat dan tampil di Validasi > Statistik check-in", async () => {
+    const dup = { client_scan_id: randomUUID(), ticket_code: ctx.tickets[1].code, event_id: ctx.eventId, scanned_at: new Date().toISOString() };
+    const res = await api("/staff/sync", { token: ctx.staffToken, method: "POST", body: { device_id: "hp-e2e-2", scans: [dup] } });
+    expect(res.json.results?.[0]?.reason === "already_scanned", `sync ganda ${JSON.stringify(res.json)}`);
+    await eo.goto(`${WEB}/id/backstage/events/${ctx.eventId}/checkin`);
+    await eo.getByText(B.checkin.reason.already_scanned).first().waitFor({ timeout: 15000 });
+    await eo.getByText(ctx.tickets[1].code).first().waitFor({ timeout: 5000 });
+    expect((await overflowX(eo)) <= 0, "Validasi melebar");
+  });
+
+  await step("6e. staff dinonaktifkan: scan sebelumnya tetap diterima, sesudahnya ditolak (staff_inactive)", async () => {
+    const before = new Date(Date.now() - 60 * 1000).toISOString();
+    await api(`/backstage/staff/${ctx.staffId}`, { token: ctx.eoToken, method: "PATCH", body: { is_active: false } });
+    expect((await api("/staff/events", { token: ctx.staffToken })).json.error?.code === "STAFF_INACTIVE", "staff nonaktif masih bisa membuka event");
+    const relog = await api("/staff/login", { method: "POST", body: { email: STAFF.email, password: STAFF.password } });
+    expect(relog.json.scope === "sync" && relog.json.inactive, `login staff nonaktif ${JSON.stringify(relog.json)}`);
+    // tiket baru untuk diuji (order pelanggan B lewat API + verifikasi EO)
+    const tokenB = await buyerB.evaluate(() => localStorage.getItem("wavy_auth_token"));
+    const o = await api("/orders", { token: tokenB, method: "POST", body: { event_id: ctx.eventId, ticket_category_id: ctx.cat.Reguler, quantity: 2 } });
+    await api(`/backstage/orders/${o.json.id}/verify`, { token: ctx.eoToken, method: "POST", body: { approve: true } });
+    const t = await sql`SELECT code FROM tickets WHERE order_id = ${o.json.id} ORDER BY id`;
+    const res = await api("/staff/sync", {
+      token: relog.json.access_token,
+      method: "POST",
+      body: {
+        device_id: "hp-e2e",
+        scans: [
+          { client_scan_id: randomUUID(), ticket_code: t[0].code, event_id: ctx.eventId, scanned_at: before },
+          { client_scan_id: randomUUID(), ticket_code: t[1].code, event_id: ctx.eventId, scanned_at: new Date().toISOString() },
+        ],
+      },
+    });
+    expect(res.json.results.map((r) => r.reason ?? r.status).join() === "accepted,staff_inactive", `sinkron staff nonaktif ${JSON.stringify(res.json.results)}`);
+    await api(`/backstage/staff/${ctx.staffId}`, { token: ctx.eoToken, method: "PATCH", body: { is_active: true } });
+  });
+
+  // ------------------------------------------------------------------ admin: suspend & platform
+  await step("7a. admin tangguhkan EO -> sesi EO langsung berakhir, event hilang dari katalog; aktifkan lagi", async () => {
+    await admin.goto(`${WEB}/id/backstage/organizers`);
+    await admin.getByRole("tab", { name: new RegExp(`^${B.organizers.tab.active}`) }).click();
+    await admin.getByRole("button", { name: new RegExp(EO.name) }).first().click();
+    await admin.getByRole("button", { name: B.organizers.suspend, exact: true }).click();
+    await admin.locator("#org-reason").fill("Uji penangguhan e2e");
+    await admin.getByRole("button", { name: B.organizers.confirmSuspend, exact: true }).click();
+    await admin.getByText(B.organizers.done.suspend).first().waitFor({ timeout: 10000 });
+    await eo.goto(`${WEB}/id/backstage/dashboard`);
+    await eo.waitForURL(/\/creator\/login\?reason=suspended/, { timeout: 20000 });
+    await eo.getByText(msg.Creator.login.suspendedNow).waitFor({ timeout: 10000 });
+    expect(!(await api("/concerts")).json.some((e) => e.id === ctx.eventId), "event EO suspended masih di katalog");
+    const tokenB = await buyerB.evaluate(() => localStorage.getItem("wavy_auth_token"));
+    const res = await api("/orders", { token: tokenB, method: "POST", body: { event_id: ctx.eventId, ticket_category_id: ctx.cat.Reguler, quantity: 1 } });
+    expect(res.json.error?.code === "ORGANIZER_SUSPENDED", `order saat suspend -> ${JSON.stringify(res.json)}`);
+    const un = await api(`/admin/organizers/${ctx.organizerId}/unsuspend`, { token: ctx.adminToken, method: "POST" });
+    expect(un.json.status === "active", "unsuspend gagal");
+  });
+
+  await step("7b. admin melihat semua event (filter EO) dan export XLSX semua order", async () => {
+    const filtered = await api(`/backstage/events?organizer_id=${ctx.organizerId}`, { token: ctx.adminToken });
+    expect(filtered.json.map((e) => e.id).join() === String(ctx.eventId), `filter EO ${filtered.json.map((e) => e.id)}`);
+    const res = await fetch(`${API}/backstage/orders/export?format=xlsx`, { headers: { Authorization: `Bearer ${ctx.adminToken}` } });
+    const buf = Buffer.from(await res.arrayBuffer());
+    expect(res.status === 200 && buf.subarray(0, 2).toString() === "PK", `export xlsx -> ${res.status}`);
+    // EO (aktif lagi): export event miliknya boleh, event Wavy Official 403
+    const own = await fetch(`${API}/backstage/orders/export?format=csv&event_id=${ctx.eventId}`, { headers: { Authorization: `Bearer ${ctx.eoToken}` } });
+    expect(own.status === 200 && (await own.text()).includes(`Konser E2E ${RUN}`), `export CSV EO -> ${own.status}`);
+    const foreign = await fetch(`${API}/backstage/orders/export?format=csv&event_id=${ctx.officialEventId}`, { headers: { Authorization: `Bearer ${ctx.eoToken}` } });
+    expect(foreign.status === 403, `export event official oleh EO -> ${foreign.status}`);
+  });
+
+  await step("7c. Dashboard platform & Pengguna: KPI EO/staff, tidak melebar di 360px", async () => {
+    await admin.goto(`${WEB}/id/backstage/platform`);
+    await admin.getByText(B.platform.organizers).first().waitFor({ timeout: 15000 });
+    const stats = await api("/admin/platform/stats", { token: ctx.adminToken });
+    expect(stats.json.organizers_by_status.active >= 1 && stats.json.active_staff_count >= 1, `platform ${JSON.stringify(stats.json)}`);
+    await admin.screenshot({ path: path.join(OUT, "admin-platform-desktop.png"), fullPage: true });
+    for (const p of ["/backstage/platform", "/backstage/users", `/backstage/events/${ctx.eventId}/sales`]) {
+      await admin.setViewportSize({ width: 360, height: 800 });
+      await admin.goto(`${WEB}/id${p}`);
+      await admin.waitForTimeout(1500);
+      expect((await overflowX(admin)) <= 0, `${p} melebar di 360px`);
+    }
+    await admin.screenshot({ path: path.join(OUT, "admin-sales-360.png"), fullPage: true });
     await admin.setViewportSize({ width: 1280, height: 900 });
   });
 
-  await step("6b. /admin/* wajib sesi admin; sesi customer tidak membuka admin; halaman & endpoint EO hilang", async () => {
+  await step("8a. /backstage wajib sesi; sesi pelanggan tidak membuka Backstage; /admin/* lama dialihkan", async () => {
     const guest = await newPage(browser, "guest");
-    for (const p of ["/id/admin", "/id/admin/dashboard", "/id/admin/events"]) {
+    for (const p of ["/id/backstage", "/id/backstage/dashboard", "/id/backstage/events"]) {
       await guest.goto(`${WEB}${p}`);
-      await guest.waitForURL(/\/id\/admin\/login$/, { timeout: 15000 });
+      await guest.waitForURL(/\/id\/creator\/login$/, { timeout: 15000 });
     }
-    expect(await buyerA.evaluate(() => !!localStorage.getItem("wavy_auth_token")), "buyerA tidak punya sesi customer");
-    await buyerA.goto(`${WEB}/id/admin/dashboard`);
-    await buyerA.waitForURL(/\/id\/admin\/login$/, { timeout: 15000 });
-    for (const p of ["/id/organizer/login", "/id/organizer/dashboard", "/id/organizer-guide"]) {
-      const res = await guest.goto(`${WEB}${p}`);
-      expect(res.status() === 404, `${p} -> ${res.status()}, harusnya 404`);
-    }
-    const old = await api("/auth/organizer/login", { method: "POST", body: { email: "x@y.z", password: "x" } });
-    expect(old.status === 404, `POST /auth/organizer/login -> ${old.status}, harusnya 404`);
+    await buyerA.goto(`${WEB}/id/backstage/dashboard`);
+    await buyerA.waitForURL(/\/creator\/login/, { timeout: 15000 });
+    await admin.goto(`${WEB}/id/admin/events`);
+    await admin.waitForURL(/\/id\/backstage\/events$/, { timeout: 15000 });
+    await closePage("guest");
   });
 
-  await step("6c. ganti bahasa ke EN di shell admin & /me; pilihan tersimpan (cookie NEXT_LOCALE)", async () => {
-    // label radiogroup ikut bahasa halaman: "Bahasa" (id) / "Language" (en)
+  await step("8b. ganti bahasa ke EN di shell Backstage; pilihan tersimpan (cookie NEXT_LOCALE)", async () => {
     const lang = (page, m = msg) => page.getByRole("radiogroup", { name: m.Locale.label });
-    // admin: sidebar desktop
-    await admin.goto(`${WEB}/id/admin/orders`);
+    await admin.goto(`${WEB}/id/backstage/events`);
     await lang(admin).first().getByRole("radio", { name: msg.Locale.name.en }).click();
-    await admin.waitForURL(/\/en\/admin\/orders/, { timeout: 15000 });
-    await admin.getByRole("heading", { name: msgEn.Studio.orders.title }).waitFor({ timeout: 10000 });
+    await admin.waitForURL(/\/en\/backstage\/events/, { timeout: 15000 });
+    await admin.getByRole("heading", { name: msgEn.Backstage.events.title }).waitFor({ timeout: 10000 });
     const cookie = (await admin.context().cookies()).find((c) => c.name === "NEXT_LOCALE");
     expect(cookie?.value === "en", `cookie NEXT_LOCALE = ${cookie?.value}`);
-    expect(cookie.expires > Date.now() / 1000 + 300 * 24 * 3600, "cookie bahasa tidak persisten (cookie sesi)");
-    // /admin tanpa prefix mengikuti bahasa tersimpan
-    await admin.goto(`${WEB}/admin`);
-    await admin.waitForURL(/\/en\/admin\/dashboard/, { timeout: 15000 });
-    await admin.getByRole("heading", { name: msgEn.Admin.dashboard.title }).waitFor({ timeout: 10000 });
     await lang(admin, msgEn).first().getByRole("radio", { name: msgEn.Locale.name.id }).click();
-    await admin.waitForURL(/\/id\/admin\/dashboard/, { timeout: 15000 });
-
-    // customer: /me
-    await buyerA.goto(`${WEB}/id/me`);
-    await lang(buyerA).first().getByRole("radio", { name: msg.Locale.name.en }).click();
-    await buyerA.waitForURL(/\/en\/me/, { timeout: 15000 });
-    await buyerA.getByText(msgEn.Profile.logout).first().waitFor({ timeout: 10000 });
-    await buyerA.goto(`${WEB}/`);
-    await buyerA.waitForURL(/\/en(\/|$)/, { timeout: 15000 });
-    // menu user navbar juga punya pilihan bahasa
-    await buyerA.goto(`${WEB}/en/tickets`);
-    await buyerA.getByRole("button", { name: msgEn.Navbar.accountMenu }).click();
-    await lang(buyerA, msgEn).first().getByRole("radio", { name: msgEn.Locale.name.id }).click();
-    await buyerA.waitForURL(/\/id\/tickets/, { timeout: 15000 });
-    await buyerA.getByRole("heading", { name: msg.Tickets.title }).first().waitFor({ timeout: 10000 });
+    await admin.waitForURL(/\/id\/backstage\/events/, { timeout: 15000 });
   });
 
-  await step("7. backend mati -> frontend menampilkan error, bukan data palsu", async () => {
-    // simulasi backend mati: semua request ke API gagal di level jaringan
-    const ctx7 = buyerA.context();
-    await ctx7.route(`${API}/**`, (route) => route.abort("connectionrefused"));
+  await step("9. backend mati -> frontend menampilkan error, bukan data palsu", async () => {
+    const c9 = buyerA.context();
+    await c9.route(`${API}/**`, (route) => route.abort("connectionrefused"));
     await buyerA.goto(`${WEB}/id/tickets`);
     await buyerA.getByText(msg.Errors.network).first().waitFor({ timeout: 15000 });
     expect((await buyerA.getByRole("link", { name: msg.Tickets.showQr }).count()) === 0, "tiket tetap tampil saat backend mati");
     await buyerA.screenshot({ path: path.join(OUT, "backend-mati.png") });
-    await ctx7.unroute(`${API}/**`);
+    await c9.unroute(`${API}/**`);
   });
 
   await browser.close();
