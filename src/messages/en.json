@@ -1093,7 +1093,6 @@
             "secondary": "See how it works",
             "statEvents": "events live on Wavy",
             "statVenues": "venues already used",
-            "hint": "Move your cursor to light up the stage",
             "cardTicket": "Tickets sold",
             "cardScan": "Valid scan",
             "cardPayment": "Payment received"

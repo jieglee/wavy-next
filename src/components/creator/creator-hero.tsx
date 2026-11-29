@@ -4,7 +4,7 @@ import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 
 import { AnimatePresence, motion, useMotionValue, useSpring, useTransform, type MotionValue } from "motion/react";
 import Image from "next/image";
 import { useTranslations } from "next-intl";
-import { CalendarDays, CheckCircle2, CreditCard, Mic2, MousePointer2, Music2, QrCode, Sparkles, Ticket } from "lucide-react";
+import { CalendarDays, CheckCircle2, CreditCard, Mic2, Music2, QrCode, Sparkles, Ticket } from "lucide-react";
 import { Link } from "@/i18n/navigation";
 import { useReducedMotionSafe } from "@/hooks/use-reduced-motion-safe";
 import { useLandingConcerts } from "@/components/landing/motion/landing-data";
@@ -274,12 +274,6 @@ export function CreatorHero() {
           ) : null}
         </div>
 
-        {!reduce && (
-          <p className="mt-10 flex items-center gap-2 text-xs text-muted-foreground max-lg:hidden">
-            <MousePointer2 className="size-3.5" aria-hidden />
-            {t("hint")}
-          </p>
-        )}
       </motion.div>
     </section>
   );
