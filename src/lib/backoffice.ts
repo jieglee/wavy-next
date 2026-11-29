@@ -3,9 +3,14 @@
 import type { SalesStatus } from "@/types/type";
 
 export type EventStatus = "draft" | "published" | "closed";
+/** status penjualan kategori: SalesStatus + "inactive" (toggle Aktif mati; disembunyikan dari pelanggan) */
+export type CategorySalesStatus = SalesStatus | "inactive";
+export type EventTab = "upcoming" | "ended" | "draft";
 
 export interface StudioEvent {
   id: number;
+  organizer_id: number;
+  organizer_name?: string;
   artist_id: number;
   artist_name?: string | null;
   title: string;
@@ -24,6 +29,13 @@ export interface StudioEvent {
   total_sold?: number;
   total_pending?: number;
   total_remaining?: number;
+  category_count?: number;
+  active_category_count?: number;
+  checked_in?: number;
+  image_count?: number;
+  /** event dianggap selesai 24 jam setelah date */
+  ended?: boolean;
+  created_by?: number | null;
 }
 
 export interface StudioCategory {
@@ -35,15 +47,31 @@ export interface StudioCategory {
   sold: number;
   pending?: number;
   remaining?: number;
-  sales_status?: SalesStatus;
+  benefits?: string;
+  /** NULL = ikut periode event */
+  sales_start_at: string | null;
+  sales_end_at: string | null;
+  is_active: boolean;
+  sales_status?: CategorySalesStatus;
 }
+
+export type TermsGroup = { title: string; items: string[] };
+export type GalleryImage = { id: number; url: string; sort_order: number };
+export type LineupArtist = { id: number; name: string; genre: string; photo_url: string };
 
 export interface StudioEventDetail extends StudioEvent {
   ticket_categories: StudioCategory[];
+  gallery: GalleryImage[];
+  lineup: LineupArtist[];
+  terms: TermsGroup[];
+  terms_conditions: string;
 }
 
 export interface StudioArtist {
   id: number;
+  organizer_id?: number;
+  organizer_name?: string;
+  event_count?: number;
   name: string;
   genre: string;
   photo_url: string;
