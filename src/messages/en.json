@@ -1116,8 +1116,6 @@
             "subtitle": "Enter the ticket price and quantity to see your estimated total sales, Wavy service fee, and net event revenue.",
             "tryButton": "Try It Yourself",
             "exampleTitle": "Example Calculation",
-            "ownTitle": "Your Calculation",
-            "reset": "Back to example",
             "categoryName": "General Admission",
             "price": "Price",
             "quantity": "Number of Tickets",
@@ -1203,6 +1201,87 @@
             "title": "Ready to fill your venue?",
             "subtitle": "Create your first event on Wavy today.",
             "button": "Create your event now!"
+        },
+        "pricing": {
+            "metaTitle": "Event Revenue Calculator · Wavy",
+            "banner": {
+                "back": "Back to Partnership",
+                "title": "Make Your Event a Success <accent>with Wavy</accent>",
+                "subtitle": "Check the service fees and estimate your event revenue before you start selling tickets.",
+                "logoAlt": "Wavy Creator"
+            },
+            "fees": {
+                "title": "Ticket Service Fees",
+                "subtitle": "The Wavy service fee for each available payment method.",
+                "colMethod": "Payment method",
+                "colChannels": "Channels",
+                "colFee": "Wavy service fee",
+                "free": "Free",
+                "groups": {
+                    "qris": "QRIS",
+                    "virtualAccount": "Virtual account",
+                    "ewallet": "E-wallet",
+                    "card": "Credit/debit card"
+                },
+                "minimum": "Minimum fee per event",
+                "notes": {
+                    "transaction": {
+                        "title": "Transaction fees",
+                        "body": "Buyers pay the ticket price × quantity. Wavy adds no separate transaction fee at checkout."
+                    },
+                    "tax": {
+                        "title": "Taxes",
+                        "body": "Ticket prices exclude local entertainment tax. Wavy does not calculate tax automatically."
+                    },
+                    "payout": {
+                        "title": "Payments",
+                        "body": "Orders are marked paid automatically via Midtrans; admins can still verify manually as a fallback."
+                    }
+                }
+            },
+            "calc": {
+                "title": "Event Revenue Calculator",
+                "subtitle": "Add ticket categories, enter their price and quantity, then choose who covers the service fee.",
+                "categoriesTitle": "Ticket Categories",
+                "add": "Add",
+                "name": "Category name",
+                "defaultName": "Category {n}",
+                "remove": "Remove {name}",
+                "price": "Ticket price",
+                "quantity": "Number of tickets",
+                "subtotal": "Subtotal",
+                "breakdownTitle": "Revenue Breakdown",
+                "modelLabel": "Service fee model",
+                "model": {
+                    "creator": {
+                        "title": "Covered by the Event Creator",
+                        "body": "The fee is deducted from ticket sales."
+                    },
+                    "customer": {
+                        "title": "Paid by the customer",
+                        "body": "The fee is added to the ticket price the buyer pays."
+                    }
+                },
+                "gmv": "Total ticket sales (GMV)",
+                "fee": "Wavy service fee ({rate})",
+                "free": "Free",
+                "minimum": "Minimum fee",
+                "notApplicable": "Not applicable",
+                "applied": "applied",
+                "buyerPays": "Total paid by buyers",
+                "net": "Estimated net revenue",
+                "how": {
+                    "creator": "A {rate} service fee on total sales is deducted from your revenue (at least the minimum fee, if any). Buyers pay the ticket price as listed.",
+                    "customer": "A {rate} service fee is added to the ticket price and paid by buyers, so you receive your full ticket sales."
+                },
+                "summaryTitle": "Summary",
+                "sumCategories": "Ticket categories",
+                "sumTickets": "Total tickets",
+                "sumFee": "Ticket service fee",
+                "summaryText": "{categories, plural, one {# category} other {# categories}} with {tickets, plural, one {# ticket} other {# tickets}} bring in {sales} in sales. Buyers pay {buyer} in total and you receive about {net}.",
+                "ctaText": "Numbers look right? Time to create your event.",
+                "cta": "Create your event now!"
+            }
         }
     }
 }

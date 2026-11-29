@@ -1116,8 +1116,6 @@
             "subtitle": "Masukkan harga dan jumlah tiket untuk melihat perkiraan total penjualan, biaya layanan Wavy, dan pendapatan bersih eventmu.",
             "tryButton": "Coba Hitung Sendiri",
             "exampleTitle": "Contoh Perhitungan",
-            "ownTitle": "Hitung Sendiri",
-            "reset": "Kembali ke contoh",
             "categoryName": "General Admission",
             "price": "Harga",
             "quantity": "Jumlah Tiket",
@@ -1203,6 +1201,87 @@
             "title": "Siap bikin panggungmu ramai?",
             "subtitle": "Buat event pertamamu di Wavy hari ini.",
             "button": "Buat event sekarang!"
+        },
+        "pricing": {
+            "metaTitle": "Kalkulator Pendapatan Event · Wavy",
+            "banner": {
+                "back": "Kembali ke Kerja sama",
+                "title": "Sukseskan Event Kamu <accent>Bersama Wavy</accent>",
+                "subtitle": "Cek biaya layanan dan hitung perkiraan pendapatan eventmu sebelum mulai jualan tiket.",
+                "logoAlt": "Wavy Creator"
+            },
+            "fees": {
+                "title": "Biaya Layanan Tiket",
+                "subtitle": "Biaya layanan Wavy yang berlaku untuk setiap metode pembayaran yang tersedia.",
+                "colMethod": "Metode pembayaran",
+                "colChannels": "Kanal",
+                "colFee": "Biaya layanan Wavy",
+                "free": "Gratis",
+                "groups": {
+                    "qris": "QRIS",
+                    "virtualAccount": "Virtual account",
+                    "ewallet": "E-wallet",
+                    "card": "Kartu kredit/debit"
+                },
+                "minimum": "Biaya minimum per event",
+                "notes": {
+                    "transaction": {
+                        "title": "Biaya transaksi",
+                        "body": "Pembeli membayar harga tiket × jumlah tiket. Wavy tidak menambahkan biaya transaksi terpisah di checkout."
+                    },
+                    "tax": {
+                        "title": "Pajak",
+                        "body": "Harga tiket belum termasuk pajak hiburan daerah. Wavy tidak menghitung pajak secara otomatis."
+                    },
+                    "payout": {
+                        "title": "Pembayaran",
+                        "body": "Order lunas otomatis lewat Midtrans; admin tetap bisa verifikasi manual sebagai cadangan."
+                    }
+                }
+            },
+            "calc": {
+                "title": "Kalkulator Pendapatan Event",
+                "subtitle": "Tambahkan kategori tiket, isi harga dan jumlahnya, lalu pilih siapa yang menanggung biaya layanan.",
+                "categoriesTitle": "Kategori Tiket",
+                "add": "Tambah",
+                "name": "Nama kategori",
+                "defaultName": "Kategori {n}",
+                "remove": "Hapus {name}",
+                "price": "Harga tiket",
+                "quantity": "Jumlah tiket",
+                "subtotal": "Subtotal",
+                "breakdownTitle": "Rincian Pendapatan",
+                "modelLabel": "Model biaya layanan",
+                "model": {
+                    "creator": {
+                        "title": "Ditanggung Event Creator",
+                        "body": "Biaya dipotong dari hasil penjualan tiket."
+                    },
+                    "customer": {
+                        "title": "Dibayar pelanggan",
+                        "body": "Biaya ditambahkan ke harga tiket yang dibayar pembeli."
+                    }
+                },
+                "gmv": "Total penjualan tiket (GMV)",
+                "fee": "Biaya layanan Wavy ({rate})",
+                "free": "Gratis",
+                "minimum": "Biaya minimum",
+                "notApplicable": "Tidak berlaku",
+                "applied": "dipakai",
+                "buyerPays": "Total dibayar pembeli",
+                "net": "Estimasi pendapatan bersih",
+                "how": {
+                    "creator": "Biaya layanan {rate} dari total penjualan dipotong dari pendapatanmu (minimal sebesar biaya minimum bila berlaku). Pembeli membayar harga tiket apa adanya.",
+                    "customer": "Biaya layanan {rate} ditambahkan ke harga tiket dan dibayar pembeli, jadi kamu menerima total penjualan tiket secara penuh."
+                },
+                "summaryTitle": "Ringkasan",
+                "sumCategories": "Total kategori tiket",
+                "sumTickets": "Total tiket",
+                "sumFee": "Biaya layanan tiket",
+                "summaryText": "{categories, plural, other {# kategori}} dengan {tickets, plural, other {# tiket}} menghasilkan penjualan {sales}. Pembeli membayar total {buyer} dan kamu menerima sekitar {net}.",
+                "ctaText": "Angkanya sudah cocok? Saatnya bikin eventmu.",
+                "cta": "Buat event sekarang!"
+            }
         }
     }
 }
