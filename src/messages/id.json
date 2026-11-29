@@ -1222,7 +1222,9 @@
                 "scan": "Scan tiket",
                 "reports": "Rekap data",
                 "account": "Pengaturan akun",
-                "staff": "Staff"
+                "staff": "Staff",
+                "organizers": "Verifikasi EO",
+                "users": "Pengguna"
             }
         },
         "filter": {
@@ -1739,6 +1741,108 @@
             "availableEmpty": "Semua staff aktif sudah ditugaskan, atau belum ada staff.",
             "createStaff": "Buat staff",
             "assignedToast": "{name} ditugaskan"
+        },
+        "platform": {
+            "organizers": "EO aktif",
+            "organizersNote": "{pending} menunggu tinjauan",
+            "staff": "Staff aktif",
+            "staffNote": "Semua EO",
+            "verifyOrganizers": "Verifikasi EO"
+        },
+        "organizers": {
+            "title": "Verifikasi EO",
+            "subtitle": "Tinjau pendaftaran kerja sama, tolak atau tangguhkan dengan alasan. Keputusan dikirim ke email EO.",
+            "tabsLabel": "Status EO",
+            "tab": {
+                "review": "Menunggu tinjauan",
+                "unverified": "Belum verifikasi email",
+                "active": "Aktif",
+                "suspended": "Ditangguhkan",
+                "rejected": "Ditolak",
+                "all": "Semua"
+            },
+            "status": {
+                "pending": "Pending",
+                "active": "Aktif",
+                "rejected": "Ditolak",
+                "suspended": "Ditangguhkan"
+            },
+            "search": "Cari EO",
+            "searchPlaceholder": "Cari nama atau email EO",
+            "registered": "Daftar {at}",
+            "emailVerified": "email terverifikasi",
+            "emailUnverified": "Email belum diverifikasi",
+            "empty": {
+                "review": "Tidak ada pendaftaran yang menunggu",
+                "unverified": "Tidak ada pendaftaran tanpa verifikasi email",
+                "active": "Belum ada EO aktif",
+                "suspended": "Tidak ada EO yang ditangguhkan",
+                "rejected": "Tidak ada pendaftaran yang ditolak",
+                "all": "Belum ada EO"
+            },
+            "close": "Tutup",
+            "detailTitle": "Detail {name}",
+            "email": "Email",
+            "whatsapp": "WhatsApp",
+            "emailStatus": "Email",
+            "verifiedAt": "Terverifikasi {at}",
+            "eventTypes": "Jenis acara",
+            "socialLink": "Media sosial / website",
+            "registeredAt": "Terdaftar",
+            "reviewed": "Ditinjau",
+            "events": "Event",
+            "staff": "Staff",
+            "rejectionReason": "Alasan penolakan",
+            "suspensionReason": "Alasan penangguhan",
+            "rejectReasonLabel": "Alasan penolakan (dikirim ke EO)",
+            "suspendReasonLabel": "Alasan penangguhan (dikirim ke EO)",
+            "reasonHint": "Minimal 3 karakter.",
+            "errReason": "Tulis alasan minimal 3 karakter.",
+            "approve": "Setujui",
+            "reject": "Tolak",
+            "suspend": "Tangguhkan",
+            "unsuspend": "Aktifkan lagi",
+            "cancel": "Batal",
+            "confirmReject": "Tolak pendaftaran",
+            "confirmSuspend": "Tangguhkan EO",
+            "confirmApprove": "Setujui {name}? EO bisa langsung masuk Backstage.",
+            "confirmUnsuspend": "Aktifkan lagi {name}?",
+            "needVerified": "Bisa disetujui setelah EO memverifikasi email.",
+            "emailNote": "Tangguhkan langsung memutus sesi EO; event-nya disembunyikan dari pelanggan, tiket yang sudah terbit tetap berlaku.",
+            "done": {
+                "approve": "EO disetujui, email terkirim",
+                "reject": "Pendaftaran ditolak, email terkirim",
+                "suspend": "EO ditangguhkan, email terkirim",
+                "unsuspend": "EO aktif lagi, email terkirim"
+            }
+        },
+        "users": {
+            "title": "Pengguna",
+            "subtitle": "Semua akun di platform: EO, pelanggan, dan staff.",
+            "tabsLabel": "Jenis pengguna",
+            "tab": {
+                "organizer": "EO",
+                "customer": "Pelanggan",
+                "staff": "Staff"
+            },
+            "search": "Cari pengguna",
+            "searchPlaceholder": "Cari nama atau email",
+            "organizerHint": "Setujui, tolak, atau tangguhkan EO di",
+            "toVerification": "Verifikasi EO",
+            "col": {
+                "name": "Nama",
+                "status": "Status",
+                "events": "Event",
+                "registered": "Terdaftar",
+                "orders": "Order",
+                "tickets": "Tiket",
+                "organizer": "EO",
+                "assigned": "Event tugas"
+            },
+            "active": "Aktif",
+            "inactive": "Nonaktif",
+            "empty": "Belum ada pengguna",
+            "noMatch": "Tidak ada yang cocok"
         }
     }
 }

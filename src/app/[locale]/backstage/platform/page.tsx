@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
-import { ArrowRight, CalendarPlus, Receipt, ReceiptText } from "lucide-react";
+import { ArrowRight, CalendarPlus, Receipt, ReceiptText, ShieldCheck } from "lucide-react";
 import { Link } from "@/i18n/navigation";
 import { bsGet } from "@/lib/backstage-session";
 import { cn } from "@/lib/utils";
@@ -41,9 +41,10 @@ const ORDER_COLORS: Record<(typeof ORDER_STATUSES)[number], string> = {
  */
 export default function AdminDashboardPage() {
   const t = useTranslations("Admin.dashboard");
+  const tp = useTranslations("Backstage.platform");
   const ready = useBackstageSession().ready;
   const [days, setDays] = useState<(typeof RANGES)[number]>(30);
-  const stats = useApiResource(ready ? "admin-stats" : null, () => bsGet<AdminStats>("/admin/stats"));
+  const stats = useApiResource(ready ? "admin-stats" : null, () => bsGet<AdminStats>("/admin/platform/stats"));
   const sales = useApiResource(ready ? "admin-sales-dashboard" : null, () => bsGet<SalesDashboard>("/backstage/dashboard"));
   const daily = useApiResource(ready ? `admin-daily-${days}` : null, () => bsGet<AdminDailyPoint[]>(`/admin/stats/daily?days=${days}`));
   const top = useApiResource(ready ? "admin-top-events" : null, () => bsGet<AdminTopEvent[]>("/admin/stats/top-events?limit=5"));
@@ -58,6 +59,10 @@ export default function AdminDashboardPage() {
   );
   const actions = (
     <>
+      <Link href="/backstage/organizers" className={btn.outline}>
+        <ShieldCheck className="h-4 w-4" />
+        {tp("verifyOrganizers")}
+      </Link>
       <Link href="/backstage/reports" className={btn.outline}>
         <ReceiptText className="h-4 w-4" />
         {t("verifyPayments")}
@@ -140,11 +145,12 @@ export default function AdminDashboardPage() {
 /** KPI butuh dua sumber: /admin/stats (platform) dan /admin/dashboard (penjualan). Gagal salah satu = error, tanpa angka setengah. */
 function KpiGrid({ stats, sales }: { stats: ApiResource<AdminStats>; sales: ApiResource<SalesDashboard> }) {
   const t = useTranslations("Admin.dashboard");
+  const tp = useTranslations("Backstage.platform");
   const locale = useLocale();
   if (stats.loading || sales.loading)
     return (
-      <div className="grid grid-cols-2 gap-4 md:col-span-12 lg:grid-cols-4" role="status" aria-busy>
-        {Array.from({ length: 8 }, (_, i) => (
+      <div className="grid grid-cols-2 gap-4 md:col-span-12 lg:grid-cols-3 xl:grid-cols-5" role="status" aria-busy>
+        {Array.from({ length: 10 }, (_, i) => (
           <div key={i} className="h-28 animate-pulse rounded-xl bg-muted" />
         ))}
       </div>
@@ -161,7 +167,7 @@ function KpiGrid({ stats, sales }: { stats: ApiResource<AdminStats>; sales: ApiR
   const k = s.kpi;
   const revenue = Number(d.revenue);
   return (
-    <div className="grid grid-cols-2 gap-4 md:col-span-12 lg:grid-cols-4">
+    <div className="grid grid-cols-2 gap-4 md:col-span-12 lg:grid-cols-3 xl:grid-cols-5">
       <Kpi
         label={t("revenue")}
         value={revenue >= 10_000_000 ? compactIDR(revenue, locale) : formatIDR(revenue)}
@@ -181,6 +187,13 @@ function KpiGrid({ stats, sales }: { stats: ApiResource<AdminStats>; sales: ApiR
       <Kpi label={t("publishedEvents")} value={String(d.published_event_count)} note={t("publishedNote", { n: d.event_count })} />
       <Kpi label={t("remaining")} value={String(s.remaining_ticket)} note={t("remainingNote")} />
       <Kpi label={t("customers")} value={String(d.customer_count)} note={t("customersNote")} />
+      <Kpi
+        label={tp("organizers")}
+        value={String(d.organizers_by_status?.active ?? 0)}
+        note={tp("organizersNote", { pending: d.organizers_awaiting_review ?? 0 })}
+        tone={(d.organizers_awaiting_review ?? 0) > 0 ? "warning" : undefined}
+      />
+      <Kpi label={tp("staff")} value={String(d.active_staff_count ?? 0)} note={tp("staffNote")} />
     </div>
   );
 }
