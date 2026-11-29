@@ -4,13 +4,14 @@ import { MapPin, Calendar, Layers } from "lucide-react";
 import { useFormatter, useTranslations } from "next-intl";
 import type { ConcertDetail } from "@/types/type";
 import { categoryLabels } from "@/lib/concert-labels";
-import { EventArtwork, EventPoster } from "@/components/concerts/event-poster";
+import { EventArtwork, PosterFallback, useEventImage } from "@/components/concerts/event-poster";
 
 export default function ConcertHero({ concert }: { concert: ConcertDetail }) {
-  // tanpa gambar: latar polos bg-stage + poster pengganti (EventPoster), bukan banner situs lain.
-  // Kotak desktop (±1.1:1, object-contain) aman untuk portrait maupun landscape: poster diutamakan.
-  const poster = concert.poster_url || concert.banner_url || "";
-  const backdrop = poster || concert.photo_url || "";
+  // tanpa gambar: latar polos bg-stage + poster pengganti, bukan banner situs lain.
+  // Kotak desktop 520×252 (di dalam hero 300px, tidak tergeser keluar): gambar dipilih sesuai rasio,
+  // selalu object-contain supaya poster portrait maupun banner landscape tampil utuh.
+  const desktop = useEventImage(concert.poster_url, concert.banner_url, 520 / 252);
+  const backdrop = desktop.src || concert.photo_url || "";
 
   const t = useTranslations("ConcertDetail");
   const format = useFormatter();
@@ -87,17 +88,18 @@ export default function ConcertHero({ concert }: { concert: ConcertDetail }) {
           </div>
           </div>
 
-          <div className="relative z-10 hidden h-[460px] w-[520px] translate-y-[-160px] items-end justify-end justify-self-end self-end overflow-hidden rounded-t-xl pr-2 lg:flex">
-            <EventPoster
-              src={poster}
-              title={concert.title}
-              size="lg"
-              loading="eager"
-              className="block h-full w-full object-contain object-right-bottom"
-              // "block" untuk img menimpa flex milik fallback; kembalikan supaya judul di bawah (bagian
-              // atas kotak ini tergeser ke luar layar oleh translate-y)
-              fallbackClassName="flex"
-            />
+          <div className="relative z-10 hidden h-[300px] w-[520px] items-end justify-end justify-self-end self-end py-6 pr-2 lg:flex">
+            {desktop.src ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img
+                {...desktop.imgProps}
+                src={desktop.src}
+                alt={concert.title}
+                className="block h-full w-full rounded-xl object-contain object-right-bottom"
+              />
+            ) : (
+              <PosterFallback title={concert.title} size="lg" className="rounded-xl" />
+            )}
           </div>
         </div>
       </div>

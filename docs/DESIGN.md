@@ -153,7 +153,7 @@ Semua poster/banner event yang kosong (atau gagal dimuat) memakai satu komponen:
 `ratio` bingkai: rasio asli gambar diukur di browser, gambar yang paling cocok dipakai, dan `object-cover` hanya kalau
 potongannya kecil (±15%). Selain itu gambar tampil utuh (`object-contain`) di atas latar blur gambar yang sama —
 tidak ada poster/banner yang terpotong. Rasio yang dipakai: kartu konser 4:5, kartu daftar konser 2.26:1, detail konser
-di HP 16:9 (kotak desktop tetap `object-contain`), strip checkout 4:1, thumbnail pencarian 5:3, featured picks 2:1,
+di HP 16:9 (desktop: kotak 520×252 di dalam hero, selalu `object-contain`, tidak lagi tergeser keluar hero), strip checkout 4:1, thumbnail pencarian 5:3, featured picks 2:1,
 daftar event admin 16:7, detail order 3:4.
 
 Gradient placeholder hex lama (`#7DD3E8`, `#8B0000`, `#211F2B`, `#C084FC`, dst.) sudah dihapus. Keputusan `--stage` maroon atau tidak (catatan §2.1) masih terbuka.
