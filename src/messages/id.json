@@ -1099,7 +1099,6 @@
         },
         "showcase": {
             "title": "Beragam konser sudah <accent>tayang di Wavy</accent>",
-            "subtitle": "Dari konser besar sampai showcase intim, semuanya dijual lewat portal yang sama.",
             "empty": "Belum ada event yang tayang.",
             "by": "Oleh {name}",
             "capacity": "Hingga {count, number} penonton",

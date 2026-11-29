@@ -1099,7 +1099,6 @@
         },
         "showcase": {
             "title": "All kinds of concerts are <accent>live on Wavy</accent>",
-            "subtitle": "From big concerts to intimate showcases, all sold through the same portal.",
             "empty": "No events are live yet.",
             "by": "By {name}",
             "capacity": "Up to {count, number} attendees",

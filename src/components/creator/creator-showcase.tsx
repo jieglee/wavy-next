@@ -246,7 +246,6 @@ export function CreatorShowcase() {
           <h2 id="creator-showcase-title" className="font-display text-2xl font-bold tracking-tight text-foreground sm:text-4xl sm:leading-tight">
             {t.rich("title", { accent: (chunks) => <span className="text-primary">{chunks}</span> })}
           </h2>
-          <p className="mt-3 text-base leading-7 text-muted-foreground">{t("subtitle")}</p>
         </div>
         <div className="mt-10 sm:mt-14">
           <AsyncContent resource={events} loadingRows={2} empty={<EmptyState title={t("empty")} />}>
