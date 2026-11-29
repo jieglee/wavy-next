@@ -57,8 +57,14 @@ export default function TicketDetailPage({ params }: { params: Promise<{ id: str
 
                   <Perforation />
 
-                  <div className="flex justify-center px-6 py-8">
+                  <div className="flex flex-col items-center gap-3 px-6 py-8">
                     <TicketQr code={tk.qr_code} used={tk.is_scanned} className="w-full" />
+                    {tk.code && (
+                      <p className="text-center">
+                        <span className="block font-mono text-[10px] font-medium uppercase tracking-widest text-muted-foreground">{t("detail.code")}</span>
+                        <span className="font-mono text-lg font-bold tracking-[0.2em] text-foreground">{tk.code}</span>
+                      </p>
+                    )}
                   </div>
 
                   <Perforation />

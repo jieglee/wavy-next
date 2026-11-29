@@ -1,6 +1,6 @@
 "use client";
 
-import { MapPin, Calendar, Layers } from "lucide-react";
+import { MapPin, Calendar, Layers, Building2 } from "lucide-react";
 import { useFormatter, useTranslations } from "next-intl";
 import type { ConcertDetail } from "@/types/type";
 import { categoryLabels } from "@/lib/concert-labels";
@@ -85,6 +85,13 @@ export default function ConcertHero({ concert }: { concert: ConcertDetail }) {
                 {categoryLabels(concert.category, concert.genre).join("  •  ")}
               </span>
             </div>
+
+            {concert.organizer?.name && (
+              <div className="flex items-center gap-3 text-[14px]">
+                <Building2 className="h-5 w-5 shrink-0 text-white/80" strokeWidth={1.8} />
+                <span className="font-medium">{t("organizedBy", { name: concert.organizer.name })}</span>
+              </div>
+            )}
           </div>
           </div>
 

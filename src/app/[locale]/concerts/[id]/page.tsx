@@ -11,6 +11,7 @@ import ConcertHero from "@/components/concerts/concert-hero";
 import ConcertDescription from "@/components/concerts/concert-description";
 import ConcertGallery from "@/components/concerts/concert-gallery";
 import ConcertArtist from "@/components/concerts/concert-artist";
+import ConcertLineup from "@/components/concerts/concert-lineup";
 import ConcertTerms from "@/components/concerts/concert-terms";
 import ConcertForYou from "@/components/concerts/concert-for-you";
 import ConcertStickyBar from "@/components/concerts/concert-sticky-bar";
@@ -201,7 +202,7 @@ export default function ConcertDetailPage({ params }: { params: Promise<{ id: st
                 />
               </div>
 
-              {hasSeatmap && (
+              {(hasSeatmap || !!concert.gallery?.length) && (
                 <div ref={galleryRef}>
                   <ConcertGallery
                     gallery={concert.gallery}
@@ -238,6 +239,8 @@ export default function ConcertDetailPage({ params }: { params: Promise<{ id: st
                 isFollowing={isFollowingArtist}
                 onFollow={handleFollowArtist}
               />
+
+              <ConcertLineup artists={(concert.lineup ?? []).filter((a) => a.id !== concert.artist_id)} />
 
             </div>
           </div>

@@ -204,6 +204,7 @@ export default function Navbar({
           )}
         </div>
 
+        {/* Kerja sama EO (/creator). Di < sm tautan ini ada di footer supaya baris atas navbar tetap muat 360px. */}
         {creator ? (
           <Link
             href="/concerts"
@@ -242,16 +243,16 @@ export default function Navbar({
               <ChevronDown className="h-3.5 w-3.5 text-muted-foreground" />
             </button>
           ) : creator ? (
-            // login OTP via email sekaligus membuat akun baru, jadi Daftar & Masuk menuju halaman yang sama
+            // Daftar & Masuk untuk Event Creator (EO) memakai alur Backstage: /creator/register & /creator/login
             <div className="flex items-center gap-2">
               <Link
-                href="/auth/login"
+                href="/creator/register"
                 className="hidden shrink-0 items-center rounded-lg border border-primary/40 bg-background/80 px-3.5 py-1.5 text-sm font-bold text-primary transition-colors hover:bg-primary/5 sm:flex"
               >
                 {t("register")}
               </Link>
               <Link
-                href="/auth/login"
+                href="/creator/login"
                 className="flex shrink-0 items-center rounded-lg bg-primary px-3.5 py-1.5 text-sm font-bold text-primary-foreground shadow-sm transition-[filter,scale] hover:brightness-110 active:scale-95"
               >
                 {t("login")}

@@ -25,6 +25,9 @@ export interface TicketCategory {
   benefits?: string;
   // dikirim GET /concerts/:id; tidak ada di endpoint admin
   sales_status?: SalesStatus;
+  /** periode penjualan kategori (v3); null = ikut tenggat event. Kategori nonaktif tidak dikirim ke pelanggan. */
+  sales_start_at?: string | null;
+  sales_end_at?: string | null;
 }
 
 // status penjualan dari backend (wavy-backend src/utils/sales-status.ts)
@@ -54,6 +57,10 @@ export interface ConcertDetail extends Concert {
   sales_start_at: string | null; // null = tanpa batas awal
   sales_end_at: string | null; // null = tanpa batas akhir
   ticket_categories: TicketCategory[];
+  /** EO penyelenggara (v3) */
+  organizer?: { id: number; name: string };
+  /** line up selain headliner (v3) */
+  lineup?: { id: number; name: string; genre: string; photo_url: string }[];
   reviews: Review[];
   avg_rating: number;
   review_count: number;
@@ -96,6 +103,8 @@ export interface Ticket {
   id: number;
   order_id: number;
   owner_id: number;
+  /** kode 12 karakter untuk Input kode di gate (v3) */
+  code?: string;
   qr_code: string;
   is_scanned: boolean;
   event_id: number;
@@ -132,6 +141,10 @@ export interface NotificationItem {
 
 // GET /admin/stats
 export interface AdminStats {
+  // GET /admin/platform/stats (v3) menambah jumlah EO per status & staff aktif
+  organizers_by_status?: { pending: number; active: number; rejected: number; suspended: number };
+  organizers_awaiting_review?: number;
+  active_staff_count?: number;
   customer_count: number;
   event_count: number;
   published_event_count: number;

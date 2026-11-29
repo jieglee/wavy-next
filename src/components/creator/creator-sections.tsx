@@ -354,7 +354,7 @@ export function CreatorCta() {
                 </h2>
                 <p className="mx-auto mt-3 max-w-md text-base leading-7 text-foreground/70 md:mx-0">{t("subtitle")}</p>
                 <Link
-                  href="/admin/login"
+                  href="/creator/register"
                   className="group mt-7 inline-flex items-center gap-2 rounded-lg bg-primary px-6 py-3.5 text-sm font-bold text-primary-foreground shadow-[0_14px_30px_-14px_var(--primary)] transition-[filter,translate] hover:brightness-110 motion-safe:hover:-translate-y-0.5 sm:text-base"
                 >
                   {t("button")}
