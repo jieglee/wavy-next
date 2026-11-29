@@ -747,7 +747,10 @@
             "refunded": "Order refunded. Tickets cancelled.",
             "confirmApprove": "Approve order #{id}? Tickets + QR will be issued to the buyer.",
             "confirmReject": "Reject order #{id}?",
-            "confirmRefund": "Refund order #{id}? Its tickets will be cancelled."
+            "confirmRefund": "Refund order #{id}? Its tickets will be cancelled.",
+            "search": "Search orders",
+            "searchPlaceholder": "Search name, email, or order no.",
+            "verifiedBy": "Verified by"
         },
         "scan": {
             "title": "Scan tickets",
@@ -1401,7 +1404,11 @@
                 "description": "Description",
                 "gallery": "Gallery",
                 "terms": "Terms & Conditions",
-                "lineup": "Line-up"
+                "lineup": "Line-up",
+                "salesStats": "Sales statistics",
+                "transactions": "Transactions",
+                "visitorStats": "Visitor statistics",
+                "owners": "Ticket holders"
             },
             "publish": "Publish",
             "published": "Event published",
@@ -1560,6 +1567,79 @@
             "previewLive": "Preview of the concert page as customers see it. Inactive categories are hidden.",
             "previewClose": "Close preview",
             "previewTitle": "Concert page preview"
+        },
+        "reports": {
+            "title": "Reports",
+            "subtitle": "Download order reports and verify payments across events.",
+            "exportTitle": "Export orders",
+            "exportHint": "Columns: order no., time, event, organizer, category, quantity, total, status, buyer, method, verifier. No ID number or birth date.",
+            "event": "Event",
+            "allEvents": "All events",
+            "eventsFailed": "Failed to load events (exporting all still works)",
+            "exportXlsx": "Download XLSX",
+            "exportCsv": "Download CSV",
+            "preparing": "Preparing...",
+            "downloaded": "File downloaded",
+            "ordersTitle": "Orders"
+        },
+        "sales": {
+            "statsTitle": "Sales statistics",
+            "revenue": "Revenue",
+            "sold": "Tickets sold",
+            "pending": "Active pending",
+            "pendingNote": "Holds quota for 15 minutes",
+            "remaining": "Remaining quota",
+            "remainingNote": "Active & inactive categories",
+            "dailyTitle": "Daily sales",
+            "dailyCaption": "Last {days} days · WIB",
+            "range": "Range",
+            "rangeDays": "{n}d",
+            "dailyEmpty": "No sales yet",
+            "perCategoryTitle": "Per ticket category",
+            "perCategoryCaption": "Tickets sold",
+            "perCategoryEmpty": "No ticket categories yet",
+            "col": {
+                "category": "Category",
+                "sold": "Sold",
+                "pending": "Pending",
+                "remaining": "Left",
+                "revenue": "Revenue"
+            },
+            "transactionsTitle": "Transactions",
+            "transactionsHint": "Verify manually when online payment fails, or refund before the event starts."
+        },
+        "visitors": {
+            "statsTitle": "Visitor statistics",
+            "tickets": "Tickets issued",
+            "ticketsNote": "Paid orders",
+            "owners": "Ticket holders",
+            "ownersNote": "Unique accounts",
+            "checkedIn": "Checked in",
+            "notCheckedIn": "Not checked in",
+            "perCategoryTitle": "Per category",
+            "perCategoryCaption": "Tickets issued & check-ins",
+            "checkedOf": "{n}/{total} checked in",
+            "empty": "No tickets issued yet",
+            "emptyText": "Tickets are issued once orders are paid.",
+            "ownersTitle": "Ticket holders",
+            "ownersHint": "The holder can differ from the buyer when a ticket was transferred.",
+            "search": "Search ticket holders",
+            "searchPlaceholder": "Search name, email, or ticket code",
+            "filter": "Check-in status",
+            "filterAll": "All tickets",
+            "filterIn": "Checked in",
+            "filterOut": "Not checked in",
+            "noMatch": "No matching tickets",
+            "ownersEmpty": "No tickets issued yet",
+            "col": {
+                "code": "Ticket code",
+                "owner": "Holder",
+                "category": "Category",
+                "status": "Check-in",
+                "order": "Order"
+            },
+            "in": "Checked in",
+            "out": "Not yet"
         }
     }
 }

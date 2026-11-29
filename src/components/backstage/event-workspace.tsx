@@ -3,7 +3,23 @@
 import { createContext, useContext, useState, type ComponentType, type ReactNode } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import toast from "react-hot-toast";
-import { ArrowLeft, CalendarDays, Eye, FileText, Images, LayoutList, ListChecks, MapPin, Mic2, Settings, Ticket } from "lucide-react";
+import {
+  ArrowLeft,
+  BarChart3,
+  CalendarDays,
+  Eye,
+  FileText,
+  Images,
+  LayoutList,
+  ListChecks,
+  MapPin,
+  Mic2,
+  ReceiptText,
+  Settings,
+  Ticket,
+  UsersRound,
+  UserRoundCheck,
+} from "lucide-react";
 import { Link, usePathname } from "@/i18n/navigation";
 import { cn } from "@/lib/utils";
 import { bsGet, bsPost } from "@/lib/backstage-session";
@@ -40,6 +56,20 @@ export const WORKSPACE_NAV: WorkspaceGroup[] = [
       { slug: "terms", key: "terms", icon: ListChecks },
       { slug: "lineup", key: "lineup", icon: Mic2 },
       { slug: "settings", key: "settings", icon: Settings },
+    ],
+  },
+  {
+    key: "sales",
+    items: [
+      { slug: "sales", key: "salesStats", icon: BarChart3 },
+      { slug: "transactions", key: "transactions", icon: ReceiptText },
+    ],
+  },
+  {
+    key: "visitors",
+    items: [
+      { slug: "visitors", key: "visitorStats", icon: UsersRound },
+      { slug: "owners", key: "owners", icon: UserRoundCheck },
     ],
   },
 ];

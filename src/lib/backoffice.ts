@@ -95,6 +95,8 @@ export interface StudioOrder {
   category_name?: string;
   customer_name?: string | null;
   customer_email?: string | null;
+  organizer_name?: string;
+  verified_by_name?: string | null;
 }
 
 export interface StudioOrderDetail extends StudioOrder {
