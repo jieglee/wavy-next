@@ -279,9 +279,10 @@ type Testimonial = { quote: string; name: string; role: string; event: string };
 
 /** Urutan foto wajib: Lulu → Lilo → Chiko (mengikuti urutan items). */
 const TESTIMONIAL_AVATARS = [
-  "/images/banner/lulu.png",
-  "/images/banner/lilo.png",
-  "/images/banner/chiko.png",
+  { src: "/images/banner/lulu.png", className: "" },
+  { src: "/images/banner/lilo.png", className: "" },
+  // PNG Chiko punya ruang kosong lebih banyak, jadi diperbesar agar tampak setara.
+  { src: "/images/banner/chiko.png", className: "scale-125 origin-bottom-left" },
 ] as const;
 
 export function CreatorTestimonials() {
@@ -304,11 +305,11 @@ export function CreatorTestimonials() {
                   <Quote className="size-8 fill-info text-info" aria-hidden />
                   {TESTIMONIAL_AVATARS[i] && (
                     <Image
-                      src={TESTIMONIAL_AVATARS[i]}
+                      src={TESTIMONIAL_AVATARS[i].src}
                       alt=""
-                      width={56}
-                      height={56}
-                      className="mt-4 size-14 object-contain"
+                      width={96}
+                      height={96}
+                      className={cn("mt-4 size-20 object-contain sm:size-24", TESTIMONIAL_AVATARS[i].className)}
                     />
                   )}
                   <blockquote className="mt-4 flex-1 text-base leading-7 text-foreground">{it.quote}</blockquote>
