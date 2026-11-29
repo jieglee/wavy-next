@@ -13,7 +13,23 @@ import { btn, inputCls, labelCls } from "@/components/admin/admin-ui";
 
 type ScanTicket = { id: number; order_id: number; event_id: number; title: string; date: string; venue: string; category_name?: string };
 type Result = { ok: true; ticket: ScanTicket; at: Date } | { ok: false; message: string; at: Date };
-type CameraState = "idle" | "starting" | "on" | "denied" | "unavailable";
+type CameraState = "idle" | "starting" | "on" | "denied" | "unavailable" | "in-use" | "insecure" | "engine" | "error";
+
+/**
+ * Kelompokkan error kamera supaya pesannya bisa ditindaklanjuti. getUserMedia melempar DOMException
+ * (name), qr-scanner melempar string ("Camera not found.") — keduanya ditangani.
+ */
+function classifyCameraError(err: unknown): CameraState {
+  const name = err instanceof DOMException || err instanceof Error ? err.name : "";
+  const text = String(err instanceof Error ? err.message : err);
+  if (name === "NotAllowedError" || name === "PermissionDeniedError" || name === "SecurityError") return "denied";
+  if (name === "NotFoundError" || name === "DevicesNotFoundError" || name === "OverconstrainedError" || /camera not found/i.test(text)) return "unavailable";
+  if (name === "NotReadableError" || name === "TrackStartError" || name === "AbortError") return "in-use";
+  return "error";
+}
+
+const errorDetail = (err: unknown) =>
+  err instanceof DOMException || err instanceof Error ? [err.name, err.message].filter(Boolean).join(": ") : String(err);
 
 /** Scan tiket (DESIGN §4: Axial) — kamera di tengah, hasil valid/invalid besar di bawahnya. */
 export default function StudioScanPage() {
@@ -25,6 +41,7 @@ export default function StudioScanPage() {
   const busyRef = useRef(false);
   const lastCodeRef = useRef<{ code: string; at: number } | null>(null);
   const [camera, setCamera] = useState<CameraState>("idle");
+  const [cameraDetail, setCameraDetail] = useState("");
   const [result, setResult] = useState<Result | null>(null);
   const [history, setHistory] = useState<Result[]>([]);
   const [manual, setManual] = useState("");
@@ -60,12 +77,51 @@ export default function StudioScanPage() {
   async function startCamera() {
     if (!videoRef.current) return;
     setCamera("starting");
+    setCameraDetail("");
+    // getUserMedia hanya ada di secure context (HTTPS / http://localhost); di http://192.168.x.x undefined
+    if (!window.isSecureContext || !navigator.mediaDevices?.getUserMedia) {
+      setCamera("insecure");
+      return;
+    }
+    // izin yang sudah diblokir tidak memunculkan prompt lagi: langsung beri langkah membukanya
     try {
-      const { default: QrScanner } = await import("qr-scanner");
-      if (!(await QrScanner.hasCamera())) {
-        setCamera("unavailable");
+      const perm = await navigator.permissions?.query({ name: "camera" as PermissionName });
+      if (perm?.state === "denied") {
+        setCamera("denied");
         return;
       }
+    } catch {
+      // browser yang tidak mengenal izin "camera" (mis. Firefox lama): lanjut, getUserMedia yang menentukan
+    }
+
+    let QrScanner: typeof QrScannerType;
+    try {
+      QrScanner = (await import("qr-scanner")).default;
+      // muat worker decoder sekarang (chunk terpisah lewat bundler) supaya kegagalannya terlihat jelas,
+      // bukan kamera menyala tapi tidak pernah membaca QR
+      const engine = await QrScanner.createQrEngine();
+      if (engine instanceof Worker) engine.terminate();
+    } catch (err) {
+      console.warn("[scan] qr-scanner gagal dimuat", err);
+      setCameraDetail(errorDetail(err));
+      setCamera("engine");
+      return;
+    }
+
+    // qr-scanner menelan error asli getUserMedia dan selalu melempar "Camera not found." (izin ditolak,
+    // kamera dipakai aplikasi lain, dst.). Minta stream sendiri dulu supaya DOMException-nya terbaca,
+    // sekaligus memunculkan prompt izin; stream dilepas lagi dan qr-scanner membukanya sendiri.
+    try {
+      const probe = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" }, audio: false });
+      probe.getTracks().forEach((track) => track.stop());
+    } catch (err) {
+      console.warn("[scan] kamera gagal dibuka", err);
+      setCameraDetail(errorDetail(err));
+      setCamera(classifyCameraError(err));
+      return;
+    }
+
+    try {
       scannerRef.current?.destroy();
       const scanner = new QrScanner(videoRef.current, (res) => void validate(res.data), {
         preferredCamera: "environment",
@@ -76,9 +132,12 @@ export default function StudioScanPage() {
       scannerRef.current = scanner;
       await scanner.start();
       setCamera("on");
-    } catch {
-      // izin ditolak, bukan HTTPS/localhost, atau kamera dipakai aplikasi lain
-      setCamera("denied");
+    } catch (err) {
+      console.warn("[scan] kamera gagal dibuka", err);
+      scannerRef.current?.destroy();
+      scannerRef.current = null;
+      setCameraDetail(errorDetail(err));
+      setCamera(classifyCameraError(err));
     }
   }
 
@@ -102,16 +161,14 @@ export default function StudioScanPage() {
 
       <div className="mx-auto flex max-w-md flex-col items-stretch gap-4">
         <div className="relative aspect-square w-full overflow-hidden rounded-2xl border border-border bg-stage">
-          <video ref={videoRef} className={cn("h-full w-full object-cover", camera !== "on" && "invisible")} muted playsInline />
+          <video ref={videoRef} className="h-full w-full object-cover" muted playsInline />
           {camera !== "on" && (
-            <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 p-6 text-center">
-              <CameraOff className="h-10 w-10 text-muted-foreground" />
-              <p className="text-sm text-muted-foreground">
-                {camera === "denied" ? t("cameraDenied") : camera === "unavailable" ? t("cameraUnavailable") : t("cameraOff")}
-              </p>
+            <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 bg-stage p-6 text-center">
+              <CameraOff className="h-10 w-10 text-primary-foreground/60" />
+              <CameraMessage state={camera} detail={cameraDetail} />
               <button type="button" onClick={startCamera} disabled={camera === "starting"} className={btn.primary}>
                 <Camera className="h-4 w-4" />
-                {camera === "starting" ? t("starting") : t("startCamera")}
+                {camera === "starting" ? t("starting") : camera === "idle" ? t("startCamera") : t("retry")}
               </button>
             </div>
           )}
@@ -189,6 +246,33 @@ function ResultCard({ result, locale }: { result: Result; locale: string }) {
         {[tk.category_name, `#${tk.id}`, `${t("order")} #${tk.order_id}`].filter(Boolean).join(" · ")}
       </p>
       <p className="font-mono text-xs text-muted-foreground">{formatWib(tk.date, locale)} · {tk.venue}</p>
+    </div>
+  );
+}
+
+function CameraMessage({ state, detail }: { state: CameraState; detail: string }) {
+  const t = useTranslations("Studio.scan");
+  const problem = state !== "idle" && state !== "starting" && state !== "on";
+  const text =
+    state === "denied"
+      ? t("cameraDenied")
+      : state === "unavailable"
+        ? t("cameraUnavailable")
+        : state === "in-use"
+          ? t("cameraInUse")
+          : state === "insecure"
+            ? t("cameraInsecure")
+            : state === "engine"
+              ? t("cameraEngine")
+              : state === "error"
+                ? t("cameraError", { detail: detail || "?" })
+                : t("cameraOff");
+  return (
+    <div role={problem ? "alert" : undefined} className="space-y-1.5">
+      <p className={cn("text-sm", problem ? "font-semibold text-primary-foreground" : "text-primary-foreground/70")}>{text}</p>
+      {state === "denied" && <p className="text-xs text-primary-foreground/70">{t("cameraDeniedHelp")}</p>}
+      {/* detail teknis untuk dilaporkan (nama error browser), tidak untuk kasus yang sudah jelas */}
+      {detail && state !== "error" && <p className="font-mono text-[10px] text-primary-foreground/60">{detail}</p>}
     </div>
   );
 }
