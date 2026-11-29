@@ -63,6 +63,10 @@
         "profile": "Profile & Level",
         "language": "Language",
         "accountMenu": "Account menu",
+        "kerjasama": "Partner with us",
+        "explore": "Explore Events",
+        "register": "Sign up",
+        "login": "Log in",
         "partner": "Partner with us"
     },
     "Auth": {
@@ -1109,6 +1113,212 @@
         "scrollTop": "Back to top"
     },
     "Creator": {
+        "metaTitle": "Partner with Wavy — Sell tickets for your concert",
+        "hero": {
+            "eyebrow": "Wavy for organizers",
+            "titleBefore": "Planning a",
+            "titleAfter": "that sells out?",
+            "words": [
+                "Concert",
+                "Music Festival",
+                "Fan Meeting",
+                "Showcase",
+                "Album Tour"
+            ],
+            "subtitle": "Manage events, ticket categories, payments, and gate scanning from one portal. You focus on the stage, Wavy handles the rest.",
+            "statEvents": "events live on Wavy",
+            "statVenues": "venues already used",
+            "cardTicket": "Tickets sold",
+            "cardScan": "Valid scan",
+            "cardPayment": "Payment received",
+            "statEventsCaption": "Event Creators across Indonesia!",
+            "statVenuesCaption": "Events in Indonesia",
+            "statsCta": "Create Your Event Now!"
+        },
+        "showcase": {
+            "title": "All kinds of concerts are <accent>live on Wavy</accent>",
+            "empty": "No events are live yet.",
+            "capacity": "Up to {count, number} attendees",
+            "typeFallback": "Concert",
+            "prev": "Previous event",
+            "next": "Next event",
+            "focus": "Show {title}",
+            "carouselLabel": "Events live on Wavy",
+            "rowCreator": "Event Creator",
+            "rowVisitors": "Visitors",
+            "rowType": "Event Type"
+        },
+        "estimator": {
+            "title": "Estimate Your Event <accent>Revenue</accent>",
+            "subtitle": "Enter the ticket price and quantity to see your estimated total sales, Wavy service fee, and net event revenue.",
+            "tryButton": "Try It Yourself",
+            "exampleTitle": "Example Calculation",
+            "categoryName": "General Admission",
+            "price": "Price",
+            "quantity": "Number of Tickets",
+            "totalSales": "Total Sales",
+            "serviceFee": "Wavy Service Fee ({rate})",
+            "free": "Free",
+            "net": "Your Revenue",
+            "minimumNote": "Min. commission {min} applies",
+            "feeNote": "Wavy Service Fee ({rate}) — Min. commission of {min} applies."
+        },
+        "features": {
+            "eyebrow": "Everything you need to sell tickets",
+            "title": "Level up your event with standout features",
+            "items": {
+                "gate": {
+                    "title": "Wavy Gate",
+                    "body": "A handy check-in app to scan tickets at the entrance and monitor attendee arrivals in real time."
+                },
+                "ticketbox": {
+                    "title": "Ticketbox",
+                    "body": "Sell tickets on the spot at your venue."
+                },
+                "form": {
+                    "title": "Additional Data Form",
+                    "body": "Collect extra information from your ticket buyers."
+                },
+                "payout": {
+                    "title": "Fund Withdrawal",
+                    "body": "Withdraw your ticket sales revenue after the event."
+                },
+                "payment": {
+                    "title": "Multiple Payment Methods",
+                    "body": "Buyers can pay with their favorite payment method."
+                },
+                "app": {
+                    "title": "Ticket Access via the Wavy App",
+                    "body": "Attendees just show their ticket QR code in the Wavy app to enter the venue."
+                },
+                "promo": {
+                    "title": "Create Promo Codes",
+                    "body": "Create and manage promo codes to boost sales."
+                },
+                "monitor": {
+                    "title": "Real-Time Sales Monitoring",
+                    "body": "Track ticket sales straight from your dashboard."
+                },
+                "partner": {
+                    "title": "Special Promos from Payment Partners",
+                    "body": "Attractive promos from payment partners for your ticket buyers."
+                },
+                "access": {
+                    "title": "Manage Access",
+                    "body": "Manage access and permissions for your event team."
+                }
+            },
+            "art": {
+                "checkin": "Attendee check-in",
+                "live": "Live",
+                "valid": "Valid ticket",
+                "eticket": "E-Ticket",
+                "showQr": "Show QR"
+            }
+        },
+        "guide": {
+            "eyebrow": "Wavy Guidebook",
+            "title": "Get the guidebook packed with insights & best practices for a successful event.",
+            "button": "Learn more"
+        },
+        "testimonials": {
+            "title": "With Wavy, they brought their dream events to life",
+            "subtitle": "Many event creators have experienced how easy it is, and you can be one of them too. Get inspired:",
+            "items": [
+                {
+                    "quote": "Our concert tickets sold out in two days. The dashboard told us exactly when to push a promo.",
+                    "name": "Raka Pratama",
+                    "role": "Promoter",
+                    "event": "Senandung Kota Fest"
+                },
+                {
+                    "quote": "Scanning tickets at the entrance was fast, and the queue was much shorter than at our previous events.",
+                    "name": "Nadia Putri",
+                    "role": "Event Manager",
+                    "event": "Malam Akustik Bandung"
+                },
+                {
+                    "quote": "Payments settle automatically and the reports are tidy, so our team can focus on the stage production.",
+                    "name": "Dimas Aditya",
+                    "role": "Founder",
+                    "event": "Riuh Records Showcase"
+                }
+            ]
+        },
+        "cta": {
+            "eyebrow": "Wavy for Event Creators",
+            "title": "Ready to <accent>fill your venue</accent>?",
+            "subtitle": "Create your first event on Wavy today.",
+            "button": "Create your event now!",
+            "chipTicket": "Tickets sold",
+            "chipScan": "Gate scan"
+        },
+        "pricing": {
+            "metaTitle": "Event Revenue Calculator · Wavy",
+            "banner": {
+                "title": "Make Your Event a Success <accent>with Wavy</accent>",
+                "subtitle": "Check the service fees and estimate your event revenue before you start selling tickets.",
+                "logoAlt": "Wavy Creator"
+            },
+            "fees": {
+                "title": "Ticket Service Fee",
+                "colMethod": "Payment Method",
+                "colFee": "Service Fee",
+                "free": "Free",
+                "other": "Other",
+                "feeFormula": "x Total Sales",
+                "minimum": "Min. commission {min}/event",
+                "explain": "Transaction fees depend on the payment method your event's ticket buyers choose.",
+                "notes": {
+                    "sales": "Total Sales = Total Tickets Sold x Ticket Price",
+                    "vat": "Fees already include VAT",
+                    "tax": "PB1 (entertainment tax) is the event creator's responsibility"
+                },
+                "promo": "Your event can be promoted across Wavy's platforms. Choose any support or placement you need on Wavy for an additional fee."
+            },
+            "calc": {
+                "title": "Event Revenue Calculator",
+                "subtitle": "Add ticket categories, enter their price and quantity, then choose who covers the service fee.",
+                "categoriesTitle": "Ticket Categories",
+                "add": "Add",
+                "name": "Ticket name",
+                "defaultName": "Category {n}",
+                "remove": "Remove {name}",
+                "price": "Price (IDR)",
+                "quantity": "Quantity",
+                "breakdownTitle": "Revenue Breakdown",
+                "modelLabel": "Service Fee Model",
+                "model": {
+                    "creator": {
+                        "title": "Covered by the Event Creator",
+                        "body": "The fee is deducted from ticket sales."
+                    },
+                    "customer": {
+                        "title": "Paid by the customer",
+                        "body": "The fee is added to the ticket price the buyer pays."
+                    }
+                },
+                "gmv": "Total Ticket Sales",
+                "fee": "Ticket Service Fee ({rate})",
+                "free": "Free",
+                "net": "Total you receive",
+                "sumCategories": "Ticket Categories",
+                "sumTickets": "Number of Tickets",
+                "sumFee": "Ticket Service Fee ({rate})",
+                "calculate": "Calculate Revenue",
+                "commission": {
+                    "title": "How Commission Works",
+                    "rate": "{rate} commission applies to your total sales (GMV)",
+                    "minimum": "Minimum commission: {min}/Event"
+                },
+                "minimumApplied": "Min. commission of {min} applies",
+                "netNote": {
+                    "creator": "Estimated net revenue if the fee is covered by the Event Creator",
+                    "customer": "Estimated net revenue if the fee is paid by customers"
+                },
+                "addHint": "Need another ticket? Just tap the button beside this"
+            }
+        },
         "auth": {
             "brand": "Wavy",
             "backstage": "Backstage",

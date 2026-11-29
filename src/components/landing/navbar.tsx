@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useRef } from "react";
 import { AnimatePresence, motion } from "motion/react";
-import { Search, ChevronDown, User, Ticket, LogOut } from "lucide-react";
+import { Search, ChevronDown, User, Ticket, LogOut, Handshake, Compass } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { Link, usePathname, useRouter } from "@/i18n/navigation";
 import { WavyIcon } from "@/components/landing/wavy-icon";
@@ -16,8 +16,17 @@ const NAVY = "var(--foreground)";
 const PINK = "var(--primary)";
 const WAVY_BLUE = "var(--primary)";
 
-export default function Navbar({ sticky = true, hideUser = false }: { sticky?: boolean; hideUser?: boolean } = {}) {
+/**
+ * `variant="creator"` (halaman /creator): latar & gaya navbar sama persis, hanya isinya: tanpa tombol Kategori, urutan
+ * Logo → Search → Jelajahi Event → Bahasa → Daftar → Masuk. Search, bahasa, dan menu akun tetap komponen yang sama.
+ */
+export default function Navbar({
+  sticky = true,
+  hideUser = false,
+  variant = "default",
+}: { sticky?: boolean; hideUser?: boolean; variant?: "default" | "creator" } = {}) {
   const t = useTranslations("Navbar");
+  const creator = variant === "creator";
   const pathname = usePathname();
   const router = useRouter();
 
@@ -117,7 +126,9 @@ export default function Navbar({ sticky = true, hideUser = false }: { sticky?: b
         )}
       </AnimatePresence>
       <header className={`${sticky ? "sticky top-0 z-50" : "relative z-50"} border-b border-border bg-white/95 backdrop-blur-md`}>
-      <div className="mx-auto grid h-auto max-w-7xl grid-cols-[1fr_auto_auto] items-center gap-x-2 gap-y-2 px-3 py-2.5 sm:flex sm:h-[72px] sm:flex-nowrap sm:gap-4 sm:px-6 sm:py-0 sm:gap-x-6">
+      {/* mobile: baris 1 = logo + bahasa/kategori/akun, baris 2 = search; sm+: satu baris rapat
+          (logo · kategori · search) … (menu · bahasa · akun) */}
+      <div className="mx-auto grid h-auto max-w-7xl grid-cols-[1fr_auto_auto_auto] items-center gap-x-2 gap-y-2 px-3 py-2.5 sm:flex sm:h-16 sm:flex-nowrap sm:gap-x-3 sm:px-6 sm:py-0 lg:gap-x-5">
         <Link href="/" className="flex shrink-0 items-center gap-2">
           <WavyIcon size={26} />
           <span className="font-display text-xl font-bold tracking-tight" style={{ color: NAVY }}>
@@ -127,6 +138,7 @@ export default function Navbar({ sticky = true, hideUser = false }: { sticky?: b
 
         {/* Di bawah lg panel diposisikan terhadap header (lebar penuh) supaya tidak keluar layar;
             mulai lg menempel di bawah tombol. */}
+        {!creator && (
         <div ref={catRef} className="shrink-0 max-sm:col-start-3 max-sm:row-start-1 max-sm:justify-self-end lg:relative">
           <button
             type="button"
@@ -138,7 +150,7 @@ export default function Navbar({ sticky = true, hideUser = false }: { sticky?: b
             aria-expanded={catOpen}
             aria-haspopup="dialog"
             aria-label={t("kategori")}
-            className={`flex items-center gap-1.5 rounded-full px-2.5 py-1.5 text-base font-bold transition-colors ${catOpen ? "bg-info-subtle ring-1 ring-info/20" : "hover:opacity-70"}`}
+            className={`flex h-9 items-center gap-1.5 rounded-lg px-2 text-sm font-bold transition-colors lg:text-base ${catOpen ? "bg-info-subtle ring-1 ring-info/20" : "hover:bg-surface"}`}
             style={{ color: "var(--foreground)" }}
           >
             <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" style={{ color: "var(--foreground)" }}>
@@ -162,11 +174,12 @@ export default function Navbar({ sticky = true, hideUser = false }: { sticky?: b
             )}
           </AnimatePresence>
         </div>
+        )}
 
-        <div ref={searchWrapRef} className="relative col-span-3 flex w-full max-w-none sm:col-span-1 sm:mx-auto sm:max-w-xl">
+        <div ref={searchWrapRef} className="relative col-span-4 flex w-full max-sm:row-start-2 sm:min-w-0 sm:max-w-md sm:flex-1 lg:max-w-xl">
           <form
             onSubmit={handleSearch}
-            className="relative flex w-full items-center gap-2 rounded-full border border-border bg-surface px-3 py-1.5 sm:px-4 sm:py-2 transition-colors focus-within:border-primary/40 focus-within:bg-white"
+            className="relative flex h-9 w-full items-center gap-2 rounded-lg border border-border bg-surface px-3 transition-colors focus-within:border-primary/40 focus-within:bg-white sm:h-10"
           >
             <Search className="relative z-10 h-4 w-4 shrink-0 text-muted-foreground/80" />
             <input
@@ -182,47 +195,75 @@ export default function Navbar({ sticky = true, hideUser = false }: { sticky?: b
               className="relative z-10 w-full bg-transparent text-xs sm:text-sm outline-none"
               style={{ color: NAVY }}
             />
-            <div className="pointer-events-none absolute inset-0 left-11 flex items-center overflow-hidden pr-4">
+            <div className="pointer-events-none absolute inset-0 left-9 flex items-center overflow-hidden pr-3">
               {!searchQuery && <AnimatedSearchPlaceholder active={!searchQuery} />}
             </div>
           </form>
           {searchOpen && (
-            <div className="absolute inset-x-0 top-full z-50 mt-3">
+            <div className="absolute inset-x-0 top-full z-50 mt-2">
               <SearchDropdown query={searchQuery} onSelect={() => setSearchOpen(false)} />
             </div>
           )}
         </div>
 
         {/* Kerja sama EO (/creator). Di < sm tautan ini ada di footer supaya baris atas navbar tetap muat 360px. */}
+        {creator ? (
+          <Link
+            href="/concerts"
+            className="hidden shrink-0 items-center gap-1.5 text-sm font-bold text-foreground transition-colors hover:text-primary sm:ml-auto sm:flex lg:text-base"
+          >
+            <Compass className="h-4 w-4" aria-hidden />
+            <span className="max-lg:sr-only">{t("explore")}</span>
+          </Link>
+        ) : (
         <Link
           href="/creator"
-          className="hidden shrink-0 rounded-full px-2.5 py-1.5 text-sm font-bold text-foreground transition-colors hover:text-primary sm:inline-flex"
+          className={`hidden shrink-0 items-center gap-1.5 text-sm font-bold transition-colors hover:opacity-70 sm:ml-auto sm:flex lg:text-base ${pathname === "/creator" ? "text-primary" : "text-foreground"}`}
         >
-          {t("partner")}
+          <Handshake className="h-4 w-4" aria-hidden />
+          <span className="max-lg:hidden">{t("kerjasama")}</span>
+          <span className="lg:hidden sr-only">{t("kerjasama")}</span>
         </Link>
+        )}
 
-        <LocaleMenu onOpen={() => setUserOpen(false)} />
+        <LocaleMenu onOpen={() => setUserOpen(false)} className={creator ? "max-sm:col-start-3 max-sm:row-start-1" : "max-sm:col-start-2 max-sm:row-start-1"} />
 
         {!hideUser && (
-        <div ref={userRef} className="relative shrink-0">
+        <div ref={userRef} className="relative shrink-0 max-sm:col-start-4 max-sm:row-start-1">
           {currentUser ? (
             <button
               onClick={() => setUserOpen(!userOpen)}
               aria-haspopup="menu"
               aria-expanded={userOpen}
               aria-label={t("accountMenu")}
-              className="flex items-center gap-2 rounded-full border border-border bg-surface px-3.5 py-1.5 text-sm font-semibold text-foreground transition-colors hover:border-primary/40"
+              className="flex h-9 items-center gap-2 rounded-lg border border-border bg-surface pl-1.5 pr-2.5 text-sm font-semibold text-foreground transition-colors hover:border-primary/40"
             >
-              <div className="flex h-7 w-7 items-center justify-center rounded-full bg-foreground text-xs text-white">
+              <div className="flex h-6 w-6 items-center justify-center rounded-md bg-foreground text-xs text-white">
                 {currentUser.name ? currentUser.name.charAt(0).toUpperCase() : "U"}
               </div>
               <span className="hidden max-w-[100px] truncate md:inline">{currentUser.name || currentUser.email}</span>
               <ChevronDown className="h-3.5 w-3.5 text-muted-foreground" />
             </button>
+          ) : creator ? (
+            // Daftar & Masuk untuk Event Creator (EO) memakai alur Backstage: /creator/register & /creator/login
+            <div className="flex items-center gap-2">
+              <Link
+                href="/creator/register"
+                className="hidden h-9 shrink-0 items-center rounded-lg border border-primary/40 bg-background px-3.5 text-sm font-bold text-primary transition-colors hover:bg-primary/5 sm:flex"
+              >
+                {t("register")}
+              </Link>
+              <Link
+                href="/creator/login"
+                className="flex h-9 shrink-0 items-center rounded-lg bg-primary px-3.5 text-sm font-bold text-primary-foreground shadow-sm transition-[filter,scale] hover:brightness-110 active:scale-95"
+              >
+                {t("login")}
+              </Link>
+            </div>
           ) : (
             <Link
               href="/auth/login"
-              className="flex shrink-0 items-center gap-1.5 rounded-full px-3 py-1.5 text-sm font-bold text-white shadow-sm transition-all hover:brightness-110 active:scale-95"
+              className="flex h-9 shrink-0 items-center gap-1.5 rounded-lg px-3.5 text-sm font-bold text-white shadow-sm transition-all hover:brightness-110 active:scale-95"
               style={{ backgroundColor: WAVY_BLUE }}
             >
               <User className="h-3.5 w-3.5" />
