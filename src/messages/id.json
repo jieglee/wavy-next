@@ -382,7 +382,8 @@
             "agreeTerms": "Centang persetujuan Syarat & Ketentuan",
             "agreeData": "Centang persetujuan pemrosesan data",
             "completeForm": "Lengkapi data diri dulu"
-        }
+        },
+        "categoryPeriod": "Periode kategori: {period}"
     },
     "ConcertDetail": {
         "loading": "Memuat informasi konser...",
@@ -441,7 +442,8 @@
             "submitting": "Mengirim..."
         },
         "forYou": "Event untuk kamu",
-        "lineup": "Line up"
+        "lineup": "Line up",
+        "organizedBy": "Diselenggarakan oleh {name}"
     },
     "OrderDetail": {
         "loading": "Memuat detail pesanan...",
@@ -513,7 +515,8 @@
             "time": "Jam",
             "venue": "Lokasi",
             "ticket": "Kode tiket",
-            "order": "Pesanan"
+            "order": "Pesanan",
+            "code": "Kode tiket"
         },
         "transfer": {
             "action": "Transfer tiket",

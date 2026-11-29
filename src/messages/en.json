@@ -382,7 +382,8 @@
             "agreeTerms": "Tick to agree to the Terms & Conditions",
             "agreeData": "Tick to agree to data processing",
             "completeForm": "Please complete your details first"
-        }
+        },
+        "categoryPeriod": "Category period: {period}"
     },
     "ConcertDetail": {
         "loading": "Loading concert info...",
@@ -441,7 +442,8 @@
             "submitting": "Sending..."
         },
         "forYou": "Events for you",
-        "lineup": "Line-up"
+        "lineup": "Line-up",
+        "organizedBy": "Organized by {name}"
     },
     "OrderDetail": {
         "loading": "Loading order details...",
@@ -513,7 +515,8 @@
             "time": "Time",
             "venue": "Venue",
             "ticket": "Ticket code",
-            "order": "Order"
+            "order": "Order",
+            "code": "Ticket code"
         },
         "transfer": {
             "action": "Transfer ticket",
