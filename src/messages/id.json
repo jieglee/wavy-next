@@ -1267,7 +1267,8 @@
                 "free": "Gratis",
                 "other": "Lainnya",
                 "feeFormula": "x Total Penjualan",
-                "minimum": "Min. komisi {min}/event",
+                "minimum": "{min} / event",
+                "minimumLabel": "Minimal komisi",
                 "explain": "Biaya transaksi tergantung metode pembayaran yang dipilih oleh pembeli tiket event kamu.",
                 "notes": {
                     "sales": "Total Sales = Total Tiket Terjual x Harga Tiket",

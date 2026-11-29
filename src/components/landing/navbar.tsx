@@ -176,7 +176,11 @@ export default function Navbar({
         </div>
         )}
 
-        <div ref={searchWrapRef} className="relative col-span-4 flex w-full max-sm:row-start-2 sm:min-w-0 sm:max-w-md sm:flex-1 lg:max-w-xl">
+        {/* varian creator tanpa tombol Kategori: search mengisi ruang sampai menu kanan supaya tidak ada celah kosong */}
+        <div
+          ref={searchWrapRef}
+          className={`relative col-span-4 flex w-full max-sm:row-start-2 sm:min-w-0 sm:flex-1 ${creator ? "" : "sm:max-w-md lg:max-w-xl"}`}
+        >
           <form
             onSubmit={handleSearch}
             className="relative flex h-9 w-full items-center gap-2 rounded-lg border border-border bg-surface px-3 transition-colors focus-within:border-primary/40 focus-within:bg-white sm:h-10"

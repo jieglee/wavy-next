@@ -1267,7 +1267,8 @@
                 "free": "Free",
                 "other": "Other",
                 "feeFormula": "x Total Sales",
-                "minimum": "Min. commission {min}/event",
+                "minimum": "{min} / event",
+                "minimumLabel": "Minimum commission",
                 "explain": "Transaction fees depend on the payment method your event's ticket buyers choose.",
                 "notes": {
                     "sales": "Total Sales = Total Tickets Sold x Ticket Price",
