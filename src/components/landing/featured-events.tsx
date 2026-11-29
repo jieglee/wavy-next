@@ -15,6 +15,7 @@ interface DisplayEvent {
   location: string;
   price: string | null;
   poster_url?: string;
+  banner_url?: string;
   date: string;
   salesStatus?: SalesStatus;
 }
@@ -42,6 +43,7 @@ const toDisplay = (c: Concert): DisplayEvent => ({
   location: c.venue || "",
   price: c.min_price ? Number(c.min_price).toLocaleString("id-ID") : null,
   poster_url: c.poster_url,
+  banner_url: c.banner_url,
   date: c.date,
   salesStatus: c.sales_status,
 });
@@ -181,6 +183,7 @@ export default function FeaturedEvents() {
                 organizer={event.organizer}
                 price={event.price}
                 poster_url={event.poster_url}
+                banner_url={event.banner_url}
                 date={event.date}
                 salesStatus={event.salesStatus}
                 className="w-[300px] shrink-0 snap-start sm:w-[280px] lg:w-[270px] xl:w-[calc((100%-48px)/4)]"

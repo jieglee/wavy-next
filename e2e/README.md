@@ -28,7 +28,8 @@ terhadap backend + Postgres **lokal** `*_test`. Tidak pernah ke Neon.
    cd e2e && npm install && npm run demo
    ```
 
-Env opsional: `E2E_WEB`, `E2E_API`, `E2E_DB_URL` (wajib localhost + nama `*_test`), `E2E_SMTP_PORT`,
+Env opsional: `E2E_WEB`, `E2E_API`, `E2E_DB_URL` (wajib localhost + nama `*_test`), `E2E_SMTP_PORT`, `E2E_IMG_PORT`
+(default 2526; server gambar uji poster/banner milik skrip),
 `CHROMIUM_PATH`, `E2E_HEADED=1`.
 
 Skenario memakai dua role: **admin** (buat event, kategori, publish, verifikasi bayar, tutup/buka lagi

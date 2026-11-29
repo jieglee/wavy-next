@@ -2,11 +2,12 @@
 
 import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
-import { EventPoster } from "@/components/concerts/event-poster";
+import { EventArtwork } from "@/components/concerts/event-poster";
 import type { Concert } from "@/types/type";
 
 /**
- * Kartu event ala daftar event Loket: banner lebar 2.26:1 tanpa border, lalu lokasi, judul,
+ * Kartu event ala daftar event Loket: banner lebar 2.26:1 tanpa border (banner landscape diutamakan;
+ * poster portrait tampil utuh di atas latar blur, tidak dipotong), lalu lokasi, judul,
  * organizer, garis putus-putus, dan harga "Mulai dari".
  * Hover: kartu naik + bayangan primary, banner lebih terang, kilau kaca lewat kiri→kanan,
  * judul terangkat 3D. Transisi memakai properti `translate` karena Tailwind v4
@@ -22,11 +23,7 @@ export default function EventCard({ concert: c, className }: { concert: Concert;
       <div className="flex flex-col gap-3">
         <div className="relative rounded-lg transition-[translate,box-shadow] duration-300 ease-out motion-safe:group-hover:-translate-y-1 group-hover:shadow-[0_18px_30px_-18px_color-mix(in_oklab,var(--primary)_65%,transparent)]">
           <div data-banner className="relative aspect-[2.26/1] overflow-hidden rounded-lg bg-muted transition-[filter] duration-300 group-hover:brightness-110 group-hover:saturate-110">
-            <EventPoster
-              src={c.poster_url || undefined}
-              title={c.title}
-              className="absolute inset-0 h-full w-full object-cover"
-            />
+            <EventArtwork poster={c.poster_url} banner={c.banner_url} title={c.title} ratio={2.26} />
           </div>
           {/* efek kaca: kilau miring lewat dari kiri ke kanan saat di-hover */}
           <div className="pointer-events-none absolute inset-0 overflow-hidden rounded-lg">

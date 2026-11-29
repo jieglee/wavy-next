@@ -5,7 +5,7 @@ import { motion, AnimatePresence } from "motion/react";
 import { ArrowLeft, ArrowRight } from "lucide-react";
 import toast from "react-hot-toast";
 import { useTranslations } from "next-intl";
-import { useRouter } from "@/i18n/navigation";
+import { Link, useRouter } from "@/i18n/navigation";
 import { apiPost, ApiError, setAuthToken, setAuthUser } from "@/lib/api";
 import { NAME_MAX, nameError, updateProfile } from "@/lib/profile";
 import { useErrorMessage } from "@/lib/error-message";
@@ -422,6 +422,15 @@ export default function LoginOtpCard() {
                         )}
                     </AnimatePresence>
                 </div>
+                </div>
+                {/* jalan masuk ke panel admin tanpa mengetik URL; sengaja kecil & di luar alur pelanggan */}
+                <div className="pb-6 text-center">
+                    <Link
+                        href="/admin/login"
+                        className="text-xs text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
+                    >
+                        {t("adminPortal")}
+                    </Link>
                 </div>
             </div>
         </div>

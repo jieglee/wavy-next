@@ -7,7 +7,7 @@ import { apiGet } from "@/lib/api";
 import { useApiResource } from "@/hooks/use-api-resource";
 import { useErrorMessage } from "@/lib/error-message";
 import type { Concert } from "@/types/type";
-import { EventPoster } from "@/components/concerts/event-poster";
+import { EventArtwork } from "@/components/concerts/event-poster";
 
 const TRENDING = [
   "ENHYPEN JAKARTA 2027",
@@ -28,6 +28,7 @@ interface Popular {
   title: string;
   venue: string;
   poster_url?: string;
+  banner_url?: string;
 }
 
 // dekorasi thumbnail tanpa poster (bukan data)
@@ -61,6 +62,7 @@ export default function SearchDropdown({
         title: c.title,
         venue: c.venue || "",
         poster_url: c.poster_url || undefined,
+        banner_url: c.banner_url || undefined,
       }))
   );
   const popular = popularRes.data ?? [];
@@ -116,7 +118,7 @@ export default function SearchDropdown({
                 className="flex items-center gap-3 px-3 py-3 transition-colors hover:bg-surface sm:px-4"
               >
                 <div className="relative h-12 w-20 shrink-0 overflow-hidden rounded-lg border border-border bg-muted">
-                  <EventPoster src={ev.poster_url} title={ev.title} size="sm" className="h-full w-full object-cover" />
+                  <EventArtwork poster={ev.poster_url} banner={ev.banner_url} title={ev.title} size="sm" ratio={5 / 3} />
                 </div>
                 <div className="min-w-0 flex-1">
                   <p className="line-clamp-2 text-xs font-semibold leading-snug text-foreground">{ev.title}</p>

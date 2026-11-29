@@ -3,7 +3,7 @@
 import { MapPin } from "lucide-react";
 import { useFormatter, useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
-import { EventPoster } from "@/components/concerts/event-poster";
+import { EventArtwork } from "@/components/concerts/event-poster";
 import SalesBadge from "@/components/concerts/sales-badge";
 import type { SalesStatus } from "@/types/type";
 
@@ -15,6 +15,8 @@ interface ConcertCardProps {
   /** null = backend belum punya harga; jangan diisi angka karangan */
   price: string | null;
   poster_url?: string;
+  /** gambar landscape; dipakai kalau rasionya lebih cocok dengan bingkai kartu */
+  banner_url?: string;
   /** ISO tanggal konser; kosong = tidak ditampilkan */
   date?: string | null;
   /** status penjualan dari backend; kosong = badge tidak ditampilkan */
@@ -23,8 +25,8 @@ interface ConcertCardProps {
 }
 
 /**
- * Kartu konser. Poster tidak dipotong: gambar utuh (object-contain) di atas latar blur dari
- * poster yang sama, jadi poster portrait, persegi, maupun landscape tampil lengkap.
+ * Kartu konser (bingkai 4:5). EventArtwork memilih poster/banner yang rasionya paling cocok; gambar
+ * yang orientasinya beda tampil utuh di atas latar blur, jadi portrait maupun landscape tidak terpotong.
  * Di bawah 640px kartu horizontal (poster kecil kiri, info kanan) supaya tidak terlalu tinggi.
  */
 export default function ConcertCard({
@@ -34,6 +36,7 @@ export default function ConcertCard({
   organizer,
   price,
   poster_url,
+  banner_url,
   date,
   salesStatus,
   className,
@@ -48,18 +51,12 @@ export default function ConcertCard({
     <Link href={`/concerts/${id}`} className={`group flex gap-3 sm:flex-col sm:gap-0 ${className ?? ""}`}>
       <div className="w-28 shrink-0 self-start transition-transform duration-300 ease-out motion-safe:group-hover:-translate-y-1.5 sm:w-auto sm:self-auto">
         <div className="relative aspect-4/5 overflow-hidden rounded-xl border border-border bg-stage shadow-[0_4px_14px_color-mix(in_oklab,var(--foreground)_12%,transparent)] transition-all duration-300 group-hover:border-primary/30 group-hover:shadow-[0_16px_32px_-8px_color-mix(in_oklab,var(--foreground)_28%,transparent)]">
-          {poster_url && (
-            <EventPoster
-              src={poster_url}
-              title={title}
-              alt=""
-              className="pointer-events-none absolute inset-0 h-full w-full scale-125 object-cover opacity-70 blur-2xl"
-            />
-          )}
-          <EventPoster
-            src={poster_url}
+          <EventArtwork
+            poster={poster_url}
+            banner={banner_url}
             title={title}
-            className="absolute inset-0 h-full w-full object-contain transition-transform duration-500 ease-out motion-safe:group-hover:scale-[1.03]"
+            ratio={4 / 5}
+            imgClassName="transition-transform duration-500 ease-out motion-safe:group-hover:scale-[1.03]"
           />
           <div className="pointer-events-none absolute inset-0 -translate-x-full skew-x-[-20deg] bg-linear-to-r from-transparent via-white/25 to-transparent transition-transform duration-700 ease-out motion-safe:group-hover:translate-x-full" />
         </div>

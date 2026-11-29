@@ -13,6 +13,8 @@ export interface StudioEvent {
   venue: string;
   date: string;
   poster_url: string;
+  /** landscape (mis. 1920x1080); "" = tidak ada */
+  banner_url?: string;
   description: string;
   status: EventStatus;
   sales_start_at: string | null;

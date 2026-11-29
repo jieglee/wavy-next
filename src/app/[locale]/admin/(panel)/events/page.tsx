@@ -12,7 +12,7 @@ import { useAdminSession } from "@/hooks/use-admin-session";
 import { AsyncContent, EmptyState } from "@/components/states/async-states";
 import { AdminPageHeader } from "@/components/admin/admin-ui";
 import { btn, EventBadges, QuotaBar } from "@/components/admin/admin-ui";
-import { EventPoster } from "@/components/concerts/event-poster";
+import { EventArtwork } from "@/components/concerts/event-poster";
 
 type View = "grid" | "table";
 
@@ -73,7 +73,7 @@ export default function StudioEventsPage() {
                   className="group flex flex-col overflow-hidden rounded-xl border border-border bg-background transition-colors hover:border-primary/40"
                 >
                   <div className="relative aspect-16/7 bg-stage">
-                    <EventPoster src={ev.poster_url} title={ev.title} alt="" className="absolute inset-0 h-full w-full object-cover" />
+                    <EventArtwork poster={ev.poster_url} banner={ev.banner_url} title={ev.title} alt="" ratio={16 / 7} />
                   </div>
                   <div className="flex flex-1 flex-col gap-3 p-4">
                     <EventBadges status={ev.status} salesStatus={ev.sales_status} />
