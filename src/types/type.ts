@@ -132,6 +132,10 @@ export interface NotificationItem {
 
 // GET /admin/stats
 export interface AdminStats {
+  // GET /admin/platform/stats (v3) menambah jumlah EO per status & staff aktif
+  organizers_by_status?: { pending: number; active: number; rejected: number; suspended: number };
+  organizers_awaiting_review?: number;
+  active_staff_count?: number;
   customer_count: number;
   event_count: number;
   published_event_count: number;

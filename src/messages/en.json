@@ -1222,7 +1222,9 @@
                 "scan": "Scan tickets",
                 "reports": "Reports",
                 "account": "Account settings",
-                "staff": "Staff"
+                "staff": "Staff",
+                "organizers": "Organizer verification",
+                "users": "Users"
             }
         },
         "filter": {
@@ -1739,6 +1741,108 @@
             "availableEmpty": "All active staff are assigned, or there are no staff yet.",
             "createStaff": "Create staff",
             "assignedToast": "{name} assigned"
+        },
+        "platform": {
+            "organizers": "Active organizers",
+            "organizersNote": "{pending} awaiting review",
+            "staff": "Active staff",
+            "staffNote": "All organizers",
+            "verifyOrganizers": "Verify organizers"
+        },
+        "organizers": {
+            "title": "Organizer verification",
+            "subtitle": "Review partnership applications; reject or suspend with a reason. Decisions are emailed to the organizer.",
+            "tabsLabel": "Organizer status",
+            "tab": {
+                "review": "Awaiting review",
+                "unverified": "Email not verified",
+                "active": "Active",
+                "suspended": "Suspended",
+                "rejected": "Rejected",
+                "all": "All"
+            },
+            "status": {
+                "pending": "Pending",
+                "active": "Active",
+                "rejected": "Rejected",
+                "suspended": "Suspended"
+            },
+            "search": "Search organizers",
+            "searchPlaceholder": "Search organizer name or email",
+            "registered": "Registered {at}",
+            "emailVerified": "email verified",
+            "emailUnverified": "Email not verified",
+            "empty": {
+                "review": "No applications waiting",
+                "unverified": "No applications without email verification",
+                "active": "No active organizers yet",
+                "suspended": "No suspended organizers",
+                "rejected": "No rejected applications",
+                "all": "No organizers yet"
+            },
+            "close": "Close",
+            "detailTitle": "{name} details",
+            "email": "Email",
+            "whatsapp": "WhatsApp",
+            "emailStatus": "Email",
+            "verifiedAt": "Verified {at}",
+            "eventTypes": "Kinds of events",
+            "socialLink": "Social media / website",
+            "registeredAt": "Registered",
+            "reviewed": "Reviewed",
+            "events": "Events",
+            "staff": "Staff",
+            "rejectionReason": "Rejection reason",
+            "suspensionReason": "Suspension reason",
+            "rejectReasonLabel": "Rejection reason (sent to the organizer)",
+            "suspendReasonLabel": "Suspension reason (sent to the organizer)",
+            "reasonHint": "At least 3 characters.",
+            "errReason": "Write a reason of at least 3 characters.",
+            "approve": "Approve",
+            "reject": "Reject",
+            "suspend": "Suspend",
+            "unsuspend": "Reactivate",
+            "cancel": "Cancel",
+            "confirmReject": "Reject application",
+            "confirmSuspend": "Suspend organizer",
+            "confirmApprove": "Approve {name}? They can sign in to Backstage right away.",
+            "confirmUnsuspend": "Reactivate {name}?",
+            "needVerified": "Can be approved once the organizer verifies the email.",
+            "emailNote": "Suspending ends the organizer's session immediately; their events are hidden from customers, issued tickets stay valid.",
+            "done": {
+                "approve": "Organizer approved, email sent",
+                "reject": "Application rejected, email sent",
+                "suspend": "Organizer suspended, email sent",
+                "unsuspend": "Organizer reactivated, email sent"
+            }
+        },
+        "users": {
+            "title": "Users",
+            "subtitle": "Every account on the platform: organizers, customers, and staff.",
+            "tabsLabel": "User type",
+            "tab": {
+                "organizer": "Organizers",
+                "customer": "Customers",
+                "staff": "Staff"
+            },
+            "search": "Search users",
+            "searchPlaceholder": "Search name or email",
+            "organizerHint": "Approve, reject, or suspend organizers in",
+            "toVerification": "Organizer verification",
+            "col": {
+                "name": "Name",
+                "status": "Status",
+                "events": "Events",
+                "registered": "Registered",
+                "orders": "Orders",
+                "tickets": "Tickets",
+                "organizer": "Organizer",
+                "assigned": "Assigned events"
+            },
+            "active": "Active",
+            "inactive": "Inactive",
+            "empty": "No users yet",
+            "noMatch": "No matches"
         }
     }
 }

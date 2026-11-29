@@ -12,7 +12,9 @@ import {
   Menu,
   Mic2,
   UserRoundCheck,
+  ShieldCheck,
   UserCog,
+  Users,
   X,
 } from "lucide-react";
 import { Link, usePathname } from "@/i18n/navigation";
@@ -32,7 +34,11 @@ export const NAV_GROUPS: NavGroup[] = [
   {
     key: "platform",
     roles: ["admin"],
-    items: [{ href: "/backstage/platform", key: "platform", icon: BarChart3 }],
+    items: [
+      { href: "/backstage/platform", key: "platform", icon: BarChart3 },
+      { href: "/backstage/organizers", key: "organizers", icon: ShieldCheck },
+      { href: "/backstage/users", key: "users", icon: Users },
+    ],
   },
   {
     key: "manage",
