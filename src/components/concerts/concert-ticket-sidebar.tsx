@@ -61,7 +61,15 @@ export default function ConcertTicketSidebar({ categories, salesStatus, salesSta
                   >
                     {/* mobile: nama di atas, harga di bawah; sm+: harga | nama | badge */}
                     <div className="min-w-0 flex-1 sm:flex sm:items-center sm:gap-4">
-                      <span className="block text-[14px] font-medium text-foreground sm:min-w-0 sm:flex-1">{cat.name}</span>
+                      <span className="block text-[14px] font-medium text-foreground sm:min-w-0 sm:flex-1">
+                        {cat.name}
+                        {(cat.sales_start_at || cat.sales_end_at) && (
+                          <span className="mt-0.5 flex items-start gap-1 font-mono text-[11px] font-normal text-muted-foreground">
+                            <CalendarClock className="mt-px h-3 w-3 shrink-0" />
+                            {sales.window(cat.sales_start_at ?? null, cat.sales_end_at ?? null)}
+                          </span>
+                        )}
+                      </span>
                       <span className="mt-0.5 block font-mono text-[14px] font-medium text-foreground/85 sm:order-first sm:mt-0 sm:w-[120px] sm:shrink-0 sm:text-[15px]">
                         {formatIDR(Number(cat.price))}
                       </span>
