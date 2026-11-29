@@ -1212,9 +1212,12 @@
             ]
         },
         "cta": {
-            "title": "Ready to fill your venue?",
+            "eyebrow": "Wavy for Event Creators",
+            "title": "Ready to <accent>fill your venue</accent>?",
             "subtitle": "Create your first event on Wavy today.",
-            "button": "Create your event now!"
+            "button": "Create your event now!",
+            "chipTicket": "Tickets sold",
+            "chipScan": "Gate scan"
         },
         "pricing": {
             "metaTitle": "Event Revenue Calculator · Wavy",
@@ -1243,13 +1246,12 @@
                 "title": "Event Revenue Calculator",
                 "subtitle": "Add ticket categories, enter their price and quantity, then choose who covers the service fee.",
                 "categoriesTitle": "Ticket Categories",
-                "add": "Add Category",
+                "add": "Add",
                 "name": "Ticket name",
                 "defaultName": "Category {n}",
                 "remove": "Remove {name}",
                 "price": "Price (IDR)",
                 "quantity": "Quantity",
-                "subtotal": "Subtotal",
                 "breakdownTitle": "Revenue Breakdown",
                 "modelLabel": "Service Fee Model",
                 "model": {
@@ -1265,12 +1267,10 @@
                 "gmv": "Total Ticket Sales",
                 "fee": "Ticket Service Fee ({rate})",
                 "free": "Free",
-                "buyerPays": "Buyers pay a total of {total}",
                 "net": "Total you receive",
                 "sumCategories": "Ticket Categories",
                 "sumTickets": "Number of Tickets",
                 "sumFee": "Ticket Service Fee ({rate})",
-                "summaryText": "{categories, plural, one {# category} other {# categories}} with {tickets, plural, one {# ticket} other {# tickets}} bring in {sales} in sales. Buyers pay {buyer} in total and you receive about {net}.",
                 "calculate": "Calculate Revenue",
                 "commission": {
                     "title": "How Commission Works",
@@ -1281,7 +1281,8 @@
                 "netNote": {
                     "creator": "Estimated net revenue if the fee is covered by the Event Creator",
                     "customer": "Estimated net revenue if the fee is paid by customers"
-                }
+                },
+                "addHint": "Need another ticket? Just tap the button beside this"
             }
         }
     }

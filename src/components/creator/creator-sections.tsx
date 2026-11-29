@@ -2,6 +2,7 @@
 
 import type { ReactNode } from "react";
 import { motion } from "motion/react";
+import Image from "next/image";
 import { useTranslations } from "next-intl";
 import { QRCodeSVG } from "qrcode.react";
 import {
@@ -16,6 +17,7 @@ import {
   Quote,
   ScanLine,
   Store,
+  Ticket,
   UsersRound,
   Wallet,
   type LucideIcon,
@@ -321,28 +323,67 @@ export function CreatorTestimonials() {
   );
 }
 
-/* ── 5. CTA penutup: warna Wavy saja (soft blue, navy, aksen pink & biru), tanpa gambar/overlay ── */
+/* ── 5. CTA penutup (/creator saja): warna Wavy, tanpa gambar latar ── */
 export function CreatorCta() {
   const t = useTranslations("Creator.cta");
   return (
-    <section className="bg-background py-12 sm:py-16">
+    <section aria-labelledby="creator-cta-title" className="bg-background py-12 sm:py-16">
       <div className={CONTAINER}>
         <Reveal>
-          <div className="relative overflow-hidden rounded-xl border border-info/15 bg-info-subtle px-6 py-12 text-center sm:px-12 sm:py-16">
-            {/* dekorasi kecil: titik pink & biru di sudut */}
-            <span aria-hidden className="pointer-events-none absolute left-6 top-6 size-3 rounded-full bg-primary sm:left-10 sm:top-8" />
-            <span aria-hidden className="pointer-events-none absolute left-11 top-10 size-2 rounded-full bg-info sm:left-16 sm:top-12" />
-            <span aria-hidden className="pointer-events-none absolute bottom-6 right-6 size-3 rounded-full bg-info sm:bottom-8 sm:right-10" />
-            <span aria-hidden className="pointer-events-none absolute bottom-10 right-11 size-2 rounded-full bg-primary sm:bottom-12 sm:right-16" />
-            <span aria-hidden className="mx-auto block h-1 w-12 rounded-full bg-primary" />
-            <h2 className="relative mt-5 font-display text-2xl font-bold tracking-tight text-foreground sm:text-4xl">{t("title")}</h2>
-            <p className="relative mt-3 font-medium text-info">{t("subtitle")}</p>
-            <Link
-              href="/admin/login"
-              className="relative mt-8 inline-flex rounded-lg bg-primary px-7 py-3.5 text-sm font-bold text-primary-foreground shadow-[0_14px_32px_-12px_var(--primary)] transition-[filter,translate] hover:brightness-110 motion-safe:hover:-translate-y-0.5 sm:text-base"
-            >
-              {t("button")}
-            </Link>
+          <div
+            className="relative isolate overflow-hidden rounded-2xl border border-border px-6 py-10 sm:px-10 sm:py-12 lg:px-14"
+            style={{
+              background:
+                "linear-gradient(120deg, color-mix(in oklab, var(--primary) 7%, var(--background)) 0%, var(--background) 45%, color-mix(in oklab, var(--info) 9%, var(--background)) 100%)",
+            }}
+          >
+            {/* satu cahaya lembut di belakang ilustrasi */}
+            <div
+              aria-hidden
+              className="pointer-events-none absolute -right-24 top-1/2 -z-10 size-[28rem] -translate-y-1/2 rounded-full opacity-70 blur-3xl"
+              style={{ background: "radial-gradient(closest-side, color-mix(in oklab, var(--info) 22%, transparent), color-mix(in oklab, var(--primary) 12%, transparent) 60%, transparent)" }}
+            />
+            <div className="grid items-center gap-8 md:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] md:gap-10">
+              <div className="text-center md:text-left">
+                <p className="inline-flex items-center gap-2 rounded-full border border-primary/20 bg-background/80 px-3 py-1 text-xs font-semibold text-primary">
+                  <span aria-hidden className="size-1.5 rounded-full bg-primary" />
+                  {t("eyebrow")}
+                </p>
+                <h2 id="creator-cta-title" className="mt-4 font-display text-[1.75rem] font-extrabold leading-tight tracking-tight text-foreground sm:text-[2.5rem] sm:leading-[1.15]">
+                  {t.rich("title", { accent: (chunks) => <span className="bg-linear-to-r from-primary to-info bg-clip-text text-transparent">{chunks}</span> })}
+                </h2>
+                <p className="mx-auto mt-3 max-w-md text-base leading-7 text-foreground/70 md:mx-0">{t("subtitle")}</p>
+                <Link
+                  href="/admin/login"
+                  className="group mt-7 inline-flex items-center gap-2 rounded-lg bg-primary px-6 py-3.5 text-sm font-bold text-primary-foreground shadow-[0_14px_30px_-14px_var(--primary)] transition-[filter,translate] hover:brightness-110 motion-safe:hover:-translate-y-0.5 sm:text-base"
+                >
+                  {t("button")}
+                  <ArrowRight className="size-4 transition-transform motion-safe:group-hover:translate-x-0.5" aria-hidden />
+                </Link>
+              </div>
+
+              {/* visual: logo Wavy Creator dalam kartu putih + dua chip tiket kecil */}
+              <div aria-hidden className="relative mx-auto w-full max-w-[19rem] max-md:hidden">
+                <div className="relative rounded-2xl border border-border bg-background p-6 shadow-[0_24px_48px_-28px_color-mix(in_oklab,var(--info)_60%,transparent)]">
+                  <div className="relative mx-auto aspect-[2.2/1] w-full overflow-hidden">
+                    <Image src="/images/banner/wavy-creator.png" alt="" fill sizes="260px" className="object-cover" />
+                  </div>
+                  <div className="mt-4 flex gap-1.5">
+                    <span className="h-1.5 w-14 rounded-full bg-primary" />
+                    <span className="h-1.5 w-8 rounded-full bg-info" />
+                    <span className="h-1.5 flex-1 rounded-full bg-muted" />
+                  </div>
+                </div>
+                <span className="absolute -left-5 -top-4 flex items-center gap-1.5 rounded-lg bg-primary px-3 py-1.5 text-xs font-bold text-primary-foreground shadow-md -rotate-6">
+                  <Ticket className="size-3.5" />
+                  {t("chipTicket")}
+                </span>
+                <span className="absolute -bottom-4 -right-3 flex items-center gap-1.5 rounded-lg bg-info px-3 py-1.5 text-xs font-bold text-info-foreground shadow-md rotate-3">
+                  <ScanLine className="size-3.5" />
+                  {t("chipScan")}
+                </span>
+              </div>
+            </div>
           </div>
         </Reveal>
       </div>

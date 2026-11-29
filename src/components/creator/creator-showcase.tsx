@@ -50,18 +50,20 @@ function useStageSize() {
     window.addEventListener("resize", on);
     return () => window.removeEventListener("resize", on);
   }, []);
-  if (w < 640) return { card: Math.min(300, w - 72), step: Math.min(300, w - 72) * 0.86, side: 1 };
+  // mobile: sisakan ruang di kiri-kanan untuk panah supaya tidak menutupi kartu aktif
+  if (w < 640) return { card: Math.min(300, w - 120), step: Math.min(300, w - 120) * 0.86, side: 1 };
   if (w < 1024) return { card: 320, step: 230, side: 1 };
-  // desktop: kartu utama lebih besar, kartu samping menumpuk rapat di belakangnya
+  if (w < 1280) return { card: 340, step: 240, side: 1 };
+  // desktop lebar: kartu utama lebih besar, dua lapis kartu samping menumpuk di belakangnya
   return { card: 360, step: 250, side: 2 };
 }
 
 /** Padding banner (px) — dipakai juga untuk menghitung tinggi kartu & posisi panah. */
-const BANNER_PAD = 14;
+const BANNER_PAD = 12;
 
 /**
- * Kartu event: banner gelap (`stage`) berisi poster rounded + judul putih di tengah,
- * lalu tiga baris info (label tebal kiri, nilai kanan) di atas latar putih.
+ * Kartu event: banner berwarna turunan poster (poster yang sama, diblur & diperbesar sebagai latar)
+ * berisi poster rounded + judul putih, lalu tiga baris info (label tebal kiri, nilai kanan) di latar putih.
  */
 function ShowcaseCard({ e, focused }: { e: ShowcaseEvent; focused: boolean }) {
   const t = useTranslations("Creator.showcase");
@@ -73,25 +75,31 @@ function ShowcaseCard({ e, focused }: { e: ShowcaseEvent; focused: boolean }) {
   return (
     <div
       className={cn(
-        "flex h-full flex-col overflow-hidden rounded-3xl bg-card transition-shadow duration-300",
+        "flex h-full flex-col overflow-hidden rounded-[1.5rem] border bg-card transition-[box-shadow,border-color] duration-300",
         focused
-          ? "shadow-[0_30px_60px_-24px_color-mix(in_oklab,var(--foreground)_40%,transparent)] ring-1 ring-primary/15"
-          : "shadow-[0_16px_36px_-24px_color-mix(in_oklab,var(--foreground)_35%,transparent)]",
+          ? "border-transparent shadow-[0_24px_48px_-24px_color-mix(in_oklab,var(--foreground)_38%,transparent)]"
+          : "border-border shadow-[0_12px_28px_-22px_color-mix(in_oklab,var(--foreground)_30%,transparent)]",
       )}
     >
-      <div className="bg-stage" style={{ padding: BANNER_PAD }}>
-        <div className="relative aspect-[4/3] overflow-hidden rounded-2xl bg-muted">
+      <div className="relative isolate overflow-hidden" style={{ padding: BANNER_PAD }}>
+        {/* warna banner = poster itu sendiri, diblur → tiap kartu menyatu dengan posternya */}
+        <div aria-hidden className="absolute inset-0 -z-20 scale-150 blur-2xl saturate-[1.15]">
           <EventArtwork poster={e.poster_url} banner={e.banner_url} title={e.title} ratio={4 / 3} />
         </div>
-        <h3 className="mt-3 line-clamp-2 min-h-[3rem] px-2 text-center font-display text-base font-bold leading-6 text-primary-foreground sm:text-lg">
+        {/* gradasi tipis di bawah agar judul putih selalu terbaca, tanpa meredupkan poster */}
+        <div aria-hidden className="absolute inset-x-0 bottom-0 -z-10 h-2/5 bg-linear-to-t from-foreground/45 to-transparent" />
+        <div className="relative aspect-[4/3] overflow-hidden rounded-2xl bg-muted shadow-[0_10px_24px_-12px_color-mix(in_oklab,var(--foreground)_55%,transparent)] ring-1 ring-primary-foreground/25">
+          <EventArtwork poster={e.poster_url} banner={e.banner_url} title={e.title} ratio={4 / 3} />
+        </div>
+        <h3 className="mt-3 line-clamp-2 flex min-h-[3rem] items-center justify-center px-2 text-center font-display text-base font-bold leading-6 text-primary-foreground [text-shadow:0_1px_8px_color-mix(in_oklab,var(--foreground)_45%,transparent)] sm:text-[1.0625rem]">
           {e.title}
         </h3>
       </div>
-      <dl className="flex flex-1 flex-col justify-center divide-y divide-border px-5 py-1.5 text-sm text-foreground">
+      <dl className="flex flex-1 flex-col justify-center divide-y divide-border px-4 py-1 text-xs text-foreground sm:px-5 sm:text-sm">
         {rows.map(({ label, value }) => (
-          <div key={label} className="grid grid-cols-[auto_minmax(0,1fr)] items-start gap-4 py-2.5">
-            <dt className="font-bold">{label}</dt>
-            <dd className="line-clamp-2 break-words text-right">{value}</dd>
+          <div key={label} className="grid grid-cols-[auto_minmax(0,1fr)] items-start gap-2 py-2.5 sm:gap-4">
+            <dt className="font-semibold text-foreground">{label}</dt>
+            <dd className="line-clamp-2 break-words text-right text-foreground/75">{value}</dd>
           </div>
         ))}
       </dl>
@@ -106,7 +114,7 @@ function Coverflow({ items }: { items: ShowcaseEvent[] }) {
   const { card, step, side } = useStageSize();
   const [active, setActive] = useState(Math.min(1, items.length - 1));
   const n = items.length;
-  const posterH = (card - BANNER_PAD * 2) * 0.75;
+  const posterH = (card - BANNER_PAD * 2) * 0.75; // tinggi poster 4:3 di dalam banner
   const cardH = Math.round(posterH + BANNER_PAD * 2 + 60 + 150); // banner (poster 4:3 + judul 2 baris) + 3 baris info
   const go = useCallback((dir: number) => setActive((a) => (a + dir + n) % n), [n]);
 
@@ -162,7 +170,7 @@ function Coverflow({ items }: { items: ShowcaseEvent[] }) {
               initial={false}
               animate={{
                 // jarak lapisan kedua lebih rapat supaya tumpukan terasa satu komposisi
-                x: Math.sign(d) * (abs <= 1 ? abs * step : step + (abs - 1) * step * 0.72),
+                x: Math.sign(d) * (abs <= 1 ? abs * step : step + (abs - 1) * step * 0.6),
                 y: abs * 14,
                 scale: focused ? 1 : 1 - 0.12 * abs,
                 opacity: visible ? 1 : 0,
@@ -191,11 +199,11 @@ function Coverflow({ items }: { items: ShowcaseEvent[] }) {
           );
         })}
 
-        {/* panah kiri-kanan menempel di tepi kartu utama, sejajar tengah poster */}
+        {/* panah di sisi paling kiri & kanan area carousel, simetris dan sejajar tengah kartu aktif */}
         {[
-          { dir: -1, label: t("prev"), Icon: ChevronLeft, left: `calc(50% - ${card / 2}px)` },
-          { dir: 1, label: t("next"), Icon: ChevronRight, left: `calc(50% + ${card / 2}px)` },
-        ].map(({ dir, label, Icon, left }) => (
+          { dir: -1, label: t("prev"), Icon: ChevronLeft, side: "left-0" },
+          { dir: 1, label: t("next"), Icon: ChevronRight, side: "right-0" },
+        ].map(({ dir, label, Icon, side }) => (
           <button
             key={dir}
             type="button"
@@ -203,8 +211,11 @@ function Coverflow({ items }: { items: ShowcaseEvent[] }) {
             onPointerUp={(e) => e.stopPropagation()}
             onClick={() => go(dir)}
             aria-label={label}
-            className="absolute z-20 flex size-11 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border border-border bg-background/95 text-foreground shadow-[0_8px_20px_-8px_color-mix(in_oklab,var(--foreground)_35%,transparent)] backdrop-blur-sm transition-[color,border-color,scale] hover:border-primary/40 hover:text-primary motion-safe:hover:scale-105 motion-safe:active:scale-95"
-            style={{ left, top: BANNER_PAD + posterH / 2 }}
+            className={cn(
+              "absolute z-20 flex size-10 -translate-y-1/2 items-center justify-center rounded-full border border-border bg-background text-foreground shadow-[0_6px_16px_-8px_color-mix(in_oklab,var(--foreground)_40%,transparent)] transition-[color,background-color,border-color,scale] hover:border-primary hover:bg-primary hover:text-primary-foreground motion-safe:hover:scale-105 motion-safe:active:scale-95 sm:size-12",
+              side,
+            )}
+            style={{ top: cardH / 2 }}
           >
             <Icon className="size-5" aria-hidden />
           </button>

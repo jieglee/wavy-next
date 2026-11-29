@@ -1212,9 +1212,12 @@
             ]
         },
         "cta": {
-            "title": "Siap bikin panggungmu ramai?",
+            "eyebrow": "Wavy untuk Event Creator",
+            "title": "Siap bikin <accent>panggungmu ramai</accent>?",
             "subtitle": "Buat event pertamamu di Wavy hari ini.",
-            "button": "Buat event sekarang!"
+            "button": "Buat event sekarang!",
+            "chipTicket": "Tiket terjual",
+            "chipScan": "Scan di gate"
         },
         "pricing": {
             "metaTitle": "Kalkulator Pendapatan Event · Wavy",
@@ -1243,13 +1246,12 @@
                 "title": "Kalkulator Pendapatan Event",
                 "subtitle": "Tambahkan kategori tiket, isi harga dan jumlahnya, lalu pilih siapa yang menanggung biaya layanan.",
                 "categoriesTitle": "Kategori Tiket",
-                "add": "Tambah Kategori",
+                "add": "Tambah",
                 "name": "Nama tiket",
                 "defaultName": "Kategori {n}",
                 "remove": "Hapus {name}",
                 "price": "Harga (IDR)",
                 "quantity": "Jumlah",
-                "subtotal": "Subtotal",
                 "breakdownTitle": "Rincian Pendapatan",
                 "modelLabel": "Model Biaya Layanan",
                 "model": {
@@ -1265,12 +1267,10 @@
                 "gmv": "Total Penjualan Tiket",
                 "fee": "Biaya Layanan Tiket ({rate})",
                 "free": "Gratis",
-                "buyerPays": "Pembeli membayar total {total}",
                 "net": "Total yang kamu terima",
                 "sumCategories": "Kategori Tiket",
                 "sumTickets": "Jumlah Tiket",
                 "sumFee": "Biaya Layanan Tiket ({rate})",
-                "summaryText": "{categories, plural, other {# kategori}} dengan {tickets, plural, other {# tiket}} menghasilkan penjualan {sales}. Pembeli membayar total {buyer} dan kamu menerima sekitar {net}.",
                 "calculate": "Hitung Pendapatan",
                 "commission": {
                     "title": "How Commission Works",
@@ -1281,7 +1281,8 @@
                 "netNote": {
                     "creator": "Estimasi pendapatan bersih jika biaya ditanggung Event Creator",
                     "customer": "Estimasi pendapatan bersih jika biaya dibayar pelanggan"
-                }
+                },
+                "addHint": "Mau tambah tiket? Cukup tekan tombol di samping"
             }
         }
     }

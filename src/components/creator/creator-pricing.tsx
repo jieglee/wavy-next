@@ -3,7 +3,6 @@
 import { useId, useRef, useState } from "react";
 import Image from "next/image";
 import { useTranslations } from "next-intl";
-import { AnimatePresence, motion } from "motion/react";
 import { Calculator, CheckCircle2, Info, Layers, Plus, Receipt, Ticket, Trash2 } from "lucide-react";
 import { useReducedMotionSafe } from "@/hooks/use-reduced-motion-safe";
 import { WAVY_SERVICE_FEE, calcServiceFee, formatPercent, formatRupiah, type FeeModel } from "@/lib/service-fee";
@@ -115,7 +114,6 @@ export function PricingCalculator() {
   const reduce = useReducedMotionSafe();
   const [model, setModel] = useState<FeeModel>("creator");
   const [cats, setCats] = useState<Category[]>([{ id: 1, name: "", price: "50000", qty: "100" }]);
-  const [flash, setFlash] = useState(0);
   const resultRef = useRef<HTMLDivElement>(null);
 
   const update = (id: number, patch: Partial<Category>) => setCats((cs) => cs.map((c) => (c.id === id ? { ...c, ...patch } : c)));
@@ -129,10 +127,9 @@ export function PricingCalculator() {
   const rate = formatPercent(WAVY_SERVICE_FEE.rate);
   const catName = (c: Category, i: number) => c.name.trim() || t("defaultName", { n: i + 1 });
 
-  // hasil selalu dihitung langsung; tombol membawa ke rincian (terutama di mobile) dan menyorot totalnya
+  // hasil selalu dihitung langsung; di mobile (rincian di bawah) tombol membawa ke rincian
   const showResult = () => {
     resultRef.current?.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "nearest" });
-    setFlash((f) => f + 1);
   };
 
   const input =
@@ -147,11 +144,15 @@ export function PricingCalculator() {
         </h2>
         <p className="mt-2 max-w-2xl text-base leading-7 text-muted-foreground">{t("subtitle")}</p>
 
-        <div className="mt-6 grid items-start gap-6 lg:grid-cols-2">
+        {/* satu kartu kalkulator (tidak sticky, tanpa animasi geser): kiri input, kanan rincian */}
+        <div className="mt-6 grid overflow-hidden rounded-xl border border-border bg-card lg:grid-cols-2">
           {/* kiri: kategori tiket + model biaya + tombol hitung */}
-          <div className="rounded-xl border border-border bg-card p-4 sm:p-6">
+          <div className="border-border p-4 max-lg:border-b sm:p-6 lg:border-r">
             <div className="flex items-center justify-between gap-3">
-              <h3 className="font-display text-lg font-bold text-foreground">{t("categoriesTitle")}</h3>
+              <div className="min-w-0">
+                <h3 className="font-display text-lg font-bold text-foreground">{t("categoriesTitle")}</h3>
+                <p className="mt-0.5 text-xs leading-5 text-muted-foreground sm:text-sm">{t("addHint")}</p>
+              </div>
               <button
                 type="button"
                 onClick={add}
@@ -164,17 +165,8 @@ export function PricingCalculator() {
             </div>
 
             <ul className="mt-5 space-y-4">
-              <AnimatePresence initial={false}>
                 {cats.map((c, i) => (
-                  <motion.li
-                    key={c.id}
-                    layout={!reduce}
-                    initial={reduce ? false : { opacity: 0, y: -8 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    exit={reduce ? { opacity: 0 } : { opacity: 0, height: 0, marginTop: 0 }}
-                    transition={{ duration: 0.2 }}
-                    className="overflow-hidden rounded-xl border border-border bg-surface p-4"
-                  >
+                  <li key={c.id} className="rounded-xl border border-border bg-surface p-4">
                     <div className="flex items-end gap-3">
                       <label className="min-w-0 flex-1 text-xs font-medium text-muted-foreground" htmlFor={`${uid}-n-${c.id}`}>
                         {t("name")}
@@ -225,13 +217,8 @@ export function PricingCalculator() {
                         />
                       </label>
                     </div>
-                    <p className="mt-3 flex justify-between border-t border-dashed border-border pt-3 text-xs text-muted-foreground">
-                      <span>{t("subtotal")}</span>
-                      <span className="font-mono font-semibold text-foreground">{formatRupiah(num(c.price) * num(c.qty))}</span>
-                    </p>
-                  </motion.li>
+                  </li>
                 ))}
-              </AnimatePresence>
             </ul>
 
             <fieldset className="mt-6">
@@ -266,7 +253,7 @@ export function PricingCalculator() {
           </div>
 
           {/* kanan: rincian pendapatan */}
-          <div ref={resultRef} className="scroll-mt-24 rounded-xl border border-border bg-card p-4 sm:p-6 lg:sticky lg:top-24">
+          <div ref={resultRef} className="scroll-mt-24 p-4 sm:p-6">
             <h3 className="font-display text-lg font-bold text-foreground">{t("breakdownTitle")}</h3>
 
             <div className="mt-4 rounded-lg border border-info/20 bg-info-subtle p-4">
@@ -297,23 +284,14 @@ export function PricingCalculator() {
                   </dd>
                 </div>
                 {b.minimumApplied && <p className="mt-1 text-xs text-info">{t("minimumApplied", { min: formatRupiah(WAVY_SERVICE_FEE.minimum) })}</p>}
-                {model === "customer" && b.ticketSales > 0 && (
-                  <p className="mt-1 text-xs text-muted-foreground">{t("buyerPays", { total: formatRupiah(b.buyerPays) })}</p>
-                )}
               </div>
             </dl>
 
-            <motion.div
-              key={flash}
-              initial={flash && !reduce ? { scale: 0.98 } : false}
-              animate={{ scale: 1 }}
-              transition={{ type: "spring", stiffness: 400, damping: 18 }}
-              className="mt-4 rounded-xl border border-success/25 bg-success/8 p-4 sm:p-5"
-            >
+            <div className="mt-4 rounded-xl border border-success/25 bg-success/8 p-4 sm:p-5">
               <p className="text-sm font-bold text-success">{t("net")}</p>
               <p className="mt-1 break-all font-mono text-2xl font-extrabold text-success sm:text-3xl">{formatRupiah(b.net)}</p>
               <p className="mt-1 text-xs leading-5 text-success/90">{t(`netNote.${model}`)}</p>
-            </motion.div>
+            </div>
           </div>
         </div>
 
@@ -335,15 +313,6 @@ export function PricingCalculator() {
             </div>
           ))}
         </dl>
-        <p className="mt-4 text-sm leading-6 text-muted-foreground">
-          {t("summaryText", {
-            categories: cats.length,
-            tickets: totalTickets,
-            sales: formatRupiah(b.ticketSales),
-            buyer: formatRupiah(b.buyerPays),
-            net: formatRupiah(b.net),
-          })}
-        </p>
       </div>
     </section>
   );
