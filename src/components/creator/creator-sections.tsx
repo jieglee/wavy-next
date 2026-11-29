@@ -277,11 +277,18 @@ export function CreatorFeatures() {
 /* ── 4. Testimoni event creator ── */
 type Testimonial = { quote: string; name: string; role: string; event: string };
 
+/** Urutan foto wajib: Lulu → Lilo → Chiko (mengikuti urutan items). */
+const TESTIMONIAL_AVATARS = [
+  "/images/banner/lulu.png",
+  "/images/banner/lilo.png",
+  "/images/banner/chiko.png",
+] as const;
+
 export function CreatorTestimonials() {
   const t = useTranslations("Creator.testimonials");
   const items = t.raw("items") as Testimonial[];
   return (
-    <section aria-labelledby="creator-testimonials-title" className="bg-surface py-12 sm:py-16">
+    <section aria-labelledby="creator-testimonials-title" className="bg-white py-12 sm:py-16">
       <div className={CONTAINER}>
         <div className="mx-auto max-w-3xl text-center">
           <h2 id="creator-testimonials-title" className="font-display text-2xl font-bold tracking-tight text-foreground sm:text-4xl sm:leading-tight">
@@ -289,28 +296,27 @@ export function CreatorTestimonials() {
           </h2>
           <p className="mt-3 text-base leading-7 text-muted-foreground">{t("subtitle")}</p>
         </div>
-        <ul className="mt-8 grid gap-4 sm:mt-10 md:grid-cols-3 lg:gap-6">
+        <ul className="mt-10 grid grid-cols-1 gap-x-10 gap-y-12 sm:mt-12 md:grid-cols-2 lg:grid-cols-3 lg:gap-x-12">
           {items.map((it, i) => (
-            <li key={it.name} className="flex">
+            <li key={it.name} className="flex min-w-0">
               <Reveal delay={i * 0.07} className="flex w-full">
-                <figure className="flex w-full flex-col rounded-xl border border-border bg-card p-6">
-                  <Quote className="size-9 fill-info text-info" aria-hidden />
-                  <blockquote className="mt-4 flex-1 text-sm leading-7 text-foreground/80 sm:text-base">“{it.quote}”</blockquote>
-                  <figcaption className="mt-6 flex items-center gap-3 border-t border-border pt-5">
-                    <span
-                      aria-hidden
-                      className="flex size-12 shrink-0 items-center justify-center rounded-full bg-linear-to-br from-primary to-info font-display text-base font-bold text-primary-foreground"
-                    >
-                      {it.name
-                        .split(" ")
-                        .map((w) => w[0])
-                        .slice(0, 2)
-                        .join("")}
-                    </span>
-                    <span className="min-w-0">
-                      <span className="block font-bold text-foreground">{it.name}</span>
-                      <span className="block text-sm text-muted-foreground">{it.role}</span>
-                      <span className="block truncate text-sm font-semibold text-info">{it.event}</span>
+                <figure className="flex w-full flex-col">
+                  <Quote className="size-8 fill-info text-info" aria-hidden />
+                  {TESTIMONIAL_AVATARS[i] && (
+                    <Image
+                      src={TESTIMONIAL_AVATARS[i]}
+                      alt=""
+                      width={56}
+                      height={56}
+                      className="mt-4 size-14 object-contain"
+                    />
+                  )}
+                  <blockquote className="mt-4 flex-1 text-base leading-7 text-foreground">{it.quote}</blockquote>
+                  <figcaption className="mt-6">
+                    <span aria-hidden className="block h-px w-full bg-info/40" />
+                    <span className="mt-4 block font-bold text-foreground">{it.name}</span>
+                    <span className="mt-0.5 block text-sm leading-6 text-foreground/70">
+                      {it.role} · {it.event}
                     </span>
                   </figcaption>
                 </figure>
