@@ -11,7 +11,7 @@ import {
   LogOut,
   Menu,
   Mic2,
-  QrCode,
+  UserRoundCheck,
   UserCog,
   X,
 } from "lucide-react";
@@ -42,7 +42,7 @@ export const NAV_GROUPS: NavGroup[] = [
       { href: "/backstage/events", key: "events", icon: CalendarDays, exact: true },
       { href: "/backstage/events/new", key: "newEvent", icon: CalendarPlus, exact: true },
       { href: "/backstage/artists", key: "artists", icon: Mic2 },
-      { href: "/backstage/scan", key: "scan", icon: QrCode },
+      { href: "/backstage/staff", key: "staff", icon: UserRoundCheck },
       { href: "/backstage/reports", key: "reports", icon: FileSpreadsheet },
     ],
   },

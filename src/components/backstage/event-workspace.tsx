@@ -14,7 +14,10 @@ import {
   ListChecks,
   MapPin,
   Mic2,
+  QrCode,
   ReceiptText,
+  ScanLine,
+  ShieldCheck,
   Settings,
   Ticket,
   UsersRound,
@@ -71,6 +74,17 @@ export const WORKSPACE_NAV: WorkspaceGroup[] = [
       { slug: "visitors", key: "visitorStats", icon: UsersRound },
       { slug: "owners", key: "owners", icon: UserRoundCheck },
     ],
+  },
+  {
+    key: "validation",
+    items: [
+      { slug: "checkin", key: "checkin", icon: ScanLine },
+      { slug: "scan", key: "scan", icon: QrCode },
+    ],
+  },
+  {
+    key: "staff",
+    items: [{ slug: "staff", key: "staff", icon: ShieldCheck }],
   },
 ];
 
