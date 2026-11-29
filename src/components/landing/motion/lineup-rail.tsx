@@ -15,7 +15,7 @@ import EventCard from "@/components/concerts/event-card";
  * Sekali klik = geser satu kartu. Tombol kanan hilang di ujung.
  * Posisi vertikal tombol = tengah banner (diukur, karena tinggi banner ikut lebar kartu).
  */
-function Carousel({ items }: { items: Concert[] }) {
+export function Carousel({ items }: { items: Concert[] }) {
   const t = useTranslations("FeaturedEvents");
   const scrollerRef = useRef<HTMLDivElement>(null);
   const [canPrev, setCanPrev] = useState(false);
