@@ -193,6 +193,14 @@ export default function Navbar({ sticky = true, hideUser = false }: { sticky?: b
           )}
         </div>
 
+        {/* Kerja sama EO (/creator). Di < sm tautan ini ada di footer supaya baris atas navbar tetap muat 360px. */}
+        <Link
+          href="/creator"
+          className="hidden shrink-0 rounded-full px-2.5 py-1.5 text-sm font-bold text-foreground transition-colors hover:text-primary sm:inline-flex"
+        >
+          {t("partner")}
+        </Link>
+
         <LocaleMenu onOpen={() => setUserOpen(false)} />
 
         {!hideUser && (

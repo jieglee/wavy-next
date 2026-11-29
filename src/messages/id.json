@@ -62,7 +62,8 @@
         "roleCustomer": "Customer",
         "profile": "Profil & Level",
         "language": "Bahasa",
-        "accountMenu": "Menu akun"
+        "accountMenu": "Menu akun",
+        "partner": "Kerja sama"
     },
     "Auth": {
         "welcomeBack": "Selamat datang kembali!",
@@ -181,7 +182,8 @@
         "privacy": "Kebijakan Privasi",
         "terms": "Syarat & Ketentuan",
         "rights": "All rights reserved.",
-        "adminPortal": "Portal Admin"
+        "adminPortal": "Portal Admin",
+        "partner": "Kerja sama EO"
     },
     "States": {
         "loading": "Memuat...",
@@ -1073,5 +1075,95 @@
     },
     "Common": {
         "scrollTop": "Kembali ke atas"
+    },
+    "Creator": {
+        "auth": {
+            "brand": "Wavy",
+            "backstage": "Backstage",
+            "backHome": "Kembali ke beranda"
+        },
+        "landing": {
+            "eyebrow": "Kerja sama EO",
+            "title": "Jual tiket konsermu di Wavy",
+            "subtitle": "Daftarkan penyelenggara acaramu, kelola event, kategori tiket, penjualan, dan petugas gate dari satu Backstage.",
+            "register": "Daftar sebagai EO",
+            "login": "Masuk Backstage"
+        },
+        "login": {
+            "titleOrganizer": "Masuk Backstage",
+            "subtitleOrganizer": "Kelola event, penjualan, dan validasi tiket milik EO-mu.",
+            "backCreator": "Kembali ke Kerja sama",
+            "email": "Email",
+            "password": "Kata sandi",
+            "showPassword": "Tampilkan kata sandi",
+            "hidePassword": "Sembunyikan kata sandi",
+            "submit": "Masuk",
+            "submitting": "Memverifikasi...",
+            "invalid": "Email atau kata sandi salah.",
+            "tooMany": "Terlalu banyak percobaan. Coba lagi beberapa menit lagi.",
+            "expired": "Sesi berakhir. Silakan masuk lagi.",
+            "suspendedNow": "Akun EO ditangguhkan admin, sesi diakhiri.",
+            "inactiveNow": "Akun EO tidak aktif, sesi diakhiri.",
+            "pendingReview": "Email sudah terverifikasi. Pendaftaran sedang ditinjau admin; kami kabari lewat email.",
+            "pendingVerify": "Email belum diverifikasi. Masukkan kode OTP yang kami kirim untuk melanjutkan pendaftaran.",
+            "verifyNow": "Verifikasi email sekarang",
+            "rejected": "Pengajuan kerja sama belum disetujui.",
+            "suspended": "Akun EO sedang ditangguhkan.",
+            "reason": "Alasan: {reason}",
+            "registerAgain": "Daftar ulang",
+            "noAccount": "Belum punya akun EO?",
+            "registerLink": "Daftar"
+        },
+        "register": {
+            "title": "Daftar sebagai EO",
+            "subtitle": "Isi data penyelenggara. Setelah email terverifikasi, admin Wavy meninjau pendaftaranmu.",
+            "verifySubtitle": "Kode 6 digit dikirim ke {email}.",
+            "doneTitle": "Pendaftaran terkirim",
+            "backCreator": "Kembali ke Kerja sama",
+            "progress": "Tahap pendaftaran",
+            "stepData": "Data EO",
+            "stepVerify": "Verifikasi",
+            "stepReview": "Ditinjau",
+            "name": "Nama EO / penyelenggara",
+            "email": "Email",
+            "emailHint": "Dipakai untuk masuk dan menerima kabar hasil peninjauan.",
+            "password": "Kata sandi",
+            "passwordHint": "Minimal 8 karakter.",
+            "confirm": "Ulangi kata sandi",
+            "showPassword": "Tampilkan kata sandi",
+            "hidePassword": "Sembunyikan kata sandi",
+            "whatsapp": "Nomor WhatsApp",
+            "eventTypes": "Jenis acara yang diselenggarakan",
+            "eventTypesHint": "Contoh: konser musik indie, festival kampus.",
+            "socialLink": "Link media sosial / website",
+            "optional": "Opsional.",
+            "submit": "Kirim & verifikasi email",
+            "submitting": "Mengirim...",
+            "haveAccount": "Sudah punya akun EO?",
+            "loginLink": "Masuk",
+            "errName": "Nama minimal 2 karakter.",
+            "errEmail": "Masukkan email yang valid.",
+            "errPassword": "Kata sandi minimal 8 karakter.",
+            "errConfirm": "Kata sandi tidak sama.",
+            "errWhatsapp": "Masukkan nomor WhatsApp yang valid (8–20 digit).",
+            "errEventTypes": "Ceritakan jenis acaramu.",
+            "errLink": "Link harus diawali http:// atau https://.",
+            "errTaken": "Email ini sudah terdaftar sebagai EO. Masuk atau gunakan email lain.",
+            "tooMany": "Terlalu banyak percobaan. Coba lagi beberapa menit lagi.",
+            "verifyInfo": "Cek kotak masuk (dan folder spam). Kode berlaku 10 menit.",
+            "code": "Kode verifikasi",
+            "verify": "Verifikasi email",
+            "verifying": "Memverifikasi...",
+            "errCode": "Kode terdiri dari 6 angka.",
+            "errCodeWrong": "Kode salah atau sudah kedaluwarsa.",
+            "errNotPending": "Pendaftaran tidak ditemukan atau sudah diproses.",
+            "changeData": "Ubah data pendaftaran",
+            "resend": "Kirim ulang kode",
+            "resendIn": "Kirim ulang dalam {seconds} dtk",
+            "resent": "Kode baru sudah dikirim.",
+            "doneInfo": "Email terverifikasi. Pendaftaranmu menunggu persetujuan admin Wavy.",
+            "doneNext": "Kami mengirim email setelah pendaftaran ditinjau. Setelah disetujui, kamu bisa masuk ke Backstage.",
+            "toLogin": "Ke halaman masuk"
+        }
     }
 }
