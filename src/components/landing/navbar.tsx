@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useRef } from "react";
 import { AnimatePresence, motion } from "motion/react";
-import { Search, ChevronDown, User, Ticket, LogOut } from "lucide-react";
+import { Search, ChevronDown, User, Ticket, LogOut, Handshake } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { Link, usePathname, useRouter } from "@/i18n/navigation";
 import { WavyIcon } from "@/components/landing/wavy-icon";
@@ -192,6 +192,15 @@ export default function Navbar({ sticky = true, hideUser = false }: { sticky?: b
             </div>
           )}
         </div>
+
+        <Link
+          href="/creator"
+          className={`hidden shrink-0 items-center gap-1.5 text-sm font-bold transition-colors hover:opacity-70 sm:flex lg:text-base ${pathname === "/creator" ? "text-primary" : "text-foreground"}`}
+        >
+          <Handshake className="h-4 w-4" aria-hidden />
+          <span className="max-lg:hidden">{t("kerjasama")}</span>
+          <span className="lg:hidden sr-only">{t("kerjasama")}</span>
+        </Link>
 
         <LocaleMenu onOpen={() => setUserOpen(false)} />
 
