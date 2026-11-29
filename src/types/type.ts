@@ -73,6 +73,7 @@ export interface Order {
   event_title?: string | null;
   category_name?: string | null;
   poster_url?: string | null;
+  banner_url?: string | null;
   event_date?: string | null;
   venue?: string | null;
   full_name?: string;
