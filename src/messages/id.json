@@ -1333,7 +1333,7 @@
             "login": "Masuk Backstage"
         },
         "login": {
-            "titleOrganizer": "Masuk Backstage",
+            "titleOrganizer": "Masuk sebagai EO",
             "subtitleOrganizer": "Kelola event, penjualan, dan validasi tiket milik EO-mu.",
             "backCreator": "Kembali ke Kerja sama",
             "email": "Email",
@@ -1405,7 +1405,7 @@
             "resendIn": "Kirim ulang dalam {seconds} dtk",
             "resent": "Kode baru sudah dikirim.",
             "doneInfo": "Email terverifikasi. Pendaftaranmu menunggu persetujuan admin Wavy.",
-            "doneNext": "Kami mengirim email setelah pendaftaran ditinjau. Setelah disetujui, kamu bisa masuk ke Backstage.",
+            "doneNext": "Kami mengirim email setelah pendaftaran ditinjau. Setelah disetujui, kamu bisa masuk ke dashboard Wavy.",
             "toLogin": "Ke halaman masuk"
         }
     },

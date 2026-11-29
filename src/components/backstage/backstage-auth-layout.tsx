@@ -60,25 +60,23 @@ export function BackstageAuthLayout({
       </div>
 
       <div className="flex w-full flex-col bg-background px-4 sm:px-12 md:w-[55%] md:px-14 lg:w-[50%] lg:px-20">
-        <div className="flex items-center justify-between gap-3 pt-6">
+        <div className="flex items-center justify-between gap-3 pt-5">
           <Link href={back.href} className="inline-flex items-center gap-1.5 text-xs font-medium text-muted-foreground hover:text-foreground">
             <ArrowLeft className="h-3.5 w-3.5" />
             {back.label || t("backHome")}
           </Link>
           <LocaleToggle />
         </div>
-        <div className="flex flex-1 items-center py-8">
-          <div className={`w-full ${wide ? "max-w-lg" : "max-w-sm"}`}>
-            <div className="mb-6 flex items-center gap-2">
+        <div className="flex flex-1 items-center py-6">
+          {/* form lebar (pendaftaran) memakai grid 2 kolom, jadi kontainernya sedikit lebih lebar */}
+          <div className={`w-full ${wide ? "max-w-xl" : "max-w-sm"}`}>
+            <div className="mb-5 flex items-center gap-2">
               <WavyIcon size={28} />
               <span className="font-display text-xl font-bold tracking-tight text-foreground">{t("brand")}</span>
-              <span className="rounded-full bg-muted px-2 py-0.5 font-mono text-[10px] font-medium uppercase tracking-widest text-muted-foreground">
-                {t("backstage")}
-              </span>
             </div>
             <h1 className="font-display text-2xl font-bold tracking-tight text-foreground">{title}</h1>
-            {subtitle && <div className="mt-2 text-sm text-muted-foreground">{subtitle}</div>}
-            <div className="mt-8">{children}</div>
+            {subtitle && <div className="mt-1.5 text-sm text-muted-foreground">{subtitle}</div>}
+            <div className="mt-6">{children}</div>
           </div>
         </div>
       </div>

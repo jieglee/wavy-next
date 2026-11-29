@@ -1333,7 +1333,7 @@
             "login": "Sign in to Backstage"
         },
         "login": {
-            "titleOrganizer": "Sign in to Backstage",
+            "titleOrganizer": "Sign in as an organizer",
             "subtitleOrganizer": "Manage your organization's events, sales, and ticket validation.",
             "backCreator": "Back to partnership",
             "email": "Email",
@@ -1405,7 +1405,7 @@
             "resendIn": "Resend in {seconds}s",
             "resent": "A new code was sent.",
             "doneInfo": "Email verified. Your registration is waiting for a Wavy admin's approval.",
-            "doneNext": "We will email you after the review. Once approved, you can sign in to Backstage.",
+            "doneNext": "We will email you after the review. Once approved, you can sign in to your Wavy dashboard.",
             "toLogin": "Go to sign in"
         }
     },
