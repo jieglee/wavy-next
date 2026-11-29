@@ -16,6 +16,12 @@ export const KNOWN_ERROR_CODES = [
   "ORDER_NOT_PENDING",
   "PAYMENT_NOT_CONFIGURED",
   "PAYMENT_GATEWAY_ERROR",
+  // v3
+  "NOT_OWNER",
+  "FORBIDDEN",
+  "CATEGORY_INACTIVE",
+  "CATEGORY_NOT_ON_SALE",
+  "ORGANIZER_SUSPENDED",
 ] as const;
 export type KnownErrorCode = (typeof KNOWN_ERROR_CODES)[number];
 

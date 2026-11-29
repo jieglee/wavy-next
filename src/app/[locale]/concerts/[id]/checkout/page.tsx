@@ -12,7 +12,8 @@ import { WavyIcon } from "@/components/landing/wavy-icon";
 import { apiGet, apiPost, getAuthToken, getAuthUser } from "@/lib/api";
 import { formatIDR } from "@/lib/price";
 import { cn } from "@/lib/utils";
-import type { ConcertDetail, TicketCategory } from "@/types/type";
+import type { ConcertDetail, SalesStatus, TicketCategory } from "@/types/type";
+import SalesBadge from "@/components/concerts/sales-badge";
 import Footer from "@/components/landing/footer";
 import ConcertSeatmap from "@/components/concerts/concert-seatmap";
 import { useSalesText } from "@/hooks/use-sales-text";
@@ -456,6 +457,10 @@ export default function ConcertCheckoutPage({ params }: { params: Promise<{ id: 
                       {categories.map((cat) => {
                         const price = Number(cat.price);
                         const soldOut = cat.remaining !== undefined && cat.remaining <= 0;
+                        // v3: tiap kategori punya periode sendiri; selain "open" tidak bisa dipilih (POST /orders juga menolak)
+                        const catStatus: SalesStatus = soldOut ? "sold_out" : (cat.sales_status ?? "open");
+                        const notOnSale = !soldOut && catStatus !== "open";
+                        const period = sales.window(cat.sales_start_at ?? null, cat.sales_end_at ?? null);
                         const qty = qtyMap[cat.id] ?? 0;
                         return (
                           <div
@@ -472,6 +477,7 @@ export default function ConcertCheckoutPage({ params }: { params: Promise<{ id: 
                                 {cat.name}
                               </p>
                               <p className="mt-1 text-xs leading-snug text-muted-foreground">{t("priceNote")}</p>
+                              {period && <p className="mt-1 font-mono text-[11px] text-muted-foreground">{t("categoryPeriod", { period })}</p>}
                               {soldOut && (
                                 <p className="mt-2 text-[11px] font-semibold text-destructive">{t("soldOutCategory")}</p>
                               )}
@@ -489,6 +495,8 @@ export default function ConcertCheckoutPage({ params }: { params: Promise<{ id: 
                                 <span className="inline-flex items-center rounded-full bg-destructive/10 px-3 py-1 font-mono text-[10px] font-bold uppercase tracking-wider text-destructive">
                                   {t("soldOutBadge")}
                                 </span>
+                              ) : notOnSale ? (
+                                <SalesBadge status={catStatus} />
                               ) : (
                                 <div className="relative">
                                   <select

@@ -264,7 +264,7 @@ export function CreatorHero() {
           ))}
         </div>
           <Link
-            href="/admin/login"
+            href="/creator/register"
             className="mt-4 flex w-full items-center justify-center rounded-lg bg-primary px-6 py-3.5 text-base font-bold text-primary-foreground shadow-[0_16px_34px_-14px_var(--primary)] transition-[filter,translate] hover:brightness-110 motion-safe:hover:-translate-y-0.5 sm:text-lg"
           >
             {t("statsCta")}

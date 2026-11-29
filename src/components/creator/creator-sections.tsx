@@ -338,7 +338,7 @@ export function CreatorCta() {
             <h2 className="relative mt-5 font-display text-2xl font-bold tracking-tight text-foreground sm:text-4xl">{t("title")}</h2>
             <p className="relative mt-3 font-medium text-info">{t("subtitle")}</p>
             <Link
-              href="/admin/login"
+              href="/creator/register"
               className="relative mt-8 inline-flex rounded-lg bg-primary px-7 py-3.5 text-sm font-bold text-primary-foreground shadow-[0_14px_32px_-12px_var(--primary)] transition-[filter,translate] hover:brightness-110 motion-safe:hover:-translate-y-0.5 sm:text-base"
             >
               {t("button")}
