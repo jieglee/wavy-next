@@ -1,6 +1,6 @@
 # Wavy v3 — Rencana (4 role, Backstage, staff offline)
 
-> Status: **DRAF, menunggu persetujuan Kalsah** (2026-11-29). Belum ada kode yang ditulis.
+> Status: **disetujui Kalsah 2026-11-29**, termasuk keputusan §11 A–F dan tambahan offline §7.3.
 > Menggantikan bagian role di `docs/PLAN-v2.md` (v2 = 2 role). Yang tetap dari v2: skema berbasis migration,
 > FK + CHECK, Midtrans, lazy expiry, aturan PRD §4. Venue & pemilih section **tetap ditunda** (PLAN-v2 §7).
 > Dasar: `origin/main` ketiga repo per 2026-11-29 (`wavy-next` eee4d3d, `wavy-backend` efaa1ca, `wavy-mobile` b2773a0)
@@ -72,6 +72,7 @@ erDiagram
     text email UK
     text password
     boolean is_active
+    timestamptz deactivated_at
     bigint created_by_admin FK "NULL = dibuat EO"
   }
   event_staff {
@@ -130,7 +131,7 @@ Diagram hanya menampilkan kolom baru/berubah; kolom 001 lainnya tetap (`docs/DAT
 | `event_staff` | FK komposit ke events dan staff lewat `organizer_id` → **staff hanya bisa ditugaskan ke event EO-nya sendiri**, dijamin DB; unique index parsial `(event_id, staff_id) WHERE revoked_at IS NULL` |
 | `orders` | `verified_by` (admins) tetap + `verified_by_organizer` FK baru; `CHECK num_nonnulls(verified_by, verified_by_organizer) <= 1` |
 | `tickets` | `code` UNIQUE (Crockford base32, ±60 bit); `scanned_by_*` tiga FK `SET NULL`, `CHECK num_nonnulls(...) <= 1`; `CHECK (is_scanned = (scanned_at IS NOT NULL))`; `scanned_device` ≤ 64 |
-| `scan_conflicts` | FK ticket/event `CASCADE`, staff `SET NULL`; `client_scan_id` UNIQUE (idempoten); `reason IN ('already_scanned','lost_first_scan','revoked','not_assigned','wrong_event')` |
+| `scan_conflicts` | FK ticket/event `CASCADE`, staff `SET NULL`; `client_scan_id` UNIQUE (idempoten); `reason IN ('already_scanned','lost_first_scan','revoked','not_assigned','staff_inactive','wrong_event')` |
 | `events.terms_conditions` | diganti `terms jsonb` `[{title, items[]}]`, `CHECK jsonb_typeof(terms) = 'array'`. API tetap mengirim `terms_conditions` (HTML hasil render server, di-escape) supaya halaman detail web & mobile lama tetap jalan |
 | `events.gallery` | dipindah ke `event_images`; API tetap mengirim `gallery: string[]` |
 
@@ -145,7 +146,7 @@ Status event = agregat kategorinya. **Publish wajib**: deskripsi tidak kosong **
 ## 2. Auth & otorisasi
 
 - Tiga token terpisah: customer (tetap), **backstage** `{ role: 'admin' | 'organizer', sub }`, **staff** `{ role: 'staff', sub }`.
-- Middleware backstage **membaca status dari DB di setiap request** → suspend EO langsung berlaku (token lama ditolak `ORGANIZER_SUSPENDED`). Staff ikut ditolak bila EO-nya suspended atau staff dinonaktifkan.
+- Middleware backstage **membaca status dari DB di setiap request** → suspend EO langsung berlaku (token lama ditolak `ORGANIZER_SUSPENDED`). Staff EO yang suspended tetap bisa scan & sinkron (keputusan D: tiket tetap berlaku). Staff yang dinonaktifkan: lihat §7.3.
 - Helper `scope(actor)`: EO → `organizer_id = actor.organizerId` dipaksa; admin → semua, opsional `?organizer_id=`. Resource ada tapi milik EO lain → **403 `NOT_OWNER`**; tidak ada → 404.
 - Admin membuat event/artis/staff atas nama EO mana pun (field `organizer_id` wajib untuk admin, default Wavy Official; diabaikan untuk EO).
 - EO alur 2 tahap (dari riwayat git): `register` (status `pending`, kirim OTP) → `verify-email` → menunggu admin. Login EO pending/ditolak/suspended → 403 dengan pesan & alasan. Ditolak boleh mendaftar ulang. Setuju/tolak/suspend → email ke EO (nodemailer yang sudah ada).
@@ -275,10 +276,25 @@ Pelanggan: tampilkan nama EO & periode per kategori, sembunyikan kategori nonakt
 | Jam HP salah | `clock_offset` dari `server_time` saat unduh; server juga menyimpan `received_at`; offset ekstrem (> 1 jam) ditandai di riwayat |
 | Manifest basi (refund/order baru setelah unduh) | Delta sync tiap sinkron; layar event memperlihatkan "data diunduh X menit lalu"; tiket bertanda tangan sah tapi tidak ada di manifest → "TIDAK VALID — perbarui data" bila online, langsung tarik delta lalu cek ulang |
 | Kunci privat bocor | Kunci hanya di env backend, `kid` mendukung rotasi; QR lama bisa ditolak dengan menghapus `kid` dari daftar publik |
-| Data pribadi di HP petugas | Manifest hanya nama pemilik (tanpa email/telepon); dihapus saat keluar dan otomatis H+1 setelah event |
-| Staff dicabut/EO suspend saat offline | Scan lokal tetap jalan; saat sinkron ditolak → tampil "ditolak server" di riwayat dan tercatat sebagai konflik |
+| Data pribadi di HP petugas | Manifest data minimum (§7.3), dihapus otomatis (§7.3) |
+| Staff dinonaktifkan/penugasan dicabut saat offline | Scan lokal tetap jalan; saat sinkron diputus per waktu scan (§7.3); yang ditolak tampil "ditolak server" di riwayat dan tercatat di `scan_conflicts` |
 | Antrean hilang (app di-uninstall sebelum sinkron) | Peringatan sebelum keluar bila antrean tidak kosong; badge jumlah belum tersinkron |
 | Expo Go | Hanya modul yang ada di Expo Go: `expo-camera`, `expo-sqlite`, `expo-haptics`, `expo-audio`, `@react-native-community/netinfo`, `@noble/*` (JS murni). Diuji di HP nyata sebelum dianggap selesai |
+
+### 7.3 Tambahan yang disetujui 2026-11-29
+
+1. **Sesi offline.** Sesi staff (token + profil + event tugas) disimpan di SecureStore; app bisa dibuka & scan tanpa jaringan.
+   Token kedaluwarsa (berlaku 12 jam) **tidak menghentikan scan**. Saat online dan sinkron menerima 401, app meminta login ulang;
+   antrean tetap tersimpan dan dikirim setelah login.
+2. **Manifest data minimum**: `id`, `code`, `category`, `owner_name`, `status`, `scanned_at` — tanpa email, telepon, NIK, tanggal lahir.
+   Disimpan di `expo-sqlite`, **dihapus otomatis** bila (a) event selesai (`date + 24 jam`, karena event belum punya jam selesai),
+   (b) server menjawab staff nonaktif, atau (c) logout. Antrean scan yang belum terkirim disimpan terpisah tanpa nama pemilik,
+   supaya tetap bisa disinkron setelah manifest dihapus.
+3. **Staff dinonaktifkan**: kolom `staff.deactivated_at` (`CHECK is_active = (deactivated_at IS NULL)`).
+   Saat sinkron, scan dengan `scanned_at` (terkoreksi `clock_offset`) **sebelum** `deactivated_at` diterima; sesudahnya ditolak dan dicatat
+   di `scan_conflicts` dengan reason `staff_inactive`. Supaya scan lama tetap bisa dikirim, login staff nonaktif tetap berhasil tetapi
+   mendapat token **khusus sinkron** (`scope: 'sync'`, 1 jam) — semua endpoint staff lain menjawab 403 `STAFF_INACTIVE`.
+   Penugasan yang dicabut (`event_staff.revoked_at`) diperlakukan sama per event (reason `not_assigned`).
 
 ---
 
