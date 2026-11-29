@@ -95,6 +95,7 @@ export default function Footer() {
   const legalLinks = withTarget([
     { label: t("privacy"), href: "/privacy" },
     { label: t("terms"), href: "/terms" },
+    { label: t("partner"), href: "/creator" },
     { label: t("adminPortal"), href: "/admin/login" },
   ]);
 
