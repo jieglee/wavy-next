@@ -587,7 +587,18 @@
             "TICKET_NOT_FOUND": "Ticket not found.",
             "ALREADY_SCANNED": "This ticket has already been scanned.",
             "EVENT_ENDED": "The event has already ended.",
-            "validation": "Invalid data: {message}"
+            "validation": "Invalid data: {message}",
+            "NOT_OWNER": "This data belongs to another organizer.",
+            "FORBIDDEN": "This menu is for admins only.",
+            "DESCRIPTION_REQUIRED": "Add an event description before publishing.",
+            "WRONG_EVENT": "This ticket is for another event.",
+            "ORGANIZER_SUSPENDED": "The organizer is not active (pending or suspended).",
+            "ARTIST_HAS_EVENTS": "This artist is used by an event or line-up, so it can't be deleted.",
+            "EVENT_NOT_CLOSED": "Only closed events can be reopened.",
+            "UPLOAD_NOT_CONFIGURED": "Image upload is not configured. Paste an image URL instead.",
+            "EMAIL_TAKEN": "This email is already used by another account.",
+            "WRONG_PASSWORD": "The current password is wrong.",
+            "EMAIL_NOT_VERIFIED": "The organizer has not verified the email yet."
         },
         "events": {
             "title": "Events",
@@ -1164,6 +1175,96 @@
             "doneInfo": "Email verified. Your registration is waiting for a Wavy admin's approval.",
             "doneNext": "We will email you after the review. Once approved, you can sign in to Backstage.",
             "toLogin": "Go to sign in"
+        }
+    },
+    "Backstage": {
+        "shell": {
+            "brand": "Wavy",
+            "backstage": "Backstage",
+            "navLabel": "Backstage menu",
+            "openMenu": "Open menu",
+            "closeMenu": "Close menu",
+            "language": "Language",
+            "logout": "Sign out",
+            "role": {
+                "admin": "Admin",
+                "organizer": "Organizer"
+            },
+            "group": {
+                "platform": "Platform",
+                "manage": "Manage events",
+                "account": "Account"
+            },
+            "nav": {
+                "platform": "Platform dashboard",
+                "dashboard": "Dashboard",
+                "events": "Events",
+                "newEvent": "Create event",
+                "artists": "Artists",
+                "scan": "Scan tickets",
+                "reports": "Reports",
+                "account": "Account settings"
+            }
+        },
+        "filter": {
+            "organizer": "Organizer filter",
+            "all": "All organizers",
+            "loadFailed": "Failed to load organizers"
+        },
+        "dashboard": {
+            "title": "Dashboard",
+            "subtitle": "Sales and check-in overview.",
+            "newEvent": "Create event",
+            "revenue": "Revenue",
+            "ticketsSold": "Tickets sold",
+            "pending": "Active pending",
+            "pendingNote": "Holds quota for 15 minutes",
+            "checkedIn": "Checked in",
+            "checkedInNote": "of {n} tickets issued",
+            "events": "Live events",
+            "eventsNote": "{total} events · {draft} drafts",
+            "remaining": "Remaining quota",
+            "remainingNote": "All categories",
+            "dailyTitle": "Daily sales",
+            "dailyCaption": "Last {days} days · WIB",
+            "rangeLabel": "Range",
+            "rangeDays": "{n}d",
+            "dailyEmpty": "No sales yet",
+            "dailyEmptyText": "The chart appears once there are paid orders.",
+            "quotaTitle": "Quota filled",
+            "quotaCaption": "Sold + pending",
+            "quotaEmpty": "No ticket categories yet",
+            "quotaEmptyText": "Create an event and add ticket categories.",
+            "recentTitle": "Recent orders",
+            "recentCaption": "Last 5",
+            "recentAll": "All orders",
+            "recentEmpty": "No orders yet"
+        },
+        "account": {
+            "title": "Account settings",
+            "subtitle": "Your Backstage profile and password.",
+            "profileTitle": "Profile",
+            "profileHint": "The name shown in Backstage.",
+            "email": "Email",
+            "name": "Name",
+            "organizerName": "Organizer name",
+            "whatsapp": "WhatsApp number",
+            "eventTypes": "Kinds of events",
+            "socialLink": "Social media / website link",
+            "save": "Save profile",
+            "saving": "Saving...",
+            "saved": "Profile saved",
+            "errName": "Name must be at least 2 characters.",
+            "passwordTitle": "Change password",
+            "passwordHint": "At least 8 characters.",
+            "currentPassword": "Current password",
+            "newPassword": "New password",
+            "confirmPassword": "Repeat new password",
+            "changePassword": "Change password",
+            "passwordSaved": "Password changed",
+            "errPassword": "The new password must be at least 8 characters.",
+            "errConfirm": "The new passwords do not match.",
+            "errCurrent": "The current password is wrong."
         }
     }
 }

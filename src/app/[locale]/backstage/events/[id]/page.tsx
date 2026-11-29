@@ -5,11 +5,11 @@ import { useLocale, useTranslations } from "next-intl";
 import toast from "react-hot-toast";
 import { ArrowLeft, Pencil, Plus, Trash2 } from "lucide-react";
 import { Link, useRouter } from "@/i18n/navigation";
-import { adminDelete, adminGet, adminPost, adminPut } from "@/lib/admin-session";
+import { bsDelete, bsGet, bsPost, bsPut } from "@/lib/backstage-session";
 import { formatIDR } from "@/lib/price";
 import { formatWib, toNumber, type StudioCategory, type StudioEventDetail } from "@/lib/backoffice";
 import { useApiResource } from "@/hooks/use-api-resource";
-import { useAdminSession } from "@/hooks/use-admin-session";
+import { useBackstageSession } from "@/hooks/use-backstage-session";
 import { useAdminError } from "@/hooks/use-admin-error";
 import { AsyncContent, EmptyState } from "@/components/states/async-states";
 import { AdminPageHeader } from "@/components/admin/admin-ui";
@@ -22,8 +22,8 @@ export default function StudioEventDetailPage({ params }: { params: Promise<{ id
   const locale = useLocale();
   const router = useRouter();
   const adminError = useAdminError();
-  const authed = useAdminSession().ready;
-  const event = useApiResource(authed ? `studio-event-${id}` : null, () => adminGet<StudioEventDetail>(`/admin/events/${id}`));
+  const authed = useBackstageSession().ready;
+  const event = useApiResource(authed ? `studio-event-${id}` : null, () => bsGet<StudioEventDetail>(`/backstage/events/${id}`));
   const [busy, setBusy] = useState<string | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
 
@@ -49,14 +49,14 @@ export default function StudioEventDetailPage({ params }: { params: Promise<{ id
           <AdminPageHeader
             title={ev.title}
             back={
-              <Link href="/admin/events" className="mb-2 inline-flex items-center gap-1 text-xs font-semibold text-muted-foreground hover:text-foreground">
+              <Link href="/backstage/events" className="mb-2 inline-flex items-center gap-1 text-xs font-semibold text-muted-foreground hover:text-foreground">
                 <ArrowLeft className="h-3.5 w-3.5" />
                 {t("back")}
               </Link>
             }
             actions={
               <>
-                <Link href={`/admin/events/${ev.id}/edit`} className={btn.outline}>
+                <Link href={`/backstage/events/${ev.id}/edit`} className={btn.outline}>
                   <Pencil className="h-4 w-4" />
                   {t("edit")}
                 </Link>
@@ -67,8 +67,8 @@ export default function StudioEventDetailPage({ params }: { params: Promise<{ id
                     className={btn.primary}
                     onClick={() =>
                       ev.status === "closed"
-                        ? run("publish", () => adminPost(`/admin/events/${ev.id}/reopen-sales`), t("reopened"))
-                        : run("publish", () => adminPost(`/admin/events/${ev.id}/publish`), t("published"))
+                        ? run("publish", () => bsPost(`/backstage/events/${ev.id}/reopen-sales`), t("reopened"))
+                        : run("publish", () => bsPost(`/backstage/events/${ev.id}/publish`), t("published"))
                     }
                   >
                     {ev.status === "closed" ? t("reopen") : t("publish")}
@@ -80,7 +80,7 @@ export default function StudioEventDetailPage({ params }: { params: Promise<{ id
                     className={btn.dark}
                     onClick={() => {
                       if (window.confirm(t("confirmClose")))
-                        run("close", () => adminPost(`/admin/events/${ev.id}/close-sales`), t("closed"));
+                        run("close", () => bsPost(`/backstage/events/${ev.id}/close-sales`), t("closed"));
                     }}
                   >
                     {t("close")}
@@ -92,7 +92,7 @@ export default function StudioEventDetailPage({ params }: { params: Promise<{ id
                   className={btn.danger}
                   onClick={() => {
                     if (window.confirm(t("confirmDelete", { title: ev.title })))
-                      run("delete", () => adminDelete(`/admin/events/${ev.id}`), t("deleted"), () => router.push("/admin/events"));
+                      run("delete", () => bsDelete(`/backstage/events/${ev.id}`), t("deleted"), () => router.push("/backstage/events"));
                   }}
                 >
                   <Trash2 className="h-4 w-4" />
@@ -171,8 +171,8 @@ function CategorySection({ event, onChanged }: { event: StudioEventDetail; onCha
     setError(null);
     try {
       const body = { name: draft.name.trim(), price, quota };
-      if (editing === "new") await adminPost(`/admin/events/${event.id}/ticket-categories`, body);
-      else await adminPut(`/admin/ticket-categories/${editing}`, body);
+      if (editing === "new") await bsPost(`/backstage/events/${event.id}/ticket-categories`, body);
+      else await bsPut(`/backstage/ticket-categories/${editing}`, body);
       toast.success(editing === "new" ? t("added") : t("updated"));
       setEditing(null);
       onChanged();
@@ -187,7 +187,7 @@ function CategorySection({ event, onChanged }: { event: StudioEventDetail; onCha
     if (!window.confirm(t("confirmDelete", { name: c.name }))) return;
     setError(null);
     try {
-      await adminDelete(`/admin/ticket-categories/${c.id}`);
+      await bsDelete(`/backstage/ticket-categories/${c.id}`);
       toast.success(t("deleted"));
       onChanged();
     } catch (err) {

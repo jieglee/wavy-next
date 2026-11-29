@@ -83,6 +83,10 @@ export interface DashboardKpi {
   revenue_prev_7d: number;
   sold_7d: number;
   sold_prev_7d: number;
+  tickets_issued?: number;
+  events_total?: number;
+  events_published?: number;
+  events_draft?: number;
 }
 
 export interface DashboardCategory {

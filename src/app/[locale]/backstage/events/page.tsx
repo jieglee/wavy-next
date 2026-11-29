@@ -4,11 +4,11 @@ import { useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { CalendarPlus, LayoutGrid, List, MapPin } from "lucide-react";
 import { Link } from "@/i18n/navigation";
-import { adminGet } from "@/lib/admin-session";
+import { bsGet } from "@/lib/backstage-session";
 import { cn } from "@/lib/utils";
 import { formatWib, type StudioEvent } from "@/lib/backoffice";
 import { useApiResource } from "@/hooks/use-api-resource";
-import { useAdminSession } from "@/hooks/use-admin-session";
+import { useBackstageSession } from "@/hooks/use-backstage-session";
 import { AsyncContent, EmptyState } from "@/components/states/async-states";
 import { AdminPageHeader } from "@/components/admin/admin-ui";
 import { btn, EventBadges, QuotaBar } from "@/components/admin/admin-ui";
@@ -19,12 +19,12 @@ type View = "grid" | "table";
 export default function StudioEventsPage() {
   const t = useTranslations("Studio.events");
   const locale = useLocale();
-  const authed = useAdminSession().ready;
+  const authed = useBackstageSession().ready;
   const [view, setView] = useState<View>("grid");
-  const events = useApiResource(authed ? "studio-events" : null, () => adminGet<StudioEvent[]>("/admin/events"));
+  const events = useApiResource(authed ? "studio-events" : null, () => bsGet<StudioEvent[]>("/backstage/events"));
 
   const newBtn = (
-    <Link href="/admin/events/new" className={btn.primary}>
+    <Link href="/backstage/events/new" className={btn.primary}>
       <CalendarPlus className="h-4 w-4" />
       {t("new")}
     </Link>
@@ -69,7 +69,7 @@ export default function StudioEventsPage() {
               {list.map((ev) => (
                 <Link
                   key={ev.id}
-                  href={`/admin/events/${ev.id}`}
+                  href={`/backstage/events/${ev.id}`}
                   className="group flex flex-col overflow-hidden rounded-xl border border-border bg-background transition-colors hover:border-primary/40"
                 >
                   <div className="relative aspect-16/7 bg-stage">
@@ -112,7 +112,7 @@ export default function StudioEventsPage() {
                   {list.map((ev) => (
                     <tr key={ev.id} className="hover:bg-surface">
                       <td className="max-w-xs px-4 py-3">
-                        <Link href={`/admin/events/${ev.id}`} className="block truncate font-semibold text-foreground hover:text-primary">
+                        <Link href={`/backstage/events/${ev.id}`} className="block truncate font-semibold text-foreground hover:text-primary">
                           {ev.title}
                         </Link>
                         <span className="block truncate text-xs text-muted-foreground">{ev.venue}</span>
@@ -136,7 +136,7 @@ export default function StudioEventsPage() {
               <ul className="divide-y divide-border md:hidden">
                 {list.map((ev) => (
                   <li key={ev.id}>
-                    <Link href={`/admin/events/${ev.id}`} className="block space-y-2 p-4">
+                    <Link href={`/backstage/events/${ev.id}`} className="block space-y-2 p-4">
                       <div className="flex items-start justify-between gap-2">
                         <span className="min-w-0 truncate font-semibold text-foreground">{ev.title}</span>
                       </div>

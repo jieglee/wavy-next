@@ -587,7 +587,18 @@
             "TICKET_NOT_FOUND": "Tiket tidak ditemukan.",
             "ALREADY_SCANNED": "Tiket ini sudah pernah dipindai.",
             "EVENT_ENDED": "Event sudah selesai.",
-            "validation": "Data belum valid: {message}"
+            "validation": "Data belum valid: {message}",
+            "NOT_OWNER": "Data ini milik EO lain.",
+            "FORBIDDEN": "Menu ini hanya untuk admin.",
+            "DESCRIPTION_REQUIRED": "Isi deskripsi event sebelum publish.",
+            "WRONG_EVENT": "Tiket ini untuk event lain.",
+            "ORGANIZER_SUSPENDED": "EO tidak aktif (pending atau ditangguhkan).",
+            "ARTIST_HAS_EVENTS": "Artis dipakai event atau line up, jadi tidak bisa dihapus.",
+            "EVENT_NOT_CLOSED": "Hanya event yang ditutup yang bisa dibuka lagi.",
+            "UPLOAD_NOT_CONFIGURED": "Upload gambar belum dikonfigurasi. Tempel URL gambar sebagai gantinya.",
+            "EMAIL_TAKEN": "Email sudah dipakai akun lain.",
+            "WRONG_PASSWORD": "Kata sandi saat ini salah.",
+            "EMAIL_NOT_VERIFIED": "EO belum memverifikasi email."
         },
         "events": {
             "title": "Event",
@@ -1164,6 +1175,96 @@
             "doneInfo": "Email terverifikasi. Pendaftaranmu menunggu persetujuan admin Wavy.",
             "doneNext": "Kami mengirim email setelah pendaftaran ditinjau. Setelah disetujui, kamu bisa masuk ke Backstage.",
             "toLogin": "Ke halaman masuk"
+        }
+    },
+    "Backstage": {
+        "shell": {
+            "brand": "Wavy",
+            "backstage": "Backstage",
+            "navLabel": "Menu Backstage",
+            "openMenu": "Buka menu",
+            "closeMenu": "Tutup menu",
+            "language": "Bahasa",
+            "logout": "Keluar",
+            "role": {
+                "admin": "Admin",
+                "organizer": "EO"
+            },
+            "group": {
+                "platform": "Platform",
+                "manage": "Kelola event",
+                "account": "Akun"
+            },
+            "nav": {
+                "platform": "Dashboard platform",
+                "dashboard": "Dashboard",
+                "events": "Daftar event",
+                "newEvent": "Buat event",
+                "artists": "Artis",
+                "scan": "Scan tiket",
+                "reports": "Rekap data",
+                "account": "Pengaturan akun"
+            }
+        },
+        "filter": {
+            "organizer": "Filter EO",
+            "all": "Semua EO",
+            "loadFailed": "Gagal memuat EO"
+        },
+        "dashboard": {
+            "title": "Dashboard",
+            "subtitle": "Ringkasan penjualan dan check-in event.",
+            "newEvent": "Buat event",
+            "revenue": "Pendapatan",
+            "ticketsSold": "Tiket terjual",
+            "pending": "Pending aktif",
+            "pendingNote": "Menahan kuota 15 menit",
+            "checkedIn": "Check-in",
+            "checkedInNote": "dari {n} tiket terbit",
+            "events": "Event tayang",
+            "eventsNote": "{total} event · {draft} draft",
+            "remaining": "Sisa kuota",
+            "remainingNote": "Semua kategori",
+            "dailyTitle": "Penjualan per hari",
+            "dailyCaption": "{days} hari terakhir · WIB",
+            "rangeLabel": "Rentang",
+            "rangeDays": "{n} hr",
+            "dailyEmpty": "Belum ada penjualan",
+            "dailyEmptyText": "Grafik muncul setelah ada order lunas.",
+            "quotaTitle": "Kuota terisi",
+            "quotaCaption": "Terjual + pending",
+            "quotaEmpty": "Belum ada kategori tiket",
+            "quotaEmptyText": "Buat event dan tambahkan kategori tiket.",
+            "recentTitle": "Order terbaru",
+            "recentCaption": "5 terakhir",
+            "recentAll": "Semua order",
+            "recentEmpty": "Belum ada order"
+        },
+        "account": {
+            "title": "Pengaturan akun",
+            "subtitle": "Profil dan kata sandi akun Backstage.",
+            "profileTitle": "Profil",
+            "profileHint": "Nama tampil di Backstage.",
+            "email": "Email",
+            "name": "Nama",
+            "organizerName": "Nama EO",
+            "whatsapp": "Nomor WhatsApp",
+            "eventTypes": "Jenis acara",
+            "socialLink": "Link media sosial / website",
+            "save": "Simpan profil",
+            "saving": "Menyimpan...",
+            "saved": "Profil disimpan",
+            "errName": "Nama minimal 2 karakter.",
+            "passwordTitle": "Ubah kata sandi",
+            "passwordHint": "Minimal 8 karakter.",
+            "currentPassword": "Kata sandi saat ini",
+            "newPassword": "Kata sandi baru",
+            "confirmPassword": "Ulangi kata sandi baru",
+            "changePassword": "Ubah kata sandi",
+            "passwordSaved": "Kata sandi diubah",
+            "errPassword": "Kata sandi baru minimal 8 karakter.",
+            "errConfirm": "Kata sandi baru tidak sama.",
+            "errCurrent": "Kata sandi saat ini salah."
         }
     }
 }
