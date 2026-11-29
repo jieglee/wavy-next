@@ -1,6 +1,11 @@
 # Wavy v3 — Rencana (4 role, Backstage, staff offline)
 
 > Status: **disetujui Kalsah 2026-11-29**, termasuk keputusan §11 A–F dan tambahan offline §7.3.
+> **Implementasi 2026-11-29:** semua branch §9 dibuat & di-commit (backend 9, web 11 + `fix/concert-for-you-merge`, mobile 4).
+> `bun test` backend 187/187, e2e 4 role 29/29, `next build` lolos, bundle Android Expo lolos, uji unit QR mobile 9/9.
+> Penyesuaian dari rencana: manifest staff selalu **penuh** (bukan delta, tiket refund dihapus = hilang dari manifest);
+> QR tanpa `exp` (masa berlaku dari status tiket & tanggal event); event selesai = `date + 24 jam` juga untuk scan web;
+> `docs/v3` dibuat setelah `test/e2e-4-roles` supaya dokumen mengikuti hasil akhir.
 > Menggantikan bagian role di `docs/PLAN-v2.md` (v2 = 2 role). Yang tetap dari v2: skema berbasis migration,
 > FK + CHECK, Midtrans, lazy expiry, aturan PRD §4. Venue & pemilih section **tetap ditunda** (PLAN-v2 §7).
 > Dasar: `origin/main` ketiga repo per 2026-11-29 (`wavy-next` eee4d3d, `wavy-backend` efaa1ca, `wavy-mobile` b2773a0)

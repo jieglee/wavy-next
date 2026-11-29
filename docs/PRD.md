@@ -1,96 +1,115 @@
 # Wavy — PRD (Product Requirements, versi ringkas)
 
-> Dokumen acuan scope & aturan bisnis. Versi **v2** (2 role), rencana lengkap di `docs/PLAN-v2.md`,
-> skema database di `docs/DATABASE.md`. `docs/AUDIT.md` adalah snapshot sebelum v2.
+> Dokumen acuan scope & aturan bisnis. Versi **v3** (4 role), rencana lengkap di `docs/PLAN-v3.md`,
+> skema database di `docs/DATABASE.md`. `docs/PLAN-v2.md` dan `docs/AUDIT.md` adalah riwayat.
 > Kalau ada konflik antara dokumen ini dan kode, dokumen ini yang benar — kodenya yang diperbaiki.
 
 ## 1. Ringkasan
 
-Wavy adalah platform tiket konser. Event, artis, dan kategori tiket **milik platform** dan dikelola **admin**;
-**customer** mencari konser, membeli tiket, dan masuk venue dengan QR.
-Proyek UKK Rekayasa Perangkat Lunak. Format aplikasi: **web app responsif** (admin + customer), ditambah **app mobile khusus customer** (`wavy-mobile`).
+Wavy adalah platform tiket konser. **EO** (event organizer) mendaftar, disetujui admin, lalu mengelola event,
+artis, kategori tiket, penjualan, dan petugas gate miliknya di **Backstage**. **Admin** mengelola seluruh platform
+(verifikasi EO, semua event/order, pengguna). **Pelanggan** membeli tiket dan masuk venue dengan QR.
+**Staff** (petugas gate) memindai QR di app mobile, juga tanpa internet.
+Proyek UKK Rekayasa Perangkat Lunak.
 
-- Frontend: `wavy-next` — Next.js 16, React 19, Tailwind v4, next-intl (id/en)
-- Backend: `wavy-backend` — Bun + Hono + raw SQL (postgres-js), NeonDB, base path `/api/v1`, port 1420. Skema: `db/migrations/*.sql`.
-- Mobile: `wavy-mobile` — Expo SDK 58 + expo-router + TypeScript + NativeWind, jalan di Expo Go. **Hanya role customer**; admin tetap di web. Memakai endpoint backend yang sama dengan web, tanpa endpoint khusus mobile.
-  - Scope mobile: login OTP (+ isi nama untuk akun baru), beranda, jelajah (search + filter kategori), detail konser, checkout (1 kategori, maks 4 tiket), detail order + bayar Midtrans Snap (WebView), tiket saya + QR + transfer, riwayat order, profil (ubah nama) & level, notifikasi.
-  - Tidak di mobile: favorit/follow, review.
-  - Aturan desain sama dengan web (token `docs/DESIGN.md` §2, tipografi §3, badge §6); layout disesuaikan untuk HP.
+- Frontend: `wavy-next` — Next.js 16, React 19, Tailwind v4, next-intl (id/en). Halaman pelanggan + Backstage (`/backstage`).
+- Backend: `wavy-backend` — Bun + Hono + raw SQL (postgres-js), NeonDB, `/api/v1`, port 1420. Skema: `db/migrations/*.sql`.
+- Mobile: `wavy-mobile` — Expo SDK 58 + expo-router + NativeWind, jalan di Expo Go. Pelanggan + **mode staff** (scan offline).
+- Tanpa komisi/bagi hasil.
 
 ## 2. Role
 
-| Role | Login | Area |
-|---|---|---|
-| Customer | Email → OTP (passwordless). Email baru = akun dibuat otomatis, lalu **isi nama** sebelum masuk | Landing, browse/detail konser, checkout, tiket saya, riwayat order, profil |
-| Admin | Email + password (JWT admin, cookie terpisah dari sesi customer) | Portal `/admin/*`: dashboard, event, kategori tiket, artis, verifikasi pembayaran, scan tiket |
+| Role | Kanal | Login | Area |
+|---|---|---|---|
+| Pelanggan | web + mobile | Email → OTP; akun baru isi nama | Katalog, checkout, tiket QR, riwayat, profil |
+| EO | web | `/creator/login`, email + password; daftar 2 tahap di `/creator/register` | Backstage: hanya data **miliknya** |
+| Admin | web | `/admin/login`, email + password | Backstage: semua EO + Verifikasi EO, Pengguna, Dashboard platform |
+| Staff | **mobile saja** | Email + password (dibuat EO/admin) | Event yang ditugaskan: unduh data, scan, riwayat, sinkron |
 
-Tidak ada role organizer/EO. Tidak ada halaman daftar terpisah: masuk & daftar customer adalah satu alur.
+EO & admin memakai satu portal (`/backstage`) dengan menu per role. Menu yang bukan hak role tidak tampil, dan endpoint-nya menolak (403).
+Tidak ada role superadmin terpisah. Event buatan admin tanpa EO dimiliki EO bawaan **Wavy Official**.
 
 ## 3. Scope per role
 
-### Customer
-- Masuk: email → OTP 6 digit → bila `needs_name` isi nama (2–80 karakter) → `PATCH /me`
-- Browse & cari konser (filter kategori, search)
-- Detail konser: info, artis, kategori tiket + harga + sisa kuota + status penjualan
-- Checkout: pilih **satu kategori** & jumlah (maks 4), data pemesan, setuju S&K, bayar (Midtrans) atau tunggu verifikasi manual
-- Tiket saya: daftar tiket + **QR yang benar-benar dirender**, transfer tiket ke email lain
-- Batalkan order `pending_payment` miliknya (konfirmasi dulu); kuota langsung kembali
-- Riwayat order + detail order (status: `pending_payment` / `paid` / `expired` / `rejected` / `refunded` / `cancelled`)
-- Profil: ubah nama, level (`/me/level`), favorit artis, notifikasi, "ingatkan saya" (notify-me), review
+### Pelanggan
+- Masuk: email → OTP → isi nama (akun baru) → `PATCH /me`
+- Katalog & detail konser: nama EO, line up, kategori aktif dengan periode & status penjualan masing-masing, galeri, S&K
+- Checkout satu kategori (maks 4), kategori di luar periode/nonaktif tidak bisa dipilih; bayar Midtrans atau tunggu verifikasi
+- Tiket saya: QR (Ed25519) + kode tiket 12 karakter; transfer; batalkan order pending; riwayat; profil & level
 
-### Admin (portal `/admin`)
-- Dashboard gabungan: pendapatan & tiket terjual (tren 7 hari), pending aktif, check-in, order per status, event tayang, sisa kuota, customer, pendapatan harian, kuota terisi per kategori, event terlaris, order terbaru (chart pakai Bklit)
-- CRUD event (termasuk **edit**), satu artis per event (`events.artist_id`)
-- CRUD artis (artis yang dipakai event tidak bisa dihapus → 409 `ARTIST_HAS_EVENTS`)
-- CRUD kategori tiket (termasuk **edit & hapus**), kuota per kategori
-- Tenggat penjualan: `sales_start_at` / `sales_end_at`
-- Publish (wajib ada kategori), close sales manual, **buka lagi penjualan** (`reopen-sales`, tanpa notifikasi ulang)
-- Verifikasi pembayaran manual (approve/reject, dicatat di `orders.verified_by`) dan refund
-- Scan/validasi QR tiket (anti-duplikat, dicatat di `tickets.scanned_at` / `scanned_by`)
+### EO (Backstage)
+- Daftar 2 tahap: data EO → OTP email → menunggu admin; status pending/ditolak (alasan)/ditangguhkan tampil saat login
+- Dashboard (event miliknya), Daftar event (tab Akan datang/Berakhir/Draft, cari, filter), Buat event (3 tab)
+- Ruang kerja event: Deskripsi (editor), Galeri, Kategori tiket (periode, aktif), S&K, Line up, Pengaturan, Pratinjau;
+  Penjualan (statistik, transaksi + verifikasi/refund); Pengunjung (statistik, pemilik tiket); Validasi (statistik check-in,
+  scan ganda, scan web Kamera/Input kode); Staff event
+- Staff (buat, nonaktifkan, tugaskan), Artis (milik EO), Rekap data (export CSV/XLSX), Pengaturan akun
+
+### Admin (Backstage)
+- Semua menu EO untuk semua EO (filter EO; buat event/artis/staff atas nama EO mana pun atau Wavy Official)
+- Verifikasi EO: setujui, tolak (alasan), tangguhkan (alasan, langsung berlaku), aktifkan lagi — email ke EO
+- Pengguna (EO, pelanggan, staff), Dashboard platform, Pengaturan akun
+
+### Staff (mobile)
+- Event yang ditugaskan; unduh data tiket (manifest); scan Kamera / Input kode dengan hasil VALID / SUDAH DIPAKAI /
+  TIDAK VALID + getar + bunyi; riwayat scan; sinkron otomatis & manual; akun (nama, password, keluar)
+- Bekerja penuh tanpa internet (§4.10)
 
 ## 4. Aturan bisnis (wajib ditegakkan di backend)
 
-1. **Status penjualan dihitung, bukan disimpan manual saja.** Penjualan terbuka hanya jika:
-   event `published` (tidak di-close manual) **dan** `now` di antara `sales_start_at` dan `sales_end_at` **dan** kuota masih ada.
-2. **`POST /orders` menolak** order untuk event yang closed / di luar tenggat / kuota habis (error berkode, bukan 500). Kategori wajib milik event order (FK komposit di DB).
-3. **Anti-oversell:** kuota terpakai = order `paid` + order `pending_payment` yang belum expired. Cek & reservasi dalam satu transaksi SQL (row lock pada kategori tiket).
-4. **Order pending expired setelah 15 menit.** Dicek saat query (lazy expiry) — tidak butuh cron. Order expired melepas kuota.
-   Customer juga bisa **membatalkan** order pending miliknya (`cancelled`, dalam transaksi + row lock); kuota langsung lepas, transaksi Midtrans yang masih pending ditutup.
-5. **Sesi admin terpisah dari sesi customer.** Semua `/admin/*` (kecuali login) wajib JWT admin; token customer ditolak. Proxy web menolak `/admin/*` tanpa cookie admin.
-6. **Pembayaran:** Midtrans Snap (sandbox). Webhook memverifikasi signature → order `paid` → tiket + QR terbit. Expired/deny → order `expired`, kuota kembali. Verifikasi manual admin tetap ada sebagai cadangan.
-7. **Nama customer** 2–80 karakter, divalidasi di backend (`PATCH /me`) dan klien; `customers.name` NULL sampai diisi.
+1. **Status penjualan dihitung.** Per kategori: nonaktif → `inactive` (disembunyikan dari pelanggan); event tidak `published`
+   → `closed`; di luar jendela efektif = irisan periode event & periode kategori → `upcoming`/`closed`; kuota habis → `sold_out`;
+   selain itu `open`. Status event = agregat kategori aktif.
+2. **`POST /orders` menolak** event closed/di luar tenggat, kategori nonaktif (`CATEGORY_INACTIVE`), kategori di luar periode
+   (`CATEGORY_NOT_ON_SALE`), kuota habis, EO ditangguhkan (`ORGANIZER_SUSPENDED`). Kategori wajib milik event (FK komposit).
+3. **Anti-oversell:** kuota terpakai = paid + pending belum expired; cek & reservasi dalam satu transaksi dengan row lock.
+4. **Pending expired setelah 15 menit** (lazy expiry); pelanggan bisa membatalkan pending miliknya.
+5. **Sesi terpisah:** pelanggan, Backstage (EO/admin), staff. Status EO & staff dibaca dari DB di setiap request
+   (suspend/nonaktif langsung berlaku). Proxy web menolak `/backstage/*` tanpa sesi.
+6. **Kepemilikan:** EO hanya data miliknya (403 `NOT_OWNER`); headliner, line up, dan staff wajib milik EO yang sama (FK komposit).
+7. **Publish** wajib deskripsi dan ≥ 1 kategori aktif.
+8. **Pembayaran:** Midtrans Snap (sandbox) + verifikasi manual oleh admin atau EO pemilik (dicatat siapa).
+9. **QR tiket ditandatangani Ed25519** (`WV1.<payload>.<signature>`); public key di `GET /tickets/public-key`.
+10. **Scan offline & sinkron:** staff memutuskan scan dari data di HP (tanda tangan + manifest data minimum, tanpa email/telepon/NIK).
+    Sinkron idempoten (`client_scan_id`), **scan paling awal menang** (waktu scan dikoreksi selisih jam server); scan ganda dan
+    penolakan dicatat di `scan_conflicts` dan tampil di Validasi. Scan dari staff nonaktif / penugasan dicabut diterima bila waktunya
+    sebelum penonaktifan/pencabutan, sesudahnya ditolak. Event dianggap selesai 24 jam setelah mulai; data tiket di HP dihapus
+    saat event selesai, staff dinonaktifkan, atau keluar.
+11. **EO ditangguhkan:** event disembunyikan dari pelanggan & order baru ditolak; tiket yang sudah terbit tetap berlaku dan bisa discan.
 
 ## 5. Kebutuhan non-fungsional
 
-- **Responsif** mobile-first; semua halaman (termasuk portal admin) harus layak di lebar 360px.
-- **Error harus kelihatan.** Dilarang fallback ke data mock dan dilarang toast sukses palsu saat API gagal.
-- **i18n** id/en untuk semua teks UI. Pilihan bahasa ada di navbar, menu user, `/me`, shell admin, halaman login (web, tersimpan di cookie `NEXT_LOCALE` 1 tahun) dan di Profil (mobile, tersimpan di storage). Cek: `npm run i18n:check` di wavy-next & wavy-mobile.
-- **Konsistensi desain** mengikuti `docs/DESIGN.md` (token, bukan hex langsung).
-- **Skema database** hanya dari `db/migrations/*.sql`; semua relasi FK, nilai terbatas CHECK (`docs/DATABASE.md`).
+- Responsif mobile-first, layak di 360px (termasuk Backstage).
+- Error harus kelihatan; dilarang data mock dan toast sukses palsu.
+- i18n id/en untuk semua teks UI (web & mobile; `npm run i18n:check`).
+- Konsistensi desain sesuai `docs/DESIGN.md` (token, chart Bklit).
+- Skema hanya dari `db/migrations/*.sql`; semua relasi FK, nilai terbatas CHECK.
+- Upload gambar: signed upload Cloudinary lewat backend (folder `wavy/events`, `wavy/artists`), cadangan input URL.
 
 ## 6. Fase kerja
 
-Setiap fitur/fix = branch baru, commit rutin, review lewat PR. Fase 0–5 (v1) sudah selesai; v2:
-
-| Fase | Isi | Selesai jika |
+| Fase | Isi | Status |
 |---|---|---|
-| v2-1 | Hapus role organizer, data & script scrape | Tidak ada tabel/endpoint/halaman EO; e2e 2 role lolos |
-| v2-2 | Skema v2 (FK, CHECK, kolom audit), reset Neon | `db/migrations/001_init.sql` dipakai produksi & test |
-| v2-3 | Login customer satu alur (web + mobile) | Akun baru wajib isi nama; layar Daftar mobile hilang |
-| v2-4 | Dokumen (PRD, DESIGN, DATABASE) | Dokumen sesuai kode |
-| ditunda | Venue & pemilih section 3D/2D | Lihat `docs/PLAN-v2.md` §7 |
+| v2 | 2 role, skema v2, login pelanggan satu alur | Selesai (lihat PLAN-v2) |
+| v3 | 4 role, Backstage, QR Ed25519, staff offline | Diimplementasikan 2026-11-29 (PLAN-v3) |
+| ditunda | Venue & pemilih section 3D/2D | PLAN-v2 §7 |
 
-## 7. Skenario demo UKK (dipakai sebagai uji akhir — `e2e/demo.mjs`)
+## 7. Skenario demo UKK (uji akhir — `e2e/demo.mjs`, 29 langkah)
 
-1. Admin login → buat event + 2 kategori tiket (kuota kecil, mis. 3) + tenggat → publish (tanpa kategori ditolak).
-2. Customer baru login OTP → isi nama → buka detail → checkout → bayar sandbox / admin verifikasi → tiket + QR muncul di "Tiket saya".
-3. Customer lain coba beli melebihi kuota → ditolak dengan pesan jelas.
-4. Admin close sales → customer coba order → ditolak; admin buka lagi → penjualan terbuka.
-5. Admin scan QR → valid; scan ulang → ditolak (duplikat).
-6. Sesi customer tidak bisa membuka `/admin/*`; dashboard admin menampilkan tiket terjual & check-in yang sesuai.
-7. Matikan backend → frontend menampilkan error, bukan data palsu.
+1. EO daftar dari navbar "Kerja sama" (data → OTP) → login ditolak selama pending.
+2. Admin menyetujui EO (email terkirim); tolak wajib alasan.
+3. EO: artis → event 3 tab → publish terkunci tanpa kategori & deskripsi → kategori + deskripsi + S&K → publish; EO tidak bisa membuka data EO lain.
+4. Pelanggan: OTP → checkout → EO verifikasi pembayaran → tiket + QR Ed25519 + kode.
+5. Kuota habis ditolak; kategori nonaktif tersembunyi & ditolak; tutup/buka penjualan.
+6. Staff: dibuat & ditugaskan EO → login (API app) → manifest tanpa data pribadi → sinkron offline idempoten → scan web VALID lalu
+   SUDAH DIPAKAI → scan ganda tampil di Validasi → staff nonaktif: scan sebelum diterima, sesudah ditolak.
+7. Admin tangguhkan EO → sesi EO berakhir, event hilang, order ditolak → aktifkan lagi; filter EO & export XLSX; platform di 360px.
+8. Akses: `/backstage` wajib sesi, sesi pelanggan ditolak, `/admin/*` dialihkan; ganti bahasa.
+9. Backend mati → pesan error, bukan data palsu.
+
+UI mode staff di app mobile (kamera, offline) diuji manual di Expo Go; logika verifikasi QR & keputusan scan diuji unit (`npm run test:staff`).
 
 ## 8. Di luar scope
 
-App mobile untuk admin, dev build/rilis store app mobile (cukup Expo Go untuk demo), refund otomatis, multi-currency,
-upload bukti transfer (kecuali Midtrans batal dipakai), venue & pemilih section (ditunda, `docs/PLAN-v2.md` §7).
+Komisi/bagi hasil, app mobile untuk EO/admin, rilis store (cukup Expo Go), refund otomatis, multi-currency,
+venue & pemilih section (ditunda).
