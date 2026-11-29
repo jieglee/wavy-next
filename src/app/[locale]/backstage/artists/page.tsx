@@ -7,20 +7,27 @@ import { Mic2, Pencil, Plus, Trash2 } from "lucide-react";
 import { bsDelete, bsGet, bsPost, bsPut } from "@/lib/backstage-session";
 import type { StudioArtist } from "@/lib/backoffice";
 import { useApiResource } from "@/hooks/use-api-resource";
-import { useBackstageSession } from "@/hooks/use-backstage-session";
+import { useBackstageSession, useBackstageUnauthorized } from "@/hooks/use-backstage-session";
+import { ImageField } from "@/components/backstage/image-field";
+import { OrganizerFilter, organizerQuery, useOrganizerFilter, useOrganizerOptions } from "@/components/backstage/organizer-filter";
 import { useAdminError } from "@/hooks/use-admin-error";
 import { AsyncContent, EmptyState } from "@/components/states/async-states";
 import { AdminPageHeader } from "@/components/admin/admin-ui";
 import { btn, inputCls, labelCls } from "@/components/admin/admin-ui";
 
-type Draft = { name: string; genre: string; photo_url: string; bio: string };
-const empty: Draft = { name: "", genre: "", photo_url: "", bio: "" };
+type Draft = { name: string; genre: string; photo_url: string; bio: string; organizer_id: string };
+const empty: Draft = { name: "", genre: "", photo_url: "", bio: "", organizer_id: "" };
 
 export default function StudioArtistsPage() {
   const t = useTranslations("Studio.artists");
   const adminError = useAdminError();
-  const authed = useBackstageSession().ready;
-  const artists = useApiResource(authed ? "studio-artists" : null, () => bsGet<StudioArtist[]>("/backstage/artists"));
+  const { ready: authed, isAdmin } = useBackstageSession();
+  // artis milik EO (keputusan §11 A): EO melihat miliknya; admin semua / per EO lewat filter
+  const { organizerId } = useOrganizerFilter();
+  const path = `/backstage/artists${organizerQuery(organizerId)}`;
+  const artists = useApiResource(authed ? path : null, () => bsGet<StudioArtist[]>(path));
+  const organizers = useOrganizerOptions(authed && isAdmin);
+  useBackstageUnauthorized(artists.error);
   const [editing, setEditing] = useState<number | "new" | null>(null);
   const [draft, setDraft] = useState<Draft>(empty);
   const [saving, setSaving] = useState(false);
@@ -29,7 +36,11 @@ export default function StudioArtistsPage() {
   function open(a?: StudioArtist) {
     setError(null);
     setEditing(a ? a.id : "new");
-    setDraft(a ? { name: a.name, genre: a.genre ?? "", photo_url: a.photo_url ?? "", bio: a.bio ?? "" } : empty);
+    setDraft(
+      a
+        ? { name: a.name, genre: a.genre ?? "", photo_url: a.photo_url ?? "", bio: a.bio ?? "", organizer_id: String(a.organizer_id ?? "") }
+        : { ...empty, organizer_id: organizerId ? String(organizerId) : "" }
+    );
   }
 
   async function save(e: React.FormEvent) {
@@ -37,7 +48,13 @@ export default function StudioArtistsPage() {
     if (!draft.name.trim()) return setError(t("errName"));
     setSaving(true);
     setError(null);
-    const body = { name: draft.name.trim(), genre: draft.genre.trim(), photo_url: draft.photo_url.trim(), bio: draft.bio.trim() };
+    const body = {
+      name: draft.name.trim(),
+      genre: draft.genre.trim(),
+      photo_url: draft.photo_url.trim(),
+      bio: draft.bio.trim(),
+      ...(isAdmin && editing === "new" && draft.organizer_id ? { organizer_id: Number(draft.organizer_id) } : {}),
+    };
     try {
       if (editing === "new") {
         const created = await bsPost<StudioArtist>("/backstage/artists", body);
@@ -77,7 +94,16 @@ export default function StudioArtistsPage() {
 
   return (
     <>
-      <AdminPageHeader title={t("title")} description={t("subtitle")} actions={addBtn} />
+      <AdminPageHeader
+        title={t("title")}
+        description={t("subtitle")}
+        actions={
+          <>
+            <OrganizerFilter />
+            {addBtn}
+          </>
+        }
+      />
 
       {error && editing === null && (
         <p role="alert" className="mb-4 rounded-lg bg-destructive/10 px-3 py-2 text-sm text-destructive">
@@ -98,9 +124,27 @@ export default function StudioArtistsPage() {
             <label htmlFor="ar-genre" className={labelCls}>{t("genre")}</label>
             <input id="ar-genre" className={inputCls} value={draft.genre} onChange={(e) => setDraft({ ...draft, genre: e.target.value })} />
           </div>
+          {isAdmin && editing === "new" && (
+            <div className="sm:col-span-2">
+              <label htmlFor="ar-org" className={labelCls}>{t("organizer")}</label>
+              <select id="ar-org" className={inputCls} value={draft.organizer_id} onChange={(e) => setDraft({ ...draft, organizer_id: e.target.value })}>
+                {organizers.data?.map((o) => (
+                  <option key={o.id} value={o.is_official ? "" : o.id}>
+                    {o.name}
+                  </option>
+                ))}
+              </select>
+            </div>
+          )}
           <div className="sm:col-span-2">
-            <label htmlFor="ar-photo" className={labelCls}>{t("photo")}</label>
-            <input id="ar-photo" type="url" className={inputCls} value={draft.photo_url} onChange={(e) => setDraft({ ...draft, photo_url: e.target.value })} placeholder="https://" />
+            <ImageField
+              label={t("photo")}
+              hint={t("photoHint")}
+              value={draft.photo_url}
+              onChange={(url) => setDraft((d) => ({ ...d, photo_url: url }))}
+              kind="artist"
+              expect="square"
+            />
           </div>
           <div className="sm:col-span-2">
             <label htmlFor="ar-bio" className={labelCls}>{t("bio")}</label>
@@ -134,6 +178,7 @@ export default function StudioArtistsPage() {
                 <div className="min-w-0 flex-1">
                   <p className="truncate font-semibold text-foreground">{a.name}</p>
                   {a.genre && <p className="font-mono text-[11px] uppercase tracking-widest text-muted-foreground">{a.genre}</p>}
+                  {isAdmin && a.organizer_name && <p className="truncate text-[11px] text-muted-foreground">{a.organizer_name}</p>}
                   {a.bio && <p className="mt-1 line-clamp-2 text-xs text-muted-foreground">{a.bio}</p>}
                   <div className="mt-2 flex gap-1">
                     <button type="button" className={btn.ghost} onClick={() => open(a)} disabled={editing !== null}>
