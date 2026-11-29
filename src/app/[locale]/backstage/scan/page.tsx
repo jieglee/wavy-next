@@ -4,7 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { Camera, CameraOff, CheckCircle2, Keyboard, XCircle } from "lucide-react";
 import type QrScannerType from "qr-scanner";
-import { adminPost } from "@/lib/admin-session";
+import { bsPost } from "@/lib/backstage-session";
 import { cn } from "@/lib/utils";
 import { formatWib } from "@/lib/backoffice";
 import { useAdminError } from "@/hooks/use-admin-error";
@@ -59,7 +59,7 @@ export default function StudioScanPage() {
       setChecking(true);
       let r: Result;
       try {
-        const res = await adminPost<{ message: string; ticket: ScanTicket }>("/admin/scan/validate", { qr_code: qr });
+        const res = await bsPost<{ message: string; ticket: ScanTicket }>("/backstage/scan/validate", { qr_code: qr });
         r = { ok: true, ticket: res.ticket, at: new Date() };
         navigator.vibrate?.(80);
       } catch (err) {

@@ -5,7 +5,7 @@ import { useTranslations } from "next-intl";
 import { ApiError } from "@/lib/api";
 import { useErrorMessage } from "@/lib/error-message";
 
-// Kode error portal admin dari backend yang punya teks sendiri (Studio.errors.*).
+// Kode error Backstage (EO & admin) dari backend yang punya teks sendiri (Studio.errors.*).
 const STUDIO_CODES = [
   "NO_TICKET_CATEGORY",
   "QUOTA_BELOW_RESERVED",
@@ -16,6 +16,18 @@ const STUDIO_CODES = [
   "TICKET_NOT_FOUND",
   "ALREADY_SCANNED",
   "EVENT_ENDED",
+  // v3 (Backstage EO & admin)
+  "NOT_OWNER",
+  "FORBIDDEN",
+  "DESCRIPTION_REQUIRED",
+  "WRONG_EVENT",
+  "ORGANIZER_SUSPENDED",
+  "ARTIST_HAS_EVENTS",
+  "EVENT_NOT_CLOSED",
+  "UPLOAD_NOT_CONFIGURED",
+  "EMAIL_TAKEN",
+  "WRONG_PASSWORD",
+  "EMAIL_NOT_VERIFIED",
 ] as const;
 
 /**

@@ -4,10 +4,10 @@ import { useState } from "react";
 import { useTranslations } from "next-intl";
 import toast from "react-hot-toast";
 import { Mic2, Pencil, Plus, Trash2 } from "lucide-react";
-import { adminDelete, adminGet, adminPost, adminPut } from "@/lib/admin-session";
+import { bsDelete, bsGet, bsPost, bsPut } from "@/lib/backstage-session";
 import type { StudioArtist } from "@/lib/backoffice";
 import { useApiResource } from "@/hooks/use-api-resource";
-import { useAdminSession } from "@/hooks/use-admin-session";
+import { useBackstageSession } from "@/hooks/use-backstage-session";
 import { useAdminError } from "@/hooks/use-admin-error";
 import { AsyncContent, EmptyState } from "@/components/states/async-states";
 import { AdminPageHeader } from "@/components/admin/admin-ui";
@@ -19,8 +19,8 @@ const empty: Draft = { name: "", genre: "", photo_url: "", bio: "" };
 export default function StudioArtistsPage() {
   const t = useTranslations("Studio.artists");
   const adminError = useAdminError();
-  const authed = useAdminSession().ready;
-  const artists = useApiResource(authed ? "studio-artists" : null, () => adminGet<StudioArtist[]>("/admin/artists"));
+  const authed = useBackstageSession().ready;
+  const artists = useApiResource(authed ? "studio-artists" : null, () => bsGet<StudioArtist[]>("/backstage/artists"));
   const [editing, setEditing] = useState<number | "new" | null>(null);
   const [draft, setDraft] = useState<Draft>(empty);
   const [saving, setSaving] = useState(false);
@@ -40,11 +40,11 @@ export default function StudioArtistsPage() {
     const body = { name: draft.name.trim(), genre: draft.genre.trim(), photo_url: draft.photo_url.trim(), bio: draft.bio.trim() };
     try {
       if (editing === "new") {
-        const created = await adminPost<StudioArtist>("/admin/artists", body);
+        const created = await bsPost<StudioArtist>("/backstage/artists", body);
         artists.mutate((list) => [created, ...list]);
         toast.success(t("added"));
       } else {
-        const updated = await adminPut<StudioArtist>(`/admin/artists/${editing}`, body);
+        const updated = await bsPut<StudioArtist>(`/backstage/artists/${editing}`, body);
         artists.mutate((list) => list.map((a) => (a.id === updated.id ? updated : a)));
         toast.success(t("updated"));
       }
@@ -60,7 +60,7 @@ export default function StudioArtistsPage() {
     if (!window.confirm(t("confirmDelete", { name: a.name }))) return;
     setError(null);
     try {
-      await adminDelete(`/admin/artists/${a.id}`);
+      await bsDelete(`/backstage/artists/${a.id}`);
       artists.mutate((list) => list.filter((x) => x.id !== a.id));
       toast.success(t("deleted"));
     } catch (err) {

@@ -2,43 +2,58 @@ import createMiddleware from "next-intl/middleware";
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 import { routing } from "./i18n/routing";
-import { ADMIN_TOKEN_COOKIE, isAdminTokenUsable } from "./lib/admin-token";
+import { BACKSTAGE_TOKEN_COOKIE, backstageTokenRole } from "./lib/backstage-token";
 
 const intlProxy = createMiddleware(routing);
 
-// /admin, /id/admin/..., /en/admin/... -> { locale, rest } ; selain itu null.
-// Tanpa prefix locale: pakai bahasa yang tersimpan di cookie NEXT_LOCALE (pilihan terakhir user).
-function matchAdmin(pathname: string, savedLocale: string | undefined) {
-  const m = pathname.match(/^(?:\/(id|en))?\/admin(\/.*)?$/);
-  if (!m) return null;
+// Menu Backstage yang hanya untuk admin; EO diarahkan ke dashboard (backend tetap menjawab 403).
+const ADMIN_ONLY = /^\/backstage\/(platform|organizers|users)(\/|$)/;
+
+/** "/id/backstage/x" -> { locale: "id", path: "/backstage/x" }. Tanpa prefix: bahasa dari cookie NEXT_LOCALE. */
+function split(pathname: string, savedLocale: string | undefined) {
+  const m = pathname.match(/^\/(id|en)(\/.*)?$/);
   const saved = (routing.locales as readonly string[]).includes(savedLocale ?? "") ? savedLocale! : routing.defaultLocale;
-  return { locale: m[1] ?? saved, rest: (m[2] ?? "").replace(/\/+$/, "") };
+  if (m) return { locale: m[1], path: (m[2] ?? "/").replace(/\/+$/, "") || "/" };
+  return { locale: saved, path: pathname.replace(/\/+$/, "") || "/" };
 }
 
+/**
+ * Backstage (EO & admin) memakai satu cookie sesi. Cek di sini optimistis (isi JWT, tanpa tanda tangan);
+ * backend memverifikasi token dan status EO di setiap request.
+ *   /backstage/*            tanpa sesi -> /creator/login (EO) — admin masuk lewat /admin/login
+ *   /creator/login, /admin/login dengan sesi -> /backstage/dashboard
+ *   /admin, /admin/*        (portal admin v2) -> /backstage/* yang setara
+ */
 export function proxy(request: NextRequest) {
-  // Portal admin: wajib sesi admin (cookie terpisah dari sesi customer).
-  // Ini cek optimistis; backend tetap memverifikasi token admin di setiap request.
-  const admin = matchAdmin(request.nextUrl.pathname, request.cookies.get("NEXT_LOCALE")?.value);
-  if (admin) {
-    const loggedIn = isAdminTokenUsable(request.cookies.get(ADMIN_TOKEN_COOKIE)?.value);
-    const onLogin = admin.rest === "/login";
-    const target = !loggedIn && !onLogin ? "/admin/login" : loggedIn && (onLogin || admin.rest === "") ? "/admin/dashboard" : null;
-    if (target) {
-      const url = request.nextUrl.clone();
-      url.pathname = `/${admin.locale}${target}`;
-      url.search = "";
-      const res = NextResponse.redirect(url);
-      // cookie kedaluwarsa/rusak dibersihkan supaya tidak terus dicek
-      if (!loggedIn && request.cookies.has(ADMIN_TOKEN_COOKIE)) res.cookies.delete(ADMIN_TOKEN_COOKIE);
-      return res;
-    }
+  const { locale, path } = split(request.nextUrl.pathname, request.cookies.get("NEXT_LOCALE")?.value);
+  const role = backstageTokenRole(request.cookies.get(BACKSTAGE_TOKEN_COOKIE)?.value);
+  const hasCookie = request.cookies.has(BACKSTAGE_TOKEN_COOKIE);
+
+  let target: string | null = null;
+  if (path === "/backstage" || path.startsWith("/backstage/")) {
+    if (!role) target = "/creator/login";
+    else if (path === "/backstage") target = "/backstage/dashboard";
+    else if (role !== "admin" && ADMIN_ONLY.test(path)) target = "/backstage/dashboard";
+  } else if (path === "/creator/login" || path === "/admin/login") {
+    if (role) target = "/backstage/dashboard";
+  } else if (path === "/admin" || path.startsWith("/admin/")) {
+    const rest = path.slice("/admin".length);
+    target = rest === "" || rest === "/dashboard" ? "/backstage/dashboard" : rest === "/orders" ? "/backstage/reports" : `/backstage${rest}`;
+  }
+
+  if (target) {
+    const url = request.nextUrl.clone();
+    url.pathname = `/${locale}${target}`;
+    if (target === "/creator/login") url.search = "";
+    const res = NextResponse.redirect(url);
+    // cookie kedaluwarsa/rusak dibersihkan supaya tidak terus dicek
+    if (!role && hasCookie) res.cookies.delete(BACKSTAGE_TOKEN_COOKIE);
+    return res;
   }
 
   return intlProxy(request);
 }
 
 export const config = {
-  matcher: [
-    "/((?!api|_next|_vercel|.*\\..*).*)",
-  ],
+  matcher: ["/((?!api|_next|_vercel|.*\\..*).*)"],
 };

@@ -4,12 +4,12 @@ import { useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import toast from "react-hot-toast";
 import { Check, RotateCcw, X } from "lucide-react";
-import { adminGet, adminPost } from "@/lib/admin-session";
+import { bsGet, bsPost } from "@/lib/backstage-session";
 import { cn } from "@/lib/utils";
 import { formatIDR } from "@/lib/price";
 import { formatWib, toNumber, type StudioOrder, type StudioOrderDetail } from "@/lib/backoffice";
 import { useApiResource } from "@/hooks/use-api-resource";
-import { useAdminSession } from "@/hooks/use-admin-session";
+import { useBackstageSession } from "@/hooks/use-backstage-session";
 import { useAdminError } from "@/hooks/use-admin-error";
 import { AsyncContent, EmptyState } from "@/components/states/async-states";
 import { OrderStatusBadge } from "@/components/orders/order-status-badge";
@@ -24,11 +24,11 @@ export default function StudioOrdersPage() {
   const t = useTranslations("Studio.orders");
   const tStatus = useTranslations("OrderStatus");
   const locale = useLocale();
-  const authed = useAdminSession().ready;
+  const authed = useBackstageSession().ready;
   const [filter, setFilter] = useState<Filter>("pending_payment");
   const [selected, setSelected] = useState<number | null>(null);
-  const path = filter === "all" ? "/admin/orders" : `/admin/orders?status=${filter}`;
-  const orders = useApiResource(authed ? path : null, () => adminGet<StudioOrder[]>(path));
+  const path = filter === "all" ? "/backstage/orders" : `/backstage/orders?status=${filter}`;
+  const orders = useApiResource(authed ? path : null, () => bsGet<StudioOrder[]>(path));
 
   return (
     <>
@@ -116,7 +116,7 @@ function OrderPanel({ id, onClose, onChanged }: { id: number; onClose: () => voi
   const t = useTranslations("Studio.orders");
   const locale = useLocale();
   const adminError = useAdminError();
-  const detail = useApiResource(`studio-order-${id}`, () => adminGet<StudioOrderDetail>(`/admin/orders/${id}`));
+  const detail = useApiResource(`studio-order-${id}`, () => bsGet<StudioOrderDetail>(`/backstage/orders/${id}`));
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -125,7 +125,7 @@ function OrderPanel({ id, onClose, onChanged }: { id: number; onClose: () => voi
     setBusy(true);
     setError(null);
     try {
-      await adminPost(path, body);
+      await bsPost(path, body);
       toast.success(success);
       detail.reload();
       onChanged();
@@ -208,7 +208,7 @@ function OrderPanel({ id, onClose, onChanged }: { id: number; onClose: () => voi
                     type="button"
                     disabled={busy}
                     className={btn.danger}
-                    onClick={() => act(`/admin/orders/${o.id}/verify`, { approve: false }, t("rejected"), t("confirmReject", { id: o.id }))}
+                    onClick={() => act(`/backstage/orders/${o.id}/verify`, { approve: false }, t("rejected"), t("confirmReject", { id: o.id }))}
                   >
                     <X className="h-4 w-4" />
                     {t("reject")}
@@ -217,7 +217,7 @@ function OrderPanel({ id, onClose, onChanged }: { id: number; onClose: () => voi
                     type="button"
                     disabled={busy}
                     className={btn.primary}
-                    onClick={() => act(`/admin/orders/${o.id}/verify`, { approve: true }, t("approved"), t("confirmApprove", { id: o.id }))}
+                    onClick={() => act(`/backstage/orders/${o.id}/verify`, { approve: true }, t("approved"), t("confirmApprove", { id: o.id }))}
                   >
                     <Check className="h-4 w-4" />
                     {t("approve")}
@@ -229,7 +229,7 @@ function OrderPanel({ id, onClose, onChanged }: { id: number; onClose: () => voi
                   type="button"
                   disabled={busy}
                   className={`${btn.danger} w-full`}
-                  onClick={() => act(`/admin/orders/${o.id}/refund`, undefined, t("refunded"), t("confirmRefund", { id: o.id }))}
+                  onClick={() => act(`/backstage/orders/${o.id}/refund`, undefined, t("refunded"), t("confirmRefund", { id: o.id }))}
                 >
                   <RotateCcw className="h-4 w-4" />
                   {t("refund")}
