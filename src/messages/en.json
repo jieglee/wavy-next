@@ -1227,19 +1227,19 @@
             "items": [
                 {
                     "quote": "Our concert tickets sold out in two days. The dashboard told us exactly when to push a promo.",
-                    "name": "Raka Pratama",
+                    "name": "Lulu",
                     "role": "Promoter",
                     "event": "Senandung Kota Fest"
                 },
                 {
                     "quote": "Scanning tickets at the entrance was fast, and the queue was much shorter than at our previous events.",
-                    "name": "Nadia Putri",
+                    "name": "Lilo",
                     "role": "Event Manager",
                     "event": "Malam Akustik Bandung"
                 },
                 {
                     "quote": "Payments settle automatically and the reports are tidy, so our team can focus on the stage production.",
-                    "name": "Dimas Aditya",
+                    "name": "Chiko",
                     "role": "Founder",
                     "event": "Riuh Records Showcase"
                 }
@@ -1267,7 +1267,8 @@
                 "free": "Free",
                 "other": "Other",
                 "feeFormula": "x Total Sales",
-                "minimum": "Min. commission {min}/event",
+                "minimum": "{min} / event",
+                "minimumLabel": "Minimum commission",
                 "explain": "Transaction fees depend on the payment method your event's ticket buyers choose.",
                 "notes": {
                     "sales": "Total Sales = Total Tickets Sold x Ticket Price",
@@ -1332,7 +1333,7 @@
             "login": "Sign in to Backstage"
         },
         "login": {
-            "titleOrganizer": "Sign in to Backstage",
+            "titleOrganizer": "Sign in as an organizer",
             "subtitleOrganizer": "Manage your organization's events, sales, and ticket validation.",
             "backCreator": "Back to partnership",
             "email": "Email",
@@ -1404,7 +1405,7 @@
             "resendIn": "Resend in {seconds}s",
             "resent": "A new code was sent.",
             "doneInfo": "Email verified. Your registration is waiting for a Wavy admin's approval.",
-            "doneNext": "We will email you after the review. Once approved, you can sign in to Backstage.",
+            "doneNext": "We will email you after the review. Once approved, you can sign in to your Wavy dashboard.",
             "toLogin": "Go to sign in"
         }
     },

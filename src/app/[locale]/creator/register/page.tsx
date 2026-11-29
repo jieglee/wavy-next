@@ -59,7 +59,7 @@ function Register() {
       subtitle={step === "form" ? t("subtitle") : step === "verify" ? t("verifySubtitle", { email }) : undefined}
       back={{ href: "/creator", label: t("backCreator") }}
     >
-      <ol className="mb-6 grid grid-cols-3 gap-2" aria-label={t("progress")}>
+      <ol className="mb-5 grid grid-cols-3 gap-2" aria-label={t("progress")}>
         {steps.map((s, i) => (
           <li key={s.key} aria-current={i === current ? "step" : undefined} className="min-w-0">
             <div className={cn("h-1 rounded-full", i <= current ? "bg-primary" : "bg-muted")} />
@@ -159,14 +159,20 @@ function RegisterForm({ onSent }: { onSent: (email: string) => void }) {
     onChange: set(key),
     "aria-invalid": !!errors[key] || undefined,
     "aria-describedby": errors[key] ? `reg-${key}-err` : undefined,
-    className: cn(authInputCls, errors[key] && "ring-2 ring-destructive/40"),
+    // sedikit lebih ramping dari input auth standar supaya form pendaftaran tidak terlalu panjang
+    className: cn(authInputCls, "py-2.5", errors[key] && "ring-2 ring-destructive/40"),
   });
 
+  // field berpasangan 2 kolom mulai sm (mobile tetap 1 kolom)
+  const row = "grid grid-cols-1 items-start gap-3.5 sm:grid-cols-2 sm:gap-4";
+
   return (
-    <form onSubmit={submit} noValidate className="flex flex-col gap-4">
-      {field("organizer_name", t("name"), <input {...inputProps("organizer_name")} autoComplete="organization" maxLength={120} />)}
-      {field("email", t("email"), <input {...inputProps("email")} type="email" autoComplete="email" />, t("emailHint"))}
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+    <form onSubmit={submit} noValidate className="flex flex-col gap-3.5">
+      <div className={row}>
+        {field("organizer_name", t("name"), <input {...inputProps("organizer_name")} autoComplete="organization" maxLength={120} />)}
+        {field("email", t("email"), <input {...inputProps("email")} type="email" autoComplete="email" />, t("emailHint"))}
+      </div>
+      <div className={row}>
         {field(
           "password",
           t("password"),
@@ -185,9 +191,11 @@ function RegisterForm({ onSent }: { onSent: (email: string) => void }) {
         )}
         {field("confirm", t("confirm"), <input {...inputProps("confirm")} type={show ? "text" : "password"} autoComplete="new-password" />)}
       </div>
-      {field("whatsapp", t("whatsapp"), <input {...inputProps("whatsapp")} type="tel" inputMode="tel" autoComplete="tel" className={cn(inputProps("whatsapp").className, "font-mono")} />)}
-      {field("event_types", t("eventTypes"), <textarea {...inputProps("event_types")} rows={3} maxLength={300} />, t("eventTypesHint"))}
-      {field("social_link", t("socialLink"), <input {...inputProps("social_link")} type="url" inputMode="url" placeholder="https://" />, t("optional"))}
+      <div className={row}>
+        {field("whatsapp", t("whatsapp"), <input {...inputProps("whatsapp")} type="tel" inputMode="tel" autoComplete="tel" className={cn(inputProps("whatsapp").className, "font-mono")} />)}
+        {field("social_link", t("socialLink"), <input {...inputProps("social_link")} type="url" inputMode="url" placeholder="https://" />, t("optional"))}
+      </div>
+      {field("event_types", t("eventTypes"), <textarea {...inputProps("event_types")} rows={2} maxLength={300} className={cn(inputProps("event_types").className, "resize-none")} />, t("eventTypesHint"))}
 
       {error && (
         <p role="alert" className="rounded-lg bg-destructive/10 px-3 py-2 text-xs text-destructive">

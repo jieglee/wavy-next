@@ -56,31 +56,40 @@ export function PricingFees() {
         <h2 id="pricing-fees-title" className="font-display text-2xl font-bold tracking-tight text-foreground sm:text-3xl">{t("title")}</h2>
 
         <div className="mt-6 grid overflow-hidden rounded-xl border border-border bg-card lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]">
-          {/* kiri: metode pembayaran & biaya */}
-          <div className="border-border max-lg:border-b lg:border-r">
-            <div className="grid border-b border-border bg-surface text-sm font-bold text-foreground sm:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
-              <span className="px-5 py-3">{t("colMethod")}</span>
-              <span className="border-l border-border px-5 py-3 max-sm:hidden">{t("colFee")}</span>
+          {/* kiri: tabel metode pembayaran & biaya (header · isi · footer min. komisi), isi mengisi tinggi kolom */}
+          <div role="table" aria-labelledby="pricing-fees-title" className="flex flex-col border-border max-lg:border-b lg:border-r">
+            <div role="row" className="grid border-b border-border bg-surface text-xs font-bold uppercase tracking-wide text-muted-foreground sm:grid-cols-[minmax(0,1fr)_13rem]">
+              <span role="columnheader" className="px-5 py-3">{t("colMethod")}</span>
+              <span role="columnheader" className="border-l border-border px-5 py-3 max-sm:hidden">{t("colFee")}</span>
             </div>
             {/* mobile: metode di atas, biaya di bawah; sm+: dua kolom */}
-            <div className="grid sm:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
-              <ul className="flex flex-wrap content-start gap-2 p-5" aria-label={t("colMethod")}>
-                {[...PAYMENT_METHODS, t("other")].map((m) => (
-                  <li key={m} className="rounded-md border border-border bg-background px-2.5 py-1 text-xs font-semibold text-foreground sm:text-sm">
-                    {m}
-                  </li>
-                ))}
-              </ul>
-              <div className="flex flex-col justify-center gap-1 border-border p-5 max-sm:border-t sm:border-l">
-                <span className="text-xs font-bold text-muted-foreground sm:hidden">{t("colFee")}</span>
-                {isFree && <span className="w-fit rounded-full bg-primary/10 px-2 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-wider text-primary">{t("free")}</span>}
-                <span className="font-mono text-xl font-extrabold text-primary sm:text-2xl">{rate}</span>
+            <div role="row" className="grid flex-1 sm:grid-cols-[minmax(0,1fr)_13rem]">
+              <div role="cell" className="flex items-center p-4 sm:p-5">
+                {/* 10 metode → 2 kolom × 5 baris, rata tanpa sisa */}
+                <ul className="grid w-full grid-cols-2 gap-2" aria-label={t("colMethod")}>
+                  {[...PAYMENT_METHODS, t("other")].map((m) => (
+                    <li
+                      key={m}
+                      className="flex h-9 items-center justify-center whitespace-nowrap rounded-lg border border-border bg-surface px-2 text-center text-xs font-semibold text-foreground sm:text-[13px]"
+                    >
+                      {m}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+              <div role="cell" className="flex flex-col items-center justify-center gap-0.5 border-border bg-primary/[0.03] p-5 text-center max-sm:border-t sm:border-l">
+                <span className="text-xs font-bold uppercase tracking-wide text-muted-foreground sm:hidden">{t("colFee")}</span>
+                {isFree && <span className="rounded-full bg-primary/10 px-2 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-wider text-primary">{t("free")}</span>}
+                <span className="font-mono text-3xl font-extrabold leading-tight text-primary">{rate}</span>
                 <span className="text-sm font-semibold text-foreground">{t("feeFormula")}</span>
-                {WAVY_SERVICE_FEE.minimum > 0 && (
-                  <span className="mt-1 text-xs text-muted-foreground">{t("minimum", { min: formatRupiah(WAVY_SERVICE_FEE.minimum) })}</span>
-                )}
               </div>
             </div>
+            {WAVY_SERVICE_FEE.minimum > 0 && (
+              <div role="row" className="flex items-center justify-between gap-3 border-t border-border bg-surface px-5 py-3 text-sm">
+                <span role="cell" className="text-muted-foreground">{t("minimumLabel")}</span>
+                <span role="cell" className="font-mono font-bold text-foreground">{t("minimum", { min: formatRupiah(WAVY_SERVICE_FEE.minimum) })}</span>
+              </div>
+            )}
           </div>
 
           {/* kanan: penjelasan */}
