@@ -10,6 +10,10 @@ import { backstageTokenRole, type BackstageRole } from "@/lib/backstage-token";
 const subscribe = () => () => {};
 const serverSnapshot = () => null;
 
+// Diset saat useBackstageUnauthorized sedang mengalihkan dengan alasan (?reason=...), supaya redirect biasa
+// "cookie hilang" di useBackstageSession tidak menimpanya (keduanya terpicu oleh clearBackstageSession).
+let redirectingWithReason = false;
+
 /** Halaman masuk sesuai role: EO -> /creator/login, admin -> /admin/login. */
 export const loginPathFor = (role: BackstageRole | null) => (role === "admin" ? "/admin/login" : "/creator/login");
 
@@ -24,7 +28,8 @@ export function useBackstageSession() {
 
   useEffect(() => {
     // snapshot null saat render server/hidrasi, jadi cek cookie langsung
-    if (!getBackstageToken()) router.replace(loginPathFor(getBackstageAccount()?.role ?? null));
+    if (getBackstageToken()) redirectingWithReason = false;
+    else if (!redirectingWithReason) router.replace(loginPathFor(getBackstageAccount()?.role ?? null));
   }, [router, token]);
 
   function logout() {
@@ -60,6 +65,7 @@ export function useBackstageUnauthorized(...errors: unknown[]) {
   useEffect(() => {
     if (!reason) return;
     const target = loginPathFor(getBackstageAccount()?.role ?? null);
+    redirectingWithReason = true;
     clearBackstageSession();
     router.replace(`${target}?reason=${reason}`);
   }, [reason, router]);
