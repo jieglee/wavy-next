@@ -8,6 +8,7 @@
 // Env: E2E_WEB, E2E_API, E2E_DB_URL (wajib localhost & nama db *_test), E2E_SMTP_PORT,
 //      CHROMIUM_PATH (opsional; default chromium dari ms-playwright), E2E_HEADED=1 untuk lihat browser.
 import fs from "node:fs";
+import http from "node:http";
 import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -83,6 +84,39 @@ async function newPage(browser, label, viewport = { width: 1280, height: 900 }) 
   page.on("dialog", (d) => d.accept());
   ctx.pages[label] = page;
   return page;
+}
+
+// gambar uji dengan ukuran asli tertentu (SVG width/height = naturalWidth/Height), disajikan lokal
+const IMG_PORT = Number(process.env.E2E_IMG_PORT ?? 2526);
+const IMG = (w, h) => `http://127.0.0.1:${IMG_PORT}/img/${w}x${h}.svg`;
+function startImageServer(port) {
+  const server = http.createServer((req, res) => {
+    const m = req.url.match(/^\/img\/(\d+)x(\d+)\.svg/);
+    if (!m) return res.writeHead(404).end();
+    const [, w, h] = m;
+    res.writeHead(200, { "Content-Type": "image/svg+xml", "Access-Control-Allow-Origin": "*" });
+    res.end(`<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}"><rect width="100%" height="100%" fill="#345"/><circle cx="${w / 2}" cy="${h / 2}" r="${Math.min(w, h) / 3}" fill="#e46"/></svg>`);
+  });
+  return new Promise((resolve) => server.listen(port, "127.0.0.1", () => resolve(server)));
+}
+/** src & data-fit gambar event (EventArtwork) di dalam `scope`. */
+async function artwork(scope) {
+  const frame = scope.locator("[data-fit]").first();
+  await frame.waitFor({ timeout: 15000 });
+  // gambar lazy baru dimuat saat terlihat; tunggu selesai (maks 10 detik) lalu beri waktu rasio diukur
+  await frame.scrollIntoViewIfNeeded();
+  await frame.locator("img").last().evaluate(
+    (img) =>
+      img.complete && img.naturalWidth > 0
+        ? null
+        : new Promise((ok) => {
+            img.addEventListener("load", ok, { once: true });
+            img.addEventListener("error", ok, { once: true });
+            setTimeout(ok, 10000);
+          })
+  );
+  await scope.page().waitForTimeout(500);
+  return { fit: await frame.getAttribute("data-fit"), src: await frame.locator("img").last().getAttribute("src") };
 }
 
 const overflowX = (page) => page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
@@ -161,6 +195,7 @@ async function checkout(page, eventId, categoryName, qty) {
 
 async function main() {
   const smtp = await startSmtpSink(SMTP_PORT);
+  const images = await startImageServer(IMG_PORT);
   const exe =
     process.env.CHROMIUM_PATH ??
     path.join(os.homedir(), "AppData/Local/ms-playwright/chromium-1254/chrome-win64/chrome.exe");
@@ -191,6 +226,11 @@ async function main() {
     await admin.locator("#ev-artist").selectOption(String(ctx.artistId));
     await admin.locator("#ev-category").fill("Music");
     await admin.locator("#ev-venue").fill("Jakarta");
+    // poster portrait + banner landscape: ukuran terdeteksi tampil di bawah input
+    await admin.locator("#ev-poster").fill(IMG(1080, 1350));
+    await admin.locator("#ev-banner").fill(IMG(1920, 1080));
+    await admin.locator("#ev-poster-status").getByText("1080 × 1350 px").waitFor({ timeout: 10000 });
+    await admin.locator("#ev-banner-status").getByText("1920 × 1080 px").waitFor({ timeout: 10000 });
     await admin.locator("#ev-date").fill(wibInput(new Date(now.getTime() + 30 * 24 * H)));
     await admin.locator("#ev-sales-start").fill(wibInput(new Date(now.getTime() - H)));
     await admin.locator("#ev-sales-end").fill(wibInput(new Date(now.getTime() + 20 * 24 * H)));
@@ -200,6 +240,7 @@ async function main() {
     const ev = await api(`/admin/events/${ctx.eventId}`, { token: ctx.adminToken });
     expect(ev.json.status === "draft", `status event ${ev.json.status}, harusnya draft`);
     expect(ev.json.sales_end_at, "sales_end_at tidak tersimpan");
+    expect(ev.json.poster_url === IMG(1080, 1350) && ev.json.banner_url === IMG(1920, 1080), `gambar ${ev.json.poster_url} / ${ev.json.banner_url}`);
     const [row] = await sql`SELECT created_by FROM events WHERE id = ${ctx.eventId}`;
     expect(Number(row.created_by) === ctx.adminId, `created_by ${row.created_by}, harusnya ${ctx.adminId}`);
   });
@@ -233,6 +274,63 @@ async function main() {
     expect(pub.json.sales_status === "open", `sales_status publik ${pub.json.sales_status}`);
     expect(!("organizer_name" in pub.json), "respons konser masih memuat organizer_name");
     ctx.categoryIds = pub.json.ticket_categories.map((c) => c.id);
+  });
+
+  await step("1f. poster/banner dipilih sesuai bingkai; gambar beda orientasi tidak dipotong (desktop & 360px)", async () => {
+    const guest = await newPage(browser, "guest");
+    // daftar konser (bingkai 2.26:1): banner dipilih, bukan poster portrait. 16:9 akan terpotong ±21%
+    // kalau di-cover, jadi tampil utuh (contain + latar blur)
+    await guest.goto(`${WEB}/id/concerts`);
+    const card = () => guest.locator(`a[href$="/concerts/${ctx.eventId}"]`).first();
+    let a = await artwork(card());
+    expect(a.src === IMG(1920, 1080) && a.fit === "contain", `kartu daftar ${JSON.stringify(a)}`);
+    // banner yang rasionya pas dengan bingkai mengisi penuh (cover)
+    await sql`UPDATE events SET banner_url = ${IMG(2260, 1000)} WHERE id = ${ctx.eventId}`;
+    await guest.reload();
+    a = await artwork(card());
+    expect(a.src === IMG(2260, 1000) && a.fit === "cover", `kartu daftar banner 2.26:1 ${JSON.stringify(a)}`);
+    await sql`UPDATE events SET banner_url = ${IMG(1920, 1080)} WHERE id = ${ctx.eventId}`;
+    // detail di 360px: bingkai 16:9 -> banner
+    const mobile = await newPage(browser, "guest360", { width: 360, height: 800 });
+    await mobile.goto(`${WEB}/id/concerts/${ctx.eventId}`);
+    a = await artwork(mobile.locator("#concert-hero"));
+    expect(a.src === IMG(1920, 1080) && a.fit === "cover", `hero 360px ${JSON.stringify(a)}`);
+    expect((await overflowX(mobile)) <= 0, "detail konser melebar di 360px");
+
+    // hanya poster landscape 16:9 (banner kosong): dipakai juga di daftar; kartu portrait menampilkan utuh (contain)
+    await sql`UPDATE events SET poster_url = ${IMG(1600, 900)}, banner_url = '' WHERE id = ${ctx.eventId}`;
+    await guest.goto(`${WEB}/id/concerts`);
+    a = await artwork(guest.locator(`a[href$="/concerts/${ctx.eventId}"]`).first());
+    expect(a.src === IMG(1600, 900) && a.fit === "contain", `kartu daftar poster landscape ${JSON.stringify(a)}`);
+    await admin.goto(`${WEB}/id/admin/events/${ctx.eventId}/edit`);
+    await admin.getByText(msg.Studio.form.posterIsLandscape).waitFor({ timeout: 10000 });
+    a = await artwork(admin.locator("aside"));
+    expect(a.fit === "contain", `preview kartu portrait dengan poster landscape ${JSON.stringify(a)}`);
+    // hanya poster portrait: daftar (lebar) menampilkan utuh di atas latar blur
+    await sql`UPDATE events SET poster_url = ${IMG(1080, 1350)} WHERE id = ${ctx.eventId}`;
+    await mobile.goto(`${WEB}/id/concerts/${ctx.eventId}`);
+    a = await artwork(mobile.locator("#concert-hero"));
+    expect(a.src === IMG(1080, 1350) && a.fit === "contain", `hero 360px poster portrait ${JSON.stringify(a)}`);
+    await sql`UPDATE events SET poster_url = ${IMG(1080, 1350)}, banner_url = ${IMG(1920, 1080)} WHERE id = ${ctx.eventId}`;
+    await guest.context().close();
+    await mobile.context().close();
+    delete ctx.pages.guest;
+    delete ctx.pages.guest360;
+  });
+
+  await step("1g. link Portal Admin di halaman login pelanggan & footer (id & en)", async () => {
+    const guest = await newPage(browser, "guestLogin", { width: 360, height: 800 });
+    await guest.goto(`${WEB}/id/auth/login`);
+    await guest.getByRole("link", { name: msg.Auth.adminPortal, exact: true }).click();
+    await guest.waitForURL(/\/id\/admin\/login/, { timeout: 10000 });
+    await guest.goto(`${WEB}/en/auth/login`);
+    await guest.getByRole("link", { name: msgEn.Auth.adminPortal, exact: true }).click();
+    await guest.waitForURL(/\/en\/admin\/login/, { timeout: 10000 });
+    await guest.goto(`${WEB}/id/concerts`);
+    await guest.locator("footer").getByRole("link", { name: msg.Footer.adminPortal, exact: true }).click();
+    await guest.waitForURL(/\/id\/admin\/login/, { timeout: 10000 });
+    await guest.context().close();
+    delete ctx.pages.guestLogin;
   });
 
   const buyerA = await newPage(browser, "buyerA", { width: 360, height: 800 });
@@ -322,6 +420,14 @@ async function main() {
     const after = await api(`/concerts/${ctx.eventId}`);
     expect(after.json.ticket_categories.find((c) => c.id === regulerId).remaining === remainingBefore, "kuota tidak kembali setelah batal");
     expect((await overflowX(buyerB)) <= 0, "detail order melebar");
+    // detail dimuat ulang tetap "Dibatalkan" (bukan pending), riwayat juga
+    await buyerB.reload();
+    await buyerB.getByText(msg.OrderStatus.cancelled, { exact: true }).first().waitFor({ timeout: 10000 });
+    expect((await buyerB.getByText(msg.OrderStatus.pending_payment, { exact: true }).count()) === 0, "detail order masih menunggu bayar");
+    await buyerB.goto(`${WEB}/id/orders`);
+    const row = buyerB.locator(`a[href$="/orders/${orderId}"]`);
+    await row.getByText(msg.OrderStatus.cancelled, { exact: true }).first().waitFor({ timeout: 10000 });
+    expect((await row.getByText(msg.OrderStatus.pending_payment, { exact: true }).count()) === 0, "riwayat order masih menunggu bayar");
 
     await admin.goto(`${WEB}/id/admin/orders`);
     await admin.getByRole("tab", { name: msg.OrderStatus.cancelled }).click();
@@ -452,6 +558,7 @@ async function main() {
 
   await browser.close();
   smtp.close();
+  images.close();
   await sql.end();
 
   const failed = results.filter((r) => !r.ok);
