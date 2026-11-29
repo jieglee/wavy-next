@@ -747,7 +747,10 @@
             "refunded": "Order direfund. Tiket dibatalkan.",
             "confirmApprove": "Approve order #{id}? Tiket + QR akan diterbitkan ke pembeli.",
             "confirmReject": "Tolak order #{id}?",
-            "confirmRefund": "Refund order #{id}? Tiketnya akan dibatalkan."
+            "confirmRefund": "Refund order #{id}? Tiketnya akan dibatalkan.",
+            "search": "Cari order",
+            "searchPlaceholder": "Cari nama, email, atau no. order",
+            "verifiedBy": "Diverifikasi oleh"
         },
         "scan": {
             "title": "Scan tiket",
@@ -1401,7 +1404,11 @@
                 "description": "Deskripsi",
                 "gallery": "Galeri",
                 "terms": "Syarat & Ketentuan",
-                "lineup": "Line up"
+                "lineup": "Line up",
+                "salesStats": "Statistik penjualan",
+                "transactions": "Daftar transaksi",
+                "visitorStats": "Statistik pengunjung",
+                "owners": "Pemilik tiket"
             },
             "publish": "Publish",
             "published": "Event dipublikasikan",
@@ -1560,6 +1567,79 @@
             "previewLive": "Pratinjau halaman konser seperti yang dilihat pelanggan. Kategori nonaktif disembunyikan.",
             "previewClose": "Tutup pratinjau",
             "previewTitle": "Pratinjau halaman konser"
+        },
+        "reports": {
+            "title": "Rekap data",
+            "subtitle": "Unduh rekap order dan verifikasi pembayaran lintas event.",
+            "exportTitle": "Export order",
+            "exportHint": "Kolom: no. order, waktu, event, EO, kategori, jumlah, total, status, pemesan, metode, verifikator. Tanpa NIK & tanggal lahir.",
+            "event": "Event",
+            "allEvents": "Semua event",
+            "eventsFailed": "Gagal memuat event (export semua tetap bisa)",
+            "exportXlsx": "Unduh XLSX",
+            "exportCsv": "Unduh CSV",
+            "preparing": "Menyiapkan...",
+            "downloaded": "File diunduh",
+            "ordersTitle": "Order"
+        },
+        "sales": {
+            "statsTitle": "Statistik penjualan",
+            "revenue": "Pendapatan",
+            "sold": "Tiket terjual",
+            "pending": "Pending aktif",
+            "pendingNote": "Menahan kuota 15 menit",
+            "remaining": "Sisa kuota",
+            "remainingNote": "Kategori aktif & nonaktif",
+            "dailyTitle": "Penjualan per hari",
+            "dailyCaption": "{days} hari terakhir · WIB",
+            "range": "Rentang",
+            "rangeDays": "{n} hr",
+            "dailyEmpty": "Belum ada penjualan",
+            "perCategoryTitle": "Per kategori tiket",
+            "perCategoryCaption": "Tiket terjual",
+            "perCategoryEmpty": "Belum ada kategori tiket",
+            "col": {
+                "category": "Kategori",
+                "sold": "Terjual",
+                "pending": "Pending",
+                "remaining": "Sisa",
+                "revenue": "Pendapatan"
+            },
+            "transactionsTitle": "Daftar transaksi",
+            "transactionsHint": "Verifikasi manual bila pembayaran online gagal, atau refund sebelum event dimulai."
+        },
+        "visitors": {
+            "statsTitle": "Statistik pengunjung",
+            "tickets": "Tiket terbit",
+            "ticketsNote": "Order lunas",
+            "owners": "Pemilik tiket",
+            "ownersNote": "Akun unik",
+            "checkedIn": "Sudah check-in",
+            "notCheckedIn": "Belum check-in",
+            "perCategoryTitle": "Per kategori",
+            "perCategoryCaption": "Tiket terbit & check-in",
+            "checkedOf": "{n}/{total} check-in",
+            "empty": "Belum ada tiket terbit",
+            "emptyText": "Tiket terbit setelah order lunas.",
+            "ownersTitle": "Daftar pemilik tiket",
+            "ownersHint": "Pemilik bisa berbeda dari pemesan bila tiket ditransfer.",
+            "search": "Cari pemilik tiket",
+            "searchPlaceholder": "Cari nama, email, atau kode tiket",
+            "filter": "Status check-in",
+            "filterAll": "Semua tiket",
+            "filterIn": "Sudah check-in",
+            "filterOut": "Belum check-in",
+            "noMatch": "Tidak ada tiket yang cocok",
+            "ownersEmpty": "Belum ada tiket terbit",
+            "col": {
+                "code": "Kode tiket",
+                "owner": "Pemilik",
+                "category": "Kategori",
+                "status": "Check-in",
+                "order": "Order"
+            },
+            "in": "Sudah masuk",
+            "out": "Belum"
         }
     }
 }
