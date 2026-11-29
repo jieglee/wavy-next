@@ -62,7 +62,8 @@
         "roleCustomer": "Customer",
         "profile": "Profil & Level",
         "language": "Bahasa",
-        "accountMenu": "Menu akun"
+        "accountMenu": "Menu akun",
+        "kerjasama": "Kerjasama dengan kami"
     },
     "Auth": {
         "welcomeBack": "Selamat datang kembali!",
@@ -1073,5 +1074,135 @@
     },
     "Common": {
         "scrollTop": "Kembali ke atas"
+    },
+    "Creator": {
+        "metaTitle": "Kerja sama dengan Wavy — Jual tiket konsermu",
+        "hero": {
+            "eyebrow": "Wavy untuk penyelenggara",
+            "titleBefore": "Mau bikin",
+            "titleAfter": "yang tiketnya laris?",
+            "words": [
+                "Konser",
+                "Festival Musik",
+                "Fan Meeting",
+                "Showcase",
+                "Tur Album"
+            ],
+            "subtitle": "Atur event, kategori tiket, pembayaran, sampai scan tiket di gate dari satu portal. Kamu fokus di panggung, sisanya biar Wavy yang urus.",
+            "cta": "Buat event sekarang!",
+            "secondary": "Lihat cara kerjanya",
+            "statEvents": "event tayang di Wavy",
+            "statVenues": "venue sudah dipakai",
+            "hint": "Gerakkan kursor untuk menyorot panggung",
+            "cardTicket": "Tiket terjual",
+            "cardScan": "Scan valid",
+            "cardPayment": "Pembayaran lunas"
+        },
+        "showcase": {
+            "title": "Beragam konser sudah <accent>tayang di Wavy</accent>",
+            "subtitle": "Dari konser besar sampai showcase intim, semuanya dijual lewat portal yang sama.",
+            "empty": "Belum ada event yang tayang.",
+            "by": "Oleh {name}",
+            "capacity": "Hingga {count, number} penonton",
+            "typeFallback": "Konser",
+            "prev": "Event sebelumnya",
+            "next": "Event berikutnya",
+            "goTo": "Ke event {n}",
+            "focus": "Tampilkan {title}",
+            "carouselLabel": "Event yang tayang di Wavy"
+        },
+        "estimator": {
+            "title": "Hitung Perkiraan <accent>Pendapatan</accent> Event Kamu",
+            "subtitle": "Masukkan harga dan jumlah tiket untuk melihat perkiraan total penjualan, biaya layanan Wavy, dan pendapatan bersih eventmu.",
+            "tryButton": "Coba Hitung Sendiri",
+            "exampleTitle": "Contoh Perhitungan",
+            "ownTitle": "Hitung Sendiri",
+            "reset": "Kembali ke contoh",
+            "categoryName": "General Admission",
+            "price": "Harga",
+            "quantity": "Jumlah Tiket",
+            "totalSales": "Total Penjualan",
+            "serviceFee": "Biaya Layanan Wavy",
+            "free": "Gratis",
+            "net": "Pendapatan Bersih",
+            "note": "Perkiraan, belum termasuk pajak hiburan daerah dan biaya lain di luar Wavy."
+        },
+        "features": {
+            "title": "Semua yang kamu butuhkan untuk jualan tiket",
+            "subtitle": "Fitur yang sama dipakai tim Wavy setiap hari untuk menjalankan event.",
+            "items": {
+                "dashboard": {
+                    "title": "Dasbor penjualan real-time",
+                    "body": "Pantau pendapatan, tiket terjual, kuota tersisa, dan check-in per hari dalam satu layar."
+                },
+                "tickets": {
+                    "title": "Kategori & kuota tiket",
+                    "body": "Buat banyak kategori dengan harga dan kuota sendiri. Kuota dikunci per transaksi, jadi tidak ada overselling."
+                },
+                "payment": {
+                    "title": "Pembayaran online",
+                    "body": "Pembeli bayar lewat Midtrans: QRIS, e-wallet, virtual account, dan kartu. Order lunas otomatis."
+                },
+                "scan": {
+                    "title": "Scan tiket di gate",
+                    "body": "Arahkan kamera ke QR tiket. Tiket ganda atau milik event lain langsung ditolak."
+                },
+                "sales": {
+                    "title": "Kendali penjualan",
+                    "body": "Atur tenggat penjualan, tutup penjualan kapan saja, dan buka lagi bila perlu."
+                }
+            }
+        },
+        "steps": {
+            "title": "Mulai jualan dalam 4 langkah",
+            "items": [
+                {
+                    "title": "Masuk ke portal",
+                    "body": "Masuk ke portal Wavy dengan akun yang sudah diberikan tim kami."
+                },
+                {
+                    "title": "Buat event",
+                    "body": "Isi judul, artis, venue, tanggal konser, poster, dan tenggat penjualan. Event tersimpan sebagai draft."
+                },
+                {
+                    "title": "Tambah kategori tiket",
+                    "body": "Tentukan harga dan kuota tiap kategori. Event tanpa kategori tiket tidak bisa dipublikasikan."
+                },
+                {
+                    "title": "Publikasikan & pantau",
+                    "body": "Publikasikan event, pantau penjualan di dasbor, lalu scan tiket penonton di hari-H."
+                }
+            ]
+        },
+        "faq": {
+            "title": "Pertanyaan yang sering ditanyakan",
+            "items": [
+                {
+                    "q": "Siapa yang bisa membuat event di Wavy?",
+                    "a": "Saat ini event dikelola lewat portal Wavy. Masuk dengan akun portal yang diberikan tim kami untuk membuat dan mengatur event."
+                },
+                {
+                    "q": "Metode pembayaran apa saja yang didukung?",
+                    "a": "Pembeli membayar lewat Midtrans: QRIS, e-wallet, virtual account bank, dan kartu kredit/debit."
+                },
+                {
+                    "q": "Apakah tiket bisa terjual melebihi kuota?",
+                    "a": "Tidak. Setiap order mengunci kuota di database, jadi jumlah tiket terjual tidak akan melewati kuota kategori."
+                },
+                {
+                    "q": "Bagaimana cara memeriksa tiket di pintu masuk?",
+                    "a": "Buka menu Scan di portal dan arahkan kamera ke QR tiket. Tiket yang sudah dipindai atau milik event lain ditolak."
+                },
+                {
+                    "q": "Bisakah penjualan ditutup lalu dibuka lagi?",
+                    "a": "Bisa. Penjualan bisa ditutup kapan saja dari portal dan dibuka lagi tanpa membuat event baru."
+                }
+            ]
+        },
+        "cta": {
+            "title": "Siap bikin panggungmu ramai?",
+            "subtitle": "Buat event pertamamu di Wavy hari ini.",
+            "button": "Buat event sekarang!"
+        }
     }
 }

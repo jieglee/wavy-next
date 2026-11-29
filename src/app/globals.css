@@ -476,3 +476,15 @@ body {
   .hero-breathe { animation: none; opacity: var(--hi, 1); }
   .hero-particle { animation: none; opacity: 0.4; }
 }
+
+/* Halaman kerja sama (/creator): dekorasi hero melayang naik-turun pelan. */
+.creator-float {
+  animation: creator-bob 6s ease-in-out var(--delay, 0s) infinite alternate;
+}
+@keyframes creator-bob {
+  from { transform: translate3d(0, -6px, 0); }
+  to { transform: translate3d(0, 6px, 0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .creator-float { animation: none; }
+}

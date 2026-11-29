@@ -62,7 +62,8 @@
         "roleCustomer": "Customer",
         "profile": "Profile & Level",
         "language": "Language",
-        "accountMenu": "Account menu"
+        "accountMenu": "Account menu",
+        "kerjasama": "Partner with us"
     },
     "Auth": {
         "welcomeBack": "Welcome back!",
@@ -1073,5 +1074,135 @@
     },
     "Common": {
         "scrollTop": "Back to top"
+    },
+    "Creator": {
+        "metaTitle": "Partner with Wavy — Sell tickets for your concert",
+        "hero": {
+            "eyebrow": "Wavy for organizers",
+            "titleBefore": "Planning a",
+            "titleAfter": "that sells out?",
+            "words": [
+                "Concert",
+                "Music Festival",
+                "Fan Meeting",
+                "Showcase",
+                "Album Tour"
+            ],
+            "subtitle": "Manage events, ticket categories, payments, and gate scanning from one portal. You focus on the stage, Wavy handles the rest.",
+            "cta": "Create your event now!",
+            "secondary": "See how it works",
+            "statEvents": "events live on Wavy",
+            "statVenues": "venues already used",
+            "hint": "Move your cursor to light up the stage",
+            "cardTicket": "Tickets sold",
+            "cardScan": "Valid scan",
+            "cardPayment": "Payment received"
+        },
+        "showcase": {
+            "title": "All kinds of concerts are <accent>live on Wavy</accent>",
+            "subtitle": "From big concerts to intimate showcases, all sold through the same portal.",
+            "empty": "No events are live yet.",
+            "by": "By {name}",
+            "capacity": "Up to {count, number} attendees",
+            "typeFallback": "Concert",
+            "prev": "Previous event",
+            "next": "Next event",
+            "goTo": "Go to event {n}",
+            "focus": "Show {title}",
+            "carouselLabel": "Events live on Wavy"
+        },
+        "estimator": {
+            "title": "Estimate Your Event <accent>Revenue</accent>",
+            "subtitle": "Enter the ticket price and quantity to see your estimated total sales, Wavy service fee, and net event revenue.",
+            "tryButton": "Try It Yourself",
+            "exampleTitle": "Example Calculation",
+            "ownTitle": "Your Calculation",
+            "reset": "Back to example",
+            "categoryName": "General Admission",
+            "price": "Price",
+            "quantity": "Number of Tickets",
+            "totalSales": "Total Sales",
+            "serviceFee": "Wavy Service Fee",
+            "free": "Free",
+            "net": "Net Revenue",
+            "note": "An estimate, excluding local entertainment tax and charges outside Wavy."
+        },
+        "features": {
+            "title": "Everything you need to sell tickets",
+            "subtitle": "The same features the Wavy team uses every day to run events.",
+            "items": {
+                "dashboard": {
+                    "title": "Real-time sales dashboard",
+                    "body": "Track revenue, tickets sold, remaining quota, and daily check-ins on one screen."
+                },
+                "tickets": {
+                    "title": "Ticket categories & quotas",
+                    "body": "Create multiple categories with their own price and quota. Quotas are locked per transaction, so there is no overselling."
+                },
+                "payment": {
+                    "title": "Online payments",
+                    "body": "Buyers pay through Midtrans: QRIS, e-wallets, virtual accounts, and cards. Orders are marked paid automatically."
+                },
+                "scan": {
+                    "title": "Gate ticket scanning",
+                    "body": "Point the camera at the ticket QR. Duplicate tickets or tickets for another event are rejected instantly."
+                },
+                "sales": {
+                    "title": "Sales control",
+                    "body": "Set the sales window, close sales at any time, and reopen them when needed."
+                }
+            }
+        },
+        "steps": {
+            "title": "Start selling in 4 steps",
+            "items": [
+                {
+                    "title": "Sign in to the portal",
+                    "body": "Sign in to the Wavy portal with the account our team gave you."
+                },
+                {
+                    "title": "Create an event",
+                    "body": "Enter the title, artist, venue, concert date, poster, and sales window. The event is saved as a draft."
+                },
+                {
+                    "title": "Add ticket categories",
+                    "body": "Set the price and quota for each category. Events without ticket categories cannot be published."
+                },
+                {
+                    "title": "Publish & monitor",
+                    "body": "Publish the event, follow sales on the dashboard, then scan fans' tickets on the day."
+                }
+            ]
+        },
+        "faq": {
+            "title": "Frequently asked questions",
+            "items": [
+                {
+                    "q": "Who can create events on Wavy?",
+                    "a": "Events are currently managed through the Wavy portal. Sign in with the portal account our team gave you to create and manage events."
+                },
+                {
+                    "q": "Which payment methods are supported?",
+                    "a": "Buyers pay through Midtrans: QRIS, e-wallets, bank virtual accounts, and credit/debit cards."
+                },
+                {
+                    "q": "Can tickets sell beyond the quota?",
+                    "a": "No. Every order locks the quota in the database, so tickets sold never exceed a category's quota."
+                },
+                {
+                    "q": "How are tickets checked at the entrance?",
+                    "a": "Open Scan in the portal and point the camera at the ticket QR. Tickets already scanned or for another event are rejected."
+                },
+                {
+                    "q": "Can sales be closed and reopened?",
+                    "a": "Yes. Sales can be closed at any time from the portal and reopened without creating a new event."
+                }
+            ]
+        },
+        "cta": {
+            "title": "Ready to fill your venue?",
+            "subtitle": "Create your first event on Wavy today.",
+            "button": "Create your event now!"
+        }
     }
 }
