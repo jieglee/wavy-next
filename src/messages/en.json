@@ -206,7 +206,12 @@
             "VALIDATION_ERROR": "The data you sent is not valid. Please check your input.",
             "ORDER_NOT_PENDING": "This order is no longer waiting for payment.",
             "PAYMENT_NOT_CONFIGURED": "Online payment isn't active yet. Please wait for the Wavy team to verify.",
-            "PAYMENT_GATEWAY_ERROR": "The payment service is having trouble. Try again shortly."
+            "PAYMENT_GATEWAY_ERROR": "The payment service is having trouble. Try again shortly.",
+            "NOT_OWNER": "This data belongs to another organizer, so it cannot be opened.",
+            "FORBIDDEN": "You do not have access to this menu.",
+            "CATEGORY_INACTIVE": "This ticket category is not available right now.",
+            "CATEGORY_NOT_ON_SALE": "This ticket category is not on sale right now. Check its sales period.",
+            "ORGANIZER_SUSPENDED": "Ticket sales for this event are suspended."
         }
     },
     "OrderStatus": {
@@ -435,7 +440,8 @@
             "submit": "Send review",
             "submitting": "Sending..."
         },
-        "forYou": "Events for you"
+        "forYou": "Events for you",
+        "lineup": "Line-up"
     },
     "OrderDetail": {
         "loading": "Loading order details...",
@@ -1391,7 +1397,11 @@
             "nav": {
                 "overview": "Overview",
                 "tickets": "Ticket categories",
-                "settings": "Event settings"
+                "settings": "Event settings",
+                "description": "Description",
+                "gallery": "Gallery",
+                "terms": "Terms & Conditions",
+                "lineup": "Line-up"
             },
             "publish": "Publish",
             "published": "Event published",
@@ -1408,7 +1418,8 @@
             "dangerText": "Only possible when there are no orders. Events with orders should have their sales closed instead.",
             "delete": "Delete event",
             "deleted": "Event deleted",
-            "confirmDelete": "Delete the event \"{title}\"? This cannot be undone."
+            "confirmDelete": "Delete the event \"{title}\"? This cannot be undone.",
+            "preview": "Preview"
         },
         "overview": {
             "checklistTitle": "Event completeness",
@@ -1478,6 +1489,77 @@
             "saving": "Saving...",
             "added": "Category added",
             "updated": "Category saved"
+        },
+        "editor": {
+            "toolbar": "Text formatting",
+            "linkPrompt": "Link URL (https://...). Leave empty to remove the link.",
+            "linkInvalid": "The link must start with http:// or https://.",
+            "tool": {
+                "paragraph": "Paragraph",
+                "bold": "Bold",
+                "italic": "Italic",
+                "bulletList": "Bulleted list",
+                "orderedList": "Numbered list",
+                "link": "Add / edit link",
+                "unlink": "Remove link",
+                "undo": "Undo",
+                "redo": "Redo"
+            }
+        },
+        "content": {
+            "save": "Save",
+            "saving": "Saving...",
+            "unsaved": "Unsaved",
+            "add": "Add",
+            "or": "or",
+            "uploading": "Uploading...",
+            "previewCustomer": "Customer page preview",
+            "descriptionTitle": "Description",
+            "descriptionHint": "Required before publishing. Use paragraphs, bold, lists, and links.",
+            "descriptionEmpty": "The description is empty.",
+            "descriptionSaved": "Description saved",
+            "galleryTitle": "Gallery",
+            "galleryHint": "Up to {max} images. The order here is the order on the concert page.",
+            "galleryCount": "{n}/{max} images",
+            "galleryUpload": "Upload images",
+            "galleryUrl": "Image URL",
+            "galleryUrlInvalid": "The URL must start with http:// or https://.",
+            "galleryAdded": "{n} images added",
+            "galleryDeleted": "Image removed",
+            "galleryConfirmDelete": "Remove this image from the gallery?",
+            "galleryDelete": "Remove image {n}",
+            "galleryEmpty": "The gallery is empty",
+            "galleryEmptyText": "Add photos of the venue, artists, or past shows.",
+            "galleryAlt": "Gallery image {n}",
+            "moveUp": "Move {n} up",
+            "moveDown": "Move {n} down",
+            "termsTitle": "Terms & Conditions",
+            "termsHint": "Group points under titles, e.g. \"Tickets\" and \"At the venue\".",
+            "groupTitle": "Group title {n}",
+            "groupPlaceholder": "E.g. Ticket rules",
+            "groupUp": "Move group up",
+            "groupDown": "Move group down",
+            "groupDelete": "Delete group",
+            "itemLabel": "Point {n}",
+            "itemDelete": "Delete point {n}",
+            "addItem": "Add point",
+            "addGroup": "Add group",
+            "termsSaved": "Terms & Conditions saved",
+            "termsEmpty": "No points yet. The customer page shows the general terms.",
+            "lineupTitle": "Line-up",
+            "lineupHint": "The headliner is set in Event settings. Add other artists of this organizer and set their order.",
+            "lineupOrder": "Performance order",
+            "headliner": "Headliner",
+            "lineupAvailable": "Organizer artists",
+            "lineupAllAdded": "All artists are in the line-up.",
+            "lineupRemove": "Remove {name}",
+            "lineupSaved": "Line-up saved",
+            "lineupNoArtists": "No artists yet",
+            "lineupAddArtist": "Add artist",
+            "previewDraft": "Draft preview — not visible to customers yet. Inactive categories are hidden.",
+            "previewLive": "Preview of the concert page as customers see it. Inactive categories are hidden.",
+            "previewClose": "Close preview",
+            "previewTitle": "Concert page preview"
         }
     }
 }

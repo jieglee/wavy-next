@@ -206,7 +206,12 @@
             "VALIDATION_ERROR": "Data yang dikirim tidak valid. Periksa lagi isian kamu.",
             "ORDER_NOT_PENDING": "Pesanan ini sudah tidak menunggu pembayaran.",
             "PAYMENT_NOT_CONFIGURED": "Pembayaran online belum aktif. Tunggu verifikasi dari tim Wavy.",
-            "PAYMENT_GATEWAY_ERROR": "Layanan pembayaran sedang bermasalah. Coba lagi sebentar lagi."
+            "PAYMENT_GATEWAY_ERROR": "Layanan pembayaran sedang bermasalah. Coba lagi sebentar lagi.",
+            "NOT_OWNER": "Data ini milik EO lain, jadi tidak bisa dibuka.",
+            "FORBIDDEN": "Kamu tidak punya akses ke menu ini.",
+            "CATEGORY_INACTIVE": "Kategori tiket ini sedang tidak tersedia.",
+            "CATEGORY_NOT_ON_SALE": "Kategori tiket ini sedang tidak dijual. Cek periode penjualannya.",
+            "ORGANIZER_SUSPENDED": "Penjualan tiket event ini sedang dihentikan."
         }
     },
     "OrderStatus": {
@@ -435,7 +440,8 @@
             "submit": "Kirim ulasan",
             "submitting": "Mengirim..."
         },
-        "forYou": "Event untuk kamu"
+        "forYou": "Event untuk kamu",
+        "lineup": "Line up"
     },
     "OrderDetail": {
         "loading": "Memuat detail pesanan...",
@@ -1391,7 +1397,11 @@
             "nav": {
                 "overview": "Ringkasan",
                 "tickets": "Kategori tiket",
-                "settings": "Pengaturan event"
+                "settings": "Pengaturan event",
+                "description": "Deskripsi",
+                "gallery": "Galeri",
+                "terms": "Syarat & Ketentuan",
+                "lineup": "Line up"
             },
             "publish": "Publish",
             "published": "Event dipublikasikan",
@@ -1408,7 +1418,8 @@
             "dangerText": "Hanya bisa bila belum ada order. Event yang sudah punya order cukup ditutup penjualannya.",
             "delete": "Hapus event",
             "deleted": "Event dihapus",
-            "confirmDelete": "Hapus event \"{title}\"? Tindakan ini tidak bisa dibatalkan."
+            "confirmDelete": "Hapus event \"{title}\"? Tindakan ini tidak bisa dibatalkan.",
+            "preview": "Pratinjau"
         },
         "overview": {
             "checklistTitle": "Kelengkapan event",
@@ -1478,6 +1489,77 @@
             "saving": "Menyimpan...",
             "added": "Kategori ditambahkan",
             "updated": "Kategori disimpan"
+        },
+        "editor": {
+            "toolbar": "Format teks",
+            "linkPrompt": "URL link (https://...). Kosongkan untuk menghapus link.",
+            "linkInvalid": "Link harus diawali http:// atau https://.",
+            "tool": {
+                "paragraph": "Paragraf",
+                "bold": "Tebal",
+                "italic": "Miring",
+                "bulletList": "Daftar berpoin",
+                "orderedList": "Daftar bernomor",
+                "link": "Tambah / ubah link",
+                "unlink": "Hapus link",
+                "undo": "Urungkan",
+                "redo": "Ulangi"
+            }
+        },
+        "content": {
+            "save": "Simpan",
+            "saving": "Menyimpan...",
+            "unsaved": "Belum disimpan",
+            "add": "Tambah",
+            "or": "atau",
+            "uploading": "Mengunggah...",
+            "previewCustomer": "Pratinjau halaman pelanggan",
+            "descriptionTitle": "Deskripsi",
+            "descriptionHint": "Wajib sebelum publish. Gunakan paragraf, tebal, daftar, dan link.",
+            "descriptionEmpty": "Deskripsi masih kosong.",
+            "descriptionSaved": "Deskripsi disimpan",
+            "galleryTitle": "Galeri",
+            "galleryHint": "Maksimal {max} gambar. Urutan di sini = urutan di halaman konser.",
+            "galleryCount": "{n}/{max} gambar",
+            "galleryUpload": "Unggah gambar",
+            "galleryUrl": "URL gambar",
+            "galleryUrlInvalid": "URL harus diawali http:// atau https://.",
+            "galleryAdded": "{n} gambar ditambahkan",
+            "galleryDeleted": "Gambar dihapus",
+            "galleryConfirmDelete": "Hapus gambar ini dari galeri?",
+            "galleryDelete": "Hapus gambar {n}",
+            "galleryEmpty": "Galeri masih kosong",
+            "galleryEmptyText": "Tambahkan foto venue, artis, atau acara sebelumnya.",
+            "galleryAlt": "Gambar galeri {n}",
+            "moveUp": "Naikkan urutan {n}",
+            "moveDown": "Turunkan urutan {n}",
+            "termsTitle": "Syarat & Ketentuan",
+            "termsHint": "Kelompokkan poin dengan judul, mis. \"Tiket\" dan \"Di lokasi\".",
+            "groupTitle": "Judul kelompok {n}",
+            "groupPlaceholder": "Mis. Ketentuan tiket",
+            "groupUp": "Naikkan kelompok",
+            "groupDown": "Turunkan kelompok",
+            "groupDelete": "Hapus kelompok",
+            "itemLabel": "Poin {n}",
+            "itemDelete": "Hapus poin {n}",
+            "addItem": "Tambah poin",
+            "addGroup": "Tambah kelompok",
+            "termsSaved": "Syarat & Ketentuan disimpan",
+            "termsEmpty": "Belum ada poin. Halaman pelanggan menampilkan ketentuan umum.",
+            "lineupTitle": "Line up",
+            "lineupHint": "Headliner diatur di Pengaturan event. Tambahkan artis lain milik EO ini dan atur urutannya.",
+            "lineupOrder": "Urutan tampil",
+            "headliner": "Headliner",
+            "lineupAvailable": "Artis EO",
+            "lineupAllAdded": "Semua artis sudah masuk line up.",
+            "lineupRemove": "Keluarkan {name}",
+            "lineupSaved": "Line up disimpan",
+            "lineupNoArtists": "Belum ada artis",
+            "lineupAddArtist": "Tambah artis",
+            "previewDraft": "Pratinjau draft — belum terlihat pelanggan. Kategori nonaktif disembunyikan.",
+            "previewLive": "Pratinjau halaman konser seperti yang dilihat pelanggan. Kategori nonaktif disembunyikan.",
+            "previewClose": "Tutup pratinjau",
+            "previewTitle": "Pratinjau halaman konser"
         }
     }
 }

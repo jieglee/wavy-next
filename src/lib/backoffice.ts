@@ -180,3 +180,34 @@ export function formatWib(iso: string | null | undefined, locale: string): strin
 }
 
 export const toNumber = (v: string | number | null | undefined) => (v === null || v === undefined ? 0 : Number(v));
+
+/** Body PUT /backstage/events/:id dari data event + perubahan (backend mewajibkan semua field utama). */
+export function eventPayload(ev: StudioEvent & { description: string }, changes: Partial<Record<string, unknown>> = {}) {
+  return {
+    title: ev.title,
+    artist_id: ev.artist_id,
+    category: ev.category,
+    venue: ev.venue,
+    date: ev.date,
+    poster_url: ev.poster_url ?? "",
+    banner_url: ev.banner_url ?? "",
+    description: ev.description ?? "",
+    sales_start_at: ev.sales_start_at,
+    sales_end_at: ev.sales_end_at,
+    ...changes,
+  };
+}
+
+const escapeHtml = (s: string) =>
+  s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+
+/** Render S&K terstruktur ke HTML — sama dengan backend (utils/terms.ts) supaya pratinjau = halaman pelanggan. */
+export function termsToHtml(groups: TermsGroup[]): string {
+  return groups
+    .map((g) => {
+      const items = g.items.map((i) => i.trim()).filter(Boolean);
+      const title = g.title.trim() ? `<h3>${escapeHtml(g.title.trim())}</h3>` : "";
+      return title + (items.length ? `<ol>${items.map((i) => `<li>${escapeHtml(i)}</li>`).join("")}</ol>` : "");
+    })
+    .join("");
+}

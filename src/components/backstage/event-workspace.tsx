@@ -3,7 +3,7 @@
 import { createContext, useContext, useState, type ComponentType, type ReactNode } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import toast from "react-hot-toast";
-import { ArrowLeft, CalendarDays, LayoutList, MapPin, Settings, Ticket } from "lucide-react";
+import { ArrowLeft, CalendarDays, Eye, FileText, Images, LayoutList, ListChecks, MapPin, Mic2, Settings, Ticket } from "lucide-react";
 import { Link, usePathname } from "@/i18n/navigation";
 import { cn } from "@/lib/utils";
 import { bsGet, bsPost } from "@/lib/backstage-session";
@@ -34,7 +34,11 @@ export const WORKSPACE_NAV: WorkspaceGroup[] = [
     key: "event",
     items: [
       { slug: "", key: "overview", icon: LayoutList },
+      { slug: "description", key: "description", icon: FileText },
+      { slug: "gallery", key: "gallery", icon: Images },
       { slug: "tickets", key: "tickets", icon: Ticket },
+      { slug: "terms", key: "terms", icon: ListChecks },
+      { slug: "lineup", key: "lineup", icon: Mic2 },
       { slug: "settings", key: "settings", icon: Settings },
     ],
   },
@@ -193,6 +197,10 @@ function WorkspaceHeader() {
           </div>
         </div>
         <div className="flex flex-wrap items-center gap-2">
+          <Link href={`/backstage/events/${ev.id}/preview`} className={btn.outline}>
+            <Eye className="h-4 w-4" />
+            {t("preview")}
+          </Link>
           {ev.status === "draft" && (
             <button
               type="button"
