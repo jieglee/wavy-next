@@ -13,6 +13,7 @@ import { TicketQr } from "@/components/tickets/ticket-qr";
 import { Perforation, TicketStatusBadge } from "@/components/tickets/ticket-stub";
 import { TransferDialog } from "@/components/tickets/transfer-dialog";
 import type { Ticket } from "@/types/type";
+import { ResendWhatsAppButton } from "@/components/orders/resend-whatsapp-button";
 
 // Detail tiket (DESIGN §4 Axial): QR di sumbu tengah, info di atas & bawah, perforasi horizontal.
 export default function TicketDetailPage({ params }: { params: Promise<{ id: string }> }) {
@@ -109,6 +110,8 @@ export default function TicketDetailPage({ params }: { params: Promise<{ id: str
                 </article>
 
                 <p className="mt-4 text-center text-xs text-muted-foreground">{t("gateHint")}</p>
+
+                <ResendWhatsAppButton orderId={tk.order_id} className="mt-4" />
 
                 {!tk.is_scanned && (
                   <button

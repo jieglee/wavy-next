@@ -92,6 +92,8 @@ export interface Order {
   wa_consent?: string | null;
   /** pemegang per tiket dari checkout (NIK ter-mask) */
   holders?: { position: number; full_name: string; id_number: string }[];
+  /** pengiriman WhatsApp terakhir untuk order ini (GET /orders/:id) */
+  whatsapp_last?: { id: number; template: string; status: "sent" | "failed"; error: string; created_at: string } | null;
 }
 
 // status order dari backend; "expired" = pending yang lewat 15 menit (lazy expiry)

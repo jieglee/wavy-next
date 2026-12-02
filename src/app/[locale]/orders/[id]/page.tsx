@@ -18,6 +18,7 @@ import { MIDTRANS_ENABLED } from "@/lib/midtrans";
 import { usePaymentConfig } from "@/lib/payment-config";
 import { PayNowButton } from "@/components/orders/pay-now-button";
 import { CancelOrderButton } from "@/components/orders/cancel-order-button";
+import { ResendWhatsAppButton } from "@/components/orders/resend-whatsapp-button";
 import { useErrorMessage } from "@/lib/error-message";
 import { useFormatter, useTranslations } from "next-intl";
 import { ArrowLeft } from "lucide-react";
@@ -323,6 +324,7 @@ export default function OrderDetailPage({ params }: { params: Promise<{ id: stri
                   <Ticket className="h-4 w-4" />
                   {tOrder("openTickets")}
                 </Link>
+                <ResendWhatsAppButton orderId={order.id} last={order.whatsapp_last} />
               </div>
             )}
           </div>
