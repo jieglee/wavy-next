@@ -61,7 +61,8 @@ function plainTextToHtml(dirty: string): string {
         const run: Extract<TncItem, { type: "li" }>[] = [];
         let k = i;
         let next = struct[k];
-        while (isLi(next) && next.ordered === item.ordered) {
+        // `next` undefined saat list ada di akhir blok — wajib dicek sebelum membaca `.type`
+        while (next && isLi(next) && next.ordered === item.ordered) {
           run.push(next);
           k++;
           next = struct[k];
