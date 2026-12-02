@@ -1067,12 +1067,10 @@
     },
     "Landing": {
         "hero": {
-            "eyebrow": "#EveryConcert",
             "title": "The lights go down. <accent>Your ticket is ready.</accent>",
             "subtitle": "Find a concert, book in minutes, and get through the gate with the QR on your phone.",
             "cta": "Browse concerts",
-            "secondary": "How to buy",
-            "scroll": "Scroll"
+            "secondary": "How to buy"
         },
         "lineup": {
             "title": "Now showing on Wavy",
@@ -1093,7 +1091,6 @@
             "categoriesTitle": "Explore categories"
         },
         "steps": {
-            "eyebrow": "How to buy",
             "title": "From picking a seat to the gate",
             "more": "Full guide"
         }
@@ -1160,8 +1157,7 @@
             "serviceFee": "Wavy Service Fee ({rate})",
             "free": "Free",
             "net": "Your Revenue",
-            "minimumNote": "Min. commission {min} applies",
-            "feeNote": "Wavy Service Fee ({rate}) — Min. commission of {min} applies."
+            "minimumNote": "Min. commission {min} applies"
         },
         "features": {
             "eyebrow": "Everything you need to sell tickets",
@@ -1246,7 +1242,6 @@
             ]
         },
         "cta": {
-            "eyebrow": "Wavy for Event Creators",
             "title": "Ready to <accent>fill your venue</accent>?",
             "subtitle": "Create your first event on Wavy today.",
             "button": "Create your event now!",

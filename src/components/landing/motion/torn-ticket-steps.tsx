@@ -120,8 +120,7 @@ export function TornTicketSteps() {
   return (
     <section aria-labelledby="steps-title" className="bg-background px-4 py-12 sm:px-6 sm:py-14 lg:px-8">
       <div className="mx-auto max-w-6xl">
-        <p className="font-mono text-[11px] font-medium uppercase tracking-widest text-primary">{t("eyebrow")}</p>
-        <div className="mt-2 flex flex-wrap items-end justify-between gap-4">
+        <div className="flex flex-wrap items-end justify-between gap-4">
           <h2 id="steps-title" className="font-display text-2xl font-bold tracking-tight text-foreground sm:text-4xl">
             {t("title")}
           </h2>

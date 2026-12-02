@@ -232,12 +232,9 @@ export function SpotlightHero() {
           style={reduce ? undefined : { scale: titleScale, y: titleY, opacity: fade }}
           className="relative z-10 flex max-w-3xl flex-col items-center px-5 pb-[clamp(110px,17vw,230px)] text-center"
         >
-          <p className="rounded-full border border-primary/20 bg-background/80 px-3.5 py-1 font-mono text-[11px] font-semibold uppercase tracking-[0.3em] text-primary backdrop-blur-sm">
-            {t("eyebrow")}
-          </p>
           <h1
             id="hero-title"
-            className="mt-5 font-display text-[2.5rem] font-extrabold leading-[1.05] tracking-tight text-foreground sm:text-6xl lg:text-[4.25rem]"
+            className="font-display text-[2.5rem] font-extrabold leading-[1.05] tracking-tight text-foreground sm:text-6xl lg:text-[4.25rem]"
           >
             {t.rich("title", { accent: (chunks) => <span className="text-primary">{chunks}</span> })}
           </h1>
@@ -256,18 +253,6 @@ export function SpotlightHero() {
               {t("secondary")}
             </Link>
           </div>
-        </motion.div>
-
-        {/* indikator scroll di atas crowd */}
-        <motion.div
-          aria-hidden
-          style={reduce ? undefined : { opacity: fade }}
-          className="pointer-events-none absolute bottom-5 left-1/2 z-10 flex -translate-x-1/2 flex-col items-center gap-2 text-primary-foreground/85"
-        >
-          <span className="flex h-8 w-5 justify-center rounded-full border border-primary-foreground/60 pt-1.5">
-            <span className="h-1.5 w-0.5 rounded-full bg-primary-foreground motion-safe:animate-bounce" />
-          </span>
-          <span className="font-mono text-[10px] uppercase tracking-[0.3em]">{t("scroll")}</span>
         </motion.div>
       </div>
     </section>

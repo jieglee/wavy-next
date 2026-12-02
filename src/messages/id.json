@@ -1067,12 +1067,10 @@
     },
     "Landing": {
         "hero": {
-            "eyebrow": "#EveryConcert",
             "title": "Lampu meredup. <accent>Tiketmu sudah siap.</accent>",
             "subtitle": "Cari konser, pesan dalam hitungan menit, dan masuk gate cukup dengan QR di ponselmu.",
             "cta": "Jelajahi konser",
-            "secondary": "Cara beli tiket",
-            "scroll": "Gulir"
+            "secondary": "Cara beli tiket"
         },
         "lineup": {
             "title": "Sedang tayang di Wavy",
@@ -1093,7 +1091,6 @@
             "categoriesTitle": "Jelajahi kategori"
         },
         "steps": {
-            "eyebrow": "Cara beli",
             "title": "Dari pilih kursi sampai gate",
             "more": "Panduan lengkap"
         }
@@ -1160,8 +1157,7 @@
             "serviceFee": "Biaya Layanan Wavy ({rate})",
             "free": "Gratis",
             "net": "Pendapatan Kamu",
-            "minimumNote": "Min. komisi {min} berlaku",
-            "feeNote": "Biaya Layanan Wavy ({rate}) — Min. komisi {min} berlaku."
+            "minimumNote": "Min. komisi {min} berlaku"
         },
         "features": {
             "eyebrow": "Semua yang kamu butuhkan untuk jualan tiket",
@@ -1246,7 +1242,6 @@
             ]
         },
         "cta": {
-            "eyebrow": "Wavy untuk Event Creator",
             "title": "Siap bikin <accent>panggungmu ramai</accent>?",
             "subtitle": "Buat event pertamamu di Wavy hari ini.",
             "button": "Buat event sekarang!",

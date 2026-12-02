@@ -92,10 +92,7 @@ export function CreatorEstimator() {
             </div>
           </dl>
 
-          <p className="mt-5 border-t border-dashed border-border pt-4 text-xs font-medium leading-5 text-muted-foreground sm:text-sm">
-            {t("feeNote", { rate: formatPercent(WAVY_SERVICE_FEE.rate), min: formatRupiah(WAVY_SERVICE_FEE.minimum) })}
-          </p>
-          <div className="mt-2 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-success/20 bg-success/8 px-4 py-4 sm:px-5">
+          <div className="mt-5 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-success/20 bg-success/8 px-4 py-4 sm:px-5">
             <span className="text-sm font-semibold text-foreground">{t("net")}</span>
             <span className="break-all font-mono text-xl font-extrabold text-success sm:text-2xl">{formatRupiah(net)}</span>
           </div>

@@ -352,11 +352,7 @@ export function CreatorCta() {
             />
             <div className="grid items-center gap-8 md:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] md:gap-10">
               <div className="text-center md:text-left">
-                <p className="inline-flex items-center gap-2 rounded-full border border-primary/20 bg-background/80 px-3 py-1 text-xs font-semibold text-primary">
-                  <span aria-hidden className="size-1.5 rounded-full bg-primary" />
-                  {t("eyebrow")}
-                </p>
-                <h2 id="creator-cta-title" className="mt-4 font-display text-[1.75rem] font-extrabold leading-tight tracking-tight text-foreground sm:text-[2.5rem] sm:leading-[1.15]">
+                <h2 id="creator-cta-title" className="font-display text-[1.75rem] font-extrabold leading-tight tracking-tight text-foreground sm:text-[2.5rem] sm:leading-[1.15]">
                   {t.rich("title", { accent: (chunks) => <span className="bg-linear-to-r from-primary to-info bg-clip-text text-transparent">{chunks}</span> })}
                 </h2>
                 <p className="mx-auto mt-3 max-w-md text-base leading-7 text-foreground/70 md:mx-0">{t("subtitle")}</p>

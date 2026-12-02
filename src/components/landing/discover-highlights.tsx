@@ -150,12 +150,18 @@ function CategoryTiles() {
     ? EVENT_CATEGORIES.filter((c) => counts[c.slug] > 0).sort((a, b) => counts[b.slug] - counts[a.slug])
     : EVENT_CATEGORIES
   ).slice(0, MAX_TILES);
+  // belum ada event sama sekali → tidak ada tile, jangan sisakan ruang kosong di bawah banner
+  if (counts && cats.length === 0) return null;
+  // tile sedikit → rapat di tengah, bukan disebar selebar layar (justify-between bikin jaraknya jauh)
+  const spread = concerts.loading && !counts ? true : cats.length >= 8;
 
   return (
-    <div className="mt-8 sm:mt-10">
+    <div className="mt-6 sm:mt-8">
       <ul
         aria-label={t("categoriesTitle")}
-        className="scrollbar-hide -mx-4 flex snap-x gap-2 overflow-x-auto px-4 pb-1 sm:-mx-6 sm:px-6 lg:mx-0 lg:justify-between lg:px-0"
+        className={`scrollbar-hide -mx-4 flex snap-x gap-2 overflow-x-auto px-4 pb-1 sm:-mx-6 sm:px-6 lg:mx-0 lg:px-0 ${
+          spread ? "lg:justify-between" : "sm:justify-center sm:gap-4"
+        }`}
       >
         {concerts.loading && !counts
           ? Array.from({ length: MAX_TILES }, (_, i) => (
