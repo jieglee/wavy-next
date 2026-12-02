@@ -175,6 +175,25 @@ async function customerLogin(page, email, name) {
   await page.waitForURL(/\/home/, { timeout: 20000 });
 }
 
+/** Body POST /orders lewat API: data pemesan & pemegang per tiket wajib valid (createOrderSchema backend). */
+function orderBody(categoryId, quantity) {
+  return {
+    event_id: ctx.eventId,
+    ticket_category_id: categoryId,
+    quantity,
+    full_name: "Pembeli API",
+    email: "pembeli.api@wavy.test",
+    phone: "081234567890",
+    id_number: "3171000000000009",
+    birth_date: "2000-08-17",
+    gender: "P",
+    wa_consent: "Tidak",
+    holders: Array.from({ length: quantity }, (_, i) => ({ full_name: `Pemegang API ${i + 1}`, id_number: `317100000000001${i}` })),
+    agree_terms: true,
+    agree_data: true,
+  };
+}
+
 /** Checkout lewat UI; mengembalikan id order baru, atau null bila tetap di halaman checkout. */
 async function checkout(page, eventId, categoryName, qty) {
   await page.goto(`${WEB}/id/concerts/${eventId}/checkout`);
@@ -186,17 +205,23 @@ async function checkout(page, eventId, categoryName, qty) {
   await qtySelect.waitFor({ timeout: 20000 });
   await qtySelect.selectOption(String(qty));
   await page.getByRole("button", { name: msg.Checkout.cta.order, exact: true }).click();
-  await page.locator("#co-first").fill("Pembeli");
-  await page.locator("#co-last").fill("Demo");
-  await page.getByPlaceholder("81223333444").fill("81223333444");
+  await page.locator("#co-name").fill("Pembeli Demo");
+  await page.locator("#co-phone").fill("081223333444");
   await page.locator("#co-id").fill("3171000000000001");
+  // tiket 1 = pemesan ("Sama dengan data pemesan" tercentang); tiket berikutnya diisi per pemegang
+  for (let i = 1; i < qty; i++) {
+    await page.locator(`#co-h${i}-name`).fill(`Teman Demo ${i}`);
+    await page.locator(`#co-h${i}-id`).fill(`317100000000000${i + 1}`);
+  }
   await page.getByLabel(msg.Checkout.form.dobDay, { exact: true }).fill("17");
   await page.getByLabel(msg.Checkout.form.dobMonth, { exact: true }).selectOption("8");
   await page.getByLabel(msg.Checkout.form.dobYear, { exact: true }).fill("2000");
   await page.locator('input[type="radio"][name="gender"]').first().check();
+  // dua checkbox persetujuan terakhir (S&K + privasi, pemrosesan data)
   const boxes = page.locator('input[type="checkbox"]');
-  await boxes.nth(0).check();
-  await boxes.nth(1).check();
+  const count = await boxes.count();
+  await boxes.nth(count - 2).check();
+  await boxes.nth(count - 1).check();
   await page.getByRole("button", { name: msg.Checkout.cta.next, exact: true }).click();
   await page.getByRole("button", { name: msg.Checkout.cta.createOrder, exact: true }).click();
   try {
@@ -475,7 +500,7 @@ async function main() {
     const pub = await api(`/concerts/${ctx.eventId}`);
     expect(pub.json.ticket_categories.map((c) => c.name).join() === "VIP", `kategori publik ${pub.json.ticket_categories.map((c) => c.name)}`);
     const token = await buyerB.evaluate(() => localStorage.getItem("wavy_auth_token"));
-    const res = await api("/orders", { token, method: "POST", body: { event_id: ctx.eventId, ticket_category_id: ctx.cat.Reguler, quantity: 1 } });
+    const res = await api("/orders", { token, method: "POST", body: orderBody(ctx.cat.Reguler, 1) });
     expect(res.json.error?.code === "CATEGORY_INACTIVE", `order kategori nonaktif -> ${JSON.stringify(res.json)}`);
     await eo.getByRole("switch", { name: B.tickets.activeLabel.replace("{name}", "Reguler") }).first().click();
     await eo.getByText(B.tickets.activated).first().waitFor({ timeout: 10000 });
@@ -485,7 +510,7 @@ async function main() {
     await eo.getByRole("button", { name: B.workspace.close }).click();
     await eo.getByRole("button", { name: B.workspace.reopen }).waitFor({ timeout: 10000 });
     const token = await buyerB.evaluate(() => localStorage.getItem("wavy_auth_token"));
-    const res = await api("/orders", { token, method: "POST", body: { event_id: ctx.eventId, ticket_category_id: ctx.cat.Reguler, quantity: 1 } });
+    const res = await api("/orders", { token, method: "POST", body: orderBody(ctx.cat.Reguler, 1) });
     expect(res.json.error?.code === "SALES_CLOSED", `POST /orders -> ${JSON.stringify(res.json)}`);
     await eo.getByRole("button", { name: B.workspace.reopen }).click();
     await eo.getByRole("button", { name: B.workspace.close }).waitFor({ timeout: 10000 });
@@ -562,7 +587,7 @@ async function main() {
     expect(relog.json.scope === "sync" && relog.json.inactive, `login staff nonaktif ${JSON.stringify(relog.json)}`);
     // tiket baru untuk diuji (order pelanggan B lewat API + verifikasi EO)
     const tokenB = await buyerB.evaluate(() => localStorage.getItem("wavy_auth_token"));
-    const o = await api("/orders", { token: tokenB, method: "POST", body: { event_id: ctx.eventId, ticket_category_id: ctx.cat.Reguler, quantity: 2 } });
+    const o = await api("/orders", { token: tokenB, method: "POST", body: orderBody(ctx.cat.Reguler, 2) });
     await api(`/backstage/orders/${o.json.id}/verify`, { token: ctx.eoToken, method: "POST", body: { approve: true } });
     const t = await sql`SELECT code FROM tickets WHERE order_id = ${o.json.id} ORDER BY id`;
     const res = await api("/staff/sync", {
@@ -594,7 +619,7 @@ async function main() {
     await eo.getByText(msg.Creator.login.suspendedNow).waitFor({ timeout: 10000 });
     expect(!(await api("/concerts")).json.some((e) => e.id === ctx.eventId), "event EO suspended masih di katalog");
     const tokenB = await buyerB.evaluate(() => localStorage.getItem("wavy_auth_token"));
-    const res = await api("/orders", { token: tokenB, method: "POST", body: { event_id: ctx.eventId, ticket_category_id: ctx.cat.Reguler, quantity: 1 } });
+    const res = await api("/orders", { token: tokenB, method: "POST", body: orderBody(ctx.cat.Reguler, 1) });
     expect(res.json.error?.code === "ORGANIZER_SUSPENDED", `order saat suspend -> ${JSON.stringify(res.json)}`);
     const un = await api(`/admin/organizers/${ctx.organizerId}/unsuspend`, { token: ctx.adminToken, method: "POST" });
     expect(un.json.status === "active", "unsuspend gagal");

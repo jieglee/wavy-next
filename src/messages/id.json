@@ -347,16 +347,12 @@
             "name": "Nama"
         },
         "form": {
-            "title": "Data diri",
-            "firstName": "Nama depan",
-            "firstNamePlaceholder": "Nama depan",
-            "lastName": "Nama belakang",
-            "lastNamePlaceholder": "Nama belakang",
+            "title": "Data pemesan",
             "email": "Email",
             "emailPlaceholder": "email@contoh.com",
-            "phone": "No. handphone",
-            "idNumber": "Nomor identitas (KTP/paspor, dll.)",
-            "idNumberPlaceholder": "Nomor identitas",
+            "phone": "Nomor WhatsApp",
+            "idNumber": "NIK",
+            "idNumberPlaceholder": "16 digit NIK",
             "dob": "Tanggal lahir",
             "dobDay": "Tanggal",
             "dobMonth": "Bulan",
@@ -370,26 +366,44 @@
             "waConsent": "Saya setuju menerima notifikasi pemesanan tiket ini lewat WhatsApp.",
             "yes": "Ya",
             "no": "Tidak",
-            "agreeTerms": "Saya menyetujui <link>Syarat & Ketentuan</link> dan <link>Kebijakan Privasi</link> Wavy.",
-            "agreeData": "Saya menyetujui <link>Kebijakan Pemrosesan Data Pribadi</link> Wavy."
+            "agreeTerms": "Saya menyetujui <link>Syarat & Ketentuan</link> Wavy, S&K event ini, dan <privacy>Kebijakan Privasi</privacy> Wavy.",
+            "agreeData": "Saya menyetujui <link>Kebijakan Pemrosesan Data Pribadi</link> Wavy.",
+            "buyerHint": "E-ticket dan info pesanan dikirim ke email dan nomor WhatsApp ini.",
+            "prefillFailed": "Data profil tidak bisa dimuat ({reason}). Isi form secara manual.",
+            "fullName": "Nama lengkap",
+            "fullNamePlaceholder": "Sesuai KTP",
+            "phonePlaceholder": "0812 3456 7890",
+            "phoneHint": "Format 08xx, 628xx, atau +628xx",
+            "idNumberHint": "16 digit sesuai KTP. Ditampilkan tersamar di tiket & riwayat.",
+            "saveProfile": "Simpan data ini ke profil saya untuk checkout berikutnya",
+            "agreementsTitle": "Persetujuan",
+            "agreeRequired": "Centang kedua persetujuan untuk melanjutkan."
         },
         "errors": {
-            "firstName": "Nama depan wajib diisi",
             "emailRequired": "Email wajib diisi",
             "emailInvalid": "Format email tidak valid",
-            "phoneRequired": "No. handphone wajib diisi",
-            "phoneShort": "No. handphone minimal 9 digit",
-            "idNumber": "Nomor identitas wajib diisi",
+            "phoneRequired": "Nomor WhatsApp wajib diisi",
+            "idNumber": "NIK wajib diisi",
             "dobRequired": "Tanggal lahir wajib diisi",
             "dobInvalid": "Tanggal lahir tidak valid",
             "dobYear": "Tahun lahir tidak valid",
             "gender": "Pilih jenis kelamin",
             "agreeTerms": "Centang persetujuan Syarat & Ketentuan",
             "agreeData": "Centang persetujuan pemrosesan data",
-            "completeForm": "Lengkapi data diri dulu"
+            "completeForm": "Lengkapi data pemesan dan pemegang tiket dulu",
+            "fullName": "Nama lengkap wajib diisi",
+            "fullNameLong": "Nama lengkap maksimal 100 karakter",
+            "phoneFormat": "Nomor WhatsApp tidak valid. Gunakan nomor seluler Indonesia: 08xx, 628xx, atau +628xx (10–13 digit).",
+            "idNumberFormat": "NIK harus tepat 16 digit angka"
         },
         "categoryPeriod": "Periode kategori: {period}",
-        "paymentNoticeDemo": "Setelah pesanan dibuat, kamu langsung diarahkan ke halaman pembayaran (mode demo). Selesaikan dalam 15 menit."
+        "paymentNoticeDemo": "Setelah pesanan dibuat, kamu langsung diarahkan ke halaman pembayaran (mode demo). Selesaikan dalam 15 menit.",
+        "holders": {
+            "title": "Pemegang tiket",
+            "hint": "Isi nama dan NIK setiap pemegang tiket. Nama pemegang tampil di e-ticket dan dicek di gate.",
+            "ticket": "Tiket {n}",
+            "sameAsBuyer": "Sama dengan data pemesan"
+        }
     },
     "ConcertDetail": {
         "loading": "Memuat informasi konser...",
@@ -491,7 +505,14 @@
             "cancelling": "Membatalkan...",
             "done": "Pesanan dibatalkan."
         },
-        "paymentDemo": "Mode demo: pilih metode pembayaran lalu tekan Bayar sekarang. Tidak ada uang yang ditarik."
+        "paymentDemo": "Mode demo: pilih metode pembayaran lalu tekan Bayar sekarang. Tidak ada uang yang ditarik.",
+        "buyer": {
+            "title": "Data pemesan",
+            "name": "Nama pemesan",
+            "whatsapp": "WhatsApp",
+            "holders": "Pemegang tiket",
+            "ticket": "Tiket {n}"
+        }
     },
     "Tickets": {
         "transferRecipientNotFound": "Email penerima belum terdaftar di Wavy.",
@@ -523,7 +544,8 @@
             "venue": "Lokasi",
             "ticket": "Kode tiket",
             "order": "Pesanan",
-            "code": "Kode tiket"
+            "code": "Kode tiket",
+            "holder": "Pemegang tiket"
         },
         "transfer": {
             "action": "Transfer tiket",
@@ -539,7 +561,8 @@
             "success": "Tiket berhasil ditransfer ke {email}",
             "recipientNotFound": "Email penerima belum terdaftar di Wavy.",
             "close": "Tutup"
-        }
+        },
+        "holder": "Pemegang: {name}"
     },
     "FeaturedPicks": {
         "loading": "Memuat event...",
