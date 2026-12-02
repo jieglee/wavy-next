@@ -80,6 +80,8 @@
         "continue": "Continue",
         "otpSentToast": "Please check your email for the OTP code",
         "otpSendFailed": "Failed to send OTP. Please try again.",
+        "otpEmailUnavailable": "The email server can't be reached right now, so your OTP wasn't sent. Please try again shortly.",
+        "otpTooMany": "Too many OTP requests. Wait a few minutes and try again.",
         "changeEmail": "Change email",
         "enterOtpTitle": "Enter the OTP code",
         "otpPrompt": "Please check your email. An OTP code has been sent to",

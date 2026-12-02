@@ -80,6 +80,8 @@
         "continue": "Lanjutkan",
         "otpSentToast": "Silakan cek email Anda untuk mendapatkan kode OTP",
         "otpSendFailed": "Gagal mengirim OTP. Coba lagi.",
+        "otpEmailUnavailable": "Server email sedang tidak bisa dihubungi, kode OTP belum terkirim. Coba lagi beberapa saat lagi.",
+        "otpTooMany": "Terlalu banyak permintaan kode OTP. Tunggu beberapa menit lalu coba lagi.",
         "changeEmail": "Ganti email",
         "enterOtpTitle": "Masukkan kode OTP",
         "otpPrompt": "Silakan periksa email Anda. Kode OTP telah dikirim ke",

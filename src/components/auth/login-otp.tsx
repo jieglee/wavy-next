@@ -64,7 +64,15 @@ export default function LoginOtpCard() {
         return () => clearTimeout(t);
     }, [resendIn]);
 
-    const emailValid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+    // pesan kirim OTP sesuai respons backend: email server tidak bisa dijangkau (503) / terlalu sering (429)
+    const sendOtpError = (err: unknown) =>
+        err instanceof ApiError && err.code === "EMAIL_UNAVAILABLE"
+            ? t("otpEmailUnavailable")
+            : err instanceof ApiError && err.status === 429
+              ? t("otpTooMany")
+              : t("otpSendFailed");
+
+    const emailValid =/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
 
     const [showBrandName, setShowBrandName] = useState(false);
 
@@ -87,8 +95,8 @@ export default function LoginOtpCard() {
             setStep("otp");
             setResendIn(RESEND_SECONDS);
             setTimeout(() => inputsRef.current[0]?.focus(), 100);
-        } catch {
-            setError(t("otpSendFailed"));
+        } catch (err) {
+            setError(sendOtpError(err));
         } finally {
             setLoading(false);
         }
@@ -176,8 +184,8 @@ export default function LoginOtpCard() {
             setResendIn(RESEND_SECONDS);
             setOtp(Array(OTP_LENGTH).fill(""));
             inputsRef.current[0]?.focus();
-        } catch {
-            setError(t("otpSendFailed"));
+        } catch (err) {
+            setError(sendOtpError(err));
         } finally {
             setLoading(false);
         }
