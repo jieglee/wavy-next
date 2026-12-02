@@ -468,16 +468,12 @@
             "name": "Name"
         },
         "form": {
-            "title": "Your details",
-            "firstName": "First name",
-            "firstNamePlaceholder": "First name",
-            "lastName": "Last name",
-            "lastNamePlaceholder": "Last name",
+            "title": "Buyer details",
             "email": "Email",
             "emailPlaceholder": "email@example.com",
-            "phone": "Phone number",
-            "idNumber": "ID number (national ID/passport, etc.)",
-            "idNumberPlaceholder": "ID number",
+            "phone": "WhatsApp number",
+            "idNumber": "NIK (national ID number)",
+            "idNumberPlaceholder": "16-digit NIK",
             "dob": "Date of birth",
             "dobDay": "Day",
             "dobMonth": "Month",
@@ -491,26 +487,44 @@
             "waConsent": "I agree to receive notifications about this ticket order via WhatsApp.",
             "yes": "Yes",
             "no": "No",
-            "agreeTerms": "I agree to Wavy's <link>Terms & Conditions</link> and <link>Privacy Policy</link>.",
-            "agreeData": "I agree to Wavy's <link>Personal Data Processing Policy</link>."
+            "agreeTerms": "I agree to Wavy's <link>Terms & Conditions</link>, this event's terms, and Wavy's <privacy>Privacy Policy</privacy>.",
+            "agreeData": "I agree to Wavy's <link>Personal Data Processing Policy</link>.",
+            "buyerHint": "Your e-tickets and order updates are sent to this email and WhatsApp number.",
+            "prefillFailed": "Your profile data couldn't be loaded ({reason}). Please fill in the form manually.",
+            "fullName": "Full name",
+            "fullNamePlaceholder": "As on your ID card",
+            "phonePlaceholder": "0812 3456 7890",
+            "phoneHint": "Format 08xx, 628xx, or +628xx",
+            "idNumberHint": "16 digits as on your ID card. Shown masked on tickets and history.",
+            "saveProfile": "Save these details to my profile for next checkout",
+            "agreementsTitle": "Agreements",
+            "agreeRequired": "Tick both agreements to continue."
         },
         "errors": {
-            "firstName": "First name is required",
             "emailRequired": "Email is required",
             "emailInvalid": "Invalid email format",
-            "phoneRequired": "Phone number is required",
-            "phoneShort": "Phone number must be at least 9 digits",
-            "idNumber": "ID number is required",
+            "phoneRequired": "WhatsApp number is required",
+            "idNumber": "NIK is required",
             "dobRequired": "Date of birth is required",
             "dobInvalid": "Invalid date of birth",
             "dobYear": "Invalid birth year",
             "gender": "Choose a gender",
             "agreeTerms": "Tick to agree to the Terms & Conditions",
             "agreeData": "Tick to agree to data processing",
-            "completeForm": "Please complete your details first"
+            "completeForm": "Complete the buyer and ticket holder details first",
+            "fullName": "Full name is required",
+            "fullNameLong": "Full name can be at most 100 characters",
+            "phoneFormat": "Invalid WhatsApp number. Use an Indonesian mobile number: 08xx, 628xx, or +628xx (10–13 digits).",
+            "idNumberFormat": "NIK must be exactly 16 digits"
         },
         "categoryPeriod": "Category period: {period}",
-        "paymentNoticeDemo": "After your order is created, you go straight to the payment page (demo mode). Complete it within 15 minutes."
+        "paymentNoticeDemo": "After your order is created, you go straight to the payment page (demo mode). Complete it within 15 minutes.",
+        "holders": {
+            "title": "Ticket holders",
+            "hint": "Enter the name and NIK of each ticket holder. The holder's name appears on the e-ticket and is checked at the gate.",
+            "ticket": "Ticket {n}",
+            "sameAsBuyer": "Same as buyer"
+        }
     },
     "ConcertDetail": {
         "loading": "Loading concert info...",
@@ -612,7 +626,14 @@
             "cancelling": "Cancelling...",
             "done": "Order cancelled."
         },
-        "paymentDemo": "Demo mode: choose a payment method, then press Pay now. No money is charged."
+        "paymentDemo": "Demo mode: choose a payment method, then press Pay now. No money is charged.",
+        "buyer": {
+            "title": "Buyer details",
+            "name": "Buyer name",
+            "whatsapp": "WhatsApp",
+            "holders": "Ticket holders",
+            "ticket": "Ticket {n}"
+        }
     },
     "Tickets": {
         "transferRecipientNotFound": "The recipient's email isn't registered on Wavy.",
@@ -644,7 +665,8 @@
             "venue": "Venue",
             "ticket": "Ticket code",
             "order": "Order",
-            "code": "Ticket code"
+            "code": "Ticket code",
+            "holder": "Ticket holder"
         },
         "transfer": {
             "action": "Transfer ticket",
@@ -660,7 +682,8 @@
             "success": "Ticket transferred to {email}",
             "recipientNotFound": "The recipient email is not registered on Wavy.",
             "close": "Close"
-        }
+        },
+        "holder": "Holder: {name}"
     },
     "FeaturedPicks": {
         "loading": "Loading events...",
