@@ -3,14 +3,16 @@
 import { MIDTRANS_ENABLED } from "@/lib/midtrans";
 import { usePaymentConfig } from "@/lib/payment-config";
 import { useEffect, useState, use, type ReactNode } from "react";
-import { useRouter } from "@/i18n/navigation";
+import { Link, useRouter } from "@/i18n/navigation";
 import { Ticket, ChevronDown, ChevronLeft, AlertTriangle, Info } from "lucide-react";
 import toast from "react-hot-toast";
 import { useFormatter, useTranslations } from "next-intl";
 import { OrderErrorAlert, type OrderSubmitError } from "@/components/checkout/order-error-alert";
 import { ErrorState, LoadingState } from "@/components/states/async-states";
 import { CheckoutHeader } from "@/components/checkout/checkout-header";
-import { apiGet, apiPost, getAuthToken, getAuthUser } from "@/lib/api";
+import { ApiError, apiGet, apiPost, getAuthToken, getAuthUser } from "@/lib/api";
+import { checkoutErrors, formFieldFromApi, maskNik, messageKeyForApiField, normalizeWaNumber, type CheckoutInput } from "@/lib/checkout-schema";
+import { useErrorMessage } from "@/lib/error-message";
 import { formatIDR } from "@/lib/price";
 import { cn } from "@/lib/utils";
 import type { ConcertDetail, SalesStatus, TicketCategory } from "@/types/type";
@@ -22,6 +24,10 @@ import { EventArtwork } from "@/components/concerts/event-poster";
 
 const MAX_TICKETS = 4;
 
+type Holder = { fullName: string; idNumber: string };
+type CheckoutProfile = { name: string; email: string; phone: string; id_number: string; birth_date: string | null; gender: string };
+const emptyHolder: Holder = { fullName: "", idNumber: "" };
+
 export default function ConcertCheckoutPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params);
   const router = useRouter();
@@ -30,8 +36,7 @@ export default function ConcertCheckoutPage({ params }: { params: Promise<{ id: 
   const [qtyMap, setQtyMap] = useState<Record<number, number>>({});
   const [submitting, setSubmitting] = useState(false);
   const [step, setStep] = useState<1 | 2 | 3>(1);
-  const [firstName, setFirstName] = useState("");
-  const [lastName, setLastName] = useState("");
+  const [fullName, setFullName] = useState("");
   const [email, setEmail] = useState("");
   const [phone, setPhone] = useState("");
   const [idNumber, setIdNumber] = useState("");
@@ -42,6 +47,12 @@ export default function ConcertCheckoutPage({ params }: { params: Promise<{ id: 
   const [waConsent, setWaConsent] = useState<"Ya" | "Tidak">("Ya");
   const [agreeTerms, setAgreeTerms] = useState(false);
   const [agreeData, setAgreeData] = useState(false);
+  // pemegang tiket ke-n; tiket 1 bisa memakai data pemesan
+  const [holders, setHolders] = useState<Holder[]>([]);
+  const [sameAsBuyer, setSameAsBuyer] = useState(true);
+  const [saveProfile, setSaveProfile] = useState(false);
+  const [prefillError, setPrefillError] = useState<string | null>(null);
+  const [prefilled, setPrefilled] = useState(false);
   const [formErrors, setFormErrors] = useState<Record<string, string>>({});
   const [timeLeft, setTimeLeft] = useState(600);
   const [orderError, setOrderError] = useState<OrderSubmitError | null>(null);
@@ -52,6 +63,7 @@ export default function ConcertCheckoutPage({ params }: { params: Promise<{ id: 
   const format = useFormatter();
   const sales = useSalesText();
   const paymentMode = usePaymentConfig().data?.mode;
+  const errorMessage = useErrorMessage();
 
   useEffect(() => {
     if (!getAuthToken()) {
@@ -74,7 +86,13 @@ export default function ConcertCheckoutPage({ params }: { params: Promise<{ id: 
       try {
         const raw = sessionStorage.getItem(`wavy-checkout-${id}`);
         if (raw) {
-          const s = JSON.parse(raw) as { qtyMap?: Record<string, number>; step?: number; form?: Record<string, string> };
+          const s = JSON.parse(raw) as {
+            qtyMap?: Record<string, number>;
+            step?: number;
+            form?: Record<string, string>;
+            holderNames?: string[];
+            sameAsBuyer?: boolean;
+          };
           const cats = data.ticket_categories ?? [];
           // satu kategori per checkout: pulihkan kategori valid pertama saja
           const validQty: Record<number, number> = {};
@@ -89,12 +107,13 @@ export default function ConcertCheckoutPage({ params }: { params: Promise<{ id: 
           if (total > 0 && total <= MAX_TICKETS) {
             setQtyMap(validQty);
             if (s.step === 2 || s.step === 3) setStep(s.step);
+            // NIK tidak pernah disimpan di sessionStorage (privasi), jadi diisi ulang setelah muat ulang
             const f = s.form ?? {};
-            if (f.firstName) setFirstName(f.firstName);
-            if (f.lastName) setLastName(f.lastName);
+            if (f.fullName) setFullName(f.fullName);
             if (f.email) setEmail(f.email);
             if (f.phone) setPhone(f.phone);
-            if (f.idNumber) setIdNumber(f.idNumber);
+            if (Array.isArray(s.holderNames)) setHolders(s.holderNames.map((n) => ({ fullName: String(n ?? ""), idNumber: "" })));
+            if (typeof s.sameAsBuyer === "boolean") setSameAsBuyer(s.sameAsBuyer);
             if (f.dobDay) setDobDay(f.dobDay);
             if (f.dobMonth) setDobMonth(f.dobMonth);
             if (f.dobYear) setDobYear(f.dobYear);
@@ -129,11 +148,12 @@ export default function ConcertCheckoutPage({ params }: { params: Promise<{ id: 
     if (loading) return;
     try {
       sessionStorage.setItem(`wavy-checkout-${id}`, JSON.stringify({
-        qtyMap, step,
-        form: { firstName, lastName, email, phone, idNumber, dobDay, dobMonth, dobYear, gender, waConsent },
+        qtyMap, step, sameAsBuyer,
+        form: { fullName, email, phone, dobDay, dobMonth, dobYear, gender, waConsent },
+        holderNames: holders.map((h) => h.fullName),
       }));
     } catch { /* abaikan storage penuh */ }
-  }, [loading, id, qtyMap, step, firstName, lastName, email, phone, idNumber, dobDay, dobMonth, dobYear, gender, waConsent]);
+  }, [loading, id, qtyMap, step, fullName, email, phone, dobDay, dobMonth, dobYear, gender, waConsent, holders, sameAsBuyer]);
 
   function dropStored() {
     try { sessionStorage.removeItem(`wavy-checkout-${id}`); } catch { /* abaikan */ }
@@ -147,6 +167,16 @@ export default function ConcertCheckoutPage({ params }: { params: Promise<{ id: 
 
   const totalTickets = entries.reduce((s, e) => s + e.qty, 0);
   const totalPrice = entries.reduce((s, e) => s + Number(e.cat.price) * e.qty, 0);
+  // satu entri per tiket; tiket 1 = data pemesan bila "sama dengan pemesan" dicentang
+  const holderValues: Holder[] = Array.from({ length: totalTickets }, (_, i) =>
+    i === 0 && sameAsBuyer ? { fullName, idNumber } : (holders[i] ?? emptyHolder)
+  );
+  const setHolder = (i: number, patch: Partial<Holder>) =>
+    setHolders((prev) => {
+      const next = Array.from({ length: Math.max(prev.length, i + 1) }, (_, k) => prev[k] ?? emptyHolder);
+      next[i] = { ...next[i], ...patch };
+      return next;
+    });
   const soldOutCount = categories.filter((c) => c.remaining !== undefined && c.remaining <= 0).length;
   // status dari backend; selain "open" checkout dikunci (POST /orders juga akan menolak)
   const salesBlocked = !!concert && concert.sales_status !== "open";
@@ -168,42 +198,64 @@ export default function ConcertCheckoutPage({ params }: { params: Promise<{ id: 
     return true;
   }
 
+  // Prefill dari profil (GET /me/checkout-profile) hanya untuk field yang masih kosong.
+  async function prefillFromProfile() {
+    if (prefilled) return;
+    setPrefilled(true);
+    setPrefillError(null);
+    const u = getAuthUser<{ name?: string; email?: string }>();
+    try {
+      const p = await apiGet<CheckoutProfile>("/me/checkout-profile");
+      setFullName((v) => v || p.name || u?.name || "");
+      setEmail((v) => v || p.email || u?.email || "");
+      setPhone((v) => v || (p.phone ? `0${normalizeWaNumber(p.phone).slice(2)}` : ""));
+      setIdNumber((v) => v || p.id_number);
+      if (p.birth_date) {
+        const [y, m, d] = p.birth_date.split("-");
+        setDobYear((v) => v || y);
+        setDobMonth((v) => v || String(Number(m)));
+        setDobDay((v) => v || String(Number(d)));
+      }
+      if (p.gender === "L" || p.gender === "P") {
+        const g = p.gender;
+        setGender((v) => v || g);
+      }
+    } catch (err) {
+      // prefill gagal tidak menghalangi checkout, tapi customer diberi tahu
+      setPrefillError(errorMessage(err));
+      setPrefilled(false);
+    }
+  }
+
   function goToPersonal() {
     if (salesBlocked || !checkSelection()) return;
-    const u = getAuthUser<{ name?: string; email?: string }>();
-    if (u?.email) setEmail((v) => v || u.email || "");
-    if (u?.name) {
-      const parts = u.name.trim().split(/\s+/);
-      setFirstName((v) => v || parts[0] || "");
-      setLastName((v) => v || parts.slice(1).join(" "));
-    }
+    void prefillFromProfile();
     setTimeLeft(600);
     setStep(2);
     setSummaryOpen(false);
     scrollTop();
   }
 
+  const formValues = (): CheckoutInput => ({
+    fullName,
+    email,
+    phone,
+    idNumber,
+    dob: { day: dobDay, month: dobMonth, year: dobYear },
+    gender: gender as CheckoutInput["gender"],
+    waConsent,
+    holders: holderValues,
+    agreeTerms: agreeTerms as true,
+    agreeData: agreeData as true,
+  });
+
+  // validasi Zod yang sama dengan backend (lib/checkout-schema.ts); pesan per field tampil inline
   function validatePersonal() {
+    const res = checkoutErrors(formValues());
     const errs: Record<string, string> = {};
-    if (!firstName.trim()) errs.firstName = t("errors.firstName");
-    if (!email.trim()) errs.email = t("errors.emailRequired");
-    else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) errs.email = t("errors.emailInvalid");
-    const digits = phone.replace(/\D/g, "");
-    if (!phone.trim()) errs.phone = t("errors.phoneRequired");
-    else if (digits.length < 9) errs.phone = t("errors.phoneShort");
-    if (!idNumber.trim()) errs.idNumber = t("errors.idNumber");
-    const d = Number(dobDay), m = Number(dobMonth), y = Number(dobYear);
-    if (!dobDay || !dobMonth || !dobYear) errs.dob = t("errors.dobRequired");
-    else {
-      const dt = new Date(y, m - 1, d);
-      if (!d || !m || !y || dt.getDate() !== d || dt.getMonth() !== m - 1 || dt.getFullYear() !== y) errs.dob = t("errors.dobInvalid");
-      else if (y < 1900 || y > new Date().getFullYear()) errs.dob = t("errors.dobYear");
-    }
-    if (!gender) errs.gender = t("errors.gender");
-    if (!agreeTerms) errs.agreeTerms = t("errors.agreeTerms");
-    if (!agreeData) errs.agreeData = t("errors.agreeData");
+    for (const [field, key] of Object.entries(res.errors ?? {})) errs[field] = t(`errors.${key}` as never);
     setFormErrors(errs);
-    return Object.keys(errs).length === 0;
+    return res.data;
   }
 
   function handleLanjut() {
@@ -232,35 +284,49 @@ export default function ConcertCheckoutPage({ params }: { params: Promise<{ id: 
     setQtyMap({ [catId]: Math.min(v, MAX_TICKETS) });
   }
 
-  function buildOrderPayload(catId: number, qty: number) {
-    return {
-      event_id: Number(id),
-      ticket_category_id: catId,
-      quantity: qty,
-      full_name: `${firstName} ${lastName}`.trim(),
-      email: email.trim(),
-      phone: phone.trim(),
-      id_number: idNumber.trim(),
-      birth_date: dobYear && dobMonth && dobDay ? `${dobYear}-${String(dobMonth).padStart(2, "0")}-${String(dobDay).padStart(2, "0")}` : null,
-      gender: gender || null,
-      wa_consent: waConsent,
-    } as unknown as Record<string, unknown>;
-  }
-
   async function handlePesan() {
     if (salesBlocked || !checkSelection()) return;
+    const data = validatePersonal();
+    if (!data) {
+      setStep(2);
+      scrollTop();
+      return;
+    }
     // satu kategori per checkout = satu order (backend: total_price = harga x jumlah)
     const [entry] = entries;
     setSubmitting(true);
     setOrderError(null);
     try {
-      const order = await apiPost<{ id: number }>("/orders", buildOrderPayload(entry.cat.id, entry.qty));
+      const order = await apiPost<{ id: number }>("/orders", {
+        event_id: Number(id),
+        ticket_category_id: entry.cat.id,
+        quantity: entry.qty,
+        full_name: data.fullName,
+        email: data.email,
+        phone: data.phone,
+        id_number: data.idNumber,
+        birth_date: data.dob,
+        gender: data.gender,
+        wa_consent: data.waConsent,
+        holders: data.holders.map((h) => ({ full_name: h.fullName, id_number: h.idNumber })),
+        agree_terms: data.agreeTerms,
+        agree_data: data.agreeData,
+        save_to_profile: saveProfile,
+      });
       dropStored();
       toast.success(t("created", { count: 1 }));
       // mode simulasi: langsung ke halaman bayar demo; mode midtrans: detail pesanan (tombol Snap)
       router.push(paymentMode === "simulation" ? `/orders/${order.id}/pay` : `/orders/${order.id}`);
     } catch (err: unknown) {
-      setOrderError({ error: err });
+      // server menolak field tertentu (aturan sama dengan klien): kembali ke form, error inline di field itu
+      const field = err instanceof ApiError && err.code === "VALIDATION_ERROR" ? err.details.field : undefined;
+      if (typeof field === "string") {
+        setFormErrors({ [formFieldFromApi(field)]: t(`errors.${messageKeyForApiField(field)}` as never) });
+        setStep(2);
+        scrollTop();
+      } else {
+        setOrderError({ error: err });
+      }
       setSummaryOpen(false);
     } finally {
       setSubmitting(false);
@@ -316,6 +382,7 @@ export default function ConcertCheckoutPage({ params }: { params: Promise<{ id: 
     );
   const labelCls = "mb-1.5 block font-mono text-[11px] font-medium uppercase tracking-widest text-muted-foreground";
   const errCls = "mt-1 text-xs text-destructive";
+  const hintCls = "mt-1 text-[11px] text-muted-foreground";
   const req = <span className="text-destructive" aria-hidden> *</span>;
   const months = Array.from({ length: 12 }, (_, i) => format.dateTime(new Date(2000, i, 1), { month: "long" }));
 
@@ -325,7 +392,7 @@ export default function ConcertCheckoutPage({ params }: { params: Promise<{ id: 
       ? { label: t("cta.order"), onClick: goToPersonal, disabled: salesBlocked || totalTickets === 0 || submitting }
       : step === 2
         ? { label: t("cta.next"), onClick: handleLanjut, disabled: salesBlocked || submitting || !agreeTerms || !agreeData }
-        : { label: submitting ? t("cta.processing") : t("cta.createOrder"), onClick: handlePesan, disabled: salesBlocked || submitting };
+        : { label: submitting ? t("cta.processing") : t("cta.createOrder"), onClick: handlePesan, disabled: salesBlocked || submitting || !agreeTerms || !agreeData };
   const back = step === 1 ? null : () => { setStep(step === 3 ? 2 : 1); scrollTop(); };
 
   const summaryBody = (
@@ -475,91 +542,144 @@ export default function ConcertCheckoutPage({ params }: { params: Promise<{ id: 
             )}
 
             {step === 2 && (
-              <section className="rounded-xl border border-border bg-background p-4 sm:p-6">
-                <h2 className="font-display text-lg font-bold text-foreground">{t("form.title")}</h2>
-                <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
-                  <div>
-                    <label htmlFor="co-first" className={labelCls}>{t("form.firstName")}{req}</label>
-                    <input id="co-first" value={firstName} onChange={(e) => setFirstName(e.target.value)} className={inputCls(formErrors.firstName)} placeholder={t("form.firstNamePlaceholder")} autoComplete="given-name" />
-                    {formErrors.firstName && <p className={errCls}>{formErrors.firstName}</p>}
-                  </div>
-                  <div>
-                    <label htmlFor="co-last" className={labelCls}>{t("form.lastName")}</label>
-                    <input id="co-last" value={lastName} onChange={(e) => setLastName(e.target.value)} className={inputCls()} placeholder={t("form.lastNamePlaceholder")} autoComplete="family-name" />
-                  </div>
-                  <div className="sm:col-span-2">
-                    <label htmlFor="co-email" className={labelCls}>{t("form.email")}{req}</label>
-                    <input id="co-email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} className={inputCls(formErrors.email)} placeholder={t("form.emailPlaceholder")} autoComplete="email" />
-                    {formErrors.email && <p className={errCls}>{formErrors.email}</p>}
-                  </div>
-                  <div className="sm:col-span-2">
-                    <label htmlFor="co-phone" className={labelCls}>{t("form.phone")}{req}</label>
-                    <div className="flex gap-2">
-                      <span className="flex shrink-0 items-center rounded-lg border border-input bg-surface px-3 font-mono text-sm font-semibold text-foreground/85">+62</span>
-                      <input id="co-phone" inputMode="tel" value={phone} onChange={(e) => setPhone(e.target.value)} className={inputCls(formErrors.phone)} placeholder="81223333444" autoComplete="tel-national" />
+              <>
+                <section className="rounded-xl border border-border bg-background p-4 sm:p-6">
+                  <h2 className="font-display text-lg font-bold text-foreground">{t("form.title")}</h2>
+                  <p className="mt-1 text-xs text-muted-foreground">{t("form.buyerHint")}</p>
+                  {prefillError && (
+                    <p role="alert" className="mt-3 text-xs font-semibold text-destructive">
+                      {t("form.prefillFailed", { reason: prefillError })}
+                    </p>
+                  )}
+                  <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
+                    <div className="sm:col-span-2">
+                      <label htmlFor="co-name" className={labelCls}>{t("form.fullName")}{req}</label>
+                      <input id="co-name" value={fullName} onChange={(e) => setFullName(e.target.value)} className={inputCls(formErrors.fullName)} placeholder={t("form.fullNamePlaceholder")} autoComplete="name" aria-invalid={!!formErrors.fullName} aria-describedby={formErrors.fullName ? "co-name-err" : undefined} />
+                      {formErrors.fullName && <p id="co-name-err" className={errCls}>{formErrors.fullName}</p>}
                     </div>
-                    {formErrors.phone && <p className={errCls}>{formErrors.phone}</p>}
-                  </div>
-                  <div className="sm:col-span-2">
-                    <label htmlFor="co-id" className={labelCls}>{t("form.idNumber")}{req}</label>
-                    <input id="co-id" value={idNumber} onChange={(e) => setIdNumber(e.target.value)} className={inputCls(formErrors.idNumber)} placeholder={t("form.idNumberPlaceholder")} />
-                    {formErrors.idNumber && <p className={errCls}>{formErrors.idNumber}</p>}
-                  </div>
-                  <fieldset className="sm:col-span-2">
-                    <legend className={labelCls}>{t("form.dob")}{req}</legend>
-                    <div className="flex gap-2">
-                      <input inputMode="numeric" maxLength={2} aria-label={t("form.dobDay")} value={dobDay} onChange={(e) => setDobDay(e.target.value.replace(/\D/g, ""))} className={cn(inputCls(formErrors.dob), "w-16 min-w-0 shrink-0 text-center font-mono")} placeholder={t("form.dobDayPlaceholder")} />
-                      <div className="relative min-w-0 flex-1">
-                        <select
-                          value={dobMonth}
-                          aria-label={t("form.dobMonth")}
-                          onChange={(e) => setDobMonth(e.target.value)}
-                          className={cn(inputCls(formErrors.dob), "appearance-none pr-8", !dobMonth && "text-muted-foreground/70")}
-                        >
-                          <option value="" disabled>{t("form.dobMonthPlaceholder")}</option>
-                          {months.map((m, i) => (
-                            <option key={i} value={i + 1}>{m}</option>
-                          ))}
-                        </select>
-                        <ChevronDown className="pointer-events-none absolute right-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground/70" />
+                    <div className="sm:col-span-2">
+                      <label htmlFor="co-email" className={labelCls}>{t("form.email")}{req}</label>
+                      <input id="co-email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} className={inputCls(formErrors.email)} placeholder={t("form.emailPlaceholder")} autoComplete="email" aria-invalid={!!formErrors.email} aria-describedby={formErrors.email ? "co-email-err" : undefined} />
+                      {formErrors.email && <p id="co-email-err" className={errCls}>{formErrors.email}</p>}
+                    </div>
+                    <div>
+                      <label htmlFor="co-phone" className={labelCls}>{t("form.phone")}{req}</label>
+                      <input id="co-phone" type="tel" inputMode="tel" value={phone} onChange={(e) => setPhone(e.target.value)} className={cn(inputCls(formErrors.phone), "font-mono")} placeholder={t("form.phonePlaceholder")} autoComplete="tel" aria-invalid={!!formErrors.phone} aria-describedby="co-phone-hint" />
+                      {formErrors.phone ? <p id="co-phone-hint" className={errCls}>{formErrors.phone}</p> : <p id="co-phone-hint" className={hintCls}>{t("form.phoneHint")}</p>}
+                    </div>
+                    <div>
+                      <label htmlFor="co-id" className={labelCls}>{t("form.idNumber")}{req}</label>
+                      <input id="co-id" inputMode="numeric" maxLength={20} value={idNumber} onChange={(e) => setIdNumber(e.target.value.replace(/[^\d\s]/g, ""))} className={cn(inputCls(formErrors.idNumber), "font-mono")} placeholder={t("form.idNumberPlaceholder")} autoComplete="off" aria-invalid={!!formErrors.idNumber} aria-describedby="co-id-hint" />
+                      {formErrors.idNumber ? <p id="co-id-hint" className={errCls}>{formErrors.idNumber}</p> : <p id="co-id-hint" className={hintCls}>{t("form.idNumberHint")}</p>}
+                    </div>
+                    <fieldset className="sm:col-span-2">
+                      <legend className={labelCls}>{t("form.dob")}{req}</legend>
+                      <div className="flex gap-2">
+                        <input inputMode="numeric" maxLength={2} aria-label={t("form.dobDay")} value={dobDay} onChange={(e) => setDobDay(e.target.value.replace(/\D/g, ""))} className={cn(inputCls(formErrors.dob), "w-16 min-w-0 shrink-0 text-center font-mono")} placeholder={t("form.dobDayPlaceholder")} />
+                        <div className="relative min-w-0 flex-1">
+                          <select
+                            value={dobMonth}
+                            aria-label={t("form.dobMonth")}
+                            onChange={(e) => setDobMonth(e.target.value)}
+                            className={cn(inputCls(formErrors.dob), "appearance-none pr-8", !dobMonth && "text-muted-foreground/70")}
+                          >
+                            <option value="" disabled>{t("form.dobMonthPlaceholder")}</option>
+                            {months.map((m, i) => (
+                              <option key={i} value={i + 1}>{m}</option>
+                            ))}
+                          </select>
+                          <ChevronDown className="pointer-events-none absolute right-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground/70" />
+                        </div>
+                        <input inputMode="numeric" maxLength={4} aria-label={t("form.dobYear")} value={dobYear} onChange={(e) => setDobYear(e.target.value.replace(/\D/g, ""))} className={cn(inputCls(formErrors.dob), "w-20 min-w-0 shrink-0 text-center font-mono sm:w-24")} placeholder={t("form.dobYearPlaceholder")} />
                       </div>
-                      <input inputMode="numeric" maxLength={4} aria-label={t("form.dobYear")} value={dobYear} onChange={(e) => setDobYear(e.target.value.replace(/\D/g, ""))} className={cn(inputCls(formErrors.dob), "w-20 min-w-0 shrink-0 text-center font-mono sm:w-24")} placeholder={t("form.dobYearPlaceholder")} />
-                    </div>
-                    {formErrors.dob && <p className={errCls}>{formErrors.dob}</p>}
-                  </fieldset>
-                  <fieldset>
-                    <legend className={labelCls}>{t("form.gender")}{req}</legend>
-                    <div className="space-y-2">
-                      {(["L", "P"] as const).map((g) => (
-                        <label key={g} className="flex cursor-pointer items-center gap-2 text-sm text-foreground/85">
-                          <input type="radio" name="gender" checked={gender === g} onChange={() => setGender(g)} className="h-4 w-4 accent-primary" />
-                          {g === "L" ? t("form.male") : t("form.female")}
-                        </label>
-                      ))}
-                    </div>
-                    {formErrors.gender && <p className={errCls}>{formErrors.gender}</p>}
-                  </fieldset>
-                  <fieldset>
-                    <legend className="text-xs font-semibold leading-relaxed text-foreground/85">{t("form.waConsent")}</legend>
-                    <div className="mt-2 space-y-2">
-                      {(["Ya", "Tidak"] as const).map((v) => (
-                        <label key={v} className="flex cursor-pointer items-center gap-2 text-sm text-foreground/85">
-                          <input type="radio" name="wa" checked={waConsent === v} onChange={() => setWaConsent(v)} className="h-4 w-4 accent-primary" />
-                          {v === "Ya" ? t("form.yes") : t("form.no")}
-                        </label>
-                      ))}
-                    </div>
-                  </fieldset>
-                  <div className="space-y-3 sm:col-span-2">
-                    <Agreement checked={agreeTerms} onChange={setAgreeTerms} error={formErrors.agreeTerms}>
-                      {t.rich("form.agreeTerms", { link: (c) => <span className="font-semibold text-primary">{c}</span> })}
-                    </Agreement>
-                    <Agreement checked={agreeData} onChange={setAgreeData} error={formErrors.agreeData}>
-                      {t.rich("form.agreeData", { link: (c) => <span className="font-semibold text-primary">{c}</span> })}
-                    </Agreement>
+                      {formErrors.dob && <p className={errCls}>{formErrors.dob}</p>}
+                    </fieldset>
+                    <fieldset>
+                      <legend className={labelCls}>{t("form.gender")}{req}</legend>
+                      <div className="space-y-2">
+                        {(["L", "P"] as const).map((g) => (
+                          <label key={g} className="flex cursor-pointer items-center gap-2 text-sm text-foreground/85">
+                            <input type="radio" name="gender" checked={gender === g} onChange={() => setGender(g)} className="h-4 w-4 accent-primary" />
+                            {g === "L" ? t("form.male") : t("form.female")}
+                          </label>
+                        ))}
+                      </div>
+                      {formErrors.gender && <p className={errCls}>{formErrors.gender}</p>}
+                    </fieldset>
+                    <fieldset>
+                      <legend className="text-xs font-semibold leading-relaxed text-foreground/85">{t("form.waConsent")}</legend>
+                      <div className="mt-2 space-y-2">
+                        {(["Ya", "Tidak"] as const).map((v) => (
+                          <label key={v} className="flex cursor-pointer items-center gap-2 text-sm text-foreground/85">
+                            <input type="radio" name="wa" checked={waConsent === v} onChange={() => setWaConsent(v)} className="h-4 w-4 accent-primary" />
+                            {v === "Ya" ? t("form.yes") : t("form.no")}
+                          </label>
+                        ))}
+                      </div>
+                    </fieldset>
+                    <label className="flex cursor-pointer items-start gap-2 text-xs leading-relaxed text-foreground/85 sm:col-span-2">
+                      <input type="checkbox" checked={saveProfile} onChange={(e) => setSaveProfile(e.target.checked)} className="mt-0.5 h-4 w-4 shrink-0 accent-primary" />
+                      <span>{t("form.saveProfile")}</span>
+                    </label>
                   </div>
-                </div>
-              </section>
+                </section>
+
+                <section className="rounded-xl border border-border bg-background p-4 sm:p-6">
+                  <h2 className="font-display text-lg font-bold text-foreground">{t("holders.title")}</h2>
+                  <p className="mt-1 text-xs text-muted-foreground">{t("holders.hint")}</p>
+                  <div className="mt-4 space-y-3">
+                    {holderValues.map((h, i) => {
+                      const linked = i === 0 && sameAsBuyer;
+                      const nameErr = formErrors[`holders.${i}.fullName`];
+                      const nikErr = formErrors[`holders.${i}.idNumber`];
+                      return (
+                        <fieldset key={i} className="rounded-lg border border-border bg-surface p-3.5 sm:p-4">
+                          <legend className="sr-only">{t("holders.ticket", { n: i + 1 })}</legend>
+                          <div className="flex flex-wrap items-center justify-between gap-2">
+                            <p className="flex items-center gap-1.5 text-sm font-bold text-foreground">
+                              <Ticket className="h-4 w-4 text-primary" />
+                              {t("holders.ticket", { n: i + 1 })}
+                              {entries[0] && <span className="font-mono text-[11px] font-medium text-muted-foreground">· {entries[0].cat.name}</span>}
+                            </p>
+                            {i === 0 && (
+                              <label className="flex cursor-pointer items-center gap-2 text-xs font-semibold text-foreground/85">
+                                <input type="checkbox" checked={sameAsBuyer} onChange={(e) => setSameAsBuyer(e.target.checked)} className="h-4 w-4 accent-primary" />
+                                {t("holders.sameAsBuyer")}
+                              </label>
+                            )}
+                          </div>
+                          <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2">
+                            <div>
+                              <label htmlFor={`co-h${i}-name`} className={labelCls}>{t("form.fullName")}{req}</label>
+                              <input id={`co-h${i}-name`} value={h.fullName} disabled={linked} onChange={(e) => setHolder(i, { fullName: e.target.value })} className={cn(inputCls(nameErr), "disabled:bg-muted disabled:text-muted-foreground")} placeholder={t("form.fullNamePlaceholder")} autoComplete="off" aria-invalid={!!nameErr} />
+                              {nameErr && <p className={errCls}>{nameErr}</p>}
+                            </div>
+                            <div>
+                              <label htmlFor={`co-h${i}-id`} className={labelCls}>{t("form.idNumber")}{req}</label>
+                              <input id={`co-h${i}-id`} inputMode="numeric" maxLength={20} value={h.idNumber} disabled={linked} onChange={(e) => setHolder(i, { idNumber: e.target.value.replace(/[^\d\s]/g, "") })} className={cn(inputCls(nikErr), "font-mono disabled:bg-muted disabled:text-muted-foreground")} placeholder={t("form.idNumberPlaceholder")} autoComplete="off" aria-invalid={!!nikErr} />
+                              {nikErr && <p className={errCls}>{nikErr}</p>}
+                            </div>
+                          </div>
+                        </fieldset>
+                      );
+                    })}
+                  </div>
+                </section>
+
+                <section className="space-y-3 rounded-xl border border-border bg-background p-4 sm:p-6">
+                  <h2 className="font-display text-base font-bold text-foreground">{t("form.agreementsTitle")}</h2>
+                  <Agreement checked={agreeTerms} onChange={setAgreeTerms} error={formErrors.agreeTerms}>
+                    {t.rich("form.agreeTerms", {
+                      link: (c) => <Link href="/terms" target="_blank" className="font-semibold text-primary hover:underline">{c}</Link>,
+                      privacy: (c) => <Link href="/privacy" target="_blank" className="font-semibold text-primary hover:underline">{c}</Link>,
+                    })}
+                  </Agreement>
+                  <Agreement checked={agreeData} onChange={setAgreeData} error={formErrors.agreeData}>
+                    {t.rich("form.agreeData", { link: (c) => <Link href="/privacy" target="_blank" className="font-semibold text-primary hover:underline">{c}</Link> })}
+                  </Agreement>
+                  {(!agreeTerms || !agreeData) && <p className={hintCls}>{t("form.agreeRequired")}</p>}
+                </section>
+              </>
             )}
 
             {step === 3 && (
@@ -568,7 +688,7 @@ export default function ConcertCheckoutPage({ params }: { params: Promise<{ id: 
                 <dl className="grid grid-cols-1 gap-3 text-sm sm:grid-cols-2">
                   <div className="min-w-0">
                     <dt className={labelCls}>{t("confirm.name")}</dt>
-                    <dd className="truncate text-foreground">{`${firstName} ${lastName}`.trim()}</dd>
+                    <dd className="truncate text-foreground">{fullName.trim()}</dd>
                   </div>
                   <div className="min-w-0">
                     <dt className={labelCls}>{t("form.email")}</dt>
@@ -576,13 +696,27 @@ export default function ConcertCheckoutPage({ params }: { params: Promise<{ id: 
                   </div>
                   <div className="min-w-0">
                     <dt className={labelCls}>{t("form.phone")}</dt>
-                    <dd className="font-mono text-foreground">+62 {phone}</dd>
+                    <dd className="font-mono text-foreground">+{normalizeWaNumber(phone)}</dd>
                   </div>
                   <div className="min-w-0">
                     <dt className={labelCls}>{t("form.idNumber")}</dt>
-                    <dd className="truncate font-mono text-foreground">{idNumber}</dd>
+                    <dd className="truncate font-mono text-foreground">{maskNik(idNumber.replace(/\s/g, ""))}</dd>
                   </div>
                 </dl>
+                <div>
+                  <h3 className={labelCls}>{t("holders.title")}</h3>
+                  <ul className="divide-y divide-border rounded-lg border border-border">
+                    {holderValues.map((h, i) => (
+                      <li key={i} className="flex flex-wrap items-center justify-between gap-x-4 gap-y-0.5 px-3.5 py-2.5 text-sm">
+                        <span className="min-w-0 truncate text-foreground">
+                          <span className="font-mono text-xs text-muted-foreground">{t("holders.ticket", { n: i + 1 })} · </span>
+                          {h.fullName.trim()}
+                        </span>
+                        <span className="font-mono text-xs text-muted-foreground">{maskNik(h.idNumber.replace(/\s/g, ""))}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
                 <div className="flex items-start gap-2.5 rounded-lg border border-border bg-surface px-4 py-3">
                   <Info className="mt-0.5 h-4 w-4 shrink-0 text-muted-foreground" />
                   <p className="text-sm leading-relaxed text-foreground/85">{paymentMode === "simulation" ? t("paymentNoticeDemo") : MIDTRANS_ENABLED ? t("paymentNotice") : t("paymentNoticeManual")}</p>
