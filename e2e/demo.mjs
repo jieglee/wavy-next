@@ -188,17 +188,23 @@ async function checkout(page, eventId, categoryName, qty) {
   await qtySelect.waitFor({ timeout: 20000 });
   await qtySelect.selectOption(String(qty));
   await page.getByRole("button", { name: msg.Checkout.cta.order, exact: true }).click();
-  await page.locator("#co-first").fill("Pembeli");
-  await page.locator("#co-last").fill("Demo");
-  await page.getByPlaceholder("81223333444").fill("81223333444");
+  await page.locator("#co-name").fill("Pembeli Demo");
+  await page.locator("#co-phone").fill("081223333444");
   await page.locator("#co-id").fill("3171000000000001");
+  // tiket 1 = pemesan ("Sama dengan data pemesan" tercentang); tiket berikutnya diisi per pemegang
+  for (let i = 1; i < qty; i++) {
+    await page.locator(`#co-h${i}-name`).fill(`Teman Demo ${i}`);
+    await page.locator(`#co-h${i}-id`).fill(`317100000000000${i + 1}`);
+  }
   await page.getByLabel(msg.Checkout.form.dobDay, { exact: true }).fill("17");
   await page.getByLabel(msg.Checkout.form.dobMonth, { exact: true }).selectOption("8");
   await page.getByLabel(msg.Checkout.form.dobYear, { exact: true }).fill("2000");
   await page.locator('input[type="radio"][name="gender"]').first().check();
+  // dua checkbox persetujuan terakhir (S&K + privasi, pemrosesan data)
   const boxes = page.locator('input[type="checkbox"]');
-  await boxes.nth(0).check();
-  await boxes.nth(1).check();
+  const count = await boxes.count();
+  await boxes.nth(count - 2).check();
+  await boxes.nth(count - 1).check();
   await page.getByRole("button", { name: msg.Checkout.cta.next, exact: true }).click();
   await page.getByRole("button", { name: msg.Checkout.cta.createOrder, exact: true }).click();
   try {
