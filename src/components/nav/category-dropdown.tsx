@@ -40,12 +40,14 @@ export default function CategoryDropdown({ onSelect, onClose }: { onSelect?: () 
   const countsRes = useApiResource("category-counts", () => apiGet<unknown>("/concerts").then(extractConcerts));
   const counts = useMemo(() => (countsRes.data ? countByCategory(countsRes.data) : null), [countsRes.data]);
 
+  // Hanya kategori yang sudah punya event (kategori aktif tetap tampil supaya pilihan terlihat).
+  // Kalau jumlah event gagal dimuat, tampilkan semua kategori agar navigasi tetap bisa dipakai.
   const items = useMemo(() => {
     const collator = new Intl.Collator(locale);
-    return EVENT_CATEGORIES.map((c) => ({ ...c, label: t(`names.${c.slug}`) })).sort((a, b) =>
-      collator.compare(a.label, b.label)
-    );
-  }, [locale, t]);
+    return EVENT_CATEGORIES.filter((c) => !counts || counts[c.slug] > 0 || c.slug === active)
+      .map((c) => ({ ...c, label: t(`names.${c.slug}`) }))
+      .sort((a, b) => collator.compare(a.label, b.label));
+  }, [locale, t, counts, active]);
 
   const hrefFor = (slug: EventCategorySlug | null) => {
     const params = new URLSearchParams();
@@ -111,9 +113,21 @@ export default function CategoryDropdown({ onSelect, onClose }: { onSelect?: () 
         </div>
       </div>
 
-      <div className="overflow-y-auto overscroll-contain p-3 sm:p-4">
+      {/* min-h-0 wajib: tanpa itu flex child tidak menyusut. data-lenis-prevent: Lenis (smooth scroll landing)
+          menangkap wheel, tanpa ini yang ter-scroll halaman, bukan daftar kategori */}
+      <div data-lenis-prevent className="min-h-0 flex-1 overflow-y-auto overscroll-contain p-3 sm:p-4">
+        {counts && items.length === 0 ? (
+          <p className="px-1 py-6 text-center text-sm text-muted-foreground">{t("empty")}</p>
+        ) : null}
         <ul className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-4">
-          {items.map((cat) => {
+          {countsRes.loading && !counts
+            ? Array.from({ length: 8 }, (_, i) => (
+                <li key={i} className="flex items-center gap-3 rounded-xl p-3">
+                  <span className="size-9 shrink-0 animate-pulse rounded-lg bg-muted sm:size-10" />
+                  <span className="h-3.5 w-24 animate-pulse rounded bg-muted" />
+                </li>
+              ))
+            : items.map((cat) => {
             const selected = active === cat.slug;
             const count = counts?.[cat.slug];
             return (

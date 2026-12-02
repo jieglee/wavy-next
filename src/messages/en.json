@@ -10,6 +10,7 @@
         "close": "Close",
         "count": "{count, plural, =0 {No events yet} one {# event} other {# events}}",
         "countError": "Event counts could not be loaded.",
+        "empty": "No events in any category yet.",
         "names": {
             "agama": "Religion & Spirituality",
             "sekolah-kampus": "School & Campus",

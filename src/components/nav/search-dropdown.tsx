@@ -75,7 +75,8 @@ export default function SearchDropdown({
 
   return (
     <div className="w-full overflow-hidden rounded-2xl border border-border bg-white shadow-[0_16px_48px_-8px_color-mix(in_oklab,var(--foreground)_22%,transparent)]">
-      <div className="max-h-[min(72vh,520px)] overflow-y-auto p-4">
+      {/* data-lenis-prevent: smooth scroll Lenis di landing menangkap wheel; tanpa ini panel tidak bisa di-scroll */}
+      <div data-lenis-prevent className="max-h-[min(72vh,520px)] overflow-y-auto overscroll-contain p-4">
         <p className="mb-3 text-[13px] font-bold text-foreground">{t("trending")}</p>
         <div className="mb-4 flex flex-wrap gap-2">
           {filteredTrending.length === 0 ? (

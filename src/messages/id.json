@@ -10,6 +10,7 @@
         "close": "Tutup",
         "count": "{count, plural, =0 {Belum ada event} other {# event}}",
         "countError": "Jumlah event belum bisa dimuat.",
+        "empty": "Belum ada event di kategori mana pun.",
         "names": {
             "agama": "Agama & Spiritual",
             "sekolah-kampus": "Aktivitas Sekolah & Kampus",
