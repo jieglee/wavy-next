@@ -219,6 +219,45 @@ export default function OrderDetailPage({ params }: { params: Promise<{ id: stri
               </div>
             </div>
 
+            {/* Data pemesan & pemegang tiket (NIK selalu ter-mask dari API) */}
+            {(order.full_name || (order.holders?.length ?? 0) > 0) && (
+              <div className="mt-6 space-y-3">
+                <h2 className="font-display text-sm font-bold text-foreground">{tOrder("buyer.title")}</h2>
+                <dl className="grid grid-cols-1 gap-3 rounded-2xl border border-border bg-surface p-4 text-sm sm:grid-cols-2">
+                  {order.full_name && (
+                    <div className="min-w-0">
+                      <dt className="font-mono text-[10px] font-medium uppercase tracking-widest text-muted-foreground">{tOrder("buyer.name")}</dt>
+                      <dd className="mt-0.5 truncate text-foreground">{order.full_name}</dd>
+                    </div>
+                  )}
+                  {order.phone && (
+                    <div className="min-w-0">
+                      <dt className="font-mono text-[10px] font-medium uppercase tracking-widest text-muted-foreground">{tOrder("buyer.whatsapp")}</dt>
+                      <dd className="mt-0.5 font-mono text-foreground">{order.phone.startsWith("62") ? `+${order.phone}` : order.phone}</dd>
+                    </div>
+                  )}
+                  {order.holders && order.holders.length > 0 && (
+                    <div className="min-w-0 sm:col-span-2">
+                      <dt className="font-mono text-[10px] font-medium uppercase tracking-widest text-muted-foreground">{tOrder("buyer.holders")}</dt>
+                      <dd className="mt-1">
+                        <ul className="space-y-1">
+                          {order.holders.map((h) => (
+                            <li key={h.position} className="flex flex-wrap justify-between gap-x-4 text-sm">
+                              <span className="min-w-0 truncate text-foreground">
+                                <span className="font-mono text-xs text-muted-foreground">{tOrder("buyer.ticket", { n: h.position })} · </span>
+                                {h.full_name}
+                              </span>
+                              <span className="font-mono text-xs text-muted-foreground">{h.id_number}</span>
+                            </li>
+                          ))}
+                        </ul>
+                      </dd>
+                    </div>
+                  )}
+                </dl>
+              </div>
+            )}
+
             {/* Payment Method / Instructions if pending */}
             {isPending && (
               <div className="mt-8 space-y-4">
