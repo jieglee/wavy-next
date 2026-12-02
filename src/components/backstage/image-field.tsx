@@ -59,6 +59,7 @@ export function ImageField({
   onChange,
   kind,
   expect,
+  fitPreview = false,
 }: {
   label: string;
   /** petunjuk ukuran, mis. "1920×1080 (16:9)" */
@@ -67,6 +68,8 @@ export function ImageField({
   onChange: (url: string) => void;
   kind: UploadKind;
   expect: "portrait" | "landscape" | "square";
+  /** preview mengikuti ukuran/rasio asli foto, bukan kotak tetap yang memotong */
+  fitPreview?: boolean;
 }) {
   const t = useTranslations("Backstage.image");
   const uploadError = useUploadError();
@@ -123,11 +126,21 @@ export function ImageField({
         <div
           className={cn(
             "relative shrink-0 overflow-hidden rounded-md border border-border bg-stage",
-            expect === "portrait" ? "h-24 w-20" : expect === "landscape" ? "h-20 w-36" : "h-20 w-20"
+            fitPreview && info.state === "ok"
+              ? "h-32"
+              : expect === "portrait" ? "h-24 w-20" : expect === "landscape" ? "h-20 w-36" : "h-20 w-20"
           )}
+          // fitPreview: lebar kotak mengikuti rasio asli foto (tinggi tetap 128px), jadi foto tampil utuh tanpa terpotong
+          style={fitPreview && info.state === "ok" ? { width: Math.min(240, Math.max(56, Math.round((128 * info.width) / info.height))) } : undefined}
           aria-hidden
         >
-          {info.state === "ok" && <EventArtwork poster={url} title={label} alt="" size="sm" ratio={ratio} />}
+          {info.state === "ok" &&
+            (fitPreview ? (
+              // eslint-disable-next-line @next/next/no-img-element -- URL bebas (Cloudinary/tempel), preview saja
+              <img src={url} alt="" className="h-full w-full object-contain" />
+            ) : (
+              <EventArtwork poster={url} title={label} alt="" size="sm" ratio={ratio} />
+            ))}
           {busy && (
             <div className="absolute inset-0 flex items-center justify-center bg-foreground/40">
               <Loader2 className="h-5 w-5 animate-spin text-primary-foreground" />

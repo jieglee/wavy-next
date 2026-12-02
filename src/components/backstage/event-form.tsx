@@ -260,6 +260,7 @@ export function EventForm({ event, onSaved }: { event?: StudioEvent & { descript
                 onChange={set("poster_url")}
                 kind="poster"
                 expect="portrait"
+                fitPreview
               />
               <p className="text-xs text-muted-foreground">{t("imageOptional")}</p>
             </>
