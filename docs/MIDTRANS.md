@@ -3,7 +3,27 @@
 Wavy memakai **Midtrans Snap mode sandbox** untuk proyek UKK — tidak ada uang sungguhan.
 Verifikasi manual oleh EO (Creator Studio → Pembayaran) tetap ada sebagai cadangan.
 
-## 1. Env yang harus diisi
+## 0. Mode pembayaran (`PAYMENT_MODE`)
+
+Diatur di **backend** (`wavy-backend/.env`), dibaca web & mobile lewat `GET /api/v1/payments/config` → `{ mode, order_expiry_minutes }`.
+
+| Nilai | Alur customer |
+|-------|---------------|
+| `simulation` (default di `.env.example`, juga bila kosong) | Setelah checkout → halaman **Pembayaran** Wavy (`/orders/:id/pay`, badge **Mode Demo**): pilih metode (VA bank, QRIS, e-wallet — tampilan saja), nomor VA dummy, total, countdown, tombol **Bayar sekarang** → `POST /payments/:orderId/simulate` → e-ticket terbit. Tidak perlu simulator Midtrans. |
+| `midtrans` | Detail pesanan → **Bayar sekarang** → popup Snap (bagian di bawah). Route `/payments/:orderId/simulate` **tidak terdaftar** (404). |
+
+Di kedua mode, pelunasan memakai satu fungsi `markOrderPaid` (`wavy-backend/src/utils/order-payment.ts`):
+order `paid` + `payment_method` (`midtrans` / `manual` / `simulation`), tiket + QR terbit, kuota `sold` naik, notifikasi in-app.
+Idempoten: order yang sudah lunas tidak diproses lagi (bayar dua kali → `409 ORDER_ALREADY_PAID`, tanpa tiket ganda).
+Verifikasi manual EO/admin (**Verifikasi pembayaran**) tetap ada di kedua mode.
+
+Endpoint simulasi (auth customer) mengecek: order milik customer (bukan → 404), masih `pending_payment`
+(dibatalkan → `409 ORDER_NOT_PENDING`), belum lewat `expires_at` (→ `409 ORDER_EXPIRED`). Body opsional
+`{ "method": "va_bca" | "va_bni" | "va_bri" | "va_mandiri" | "qris" | "gopay" | "ovo" | "dana" | "shopeepay" }`, disimpan di `orders.payment_type`.
+
+Migration: `cd wavy-backend && bun scripts/migrate.ts` (menerapkan `003_payment_method.sql`).
+
+## 1. Env yang harus diisi (mode `midtrans`)
 
 **Backend** (`wavy-backend/.env`)
 

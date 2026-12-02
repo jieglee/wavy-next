@@ -218,7 +218,8 @@
             "FORBIDDEN": "Kamu tidak punya akses ke menu ini.",
             "CATEGORY_INACTIVE": "Kategori tiket ini sedang tidak tersedia.",
             "CATEGORY_NOT_ON_SALE": "Kategori tiket ini sedang tidak dijual. Cek periode penjualannya.",
-            "ORGANIZER_SUSPENDED": "Penjualan tiket event ini sedang dihentikan."
+            "ORGANIZER_SUSPENDED": "Penjualan tiket event ini sedang dihentikan.",
+            "ORDER_ALREADY_PAID": "Pesanan ini sudah lunas. E-ticket kamu sudah terbit."
         }
     },
     "OrderStatus": {
@@ -390,7 +391,8 @@
             "agreeData": "Centang persetujuan pemrosesan data",
             "completeForm": "Lengkapi data diri dulu"
         },
-        "categoryPeriod": "Periode kategori: {period}"
+        "categoryPeriod": "Periode kategori: {period}",
+        "paymentNoticeDemo": "Setelah pesanan dibuat, kamu langsung diarahkan ke halaman pembayaran (mode demo). Selesaikan dalam 15 menit."
     },
     "ConcertDetail": {
         "loading": "Memuat informasi konser...",
@@ -491,7 +493,8 @@
             "keep": "Tidak, simpan pesanan",
             "cancelling": "Membatalkan...",
             "done": "Pesanan dibatalkan."
-        }
+        },
+        "paymentDemo": "Mode demo: pilih metode pembayaran lalu tekan Bayar sekarang. Tidak ada uang yang ditarik."
     },
     "Tickets": {
         "transferRecipientNotFound": "Email penerima belum terdaftar di Wavy.",
@@ -2055,6 +2058,65 @@
             "inactive": "Nonaktif",
             "empty": "Belum ada pengguna",
             "noMatch": "Tidak ada yang cocok"
+        }
+    },
+    "Payment": {
+        "loading": "Memuat pembayaran...",
+        "title": "Pembayaran",
+        "demoBadge": "Mode Demo",
+        "orderNumber": "Pesanan #{id}",
+        "timeLeft": "Sisa waktu pembayaran",
+        "payBefore": "Selesaikan pembayaran sebelum waktu habis",
+        "chooseMethod": "Pilih metode pembayaran",
+        "groups": {
+            "va": "Virtual Account",
+            "qris": "QRIS",
+            "ewallet": "E-wallet"
+        },
+        "methods": {
+            "va_bca": "BCA Virtual Account",
+            "va_bni": "BNI Virtual Account",
+            "va_bri": "BRI Virtual Account",
+            "va_mandiri": "Mandiri Virtual Account",
+            "qris": "QRIS",
+            "gopay": "GoPay",
+            "ovo": "OVO",
+            "dana": "DANA",
+            "shopeepay": "ShopeePay"
+        },
+        "howTo": "Cara bayar dengan {method}",
+        "vaNumber": "Nomor Virtual Account",
+        "copy": "Salin",
+        "copied": "Tersalin",
+        "vaSteps": "Transfer sesuai total tagihan ke nomor Virtual Account di atas lewat m-banking, ATM, atau internet banking.",
+        "qrisAlt": "Kode QRIS demo",
+        "qrisSteps": "Pindai kode QR ini dengan aplikasi bank atau e-wallet yang mendukung QRIS, lalu konfirmasi pembayaran.",
+        "ewalletSteps": "Buka aplikasi {method}, cek tagihan dari Wavy, lalu konfirmasi pembayaran.",
+        "demoNotice": "Ini mode demo: nomor VA dan kode QR di atas bukan sungguhan dan tidak ada uang yang ditarik. Tekan Bayar sekarang untuk menyelesaikan pembayaran.",
+        "summary": "Ringkasan pesanan",
+        "ticketCount": "{count} tiket",
+        "total": "Total tagihan",
+        "payNow": "Bayar sekarang",
+        "paying": "Memproses pembayaran...",
+        "backToOrder": "Kembali ke detail pesanan",
+        "success": {
+            "title": "Pembayaran berhasil",
+            "body": "Pesanan #{id} sebesar {total} sudah lunas. E-ticket kamu sudah terbit.",
+            "openTickets": "Lihat e-ticket",
+            "orderDetail": "Detail pesanan"
+        },
+        "closed": {
+            "title": "Pesanan tidak bisa dibayar",
+            "body": "Pesanan ini sudah tidak menunggu pembayaran.",
+            "expiredTitle": "Waktu pembayaran habis",
+            "expiredBody": "Batas waktu pembayaran 15 menit sudah lewat, jadi tiket dilepas kembali ke kuota. Silakan pesan ulang jika masih tersedia.",
+            "orderAgain": "Pesan ulang"
+        },
+        "banks": {
+            "va_bca": "BCA",
+            "va_bni": "BNI",
+            "va_bri": "BRI",
+            "va_mandiri": "Mandiri"
         }
     }
 }

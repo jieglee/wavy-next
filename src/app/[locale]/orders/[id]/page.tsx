@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, use } from "react";
+import { useEffect, useRef, useState, use } from "react";
 import { useRouter } from "@/i18n/navigation";
 import {
   Clock,
@@ -8,12 +8,14 @@ import {
   Info,
   Ticket,
   RefreshCw,
+  CreditCard,
 } from "lucide-react";
 import { Link } from "@/i18n/navigation";
 import Navbar from "@/components/landing/navbar";
 import Footer from "@/components/landing/footer";
 import { apiGet, getAuthToken } from "@/lib/api";
 import { MIDTRANS_ENABLED } from "@/lib/midtrans";
+import { usePaymentConfig } from "@/lib/payment-config";
 import { PayNowButton } from "@/components/orders/pay-now-button";
 import { CancelOrderButton } from "@/components/orders/cancel-order-button";
 import { useErrorMessage } from "@/lib/error-message";
@@ -51,13 +53,16 @@ export default function OrderDetailPage({ params }: { params: Promise<{ id: stri
   const errorMessage = useErrorMessage();
   const [checking, setChecking] = useState(false);
   const [checkError, setCheckError] = useState<string | null>(null);
+  const config = usePaymentConfig();
+  const mode = config.data?.mode;
+  const snapEnabled = mode === "midtrans" && MIDTRANS_ENABLED;
 
-  // Tanya status pembayaran ke backend (yang meneruskan ke Midtrans) lalu muat ulang order.
+  // Tanya status pembayaran ke backend (yang meneruskan ke Midtrans, GET /v2/{order_id}/status) lalu muat ulang order.
   const handleRefresh = async () => {
     setChecking(true);
     setCheckError(null);
     try {
-      if (MIDTRANS_ENABLED) await apiGet(`/orders/${id}/payment-status`);
+      await apiGet(`/orders/${id}/payment-status`);
     } catch (err) {
       setCheckError(errorMessage(err));
     } finally {
@@ -65,6 +70,17 @@ export default function OrderDetailPage({ params }: { params: Promise<{ id: stri
       orderRes.reload();
     }
   };
+
+  // Mode midtrans: webhook tidak sampai ke localhost, jadi cek status sekali saat customer kembali ke halaman ini.
+  const synced = useRef(false);
+  const pendingOnLoad = order?.status === "pending_payment";
+  useEffect(() => {
+    if (mode !== "midtrans" || !pendingOnLoad || synced.current) return;
+    synced.current = true;
+    void handleRefresh();
+    // handleRefresh hanya perlu dipanggil sekali per kunjungan
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [mode, pendingOnLoad]);
 
   if (!order) {
     return (
@@ -216,11 +232,25 @@ export default function OrderDetailPage({ params }: { params: Promise<{ id: stri
                 <div className="flex items-start gap-3 rounded-xl border border-border bg-surface p-5">
                   <Info className="mt-0.5 h-4 w-4 shrink-0 text-muted-foreground" />
                   <p className="text-xs text-muted-foreground">
-                    {MIDTRANS_ENABLED ? tOrder("paymentOnline") : tOrder("paymentManual")}
+                    {mode === "simulation" ? tOrder("paymentDemo") : snapEnabled ? tOrder("paymentOnline") : tOrder("paymentManual")}
                   </p>
                 </div>
 
-                {MIDTRANS_ENABLED && <PayNowButton orderId={order.id} onSettled={orderRes.reload} />}
+                {config.error ? (
+                  <p role="alert" className="text-xs font-semibold text-destructive">
+                    {errorMessage(config.error)}
+                  </p>
+                ) : null}
+                {mode === "simulation" && (
+                  <Link
+                    href={`/orders/${order.id}/pay`}
+                    className="flex w-full items-center justify-center gap-2 rounded-lg bg-primary py-3.5 text-sm font-bold text-primary-foreground transition hover:brightness-110"
+                  >
+                    <CreditCard className="h-4 w-4" />
+                    {tOrder("pay.cta")}
+                  </Link>
+                )}
+                {snapEnabled && <PayNowButton orderId={order.id} onSettled={orderRes.reload} />}
 
                 <button
                   type="button"
@@ -236,7 +266,7 @@ export default function OrderDetailPage({ params }: { params: Promise<{ id: stri
                     {checkError}
                   </p>
                 )}
-                {MIDTRANS_ENABLED && <p className="text-[11px] text-muted-foreground">{tOrder("manualFallback")}</p>}
+                {(snapEnabled || mode === "simulation") && <p className="text-[11px] text-muted-foreground">{tOrder("manualFallback")}</p>}
 
                 <div className="border-t border-border pt-4">
                   <CancelOrderButton orderId={order.id} onSettled={orderRes.reload} />

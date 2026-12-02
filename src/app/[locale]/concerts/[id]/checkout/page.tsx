@@ -1,14 +1,15 @@
 "use client";
 
 import { MIDTRANS_ENABLED } from "@/lib/midtrans";
+import { usePaymentConfig } from "@/lib/payment-config";
 import { useEffect, useState, use, type ReactNode } from "react";
-import { useRouter, Link } from "@/i18n/navigation";
-import { Ticket, ChevronDown, ChevronLeft, AlertTriangle, Check, Info } from "lucide-react";
+import { useRouter } from "@/i18n/navigation";
+import { Ticket, ChevronDown, ChevronLeft, AlertTriangle, Info } from "lucide-react";
 import toast from "react-hot-toast";
 import { useFormatter, useTranslations } from "next-intl";
 import { OrderErrorAlert, type OrderSubmitError } from "@/components/checkout/order-error-alert";
 import { ErrorState, LoadingState } from "@/components/states/async-states";
-import { WavyIcon } from "@/components/landing/wavy-icon";
+import { CheckoutHeader } from "@/components/checkout/checkout-header";
 import { apiGet, apiPost, getAuthToken, getAuthUser } from "@/lib/api";
 import { formatIDR } from "@/lib/price";
 import { cn } from "@/lib/utils";
@@ -19,59 +20,7 @@ import ConcertSeatmap from "@/components/concerts/concert-seatmap";
 import { useSalesText } from "@/hooks/use-sales-text";
 import { EventArtwork } from "@/components/concerts/event-poster";
 
-const STEP_KEYS = ["category", "personal", "confirm", "pay"] as const;
 const MAX_TICKETS = 4;
-
-function CheckoutStepper({ step = 1 }: { step?: number }) {
-  const t = useTranslations("Checkout.steps");
-  return (
-    <ol className="hidden items-center gap-2 md:flex" aria-label={t("label")}>
-      {STEP_KEYS.map((key, i) => {
-        const n = i + 1;
-        const active = n === step;
-        const done = n < step;
-        return (
-          <li key={key} className="flex items-center gap-2" aria-current={active ? "step" : undefined}>
-            <span
-              className={cn(
-                "flex h-7 w-7 items-center justify-center rounded-full font-mono text-xs font-bold leading-none",
-                done
-                  ? "bg-primary text-primary-foreground"
-                  : active
-                    ? "border-2 border-primary bg-background text-primary"
-                    : "border-2 border-input bg-background text-muted-foreground/70"
-              )}
-            >
-              {done ? <Check className="h-4 w-4" strokeWidth={3} /> : n}
-            </span>
-            <span className={cn("text-sm font-semibold", done || active ? "text-foreground" : "text-muted-foreground/70")}>
-              {t(key)}
-            </span>
-            {i < STEP_KEYS.length - 1 && <span className="mx-1 h-px w-4 bg-input" aria-hidden />}
-          </li>
-        );
-      })}
-    </ol>
-  );
-}
-
-function CheckoutHeader({ step }: { step: number }) {
-  const t = useTranslations("Checkout");
-  return (
-    <header className="sticky top-0 z-40 border-b border-border bg-background">
-      <div className="mx-auto flex h-14 max-w-[1280px] items-center justify-between gap-4 px-4 sm:px-6">
-        <Link href="/" className="flex shrink-0 items-center gap-2">
-          <WavyIcon size={26} />
-          <span className="font-display text-xl font-bold tracking-tight text-foreground">Wavy</span>
-        </Link>
-        <CheckoutStepper step={step} />
-        <span className="font-mono text-[11px] font-medium uppercase tracking-widest text-muted-foreground md:hidden">
-          {t("stepOf", { step, total: STEP_KEYS.length })}
-        </span>
-      </div>
-    </header>
-  );
-}
 
 export default function ConcertCheckoutPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params);
@@ -102,6 +51,7 @@ export default function ConcertCheckoutPage({ params }: { params: Promise<{ id: 
   const t = useTranslations("Checkout");
   const format = useFormatter();
   const sales = useSalesText();
+  const paymentMode = usePaymentConfig().data?.mode;
 
   useEffect(() => {
     if (!getAuthToken()) {
@@ -307,7 +257,8 @@ export default function ConcertCheckoutPage({ params }: { params: Promise<{ id: 
       const order = await apiPost<{ id: number }>("/orders", buildOrderPayload(entry.cat.id, entry.qty));
       dropStored();
       toast.success(t("created", { count: 1 }));
-      router.push(`/orders/${order.id}`);
+      // mode simulasi: langsung ke halaman bayar demo; mode midtrans: detail pesanan (tombol Snap)
+      router.push(paymentMode === "simulation" ? `/orders/${order.id}/pay` : `/orders/${order.id}`);
     } catch (err: unknown) {
       setOrderError({ error: err });
       setSummaryOpen(false);
@@ -634,7 +585,7 @@ export default function ConcertCheckoutPage({ params }: { params: Promise<{ id: 
                 </dl>
                 <div className="flex items-start gap-2.5 rounded-lg border border-border bg-surface px-4 py-3">
                   <Info className="mt-0.5 h-4 w-4 shrink-0 text-muted-foreground" />
-                  <p className="text-sm leading-relaxed text-foreground/85">{MIDTRANS_ENABLED ? t("paymentNotice") : t("paymentNoticeManual")}</p>
+                  <p className="text-sm leading-relaxed text-foreground/85">{paymentMode === "simulation" ? t("paymentNoticeDemo") : MIDTRANS_ENABLED ? t("paymentNotice") : t("paymentNoticeManual")}</p>
                 </div>
                 {orderError && (
                   <OrderErrorAlert value={orderError} concertId={id} onRetry={handlePesan} onReselect={handleReselect} />
