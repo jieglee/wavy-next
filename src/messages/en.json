@@ -215,7 +215,8 @@
             "FORBIDDEN": "You do not have access to this menu.",
             "CATEGORY_INACTIVE": "This ticket category is not available right now.",
             "CATEGORY_NOT_ON_SALE": "This ticket category is not on sale right now. Check its sales period.",
-            "ORGANIZER_SUSPENDED": "Ticket sales for this event are suspended."
+            "ORGANIZER_SUSPENDED": "Ticket sales for this event are suspended.",
+            "ORDER_ALREADY_PAID": "This order has already been paid. Your e-tickets have been issued."
         }
     },
     "OrderStatus": {
@@ -387,7 +388,8 @@
             "agreeData": "Tick to agree to data processing",
             "completeForm": "Please complete your details first"
         },
-        "categoryPeriod": "Category period: {period}"
+        "categoryPeriod": "Category period: {period}",
+        "paymentNoticeDemo": "After your order is created, you go straight to the payment page (demo mode). Complete it within 15 minutes."
     },
     "ConcertDetail": {
         "loading": "Loading concert info...",
@@ -488,7 +490,8 @@
             "keep": "No, keep order",
             "cancelling": "Cancelling...",
             "done": "Order cancelled."
-        }
+        },
+        "paymentDemo": "Demo mode: choose a payment method, then press Pay now. No money is charged."
     },
     "Tickets": {
         "transferRecipientNotFound": "The recipient's email isn't registered on Wavy.",
@@ -2057,6 +2060,65 @@
             "inactive": "Inactive",
             "empty": "No users yet",
             "noMatch": "No matches"
+        }
+    },
+    "Payment": {
+        "loading": "Loading payment...",
+        "title": "Payment",
+        "demoBadge": "Demo Mode",
+        "orderNumber": "Order #{id}",
+        "timeLeft": "Payment time left",
+        "payBefore": "Complete your payment before the time runs out",
+        "chooseMethod": "Choose a payment method",
+        "groups": {
+            "va": "Virtual Account",
+            "qris": "QRIS",
+            "ewallet": "E-wallet"
+        },
+        "methods": {
+            "va_bca": "BCA Virtual Account",
+            "va_bni": "BNI Virtual Account",
+            "va_bri": "BRI Virtual Account",
+            "va_mandiri": "Mandiri Virtual Account",
+            "qris": "QRIS",
+            "gopay": "GoPay",
+            "ovo": "OVO",
+            "dana": "DANA",
+            "shopeepay": "ShopeePay"
+        },
+        "howTo": "How to pay with {method}",
+        "vaNumber": "Virtual Account number",
+        "copy": "Copy",
+        "copied": "Copied",
+        "vaSteps": "Transfer the exact total to the Virtual Account number above via mobile banking, ATM, or internet banking.",
+        "qrisAlt": "Demo QRIS code",
+        "qrisSteps": "Scan this QR code with any bank or e-wallet app that supports QRIS, then confirm the payment.",
+        "ewalletSteps": "Open the {method} app, check the bill from Wavy, then confirm the payment.",
+        "demoNotice": "This is demo mode: the VA number and QR code above are not real and no money is charged. Press Pay now to complete the payment.",
+        "summary": "Order summary",
+        "ticketCount": "{count, plural, one {# ticket} other {# tickets}}",
+        "total": "Total due",
+        "payNow": "Pay now",
+        "paying": "Processing payment...",
+        "backToOrder": "Back to order details",
+        "success": {
+            "title": "Payment successful",
+            "body": "Order #{id} for {total} is paid. Your e-tickets have been issued.",
+            "openTickets": "View e-tickets",
+            "orderDetail": "Order details"
+        },
+        "closed": {
+            "title": "This order can't be paid",
+            "body": "This order is no longer awaiting payment.",
+            "expiredTitle": "Payment time is up",
+            "expiredBody": "The 15-minute payment window has passed, so the tickets went back to the quota. Please order again if tickets are still available.",
+            "orderAgain": "Order again"
+        },
+        "banks": {
+            "va_bca": "BCA",
+            "va_bni": "BNI",
+            "va_bri": "BRI",
+            "va_mandiri": "Mandiri"
         }
     }
 }
