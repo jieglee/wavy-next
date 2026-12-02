@@ -1,6 +1,6 @@
 "use client";
 
-import { Calendar, MapPin, QrCode, Send } from "lucide-react";
+import { Calendar, MapPin, QrCode, Send, UserRound } from "lucide-react";
 import { useFormatter, useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import { cn } from "@/lib/utils";
@@ -63,6 +63,12 @@ export function TicketStub({ ticket, onTransfer }: { ticket: Ticket; onTransfer:
             <MapPin className="mt-px h-3.5 w-3.5 shrink-0" />
             <span className="min-w-0">{ticket.venue}</span>
           </p>
+          {ticket.holder_name && (
+            <p className="flex items-center gap-1.5 text-foreground/85">
+              <UserRound className="h-3.5 w-3.5 shrink-0" />
+              <span className="min-w-0 truncate">{t("holder", { name: ticket.holder_name })}</span>
+            </p>
+          )}
         </div>
       </div>
 
