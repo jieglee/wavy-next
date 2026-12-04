@@ -4,8 +4,6 @@ import { useEffect } from "react";
 import { ReceiptText } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { Link, useRouter } from "@/i18n/navigation";
-import Navbar from "@/components/landing/navbar";
-import Footer from "@/components/landing/footer";
 import { apiGet, getAuthToken } from "@/lib/api";
 import { useApiResource } from "@/hooks/use-api-resource";
 import { useAuthToken } from "@/hooks/use-auth-session";
@@ -24,9 +22,7 @@ export default function OrdersPage() {
   }, [router]);
 
   return (
-    <div className="min-h-screen bg-surface">
-      <Navbar />
-      <main className="mx-auto max-w-5xl px-4 py-8 sm:px-6 sm:py-10 lg:px-8">
+    <div className="mx-auto max-w-5xl">
         <header className="mb-6 sm:mb-8">
           <p className="font-mono text-[11px] font-medium uppercase tracking-widest text-muted-foreground">{t("eyebrow")}</p>
           <h1 className="font-display text-2xl font-bold tracking-tight text-foreground sm:text-3xl">{t("title")}</h1>
@@ -49,8 +45,6 @@ export default function OrdersPage() {
         >
           {(list) => <OrderHistoryList orders={list} />}
         </AsyncContent>
-      </main>
-      <Footer />
     </div>
   );
 }

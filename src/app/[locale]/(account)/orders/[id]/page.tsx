@@ -11,8 +11,6 @@ import {
   CreditCard,
 } from "lucide-react";
 import { Link } from "@/i18n/navigation";
-import Navbar from "@/components/landing/navbar";
-import Footer from "@/components/landing/footer";
 import { apiGet, getAuthToken } from "@/lib/api";
 import { MIDTRANS_ENABLED } from "@/lib/midtrans";
 import { usePaymentConfig } from "@/lib/payment-config";
@@ -84,9 +82,8 @@ export default function OrderDetailPage({ params }: { params: Promise<{ id: stri
 
   if (!order) {
     return (
-      <div className="min-h-screen bg-background">
-        <Navbar />
-        <div className="mx-auto max-w-3xl px-4 py-12">
+      <div className="mx-auto max-w-3xl">
+        <div className="py-6">
           {orderRes.loading ? (
             <LoadingState label={tOrder("loading")} />
           ) : (
@@ -103,10 +100,8 @@ export default function OrderDetailPage({ params }: { params: Promise<{ id: stri
   const isCancelled = status === "cancelled";
 
   return (
-    <div className="min-h-screen bg-surface">
-      <Navbar />
-
-      <main className="mx-auto max-w-3xl px-4 py-8 sm:px-6 sm:py-10">
+    <div className="mx-auto max-w-3xl">
+      <section>
         <Link href="/orders" className="mb-4 inline-flex items-center gap-1.5 text-xs font-semibold text-muted-foreground hover:text-foreground">
           <ArrowLeft className="h-3.5 w-3.5" />
           {tOrder("back")}
@@ -288,9 +283,7 @@ export default function OrderDetailPage({ params }: { params: Promise<{ id: stri
             )}
           </div>
         </div>
-      </main>
-
-      <Footer />
+      </section>
     </div>
   );
 }

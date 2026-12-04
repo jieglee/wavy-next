@@ -68,7 +68,8 @@
         "explore": "Explore Events",
         "register": "Sign up",
         "login": "Log in",
-        "partner": "Partner with us"
+        "partner": "Partner with us",
+        "dashboard": "Dashboard"
     },
     "Auth": {
         "welcomeBack": "Welcome back!",
@@ -2117,6 +2118,77 @@
             "va_bni": "BNI",
             "va_bri": "BRI",
             "va_mandiri": "Mandiri"
+        }
+    },
+    "Account": {
+        "shell": {
+            "navLabel": "Dashboard menu",
+            "group": {
+                "menu": "Menu",
+                "account": "Account"
+            },
+            "nav": {
+                "home": "Home",
+                "explore": "Explore Events",
+                "tickets": "My Tickets",
+                "orders": "My Orders",
+                "notifications": "Notifications",
+                "profile": "Profile & Settings"
+            },
+            "language": "Language",
+            "logout": "Log out",
+            "loggedOut": "Logged out.",
+            "openMenu": "Open menu",
+            "closeMenu": "Close menu",
+            "search": "Search events",
+            "searchPlaceholder": "Search concerts, artists, or venues",
+            "notificationsUnread": "Notifications, {count} unread",
+            "fallbackName": "Customer"
+        },
+        "home": {
+            "eyebrow": "Dashboard",
+            "greeting": "Hi, {name}!",
+            "greetingFallback": "Hi there!",
+            "subtitle": "Here's a summary of your tickets and orders.",
+            "statsLabel": "Account summary",
+            "stats": {
+                "activeTickets": "Active tickets",
+                "pendingOrders": "Awaiting payment",
+                "attended": "Concerts attended",
+                "level": "Level"
+            },
+            "statError": "Failed to load",
+            "seeAll": "See all",
+            "explore": "Explore concerts",
+            "upcoming": {
+                "title": "Upcoming tickets",
+                "emptyTitle": "No upcoming concerts yet",
+                "emptyDescription": "Tickets for upcoming concerts will show up here.",
+                "showQr": "Show QR"
+            },
+            "pending": {
+                "title": "Needs payment",
+                "empty": "No orders awaiting payment.",
+                "pay": "Pay now"
+            },
+            "notifications": {
+                "title": "Latest notifications",
+                "empty": "No notifications."
+            }
+        },
+        "notifications": {
+            "eyebrow": "Inbox",
+            "title": "Notifications",
+            "subtitle": "Click a notification to mark it as read.",
+            "empty": "No notifications.",
+            "unread": "Unread"
+        },
+        "profile": {
+            "eyebrow": "Account",
+            "title": "Profile & Settings",
+            "subtitle": "Manage your basic info and language, and see your fan level.",
+            "basicInfo": "Basic info",
+            "settings": "Settings"
         }
     }
 }

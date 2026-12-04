@@ -68,7 +68,8 @@
         "explore": "Jelajahi Event",
         "register": "Daftar",
         "login": "Masuk",
-        "partner": "Kerja sama"
+        "partner": "Kerja sama",
+        "dashboard": "Dasbor"
     },
     "Auth": {
         "welcomeBack": "Selamat datang kembali!",
@@ -2117,6 +2118,77 @@
             "va_bni": "BNI",
             "va_bri": "BRI",
             "va_mandiri": "Mandiri"
+        }
+    },
+    "Account": {
+        "shell": {
+            "navLabel": "Menu dasbor",
+            "group": {
+                "menu": "Menu",
+                "account": "Akun"
+            },
+            "nav": {
+                "home": "Beranda",
+                "explore": "Jelajahi Event",
+                "tickets": "Tiket Saya",
+                "orders": "Pesanan Saya",
+                "notifications": "Notifikasi",
+                "profile": "Profil & Pengaturan"
+            },
+            "language": "Bahasa",
+            "logout": "Keluar",
+            "loggedOut": "Berhasil keluar.",
+            "openMenu": "Buka menu",
+            "closeMenu": "Tutup menu",
+            "search": "Cari event",
+            "searchPlaceholder": "Cari konser, artis, atau venue",
+            "notificationsUnread": "Notifikasi, {count} belum dibaca",
+            "fallbackName": "Customer"
+        },
+        "home": {
+            "eyebrow": "Dasbor",
+            "greeting": "Halo, {name}!",
+            "greetingFallback": "Halo!",
+            "subtitle": "Ini ringkasan tiket dan pesanan kamu.",
+            "statsLabel": "Ringkasan akun",
+            "stats": {
+                "activeTickets": "Tiket aktif",
+                "pendingOrders": "Menunggu bayar",
+                "attended": "Konser ditonton",
+                "level": "Level"
+            },
+            "statError": "Gagal memuat",
+            "seeAll": "Lihat semua",
+            "explore": "Jelajahi konser",
+            "upcoming": {
+                "title": "Tiket terdekat",
+                "emptyTitle": "Belum ada konser mendatang",
+                "emptyDescription": "Tiket untuk konser yang akan datang muncul di sini.",
+                "showQr": "Lihat QR"
+            },
+            "pending": {
+                "title": "Perlu dibayar",
+                "empty": "Tidak ada pesanan yang menunggu pembayaran.",
+                "pay": "Bayar sekarang"
+            },
+            "notifications": {
+                "title": "Notifikasi terbaru",
+                "empty": "Tidak ada notifikasi."
+            }
+        },
+        "notifications": {
+            "eyebrow": "Kotak masuk",
+            "title": "Notifikasi",
+            "subtitle": "Klik notifikasi untuk menandainya sudah dibaca.",
+            "empty": "Tidak ada notifikasi.",
+            "unread": "Belum dibaca"
+        },
+        "profile": {
+            "eyebrow": "Akun",
+            "title": "Profil & Pengaturan",
+            "subtitle": "Kelola informasi dasar, bahasa, dan lihat level penggemar kamu.",
+            "basicInfo": "Informasi dasar",
+            "settings": "Pengaturan"
         }
     }
 }

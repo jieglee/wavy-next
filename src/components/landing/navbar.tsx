@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useRef } from "react";
 import { AnimatePresence, motion } from "motion/react";
-import { Search, ChevronDown, User, Ticket, LogOut, Handshake, Compass } from "lucide-react";
+import { Search, ChevronDown, User, Ticket, LogOut, Handshake, Compass, LayoutDashboard } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { Link, usePathname, useRouter } from "@/i18n/navigation";
 import { WavyIcon } from "@/components/landing/wavy-icon";
@@ -284,6 +284,15 @@ export default function Navbar({
                   {currentRole === "customer" ? t("roleCustomer") : currentRole}
                 </span>
               </div>
+
+              <Link
+                href="/home"
+                onClick={() => setUserOpen(false)}
+                className="flex items-center gap-2.5 px-4 py-2.5 text-sm font-medium text-foreground hover:bg-surface"
+              >
+                <LayoutDashboard className="h-4 w-4 text-primary" />
+                {t("dashboard")}
+              </Link>
 
               <Link
                 href="/tickets"
