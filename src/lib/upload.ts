@@ -1,6 +1,7 @@
 // Upload gambar ke Cloudinary dengan signed upload (PLAN-v3 §5): backend menandatangani parameter
-// (POST /backstage/uploads/sign), browser mengirim file langsung ke Cloudinary. API secret tidak pernah ke klien.
-import { ApiError } from "@/lib/api";
+// (POST /backstage/uploads/sign untuk backstage, POST /me/avatar/sign untuk foto profil pelanggan),
+// browser mengirim file langsung ke Cloudinary. API secret tidak pernah ke klien.
+import { ApiError, apiPost } from "@/lib/api";
 import { bsPost } from "@/lib/backstage-session";
 
 export type UploadKind = "banner" | "poster" | "gallery" | "artist";
@@ -23,11 +24,30 @@ export class UploadError extends Error {
   }
 }
 
+type Uploaded = { url: string; width: number; height: number };
+
 /** Upload satu file; hasil URL https Cloudinary. Lempar ApiError (mis. UPLOAD_NOT_CONFIGURED) atau UploadError. */
-export async function uploadImage(file: File, kind: UploadKind): Promise<{ url: string; width: number; height: number }> {
+export function uploadImage(file: File, kind: UploadKind): Promise<Uploaded> {
+  return upload(file, () => bsPost<Signature>("/backstage/uploads/sign", { kind }), MAX_UPLOAD_BYTES);
+}
+
+export const MAX_AVATAR_BYTES = 1024 * 1024;
+
+/** Cek foto profil sebelum disimpan sebagai draft (format JPG/PNG/WebP, maks 1 MB). Lempar UploadError. */
+export function checkAvatarFile(file: Blob) {
   if (!ACCEPT_IMAGES.split(",").includes(file.type)) throw new UploadError("type");
-  if (file.size > MAX_UPLOAD_BYTES) throw new UploadError("too_large");
-  const sig = await bsPost<Signature>("/backstage/uploads/sign", { kind });
+  if (file.size > MAX_AVATAR_BYTES) throw new UploadError("too_large");
+}
+
+/** Foto profil pelanggan (sesi customer). Batas 1 MB. */
+export function uploadAvatar(file: File): Promise<Uploaded> {
+  return upload(file, () => apiPost<Signature>("/me/avatar/sign"), MAX_AVATAR_BYTES);
+}
+
+async function upload(file: File, getSignature: () => Promise<Signature>, maxBytes: number): Promise<Uploaded> {
+  if (!ACCEPT_IMAGES.split(",").includes(file.type)) throw new UploadError("type");
+  if (file.size > maxBytes) throw new UploadError("too_large");
+  const sig = await getSignature();
   const form = new FormData();
   form.append("file", file);
   form.append("api_key", sig.api_key);

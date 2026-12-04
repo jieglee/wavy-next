@@ -294,7 +294,61 @@
         "saving": "Menyimpan...",
         "cancel": "Batal",
         "nameSaved": "Nama diperbarui.",
-        "language": "Bahasa"
+        "language": "Bahasa",
+        "personal": {
+            "title": "Informasi Personal",
+            "avatar": "Gambar Profil",
+            "changeAvatar": "Ganti foto profil",
+            "uploading": "Mengunggah foto...",
+            "avatarHint": "JPG, PNG, atau WebP. Maksimal 1 MB.",
+            "email": "Email",
+            "emailHint": "Email dari akun yang sedang masuk dan tidak bisa diubah.",
+            "phone": "Nomor Ponsel",
+            "countryCode": "Kode negara",
+            "firstName": "Nama Depan",
+            "lastName": "Nama Belakang",
+            "birthDate": "Tanggal Lahir",
+            "gender": "Jenis Kelamin",
+            "male": "Laki-laki",
+            "female": "Perempuan",
+            "save": "Simpan",
+            "saving": "Menyimpan...",
+            "saved": "Informasi personal berhasil disimpan.",
+            "errors": {
+                "firstNameRequired": "Nama depan wajib diisi.",
+                "tooLong": "Maksimal {max} karakter.",
+                "phoneRequired": "Nomor ponsel wajib diisi.",
+                "phoneInvalid": "Nomor ponsel tidak valid. Isi 6–14 digit tanpa kode negara, contoh 81234567890.",
+                "birthDateRequired": "Tanggal lahir wajib diisi.",
+                "birthDateRange": "Tanggal lahir harus antara 1 Januari 1900 dan hari ini.",
+                "genderRequired": "Pilih jenis kelamin.",
+                "avatarTooLarge": "Ukuran foto maksimal 1 MB.",
+                "avatarType": "Format foto harus JPG, PNG, atau WebP.",
+                "avatarFailed": "Foto gagal diunggah. Coba lagi.",
+                "fixFields": "Periksa kembali kolom yang ditandai.",
+                "server": "Ditolak server: {detail}"
+            },
+            "savedInline": "Perubahan berhasil disimpan",
+            "savedButton": "Tersimpan",
+            "avatarDraft": "Foto baru belum disimpan.",
+            "avatarDraftCancel": "Batalkan",
+            "picker": {
+                "dialog": "Pilih tanggal lahir",
+                "pickYear": "Pilih tahun",
+                "pickMonth": "Pilih bulan",
+                "prev": {
+                    "year": "Rentang tahun sebelumnya",
+                    "month": "Tahun sebelumnya",
+                    "day": "Bulan sebelumnya"
+                },
+                "next": {
+                    "year": "Rentang tahun berikutnya",
+                    "month": "Tahun berikutnya",
+                    "day": "Bulan berikutnya"
+                },
+                "placeholder": "YYYY-MM-DD"
+            }
+        }
     },
     "Checkout": {
         "oneCategoryHint": "Satu transaksi untuk satu kategori tiket, maksimal 4 tiket.",
@@ -2149,12 +2203,6 @@
             "fallbackName": "Customer",
             "collapseSidebar": "Ciutkan sidebar",
             "expandSidebar": "Lebarkan sidebar"
-        },
-        "profile": {
-            "eyebrow": "Akun",
-            "title": "Profil",
-            "subtitle": "Informasi dasar akun dan level penggemar kamu.",
-            "basicInfo": "Informasi dasar"
         },
         "settings": {
             "eyebrow": "Akun",

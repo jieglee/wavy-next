@@ -6,9 +6,11 @@ import { CalendarCheck, Compass, LogOut, Menu, PanelLeftClose, PanelLeftOpen, Se
 import toast from "react-hot-toast";
 import { Link, usePathname, useRouter } from "@/i18n/navigation";
 import { WavyIcon } from "@/components/landing/wavy-icon";
-import { clearAuthSession, getAuthToken } from "@/lib/api";
+import { apiGet, clearAuthSession, getAuthToken } from "@/lib/api";
+import type { CustomerProfile } from "@/lib/profile";
+import { useApiResource } from "@/hooks/use-api-resource";
 import { cn } from "@/lib/utils";
-import { useAuthUser } from "@/hooks/use-auth-session";
+import { useAuthToken, useAuthUser } from "@/hooks/use-auth-session";
 
 type NavItem = { href: string; key: string; icon: ComponentType<{ className?: string }> };
 
@@ -65,8 +67,17 @@ export function AccountShell({ children }: { children: ReactNode }) {
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const collapsed = useSyncExternalStore(subscribeCollapse, readCollapse, () => false);
-  const user = useAuthUser<{ name?: string; email?: string }>();
-  const name = user?.name || user?.email?.split("@")[0] || t("fallbackName");
+  const stored = useAuthUser<{ name?: string; email?: string; avatar_url?: string | null }>();
+  // profil terbaru dari GET /me (foto & nama); salinan localStorage dipakai selama request berjalan / kalau gagal.
+  // Setelah form Informasi Personal disimpan, setAuthUser memperbarui `stored`, jadi itu yang diutamakan.
+  const authed = !!useAuthToken();
+  const me = useApiResource(authed ? "shell-me" : null, () => apiGet<CustomerProfile>("/me"));
+  const user = {
+    name: stored?.name ?? me.data?.name,
+    email: stored?.email ?? me.data?.email,
+    avatar_url: stored?.avatar_url !== undefined ? stored.avatar_url : me.data?.avatar_url,
+  };
+  const name = user.name || user.email?.split("@")[0] || t("fallbackName");
 
   useEffect(() => {
     if (!getAuthToken()) router.replace("/auth/login");
@@ -202,9 +213,14 @@ export function AccountShell({ children }: { children: ReactNode }) {
           </Link>
 
           <Link href="/me" className="ml-auto flex items-center gap-2 rounded-lg p-1 hover:bg-muted sm:pr-3">
-            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-primary font-display text-sm font-bold text-primary-foreground">
-              {name.charAt(0).toUpperCase()}
-            </span>
+            {user.avatar_url ? (
+              // eslint-disable-next-line @next/next/no-img-element -- foto profil Cloudinary milik pengguna
+              <img src={user.avatar_url} alt="" className="h-8 w-8 shrink-0 rounded-full object-cover" />
+            ) : (
+              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-primary font-display text-sm font-bold text-primary-foreground">
+                {name.charAt(0).toUpperCase()}
+              </span>
+            )}
             <span className="hidden max-w-40 truncate text-sm font-semibold text-foreground sm:block">{name}</span>
           </Link>
         </header>

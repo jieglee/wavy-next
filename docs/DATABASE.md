@@ -43,8 +43,13 @@ erDiagram
   customers {
     bigint id PK
     text email UK
-    text name "NULL sampai diisi setelah OTP"
-    text phone
+    text name "NULL sampai diisi setelah OTP; = depan + belakang"
+    text phone "mis. +62 81234567890"
+    text first_name "003"
+    text last_name "003"
+    date birth_date "003, >= 1900-01-01"
+    text gender "003, L/P"
+    text avatar_url "003, URL Cloudinary"
     timestamptz created_at
   }
   otp_codes {
