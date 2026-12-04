@@ -294,7 +294,42 @@
         "saving": "Menyimpan...",
         "cancel": "Batal",
         "nameSaved": "Nama diperbarui.",
-        "language": "Bahasa"
+        "language": "Bahasa",
+        "personal": {
+            "title": "Informasi Personal",
+            "avatar": "Gambar Profil",
+            "changeAvatar": "Ganti foto profil",
+            "uploading": "Mengunggah...",
+            "avatarHint": "JPG, PNG, atau WebP. Maksimal 2 MB.",
+            "email": "Email",
+            "emailHint": "Email dari akun yang sedang masuk dan tidak bisa diubah.",
+            "phone": "Nomor Ponsel",
+            "countryCode": "Kode negara",
+            "firstName": "Nama Depan",
+            "lastName": "Nama Belakang",
+            "birthDate": "Tanggal Lahir",
+            "gender": "Jenis Kelamin",
+            "male": "Laki-laki",
+            "female": "Perempuan",
+            "requiredNote": "Wajib diisi",
+            "save": "Simpan",
+            "saving": "Menyimpan...",
+            "saved": "Informasi personal berhasil disimpan.",
+            "errors": {
+                "firstNameRequired": "Nama depan wajib diisi.",
+                "tooLong": "Maksimal {max} karakter.",
+                "phoneRequired": "Nomor ponsel wajib diisi.",
+                "phoneInvalid": "Nomor ponsel tidak valid. Isi 6–14 digit tanpa kode negara, contoh 81234567890.",
+                "birthDateRequired": "Tanggal lahir wajib diisi.",
+                "birthDateRange": "Tanggal lahir harus antara 1 Januari 1900 dan hari ini.",
+                "genderRequired": "Pilih jenis kelamin.",
+                "avatarTooLarge": "Ukuran foto maksimal 2 MB.",
+                "avatarType": "Format foto harus JPG, PNG, atau WebP.",
+                "avatarFailed": "Foto gagal diunggah. Coba lagi.",
+                "fixFields": "Periksa kembali kolom yang ditandai.",
+                "server": "Ditolak server: {detail}"
+            }
+        }
     },
     "Checkout": {
         "oneCategoryHint": "Satu transaksi untuk satu kategori tiket, maksimal 4 tiket.",
@@ -2149,12 +2184,6 @@
             "fallbackName": "Customer",
             "collapseSidebar": "Ciutkan sidebar",
             "expandSidebar": "Lebarkan sidebar"
-        },
-        "profile": {
-            "eyebrow": "Akun",
-            "title": "Profil",
-            "subtitle": "Informasi dasar akun dan level penggemar kamu.",
-            "basicInfo": "Informasi dasar"
         },
         "settings": {
             "eyebrow": "Akun",

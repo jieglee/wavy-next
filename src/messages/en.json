@@ -294,7 +294,42 @@
         "saving": "Saving...",
         "cancel": "Cancel",
         "nameSaved": "Name updated.",
-        "language": "Language"
+        "language": "Language",
+        "personal": {
+            "title": "Personal Information",
+            "avatar": "Profile Picture",
+            "changeAvatar": "Change profile photo",
+            "uploading": "Uploading...",
+            "avatarHint": "JPG, PNG, or WebP. Max 2 MB.",
+            "email": "Email",
+            "emailHint": "The email of the signed-in account; it can't be changed.",
+            "phone": "Phone Number",
+            "countryCode": "Country code",
+            "firstName": "First Name",
+            "lastName": "Last Name",
+            "birthDate": "Date of Birth",
+            "gender": "Gender",
+            "male": "Male",
+            "female": "Female",
+            "requiredNote": "Required",
+            "save": "Save",
+            "saving": "Saving...",
+            "saved": "Personal information saved.",
+            "errors": {
+                "firstNameRequired": "First name is required.",
+                "tooLong": "At most {max} characters.",
+                "phoneRequired": "Phone number is required.",
+                "phoneInvalid": "Invalid phone number. Enter 6–14 digits without the country code, e.g. 81234567890.",
+                "birthDateRequired": "Date of birth is required.",
+                "birthDateRange": "Date of birth must be between 1 January 1900 and today.",
+                "genderRequired": "Choose a gender.",
+                "avatarTooLarge": "Photo must be at most 2 MB.",
+                "avatarType": "Photo must be JPG, PNG, or WebP.",
+                "avatarFailed": "Photo upload failed. Please try again.",
+                "fixFields": "Please check the highlighted fields.",
+                "server": "Rejected by server: {detail}"
+            }
+        }
     },
     "Checkout": {
         "oneCategoryHint": "One ticket category per transaction, up to 4 tickets.",
@@ -2149,12 +2184,6 @@
             "fallbackName": "Customer",
             "collapseSidebar": "Collapse sidebar",
             "expandSidebar": "Expand sidebar"
-        },
-        "profile": {
-            "eyebrow": "Account",
-            "title": "Profile",
-            "subtitle": "Your basic account info and fan level.",
-            "basicInfo": "Basic info"
         },
         "settings": {
             "eyebrow": "Account",

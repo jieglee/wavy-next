@@ -6,7 +6,7 @@ import { RingChart } from "@/components/charts/ring-chart";
 import { Ring } from "@/components/charts/ring";
 import { useApiResource } from "@/hooks/use-api-resource";
 import { useAuthToken } from "@/hooks/use-auth-session";
-import { ProfileName } from "@/components/profile/profile-name";
+import { PersonalInfoForm } from "@/components/profile/personal-info-form";
 import type { CustomerProfile } from "@/lib/profile";
 import { cn } from "@/lib/utils";
 import { apiGet } from "@/lib/api";
@@ -20,7 +20,6 @@ const panelCls = "space-y-4 rounded-xl border border-border bg-background p-4 sm
 
 export default function CustomerProfilePage() {
   const t = useTranslations("Profile");
-  const tAcc = useTranslations("Account.profile");
 
   // token null (server / render hidrasi pertama) -> semua resource dianggap loading
   const authed = !!useAuthToken();
@@ -32,30 +31,16 @@ export default function CustomerProfilePage() {
 
   return (
     <div className="mx-auto max-w-5xl space-y-6 sm:space-y-8">
-      <header>
-        <p className="font-mono text-[11px] font-medium uppercase tracking-widest text-muted-foreground">{tAcc("eyebrow")}</p>
-        <h1 className="font-display text-2xl font-bold tracking-tight text-foreground sm:text-3xl">{tAcc("title")}</h1>
-        <p className="mt-1 text-sm text-muted-foreground">{tAcc("subtitle")}</p>
-      </header>
-
-      <section className={panelCls}>
-        <h2 className="font-display text-lg font-bold text-foreground">{tAcc("basicInfo")}</h2>
-        <div className="flex min-w-0 items-center gap-3">
-          <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-primary font-display text-xl font-bold text-primary-foreground">
-            {(me.data?.name || me.data?.email || "W").charAt(0).toUpperCase()}
-          </div>
-          {me.loading ? (
-            <div className="space-y-2" role="status" aria-busy>
-              <div className="h-6 w-40 animate-pulse rounded bg-muted" />
-              <div className="h-3 w-28 animate-pulse rounded bg-muted" />
-            </div>
-          ) : me.error !== undefined || !me.data ? (
-            <ErrorState error={me.error} onRetry={me.reload} className="border-0 p-0 py-2" />
-          ) : (
-            <ProfileName profile={me.data} onSaved={(p) => me.mutate(() => p)} />
-          )}
+      {/* Informasi Personal (adaptasi halaman profil LOKET): form utama halaman ini */}
+      {me.loading ? (
+        <div className="rounded-xl border border-border bg-background p-4 sm:p-8">
+          <LoadingState rows={4} />
         </div>
-      </section>
+      ) : me.error !== undefined || !me.data ? (
+        <ErrorState error={me.error} onRetry={me.reload} />
+      ) : (
+        <PersonalInfoForm profile={me.data} onSaved={(p) => me.mutate(() => p)} />
+      )}
 
       {/* Profil (DESIGN §4 Radial): ring level di tengah, statistik mengelilingi */}
       <section className={panelCls}>
