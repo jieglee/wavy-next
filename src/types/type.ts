@@ -12,6 +12,9 @@ export interface Concert {
   remaining: number;
   /** dihitung backend (GET /concerts dan /concerts/:id) */
   sales_status?: SalesStatus;
+  /** penyelenggara (EO) — dikirim GET /concerts */
+  organizer_id?: number | string;
+  organizer_name?: string;
 }
 
 export interface TicketCategory {
