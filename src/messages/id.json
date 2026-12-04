@@ -97,8 +97,7 @@
             "free": "Gratis",
             "soldOut": "Habis Terjual",
             "closed": "Penjualan Ditutup",
-            "online": "Event Online",
-            "noPrice": "Harga belum tersedia"
+            "online": "Event Online"
         },
         "creators": {
             "events": "{count} event",

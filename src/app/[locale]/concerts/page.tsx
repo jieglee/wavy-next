@@ -268,7 +268,7 @@ function ConcertsPageInner() {
                   action={filtersActive ? { label: t("resetFilters"), onClick: resetAll } : undefined}
                 />
               ) : (
-                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 xl:gap-5">
+                <div className="grid grid-cols-1 gap-x-4 gap-y-8 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
                   {concerts.map((c) => (
                     <SearchEventCard key={c.id} concert={c} />
                   ))}
@@ -407,15 +407,17 @@ function EmptyState({
 
 function CardSkeletons() {
   return (
-    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 xl:gap-5">
+    <div className="grid grid-cols-1 gap-x-4 gap-y-8 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
       {[1, 2, 3, 4, 5, 6, 7, 8].map((i) => (
-        <div key={i} className="animate-pulse overflow-hidden rounded-2xl border border-border bg-background">
-          <div className="aspect-[2.26/1] w-full bg-border" />
-          <div className="space-y-2 p-4">
+        <div key={i} className="animate-pulse">
+          <div className="aspect-[2.26/1] w-full rounded-lg bg-border" />
+          <div className="mt-3 space-y-2">
             <div className="h-4 w-3/4 rounded bg-border" />
             <div className="h-3 w-1/2 rounded bg-border" />
             <div className="h-3 w-2/3 rounded bg-border" />
-            <div className="mt-3 h-4 w-24 rounded bg-border" />
+            <div className="border-t border-dashed border-border pt-3">
+              <div className="h-3 w-28 rounded bg-border" />
+            </div>
           </div>
         </div>
       ))}
