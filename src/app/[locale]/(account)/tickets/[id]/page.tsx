@@ -4,7 +4,6 @@ import { use, useEffect, useState } from "react";
 import { ArrowLeft, Send } from "lucide-react";
 import { useFormatter, useTranslations } from "next-intl";
 import { Link, useRouter } from "@/i18n/navigation";
-import Navbar from "@/components/landing/navbar";
 import { apiGet, getAuthToken } from "@/lib/api";
 import { useApiResource } from "@/hooks/use-api-resource";
 import { useAuthToken } from "@/hooks/use-auth-session";
@@ -29,9 +28,7 @@ export default function TicketDetailPage({ params }: { params: Promise<{ id: str
   }, [router]);
 
   return (
-    <div className="min-h-dvh bg-surface">
-      <Navbar />
-      <main className="mx-auto flex max-w-md flex-col px-4 pb-10 pt-4 sm:pt-8">
+    <div className="mx-auto flex max-w-md flex-col">
         <Link
           href="/tickets"
           className="mb-4 inline-flex items-center gap-1.5 self-start text-xs font-semibold text-muted-foreground hover:text-foreground"
@@ -121,7 +118,6 @@ export default function TicketDetailPage({ params }: { params: Promise<{ id: str
             );
           }}
         </AsyncContent>
-      </main>
     </div>
   );
 }

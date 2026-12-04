@@ -4,8 +4,6 @@ import { useEffect, useState } from "react";
 import { Ticket as TicketIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { Link, useRouter } from "@/i18n/navigation";
-import Navbar from "@/components/landing/navbar";
-import Footer from "@/components/landing/footer";
 import { apiGet, getAuthToken } from "@/lib/api";
 import { useApiResource } from "@/hooks/use-api-resource";
 import { useAuthToken } from "@/hooks/use-auth-session";
@@ -27,10 +25,8 @@ export default function TicketsPage() {
   }, [router]);
 
   return (
-    <div className="min-h-screen bg-surface">
-      <Navbar />
-
-      <main className="mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-10 lg:px-8">
+    <div>
+      <section>
         <header className="mb-6 flex flex-col gap-1 sm:mb-8">
           <p className="font-mono text-[11px] font-medium uppercase tracking-widest text-muted-foreground">{t("eyebrow")}</p>
           <h1 className="font-display text-2xl font-bold tracking-tight text-foreground sm:text-3xl">{t("title")}</h1>
@@ -61,7 +57,7 @@ export default function TicketsPage() {
             </div>
           )}
         </AsyncContent>
-      </main>
+      </section>
 
       {transfer && (
         <TransferDialog
@@ -73,8 +69,6 @@ export default function TicketsPage() {
           }}
         />
       )}
-
-      <Footer />
     </div>
   );
 }
