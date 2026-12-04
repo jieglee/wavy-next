@@ -7,7 +7,6 @@ import { Ring } from "@/components/charts/ring";
 import { useApiResource } from "@/hooks/use-api-resource";
 import { useAuthToken } from "@/hooks/use-auth-session";
 import { ProfileName } from "@/components/profile/profile-name";
-import { LocaleToggle } from "@/components/i18n/locale-switcher";
 import type { CustomerProfile } from "@/lib/profile";
 import { cn } from "@/lib/utils";
 import { apiGet } from "@/lib/api";
@@ -39,7 +38,6 @@ export default function CustomerProfilePage() {
         <p className="mt-1 text-sm text-muted-foreground">{tAcc("subtitle")}</p>
       </header>
 
-      {/* Informasi dasar + pengaturan dalam satu kartu (dulu terpisah di referensi; isinya sama-sama milik akun) */}
       <section className={panelCls}>
         <h2 className="font-display text-lg font-bold text-foreground">{tAcc("basicInfo")}</h2>
         <div className="flex min-w-0 items-center gap-3">
@@ -56,13 +54,6 @@ export default function CustomerProfilePage() {
           ) : (
             <ProfileName profile={me.data} onSaved={(p) => me.mutate(() => p)} />
           )}
-        </div>
-        <div className="border-t border-border pt-4">
-          <h3 className="mb-3 font-mono text-[11px] font-medium uppercase tracking-widest text-muted-foreground">{tAcc("settings")}</h3>
-          <div className="flex items-center justify-between gap-3 rounded-xl border border-border bg-surface px-4 py-3">
-            <span className="text-sm font-medium text-foreground">{t("language")}</span>
-            <LocaleToggle />
-          </div>
         </div>
       </section>
 

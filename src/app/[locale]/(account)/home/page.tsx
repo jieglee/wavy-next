@@ -9,11 +9,10 @@ import { useApiResource, type ApiResource } from "@/hooks/use-api-resource";
 import { useAuthToken, useAuthUser } from "@/hooks/use-auth-session";
 import { EmptyState, ErrorState, LoadingState } from "@/components/states/async-states";
 import { formatIDR } from "@/lib/price";
-import { useAccountNotifications } from "@/components/account/account-shell";
 import FeaturedPicks from "@/components/landing/featured-picks";
 import type { CustomerLevel, Order, Ticket } from "@/types/type";
 
-// Beranda dasbor customer (DESIGN §4 Modular): ringkasan angka → tiket terdekat (8) + perlu dibayar & notifikasi (4)
+// Beranda dasbor customer (DESIGN §4 Modular): ringkasan angka → tiket terdekat (8) + reservasi perlu dibayar (4)
 // → rekomendasi konser. Semua dari API; tiap blok punya state loading / kosong / error sendiri.
 export default function DashboardHomePage() {
   const t = useTranslations("Account.home");
@@ -25,7 +24,6 @@ export default function DashboardHomePage() {
   const tickets = useApiResource(authed ? "tickets" : null, () => apiGet<Ticket[]>("/tickets"));
   const orders = useApiResource(authed ? "orders-history" : null, () => apiGet<Order[]>("/orders/history"));
   const level = useApiResource(authed ? "me-level" : null, () => apiGet<CustomerLevel>("/me/level"));
-  const notifications = useAccountNotifications();
 
   // tiket yang belum dipakai dan acaranya belum lewat (hari ini masih dihitung), urut dari yang paling dekat
   const startOfToday = new Date().setHours(0, 0, 0, 0);
@@ -81,7 +79,7 @@ export default function DashboardHomePage() {
           )}
         </Panel>
 
-        <div className="space-y-6 lg:col-span-4">
+        <div className="lg:col-span-4">
           <Panel title={t("pending.title")} action={<PanelLink href="/orders">{t("seeAll")}</PanelLink>}>
             {orders.loading ? (
               <LoadingState rows={1} />
@@ -101,27 +99,6 @@ export default function DashboardHomePage() {
             )}
           </Panel>
 
-          <Panel title={t("notifications.title")} action={<PanelLink href="/notifications">{t("seeAll")}</PanelLink>}>
-            {notifications.loading ? (
-              <LoadingState rows={2} />
-            ) : notifications.error !== undefined || !notifications.data ? (
-              <ErrorState error={notifications.error} onRetry={notifications.reload} />
-            ) : notifications.data.length === 0 ? (
-              <p className="text-sm text-muted-foreground">{t("notifications.empty")}</p>
-            ) : (
-              <ul className="space-y-3">
-                {notifications.data.slice(0, 3).map((n) => (
-                  <li key={n.id} className="flex gap-2">
-                    <span className={`mt-1.5 h-2 w-2 shrink-0 rounded-full ${n.read ? "bg-border" : "bg-primary"}`} aria-hidden />
-                    <span className="min-w-0">
-                      <span className="block truncate text-sm font-semibold text-foreground">{n.title}</span>
-                      <span className="line-clamp-2 text-xs text-muted-foreground">{n.message}</span>
-                    </span>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </Panel>
         </div>
       </div>
 

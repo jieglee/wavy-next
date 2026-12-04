@@ -825,14 +825,23 @@
         }
     },
     "Orders": {
-        "eyebrow": "History",
-        "title": "My orders",
+        "eyebrow": "Booking history",
+        "title": "My reservations",
         "code": "#{id}",
         "eventUnavailable": "Event unavailable",
         "quantity": "{count, plural, one {# ticket} other {# tickets}}",
-        "emptyTitle": "No orders yet",
-        "emptyDescription": "Your ticket orders will appear here.",
-        "browse": "Browse concerts"
+        "emptyTitle": "No tickets booked yet",
+        "emptyDescription": "Looks like you haven't made any ticket reservations yet. All your reservations will show up on this page.",
+        "browse": "Browse concerts",
+        "subtitle": "All your ticket bookings and their status. Paid tickets are in My Tickets.",
+        "filterLabel": "Filter reservation status",
+        "filter": {
+            "all": "All",
+            "pending": "Awaiting payment",
+            "paid": "Paid",
+            "closed": "Cancelled & expired"
+        },
+        "filterEmpty": "No reservations with this status."
     },
     "Admin": {
         "brand": "Wavy Admin",
@@ -2131,19 +2140,17 @@
                 "home": "Home",
                 "explore": "Explore Events",
                 "tickets": "My Tickets",
-                "orders": "My Orders",
-                "notifications": "Notifications",
-                "profile": "Profile & Settings"
+                "reservations": "My Reservations",
+                "profile": "Profile",
+                "settings": "Settings"
             },
-            "language": "Language",
             "logout": "Log out",
             "loggedOut": "Logged out.",
             "openMenu": "Open menu",
             "closeMenu": "Close menu",
-            "search": "Search events",
-            "searchPlaceholder": "Search concerts, artists, or venues",
-            "notificationsUnread": "Notifications, {count} unread",
-            "fallbackName": "Customer"
+            "fallbackName": "Customer",
+            "collapseSidebar": "Collapse sidebar",
+            "expandSidebar": "Expand sidebar"
         },
         "home": {
             "eyebrow": "Dashboard",
@@ -2170,25 +2177,25 @@
                 "title": "Needs payment",
                 "empty": "No orders awaiting payment.",
                 "pay": "Pay now"
-            },
-            "notifications": {
-                "title": "Latest notifications",
-                "empty": "No notifications."
             }
-        },
-        "notifications": {
-            "eyebrow": "Inbox",
-            "title": "Notifications",
-            "subtitle": "Click a notification to mark it as read.",
-            "empty": "No notifications.",
-            "unread": "Unread"
         },
         "profile": {
             "eyebrow": "Account",
-            "title": "Profile & Settings",
-            "subtitle": "Manage your basic info and language, and see your fan level.",
-            "basicInfo": "Basic info",
-            "settings": "Settings"
+            "title": "Profile",
+            "subtitle": "Your basic account info and fan level.",
+            "basicInfo": "Basic info"
+        },
+        "settings": {
+            "eyebrow": "Account",
+            "title": "Settings",
+            "subtitle": "Set your display language and login session.",
+            "language": "Language",
+            "languageHint": "The language used across Wavy.",
+            "session": "Login session",
+            "sessionHint": "Signed in as {email}",
+            "sessionHintFallback": "You're signed in on this device.",
+            "logout": "Log out",
+            "loggedOut": "Logged out."
         }
     }
 }

@@ -825,14 +825,23 @@
         }
     },
     "Orders": {
-        "eyebrow": "Riwayat",
-        "title": "Pesanan saya",
+        "eyebrow": "Riwayat pemesanan",
+        "title": "Reservasi saya",
         "code": "#{id}",
         "eventUnavailable": "Event tidak tersedia",
         "quantity": "{count} tiket",
-        "emptyTitle": "Belum ada pesanan",
-        "emptyDescription": "Pesanan tiket kamu akan muncul di sini.",
-        "browse": "Jelajahi konser"
+        "emptyTitle": "Belum ada tiket yang dipesan",
+        "emptyDescription": "Sepertinya kamu belum pernah melakukan reservasi tiket. Semua tiket reservasi kamu akan ditampilkan di halaman ini.",
+        "browse": "Jelajahi konser",
+        "subtitle": "Semua pemesanan tiket kamu beserta statusnya. Tiket yang sudah lunas ada di Tiket Saya.",
+        "filterLabel": "Saring status reservasi",
+        "filter": {
+            "all": "Semua",
+            "pending": "Menunggu bayar",
+            "paid": "Lunas",
+            "closed": "Batal & kedaluwarsa"
+        },
+        "filterEmpty": "Tidak ada reservasi dengan status ini."
     },
     "Admin": {
         "brand": "Wavy Admin",
@@ -2131,19 +2140,17 @@
                 "home": "Beranda",
                 "explore": "Jelajahi Event",
                 "tickets": "Tiket Saya",
-                "orders": "Pesanan Saya",
-                "notifications": "Notifikasi",
-                "profile": "Profil & Pengaturan"
+                "reservations": "Reservasi Saya",
+                "profile": "Profil",
+                "settings": "Pengaturan"
             },
-            "language": "Bahasa",
             "logout": "Keluar",
             "loggedOut": "Berhasil keluar.",
             "openMenu": "Buka menu",
             "closeMenu": "Tutup menu",
-            "search": "Cari event",
-            "searchPlaceholder": "Cari konser, artis, atau venue",
-            "notificationsUnread": "Notifikasi, {count} belum dibaca",
-            "fallbackName": "Customer"
+            "fallbackName": "Customer",
+            "collapseSidebar": "Ciutkan sidebar",
+            "expandSidebar": "Lebarkan sidebar"
         },
         "home": {
             "eyebrow": "Dasbor",
@@ -2170,25 +2177,25 @@
                 "title": "Perlu dibayar",
                 "empty": "Tidak ada pesanan yang menunggu pembayaran.",
                 "pay": "Bayar sekarang"
-            },
-            "notifications": {
-                "title": "Notifikasi terbaru",
-                "empty": "Tidak ada notifikasi."
             }
-        },
-        "notifications": {
-            "eyebrow": "Kotak masuk",
-            "title": "Notifikasi",
-            "subtitle": "Klik notifikasi untuk menandainya sudah dibaca.",
-            "empty": "Tidak ada notifikasi.",
-            "unread": "Belum dibaca"
         },
         "profile": {
             "eyebrow": "Akun",
-            "title": "Profil & Pengaturan",
-            "subtitle": "Kelola informasi dasar, bahasa, dan lihat level penggemar kamu.",
-            "basicInfo": "Informasi dasar",
-            "settings": "Pengaturan"
+            "title": "Profil",
+            "subtitle": "Informasi dasar akun dan level penggemar kamu.",
+            "basicInfo": "Informasi dasar"
+        },
+        "settings": {
+            "eyebrow": "Akun",
+            "title": "Pengaturan",
+            "subtitle": "Atur bahasa tampilan dan sesi login kamu.",
+            "language": "Bahasa",
+            "languageHint": "Bahasa yang dipakai di seluruh Wavy.",
+            "session": "Sesi login",
+            "sessionHint": "Masuk sebagai {email}",
+            "sessionHintFallback": "Kamu sedang masuk di perangkat ini.",
+            "logout": "Keluar akun",
+            "loggedOut": "Berhasil keluar."
         }
     }
 }
