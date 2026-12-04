@@ -129,7 +129,8 @@ export default function Navbar({
       {/* mobile: baris 1 = logo + bahasa/kategori/akun, baris 2 = search; sm+: satu baris rapat
           (logo · kategori · search) … (menu · bahasa · akun) */}
       <div className="mx-auto grid h-auto max-w-7xl grid-cols-[1fr_auto_auto_auto] items-center gap-x-2 gap-y-2 px-3 py-2.5 sm:flex sm:h-16 sm:flex-nowrap sm:gap-x-3 sm:px-6 sm:py-0 lg:gap-x-5">
-        <Link href="/" className="flex shrink-0 items-center gap-2">
+        {/* logo ke beranda: /home kalau sudah login, landing (/) kalau belum */}
+        <Link href={currentUser ? "/home" : "/"} className="flex shrink-0 items-center gap-2">
           <WavyIcon size={26} />
           <span className="font-display text-xl font-bold tracking-tight" style={{ color: NAVY }}>
             Wavy
