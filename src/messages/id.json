@@ -311,7 +311,6 @@
             "gender": "Jenis Kelamin",
             "male": "Laki-laki",
             "female": "Perempuan",
-            "requiredNote": "Wajib diisi",
             "save": "Simpan",
             "saving": "Menyimpan...",
             "saved": "Informasi personal berhasil disimpan.",
@@ -328,7 +327,9 @@
                 "avatarFailed": "Foto gagal diunggah. Coba lagi.",
                 "fixFields": "Periksa kembali kolom yang ditandai.",
                 "server": "Ditolak server: {detail}"
-            }
+            },
+            "savedInline": "Perubahan berhasil disimpan",
+            "savedButton": "Tersimpan"
         }
     },
     "Checkout": {

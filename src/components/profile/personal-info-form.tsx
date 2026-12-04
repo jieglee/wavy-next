@@ -1,8 +1,8 @@
 "use client";
 
-import { useId, useRef, useState, type FormEvent, type ReactNode } from "react";
+import { useEffect, useId, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { useTranslations } from "next-intl";
-import { Camera, ChevronDown, Loader2 } from "lucide-react";
+import { Camera, ChevronDown, CircleCheck, Loader2 } from "lucide-react";
 import toast from "react-hot-toast";
 import { ApiError, setAuthUser } from "@/lib/api";
 import { useErrorMessage } from "@/lib/error-message";
@@ -58,6 +58,10 @@ export function PersonalInfoForm({ profile, onSaved }: { profile: CustomerProfil
   const [avatarUrl, setAvatarUrl] = useState<string | null>(profile.avatar_url);
   const [uploading, setUploading] = useState(false);
   const [saving, setSaving] = useState(false);
+  // tanda "Berhasil disimpan" di samping tombol, hilang sendiri setelah beberapa detik
+  const [justSaved, setJustSaved] = useState(false);
+  const savedTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
+  useEffect(() => () => clearTimeout(savedTimer.current), []);
   const [errors, setErrors] = useState<Errors>({});
 
   const fid = (f: string) => `${id}-${f}`;
@@ -110,6 +114,7 @@ export function PersonalInfoForm({ profile, onSaved }: { profile: CustomerProfil
       return;
     }
     setSaving(true);
+    setJustSaved(false);
     try {
       const saved = await updatePersonalInfo({
         first_name: firstName.trim(),
@@ -122,6 +127,9 @@ export function PersonalInfoForm({ profile, onSaved }: { profile: CustomerProfil
       setAuthUser({ name: saved.name, email: saved.email, avatar_url: saved.avatar_url });
       onSaved(saved);
       toast.success(t("saved"));
+      setJustSaved(true);
+      clearTimeout(savedTimer.current);
+      savedTimer.current = setTimeout(() => setJustSaved(false), 5000);
     } catch (err) {
       // 400 VALIDATION_ERROR dari backend membawa nama field -> tampilkan di field itu
       const field = err instanceof ApiError ? (err.details.field as string | undefined) : undefined;
@@ -307,17 +315,25 @@ export function PersonalInfoForm({ profile, onSaved }: { profile: CustomerProfil
         </div>
       </div>
 
-      <div className="flex flex-col-reverse items-stretch gap-3 border-t border-border px-4 py-4 sm:flex-row sm:items-center sm:justify-end sm:px-8">
-        <p className="text-xs text-muted-foreground sm:mr-auto">
-          <span className="text-destructive">*</span> {t("requiredNote")}
+      <div className="flex flex-col items-stretch gap-3 border-t border-border px-4 py-4 sm:flex-row sm:items-center sm:justify-end sm:px-8">
+        <p role="status" aria-live="polite" className="flex min-h-5 items-center justify-center gap-1.5 text-sm font-semibold text-success sm:justify-end">
+          {justSaved && (
+            <>
+              <CircleCheck className="h-4 w-4 shrink-0" aria-hidden />
+              {t("savedInline")}
+            </>
+          )}
         </p>
         <button
           type="submit"
           disabled={busy}
-          className="inline-flex items-center justify-center gap-2 rounded-lg bg-primary px-8 py-2.5 text-sm font-bold text-primary-foreground transition hover:brightness-110 disabled:opacity-60"
+          className={cn(
+            "inline-flex items-center justify-center gap-2 rounded-lg px-8 py-2.5 text-sm font-bold text-primary-foreground transition hover:brightness-110 disabled:opacity-60",
+            justSaved ? "bg-success" : "bg-primary"
+          )}
         >
-          {saving && <Loader2 className="h-4 w-4 animate-spin" />}
-          {saving ? t("saving") : t("save")}
+          {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : justSaved && <CircleCheck className="h-4 w-4" />}
+          {saving ? t("saving") : justSaved ? t("savedButton") : t("save")}
         </button>
       </div>
     </form>

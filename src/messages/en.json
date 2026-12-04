@@ -311,7 +311,6 @@
             "gender": "Gender",
             "male": "Male",
             "female": "Female",
-            "requiredNote": "Required",
             "save": "Save",
             "saving": "Saving...",
             "saved": "Personal information saved.",
@@ -328,7 +327,9 @@
                 "avatarFailed": "Photo upload failed. Please try again.",
                 "fixFields": "Please check the highlighted fields.",
                 "server": "Rejected by server: {detail}"
-            }
+            },
+            "savedInline": "Changes saved",
+            "savedButton": "Saved"
         }
     },
     "Checkout": {
