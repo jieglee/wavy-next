@@ -68,8 +68,7 @@
         "explore": "Jelajahi Event",
         "register": "Daftar",
         "login": "Masuk",
-        "partner": "Kerja sama",
-        "dashboard": "Dasbor"
+        "partner": "Kerja sama"
     },
     "Auth": {
         "welcomeBack": "Selamat datang kembali!",
@@ -2137,7 +2136,6 @@
                 "account": "Akun"
             },
             "nav": {
-                "home": "Beranda",
                 "explore": "Jelajahi Event",
                 "tickets": "Tiket Saya",
                 "reservations": "Reservasi Saya",
@@ -2151,33 +2149,6 @@
             "fallbackName": "Customer",
             "collapseSidebar": "Ciutkan sidebar",
             "expandSidebar": "Lebarkan sidebar"
-        },
-        "home": {
-            "eyebrow": "Dasbor",
-            "greeting": "Halo, {name}!",
-            "greetingFallback": "Halo!",
-            "subtitle": "Ini ringkasan tiket dan pesanan kamu.",
-            "statsLabel": "Ringkasan akun",
-            "stats": {
-                "activeTickets": "Tiket aktif",
-                "pendingOrders": "Menunggu bayar",
-                "attended": "Konser ditonton",
-                "level": "Level"
-            },
-            "statError": "Gagal memuat",
-            "seeAll": "Lihat semua",
-            "explore": "Jelajahi konser",
-            "upcoming": {
-                "title": "Tiket terdekat",
-                "emptyTitle": "Belum ada konser mendatang",
-                "emptyDescription": "Tiket untuk konser yang akan datang muncul di sini.",
-                "showQr": "Lihat QR"
-            },
-            "pending": {
-                "title": "Perlu dibayar",
-                "empty": "Tidak ada pesanan yang menunggu pembayaran.",
-                "pay": "Bayar sekarang"
-            }
         },
         "profile": {
             "eyebrow": "Akun",

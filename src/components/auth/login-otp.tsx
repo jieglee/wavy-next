@@ -147,7 +147,7 @@ export default function LoginOtpCard() {
                 return;
             }
             toast.success(t("loginSuccess"));
-            router.replace("/home");
+            router.replace("/tickets");
         } catch {
             setError(t("otpVerifyFailed"));
         } finally {
@@ -168,7 +168,7 @@ export default function LoginOtpCard() {
             const profile = await updateProfile({ name: name.trim() });
             setAuthUser({ id: profile.id, name: profile.name, email: profile.email });
             toast.success(t("welcomeNew", { name: profile.name ?? "" }));
-            router.replace("/home");
+            router.replace("/tickets");
         } catch (err) {
             setError(errorMessage(err));
         } finally {

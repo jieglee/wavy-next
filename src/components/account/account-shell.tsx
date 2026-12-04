@@ -2,7 +2,7 @@
 
 import { useEffect, useState, useSyncExternalStore, type ComponentType, type ReactNode } from "react";
 import { useTranslations } from "next-intl";
-import { CalendarCheck, Compass, LayoutDashboard, LogOut, Menu, PanelLeftClose, PanelLeftOpen, Settings, Ticket, UserRound, X } from "lucide-react";
+import { CalendarCheck, Compass, LogOut, Menu, PanelLeftClose, PanelLeftOpen, Settings, Ticket, UserRound, X } from "lucide-react";
 import toast from "react-hot-toast";
 import { Link, usePathname, useRouter } from "@/i18n/navigation";
 import { WavyIcon } from "@/components/landing/wavy-icon";
@@ -18,7 +18,6 @@ const NAV_GROUPS: { key: string; items: NavItem[] }[] = [
   {
     key: "menu",
     items: [
-      { href: "/home", key: "home", icon: LayoutDashboard },
       { href: "/concerts", key: "explore", icon: Compass },
       { href: "/tickets", key: "tickets", icon: Ticket },
       { href: "/orders", key: "reservations", icon: CalendarCheck },
@@ -123,7 +122,7 @@ export function AccountShell({ children }: { children: ReactNode }) {
   );
 
   const brand = (mini: boolean) => (
-    <Link href="/home" className={cn("flex items-center gap-2", mini && "justify-center")} aria-label={mini ? "Wavy" : undefined}>
+    <Link href="/tickets" className={cn("flex items-center gap-2", mini && "justify-center")} aria-label={mini ? "Wavy" : undefined}>
       <WavyIcon size={28} />
       {!mini && <span className="font-display text-xl font-bold tracking-tight text-background">Wavy</span>}
     </Link>
@@ -198,7 +197,7 @@ export function AccountShell({ children }: { children: ReactNode }) {
           >
             {collapsed ? <PanelLeftOpen className="h-5 w-5" /> : <PanelLeftClose className="h-5 w-5" />}
           </button>
-          <Link href="/home" className="md:hidden" aria-label="Wavy">
+          <Link href="/tickets" className="md:hidden" aria-label="Wavy">
             <WavyIcon size={26} />
           </Link>
 

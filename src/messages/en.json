@@ -68,8 +68,7 @@
         "explore": "Explore Events",
         "register": "Sign up",
         "login": "Log in",
-        "partner": "Partner with us",
-        "dashboard": "Dashboard"
+        "partner": "Partner with us"
     },
     "Auth": {
         "welcomeBack": "Welcome back!",
@@ -2137,7 +2136,6 @@
                 "account": "Account"
             },
             "nav": {
-                "home": "Home",
                 "explore": "Explore Events",
                 "tickets": "My Tickets",
                 "reservations": "My Reservations",
@@ -2151,33 +2149,6 @@
             "fallbackName": "Customer",
             "collapseSidebar": "Collapse sidebar",
             "expandSidebar": "Expand sidebar"
-        },
-        "home": {
-            "eyebrow": "Dashboard",
-            "greeting": "Hi, {name}!",
-            "greetingFallback": "Hi there!",
-            "subtitle": "Here's a summary of your tickets and orders.",
-            "statsLabel": "Account summary",
-            "stats": {
-                "activeTickets": "Active tickets",
-                "pendingOrders": "Awaiting payment",
-                "attended": "Concerts attended",
-                "level": "Level"
-            },
-            "statError": "Failed to load",
-            "seeAll": "See all",
-            "explore": "Explore concerts",
-            "upcoming": {
-                "title": "Upcoming tickets",
-                "emptyTitle": "No upcoming concerts yet",
-                "emptyDescription": "Tickets for upcoming concerts will show up here.",
-                "showQr": "Show QR"
-            },
-            "pending": {
-                "title": "Needs payment",
-                "empty": "No orders awaiting payment.",
-                "pay": "Pay now"
-            }
         },
         "profile": {
             "eyebrow": "Account",
