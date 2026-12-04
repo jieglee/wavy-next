@@ -46,9 +46,7 @@
         "emptyBody": "Try a different search keyword or category filter.",
         "emptyCountry": "No concerts in {country} yet.",
         "seeAll": "See all events",
-        "backHome": "Back to Home",
-        "title": "Explore All Concerts",
-        "subtitle": "Find your favorite concerts from top artists around the world & Indonesia",
+        "title": "Find your favorite fun events",
         "countryChip": "Explore: {country}",
         "clearCountry": "Clear country filter"
     },

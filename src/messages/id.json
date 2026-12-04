@@ -46,9 +46,7 @@
         "emptyBody": "Coba ubah kata kunci pencarian atau kategori filter kamu.",
         "emptyCountry": "Belum ada konser di {country}.",
         "seeAll": "Lihat semua event",
-        "backHome": "Kembali ke Beranda",
-        "title": "Jelajahi Semua Konser",
-        "subtitle": "Temukan konser musik terfavorit dari musisi top dunia & Indonesia",
+        "title": "Cari event seru favoritmu",
         "countryChip": "Jelajahi: {country}",
         "clearCountry": "Hapus filter negara"
     },

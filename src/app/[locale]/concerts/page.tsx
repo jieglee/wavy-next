@@ -2,9 +2,8 @@
 
 import { Suspense } from "react";
 import { useSearchParams } from "next/navigation";
-import { Ticket, ArrowLeft, X } from "lucide-react";
+import { Ticket, X } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
-import { Link } from "@/i18n/navigation";
 import {
   EVENT_CATEGORIES,
   countByCategory,
@@ -110,19 +109,7 @@ function ConcertsPageInner() {
       <main className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
         {/* Header Title */}
         <div className="mb-8">
-          <div>
-            <Link
-              href="/"
-              className="mb-2 inline-flex items-center gap-1.5 text-xs font-semibold text-muted-foreground/80 hover:text-foreground"
-            >
-              <ArrowLeft className="h-3.5 w-3.5" />
-              {t("backHome")}
-            </Link>
-            <h1 className="font-display text-3xl font-extrabold tracking-tight text-foreground sm:text-4xl">
-              {t("title")}
-            </h1>
-            <p className="mt-1 text-sm text-muted-foreground">{t("subtitle")}</p>
-          </div>
+          <h1 className="font-display text-3xl font-extrabold tracking-tight text-foreground sm:text-4xl">{t("title")}</h1>
         </div>
 
         {/* Category chips — kategori yang sama dengan modal Category di navbar */}
