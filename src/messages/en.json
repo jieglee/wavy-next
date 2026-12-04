@@ -97,8 +97,7 @@
             "free": "Free",
             "soldOut": "Sold Out",
             "closed": "Sales Closed",
-            "online": "Online Event",
-            "noPrice": "Price not available"
+            "online": "Online Event"
         },
         "creators": {
             "events": "{count, plural, one {# event} other {# events}}",
