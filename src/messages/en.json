@@ -36,21 +36,79 @@
     },
     "ConcertsExplore": {
         "all": "All",
-        "searchResult": "Results for \"{q}\"",
+        "searchResult": "Search results for \"{q}\"",
         "clearSearch": "Clear search",
-        "emptyCategoryTitle": "No {category} events yet",
-        "emptyCategoryBody": "There are no events in this category yet. Try another category or browse all events.",
-        "emptySearchTitle": "No matching events",
-        "emptySearchBody": "No events match \"{q}\" in this category. Try another keyword or clear the filters.",
-        "emptyTitle": "No concerts found",
-        "emptyBody": "Try a different search keyword or category filter.",
-        "emptyCountry": "No concerts in {country} yet.",
-        "seeAll": "See all events",
-        "backHome": "Back to Home",
-        "title": "Explore All Concerts",
-        "subtitle": "Find your favorite concerts from top artists around the world & Indonesia",
         "countryChip": "Explore: {country}",
-        "clearCountry": "Clear country filter"
+        "clearCountry": "Clear country filter",
+        "title": "Find your favorite fun events",
+        "creatorTitle": "Find your favorite event creators",
+        "tabsLabel": "Search type",
+        "tabs": {
+            "event": "Event",
+            "creator": "Event Creator"
+        },
+        "prevCategories": "Previous categories",
+        "nextCategories": "Next categories",
+        "results": "{count, plural, one {# event} other {# events}} found",
+        "creatorChip": "Events by {name}",
+        "clearCreator": "Clear event creator filter",
+        "resetFilters": "Clear all filters",
+        "emptyTitle": "No events found",
+        "emptyBody": "Try a different keyword, category, or filter.",
+        "filters": {
+            "type": {
+                "all": "All Types",
+                "offline": "Offline Event",
+                "online": "Online Event"
+            },
+            "format": {
+                "all": "All Formats",
+                "offline": "Offline Event",
+                "online": "Online Event"
+            },
+            "location": {
+                "all": "All Locations",
+                "empty": "No locations yet."
+            },
+            "date": {
+                "all": "All Dates",
+                "today": "Today",
+                "tomorrow": "Tomorrow",
+                "this_week": "This Week",
+                "next_week": "Next Week",
+                "weekend": "This Weekend",
+                "this_month": "This Month",
+                "pick": "Pick a Date"
+            },
+            "price": {
+                "all": "All Prices",
+                "free": "Free",
+                "paid": "Paid"
+            },
+            "sort": {
+                "soonest": "Starting Soon",
+                "price_asc": "Lowest Price",
+                "price_desc": "Highest Price"
+            },
+            "prevMonth": "Previous month",
+            "nextMonth": "Next month"
+        },
+        "card": {
+            "free": "Free",
+            "soldOut": "Sold Out",
+            "closed": "Sales Closed",
+            "online": "Online Event",
+            "noPrice": "Price not available"
+        },
+        "creators": {
+            "events": "{count, plural, one {# event} other {# events}}",
+            "descBoth": "Organizer of {categories} events in {cities}",
+            "descCategories": "Organizer of {categories} events",
+            "descCities": "Event organizer in {cities}",
+            "descDefault": "Event organizer on Wavy",
+            "emptyTitle": "No event creators yet",
+            "emptyBody": "Event creators appear here once they have a published event."
+        }
     },
     "Navbar": {
         "kategori": "Category",

@@ -38,19 +38,77 @@
         "all": "Semua",
         "searchResult": "Hasil pencarian \"{q}\"",
         "clearSearch": "Hapus pencarian",
-        "emptyCategoryTitle": "Belum ada event {category}",
-        "emptyCategoryBody": "Event untuk kategori ini belum tersedia. Coba kategori lain atau lihat semua event.",
-        "emptySearchTitle": "Tidak ada event yang cocok",
-        "emptySearchBody": "Tidak ada event untuk \"{q}\" di kategori ini. Coba kata kunci lain atau hapus filter.",
-        "emptyTitle": "Tidak ada konser ditemukan",
-        "emptyBody": "Coba ubah kata kunci pencarian atau kategori filter kamu.",
-        "emptyCountry": "Belum ada konser di {country}.",
-        "seeAll": "Lihat semua event",
-        "backHome": "Kembali ke Beranda",
-        "title": "Jelajahi Semua Konser",
-        "subtitle": "Temukan konser musik terfavorit dari musisi top dunia & Indonesia",
         "countryChip": "Jelajahi: {country}",
-        "clearCountry": "Hapus filter negara"
+        "clearCountry": "Hapus filter negara",
+        "title": "Cari event seru favoritmu",
+        "creatorTitle": "Cari kreator event favorit kamu",
+        "tabsLabel": "Jenis pencarian",
+        "tabs": {
+            "event": "Event",
+            "creator": "Event Creator"
+        },
+        "prevCategories": "Kategori sebelumnya",
+        "nextCategories": "Kategori berikutnya",
+        "results": "{count} event ditemukan",
+        "creatorChip": "Event oleh {name}",
+        "clearCreator": "Hapus filter event creator",
+        "resetFilters": "Hapus semua filter",
+        "emptyTitle": "Event tidak ditemukan",
+        "emptyBody": "Coba ubah kata kunci, kategori, atau filter kamu.",
+        "filters": {
+            "type": {
+                "all": "Semua Tipe",
+                "offline": "Event Offline",
+                "online": "Event Online"
+            },
+            "format": {
+                "all": "Semua Format",
+                "offline": "Event Offline",
+                "online": "Event Online"
+            },
+            "location": {
+                "all": "Semua Lokasi",
+                "empty": "Belum ada lokasi."
+            },
+            "date": {
+                "all": "Semua Tanggal",
+                "today": "Hari Ini",
+                "tomorrow": "Besok",
+                "this_week": "Minggu Ini",
+                "next_week": "Minggu Depan",
+                "weekend": "Weekend Ini",
+                "this_month": "Bulan Ini",
+                "pick": "Pilih Tanggal"
+            },
+            "price": {
+                "all": "Semua Harga",
+                "free": "Gratis",
+                "paid": "Berbayar"
+            },
+            "sort": {
+                "soonest": "Mulai Segera",
+                "price_asc": "Harga Terendah",
+                "price_desc": "Harga Tertinggi"
+            },
+            "prevMonth": "Bulan sebelumnya",
+            "nextMonth": "Bulan berikutnya"
+        },
+        "card": {
+            "free": "Gratis",
+            "soldOut": "Habis Terjual",
+            "closed": "Penjualan Ditutup",
+            "online": "Event Online",
+            "noPrice": "Harga belum tersedia"
+        },
+        "creators": {
+            "events": "{count} event",
+            "descBoth": "Penyelenggara event {categories} di {cities}",
+            "descCategories": "Penyelenggara event {categories}",
+            "descCities": "Penyelenggara event di {cities}",
+            "descDefault": "Penyelenggara event di Wavy",
+            "emptyTitle": "Belum ada event creator",
+            "emptyBody": "Event creator tampil di sini setelah punya event yang dipublikasikan."
+        }
     },
     "Navbar": {
         "kategori": "Kategori",
