@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useRef } from "react";
 import { AnimatePresence, motion } from "motion/react";
-import { Search, ChevronDown, User, Ticket, LogOut, Handshake, Compass } from "lucide-react";
+import { Search, User, Handshake, Compass } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { Link, usePathname, useRouter } from "@/i18n/navigation";
 import { WavyIcon } from "@/components/landing/wavy-icon";
@@ -10,7 +10,8 @@ import { getAuthToken, getAuthRole, getAuthUser, clearAuthSession } from "@/lib/
 import CategoryDropdown from "@/components/nav/category-dropdown";
 import SearchDropdown from "@/components/nav/search-dropdown";
 import AnimatedSearchPlaceholder from "@/components/nav/animated-search-placeholder";
-import { LocaleMenu, LocaleToggle } from "@/components/i18n/locale-switcher";
+import { LocaleMenu } from "@/components/i18n/locale-switcher";
+import { AccountMenu } from "@/components/nav/account-menu";
 
 const NAVY = "var(--foreground)";
 const PINK = "var(--primary)";
@@ -235,19 +236,13 @@ export default function Navbar({
         {!hideUser && (
         <div ref={userRef} className="relative shrink-0 max-sm:col-start-4 max-sm:row-start-1">
           {currentUser ? (
-            <button
-              onClick={() => setUserOpen(!userOpen)}
-              aria-haspopup="menu"
-              aria-expanded={userOpen}
-              aria-label={t("accountMenu")}
-              className="flex h-9 items-center gap-2 rounded-lg border border-border bg-surface pl-1.5 pr-2.5 text-sm font-semibold text-foreground transition-colors hover:border-primary/40"
-            >
-              <div className="flex h-6 w-6 items-center justify-center rounded-md bg-foreground text-xs text-white">
-                {currentUser.name ? currentUser.name.charAt(0).toUpperCase() : "U"}
-              </div>
-              <span className="hidden max-w-[100px] truncate md:inline">{currentUser.name || currentUser.email}</span>
-              <ChevronDown className="h-3.5 w-3.5 text-muted-foreground" />
-            </button>
+            <AccountMenu
+              open={userOpen}
+              onToggle={() => setUserOpen(!userOpen)}
+              onClose={() => setUserOpen(false)}
+              onLogout={handleLogout}
+              isCustomer={currentRole === "customer"}
+            />
           ) : creator ? (
             // Daftar & Masuk untuk Event Creator (EO) memakai alur Backstage: /creator/register & /creator/login
             <div className="flex items-center gap-2">
@@ -275,50 +270,6 @@ export default function Navbar({
             </Link>
           )}
 
-          {userOpen && (
-            <div className="absolute right-0 mt-2 w-52 overflow-hidden rounded-2xl border border-border bg-white py-1 shadow-2xl">
-              <div className="border-b border-border px-4 py-2.5">
-                <p className="text-xs text-muted-foreground/80">{t("signedInAs")}</p>
-                <p className="truncate text-sm font-bold text-foreground">{currentUser?.email}</p>
-                <span className="mt-1 inline-block rounded-full bg-primary/10 px-2 py-0.5 text-[10px] font-semibold text-primary uppercase">
-                  {currentRole === "customer" ? t("roleCustomer") : currentRole}
-                </span>
-              </div>
-
-              <Link
-                href="/tickets"
-                onClick={() => setUserOpen(false)}
-                className="flex items-center gap-2.5 px-4 py-2.5 text-sm font-medium text-foreground hover:bg-surface"
-              >
-                <Ticket className="h-4 w-4 text-primary" />
-                {t("tickets")}
-              </Link>
-
-              <Link
-                href="/me"
-                onClick={() => setUserOpen(false)}
-                className="flex items-center gap-2.5 px-4 py-2.5 text-sm font-medium text-foreground hover:bg-surface"
-              >
-                <User className="h-4 w-4 text-foreground" />
-                {t("profile")}
-              </Link>
-
-              <div className="flex items-center justify-between gap-2 border-t border-border px-4 py-2.5">
-                <span className="text-xs text-muted-foreground">{t("language")}</span>
-                <LocaleToggle />
-              </div>
-
-              <div className="border-t border-border pt-1">
-                <button
-                  onClick={handleLogout}
-                  className="flex w-full items-center gap-2.5 px-4 py-2 text-sm font-semibold text-destructive hover:bg-destructive/5"
-                >
-                  <LogOut className="h-4 w-4" />
-                  {t("logout")}
-                </button>
-              </div>
-            </div>
-          )}
           </div>
         )}
       </div>
