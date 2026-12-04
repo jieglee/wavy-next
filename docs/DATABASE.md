@@ -1,7 +1,133 @@
-# Wavy — Database (skema v2)
+# Wavy — Database (skema v3)
 
-> Sumber kebenaran: `wavy-backend/db/migrations/*.sql` (saat ini `001_init.sql`). Dokumen ini ringkasan untuk dibaca;
-> kalau berbeda, file migration yang benar. Postgres (NeonDB di produksi, Postgres lokal `*_test` untuk test & e2e).
+> Sumber kebenaran: `wavy-backend/db/migrations/*.sql` — `001_init.sql` (v2) + `002_roles_v3.sql` (v3: 4 role).
+> Dokumen ini ringkasan untuk dibaca; kalau berbeda, file migration yang benar. Postgres (NeonDB di produksi,
+> Postgres lokal `*_test` untuk test & e2e).
+
+
+## 0. Perubahan v3 (`002_roles_v3.sql`, PLAN-v3 §1)
+
+```mermaid
+erDiagram
+  admins ||--o{ organizers : "reviewed_by"
+  organizers ||--o{ events : "memiliki"
+  organizers ||--o{ artists : "memiliki"
+  organizers ||--o{ staff : "mempekerjakan"
+  artists ||--o{ events : "headliner (komposit organizer)"
+  artists ||--o{ event_lineup : "tampil"
+  events ||--o{ event_lineup : "line up"
+  events ||--o{ event_images : "galeri"
+  events ||--o{ ticket_categories : "punya"
+  events ||--o{ event_staff : "penugasan"
+  staff ||--o{ event_staff : "bertugas"
+  events ||--o{ orders : "untuk"
+  orders ||--o{ tickets : "menerbitkan"
+  organizers ||--o{ orders : "verified_by_organizer"
+  staff ||--o{ tickets : "scanned_by_staff"
+  organizers ||--o{ tickets : "scanned_by_organizer"
+  admins ||--o{ tickets : "scanned_by_admin"
+  tickets ||--o{ scan_conflicts : "scan ganda"
+  events ||--o{ scan_conflicts : "di event"
+  staff ||--o{ scan_conflicts : "oleh"
+
+  organizers {
+    bigint id PK
+    text name
+    text email UK
+    text password "NULL hanya Wavy Official"
+    text status "pending | active | rejected | suspended"
+    boolean is_official "maks satu"
+    text whatsapp
+    text event_types
+    text social_link
+    timestamptz email_verified_at
+    timestamptz reviewed_at
+    bigint reviewed_by FK
+    text rejection_reason
+    timestamptz suspended_at
+    text suspension_reason
+  }
+  staff {
+    bigint id PK
+    bigint organizer_id FK
+    text name
+    text email UK
+    text password
+    boolean is_active
+    timestamptz deactivated_at
+    bigint created_by_admin FK
+  }
+  event_staff {
+    bigint id PK
+    bigint event_id FK "komposit (event_id, organizer_id)"
+    bigint staff_id FK "komposit (staff_id, organizer_id)"
+    bigint organizer_id
+    timestamptz assigned_at
+    timestamptz revoked_at
+  }
+  event_images {
+    bigint id PK
+    bigint event_id FK
+    text url
+    integer sort_order
+  }
+  event_lineup {
+    bigint id PK
+    bigint event_id FK
+    bigint artist_id FK
+    bigint organizer_id
+    integer sort_order
+  }
+  ticket_categories {
+    timestamptz sales_start_at "NULL = ikut event"
+    timestamptz sales_end_at "NULL = ikut event"
+    boolean is_active
+  }
+  tickets {
+    text code UK "12 karakter (Input kode)"
+    text qr_code UK "WV1 Ed25519"
+    timestamptz scanned_at
+    bigint scanned_by_admin FK
+    bigint scanned_by_organizer FK
+    bigint scanned_by_staff FK
+    text scanned_device
+    uuid scan_client_id UK
+  }
+  scan_conflicts {
+    bigint id PK
+    bigint ticket_id FK
+    text ticket_code
+    bigint event_id FK
+    bigint scanned_by_staff FK
+    uuid client_scan_id UK
+    text device_id
+    timestamptz scanned_at
+    timestamptz received_at
+    text reason
+  }
+```
+
+| Tabel / kolom | Constraint utama |
+|---|---|
+| `organizers` | email UNIQUE; `status` CHECK; password wajib kecuali `is_official`; satu baris `is_official` (unique index parsial); ditolak wajib alasan; suspended ⇔ `suspended_at`; aktif wajib email terverifikasi. Baris **Wavy Official** dibuat migration |
+| `events.organizer_id`, `artists.organizer_id` | NOT NULL FK; `UNIQUE (id, organizer_id)`; **FK komposit `(artist_id, organizer_id)`** → headliner milik EO yang sama |
+| `events.terms` | `jsonb` array `[{title, items[]}]` (menggantikan `terms_conditions`; API tetap mengirim `terms_conditions` HTML) |
+| `event_images` | menggantikan `events.gallery`; URL http(s); `UNIQUE (event_id, sort_order)` deferrable |
+| `event_lineup` | FK komposit ke event & artis lewat `organizer_id`; `UNIQUE (event_id, artist_id)` |
+| `ticket_categories` | `sales_start_at`/`sales_end_at` (end > start), `is_active` |
+| `staff`, `event_staff` | `is_active = (deactivated_at IS NULL)`; FK komposit menjamin staff hanya ditugaskan ke event EO-nya; satu penugasan aktif per pasangan; dicabut = `revoked_at` |
+| `orders.verified_by_organizer` | `num_nonnulls(verified_by, verified_by_organizer) <= 1` |
+| `tickets` | `code` UNIQUE + format; `is_scanned = (scanned_at IS NOT NULL)`; maksimal satu pencatat scan; `scan_client_id` UNIQUE (idempotensi sinkron) |
+| `scan_conflicts` | `reason IN (already_scanned, lost_first_scan, revoked, not_assigned, staff_inactive, wrong_event)`; `client_scan_id` UNIQUE |
+| `otp_codes.purpose` | `customer_login` / `organizer_verify` — kode verifikasi EO tidak bisa dipakai masuk sebagai pelanggan |
+
+Aturan yang menyentuh DB di v3: status penjualan per kategori (irisan periode), kepemilikan (FK komposit + filter service),
+sinkron scan `first-scan-wins` dengan `FOR UPDATE` tiket, dan pencatat scan per role. Detail: PRD §4.
+
+Script: `db-reset.ts` (organizers berisi tepat Wavy Official setelah reset), **`seed-demo-v3.ts`** (data fiktif 4 role,
+`--confirm=<nama-db>`, kata sandi demo hanya dicetak), `gen-ticket-key.ts` (kunci Ed25519). `seed-demo-v2.ts` dihapus.
+
+---
 
 ## 1. Prinsip
 

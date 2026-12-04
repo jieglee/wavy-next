@@ -193,21 +193,39 @@ Setiap halaman memakai satu grid system utama yang **sengaja terlihat**. Grid da
 | Riwayat order | **Baseline** | Daftar rapat berirama 4px; tanggal & kode mono rata kiri, status & total rata kanan. Mobile: tiap baris jadi card. |
 | Profil / level | **Radial** | Progress level sebagai ring di tengah, statistik mengelilingi. |
 
-### Portal admin (`/admin`)
+### Backstage (`/backstage`, EO & admin — v3)
 
-Satu role pengelola (v2): fitur Creator Studio lama ada di sini. Shell: sidebar kiri (desktop) → bottom nav 5 menu
-(Dasbor, Event, Order, Scan, Artis) di mobile. Header halaman: judul Space Grotesk + aksi utama kanan (`AdminPageHeader`).
+Satu portal untuk EO dan admin; menu ditentukan role (PLAN-v3 "Pembagian menu"). Shell `BackstageShell`: sidebar kiri
+berkelompok (Platform — admin saja; Kelola event; Akun) di desktop, header + **drawer** menu di HP. Header halaman:
+judul Space Grotesk + aksi utama kanan (`AdminPageHeader`). Admin punya **filter EO** (`OrganizerFilter`) di header
+Dashboard, Daftar event, Artis, Staff, Rekap data. Pintu masuk: `/creator/login` (EO) dan `/admin/login` (admin);
+`/admin/*` lama dialihkan ke `/backstage/*`.
 
 | Halaman | Grid | Komposisi |
 |---|---|---|
-| Dashboard admin | **Modular** (bento) | KPI 8 tile (4 kolom desktop, 2 di mobile: pendapatan & tiket dengan tren 7 hari, pending aktif, check-in, order, event tayang, sisa kuota, customer) → pendapatan per hari (8) + kuota terisi radial (4) → event terlaris (7) + order per status (5) → order terbaru (12). |
-| Daftar event | **Modular / Column** | Toggle grid kartu ↔ tabel. |
-| Form event (buat/edit) | **Column** | Form 8 kolom dibagi section (info, jadwal & tenggat, kategori tiket); **preview kartu konser live** sticky 4 kolom. |
-| Kategori tiket & kuota | **Baseline** | Tabel dengan bar kuota (terjual / pending / sisa). |
-| Verifikasi pembayaran | **Baseline** | Antrian tabel; detail di panel samping (drawer di mobile). |
-| Scan tiket | **Axial** | Kamera di tengah, hasil valid/invalid besar di bawahnya. |
-| Artis | **Baseline** | Tabel artis + form; artis yang dipakai event tidak bisa dihapus. |
-| Login admin | **Column** | Panel foto kiri (desktop) + form kanan, sama dengan login customer. |
+| Dashboard | **Modular** (bento) | KPI 6 tile (pendapatan & tiket dengan tren 7 hari, pending, check-in, event tayang, sisa kuota) → penjualan per hari (8) + kuota terisi radial (4) → order terbaru (12) |
+| Dashboard platform (admin) | **Modular** | KPI 10 tile (+ EO aktif/menunggu, staff aktif) → pendapatan per hari, kuota, event terlaris, order per status, order terbaru |
+| Daftar event | **Modular** | Tab Akan datang / Berakhir / Draft, cari, filter status penjualan (+ EO untuk admin); kartu banner 16:7, tanggal, lokasi, bar kuota, tombol "Kelola event" |
+| Buat/edit event | **Column** | Tab Informasi umum (EO pemilik untuk admin, judul, headliner, kategori, banner 16:9 & poster 4:5 — unggah Cloudinary atau URL, petunjuk ukuran & peringatan orientasi) / Jadwal & lokasi / Penjualan; pratinjau kartu sticky 4 kolom. Setelah simpan → Kategori tiket dengan ajakan "Tambah kategori tiket" |
+| Ruang kerja event `/backstage/events/[id]/*` | **Column** 3 + 9 | Header (badge status, judul, tanggal, lokasi, EO, aksi Pratinjau / Publish / Tutup / Buka lagi) + sub-sidebar berkelompok: Event (Ringkasan, Deskripsi, Galeri, Kategori tiket, S&K, Line up, Pengaturan), Penjualan (Statistik, Daftar transaksi), Pengunjung (Statistik, Pemilik tiket), Validasi (Statistik check-in, Scan QR), Staff. < lg: sub-sidebar jadi baris tab bergulir |
+| Kategori tiket | **Baseline** | Tabel No, Nama, Harga, Terjual/Kuota, toggle Aktif (`role="switch"`), Periode penjualan, Aksi; form di `<dialog>`; < md kartu |
+| Deskripsi / S&K | **Column** 2 kolom (xl) | Editor (Tiptap: paragraf, tebal, miring, list, link / kelompok berjudul + poin) kiri, pratinjau dengan komponen halaman pelanggan kanan |
+| Galeri | **Modular** | Grid 2→4 kolom, nomor urut, naik/turun, hapus; unggah banyak / URL |
+| Pratinjau | Layar penuh | Komponen yang sama dengan `/concerts/[id]` (hero, deskripsi, galeri, tiket, S&K, artis, line up), `inert` |
+| Statistik penjualan / pengunjung / check-in | **Modular** | KPI 4 tile → chart Bklit (area per hari, bar per kategori / per jam) + tabel; daftar scan ganda (kartu warning) |
+| Daftar transaksi / Rekap data | **Baseline** | Antrian + panel detail (drawer di HP) untuk verifikasi/refund; Rekap: pilih event + unduh XLSX/CSV |
+| Scan QR (web) | **Axial** | Tab Kamera / Input kode; hasil besar VALID (success) / SUDAH DIPAKAI (warning) / TIDAK VALID (destructive) |
+| Staff | **Modular** | Kartu staff (status, jumlah scan, event tugas, aksi); penugasan per event: daftar ditugaskan ↔ staff tersedia |
+| Verifikasi EO (admin) | **Baseline** | Tab per status dengan jumlah, cari; panel detail + aksi setujui / tolak & tangguhkan dengan alasan |
+| Pengguna (admin) | **Baseline** | Tab EO / Pelanggan / Staff; tabel → kartu di HP |
+| Login EO/admin, Daftar EO | **Column** | Panel foto kiri (desktop) + form kanan (`BackstageAuthLayout`); daftar EO: progres 3 tahap (Data EO → Verifikasi → Ditinjau) |
+
+### App mobile — mode staff (petugas gate)
+
+Masuk dari link "Masuk sebagai petugas" di login pelanggan. Tab: Event tugas, Riwayat, Akun. Layar event: data tiket
+di HP (unduh/perbarui), statistik, status sinkron, "Mulai scan". Layar scan layar penuh di atas `--stage`: kamera +
+bingkai, tab Kamera/Input kode, panel hasil besar `bg-success` / `bg-warning` / `bg-destructive` dengan teks
+`primary-foreground`, ikon 64px, getar + bunyi. Banner `info-subtle` saat perlu login ulang, `destructive/10` saat akun nonaktif.
 
 ### Login customer
 
