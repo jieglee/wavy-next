@@ -299,8 +299,8 @@
             "title": "Informasi Personal",
             "avatar": "Gambar Profil",
             "changeAvatar": "Ganti foto profil",
-            "uploading": "Mengunggah...",
-            "avatarHint": "JPG, PNG, atau WebP. Maksimal 2 MB.",
+            "uploading": "Mengunggah foto...",
+            "avatarHint": "JPG, PNG, atau WebP. Maksimal 1 MB.",
             "email": "Email",
             "emailHint": "Email dari akun yang sedang masuk dan tidak bisa diubah.",
             "phone": "Nomor Ponsel",
@@ -322,14 +322,32 @@
                 "birthDateRequired": "Tanggal lahir wajib diisi.",
                 "birthDateRange": "Tanggal lahir harus antara 1 Januari 1900 dan hari ini.",
                 "genderRequired": "Pilih jenis kelamin.",
-                "avatarTooLarge": "Ukuran foto maksimal 2 MB.",
+                "avatarTooLarge": "Ukuran foto maksimal 1 MB.",
                 "avatarType": "Format foto harus JPG, PNG, atau WebP.",
                 "avatarFailed": "Foto gagal diunggah. Coba lagi.",
                 "fixFields": "Periksa kembali kolom yang ditandai.",
                 "server": "Ditolak server: {detail}"
             },
             "savedInline": "Perubahan berhasil disimpan",
-            "savedButton": "Tersimpan"
+            "savedButton": "Tersimpan",
+            "avatarDraft": "Foto baru belum disimpan.",
+            "avatarDraftCancel": "Batalkan",
+            "picker": {
+                "dialog": "Pilih tanggal lahir",
+                "pickYear": "Pilih tahun",
+                "pickMonth": "Pilih bulan",
+                "prev": {
+                    "year": "Rentang tahun sebelumnya",
+                    "month": "Tahun sebelumnya",
+                    "day": "Bulan sebelumnya"
+                },
+                "next": {
+                    "year": "Rentang tahun berikutnya",
+                    "month": "Tahun berikutnya",
+                    "day": "Bulan berikutnya"
+                },
+                "placeholder": "YYYY-MM-DD"
+            }
         }
     },
     "Checkout": {

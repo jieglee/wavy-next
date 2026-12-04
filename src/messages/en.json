@@ -299,8 +299,8 @@
             "title": "Personal Information",
             "avatar": "Profile Picture",
             "changeAvatar": "Change profile photo",
-            "uploading": "Uploading...",
-            "avatarHint": "JPG, PNG, or WebP. Max 2 MB.",
+            "uploading": "Uploading photo...",
+            "avatarHint": "JPG, PNG, or WebP. Max 1 MB.",
             "email": "Email",
             "emailHint": "The email of the signed-in account; it can't be changed.",
             "phone": "Phone Number",
@@ -322,14 +322,32 @@
                 "birthDateRequired": "Date of birth is required.",
                 "birthDateRange": "Date of birth must be between 1 January 1900 and today.",
                 "genderRequired": "Choose a gender.",
-                "avatarTooLarge": "Photo must be at most 2 MB.",
+                "avatarTooLarge": "Photo must be at most 1 MB.",
                 "avatarType": "Photo must be JPG, PNG, or WebP.",
                 "avatarFailed": "Photo upload failed. Please try again.",
                 "fixFields": "Please check the highlighted fields.",
                 "server": "Rejected by server: {detail}"
             },
             "savedInline": "Changes saved",
-            "savedButton": "Saved"
+            "savedButton": "Saved",
+            "avatarDraft": "New photo not saved yet.",
+            "avatarDraftCancel": "Discard",
+            "picker": {
+                "dialog": "Choose date of birth",
+                "pickYear": "Choose year",
+                "pickMonth": "Choose month",
+                "prev": {
+                    "year": "Previous years",
+                    "month": "Previous year",
+                    "day": "Previous month"
+                },
+                "next": {
+                    "year": "Next years",
+                    "month": "Next year",
+                    "day": "Next month"
+                },
+                "placeholder": "YYYY-MM-DD"
+            }
         }
     },
     "Checkout": {

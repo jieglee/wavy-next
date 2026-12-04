@@ -16,7 +16,9 @@ import {
   updatePersonalInfo,
   type CustomerProfile,
 } from "@/lib/profile";
-import { ACCEPT_IMAGES, UploadError, uploadAvatar } from "@/lib/upload";
+import { ACCEPT_IMAGES, UploadError, checkAvatarFile, uploadAvatar } from "@/lib/upload";
+import { avatarDraft, blobToDataUrl, type AvatarDraft } from "@/lib/avatar-draft";
+import { BirthDatePicker } from "@/components/profile/birth-date-picker";
 import { cn } from "@/lib/utils";
 
 type Field = "first_name" | "last_name" | "phone" | "birth_date" | "gender";
@@ -37,8 +39,9 @@ const lineInput = (invalid?: boolean) =>
 
 /**
  * Informasi Personal (halaman /me): foto profil, email (dari akun), nomor ponsel + kode negara, nama depan/belakang,
- * tanggal lahir, jenis kelamin. Simpan = PATCH /me; foto diunggah dulu ke Cloudinary (POST /me/avatar/sign),
- * URL-nya ikut tersimpan saat tombol Simpan ditekan.
+ * tanggal lahir, jenis kelamin. Simpan = PATCH /me.
+ * Foto baru = draft di IndexedDB (lib/avatar-draft): langsung tampil sebagai preview dan tetap ada setelah refresh,
+ * tapi baru diunggah ke Cloudinary (POST /me/avatar/sign) dan menggantikan avatar_url saat Simpan ditekan.
  */
 export function PersonalInfoForm({ profile, onSaved }: { profile: CustomerProfile; onSaved: (p: CustomerProfile) => void }) {
   const t = useTranslations("Profile.personal");
@@ -55,8 +58,29 @@ export function PersonalInfoForm({ profile, onSaved }: { profile: CustomerProfil
   const [national, setNational] = useState(initialPhone.national);
   const [birthDate, setBirthDate] = useState(profile.birth_date ?? "");
   const [gender, setGender] = useState<"L" | "P" | "">(profile.gender ?? "");
-  const [avatarUrl, setAvatarUrl] = useState<string | null>(profile.avatar_url);
+  // foto permanen (backend) vs draft lokal yang belum disimpan
+  const [savedAvatarUrl, setSavedAvatarUrl] = useState<string | null>(profile.avatar_url);
+  const [draft, setDraft] = useState<AvatarDraft | null>(null);
+  const [draftPreview, setDraftPreview] = useState<string | null>(null);
   const [uploading, setUploading] = useState(false);
+
+  // pulihkan draft foto setelah refresh / kembali ke halaman / login ulang
+  useEffect(() => {
+    let cancelled = false;
+    avatarDraft
+      .get(profile.id)
+      .then(async (d) => {
+        if (!d || cancelled) return;
+        const preview = await blobToDataUrl(d.blob);
+        if (cancelled) return;
+        setDraft(d);
+        setDraftPreview(preview);
+      })
+      .catch(() => {}); // IndexedDB tidak tersedia (mis. mode privat ketat): draft hanya di memori
+    return () => {
+      cancelled = true;
+    };
+  }, [profile.id]);
   const [saving, setSaving] = useState(false);
   // tanda "Berhasil disimpan" di samping tombol, hilang sendiri setelah beberapa detik
   const [justSaved, setJustSaved] = useState(false);
@@ -81,26 +105,52 @@ export function PersonalInfoForm({ profile, onSaved }: { profile: CustomerProfil
     return e;
   }
 
+  const uploadErrorMessage = (err: unknown) =>
+    err instanceof UploadError
+      ? err.reason === "too_large"
+        ? t("errors.avatarTooLarge")
+        : err.reason === "type"
+          ? t("errors.avatarType")
+          : t("errors.avatarFailed")
+      : errorMessage(err);
+
+  // Pilih foto: validasi lalu simpan sebagai draft (belum diunggah, foto permanen tidak berubah)
   async function pickAvatar(file: File | undefined) {
+    if (fileRef.current) fileRef.current.value = "";
     if (!file) return;
-    setUploading(true);
     setErrors((e) => ({ ...e, avatar: undefined }));
     try {
-      const { url } = await uploadAvatar(file);
-      setAvatarUrl(url);
+      checkAvatarFile(file);
     } catch (err) {
-      const msg =
-        err instanceof UploadError
-          ? err.reason === "too_large"
-            ? t("errors.avatarTooLarge")
-            : err.reason === "type"
-              ? t("errors.avatarType")
-              : t("errors.avatarFailed")
-          : errorMessage(err);
-      setErrors((e) => ({ ...e, avatar: msg }));
+      setErrors((e) => ({ ...e, avatar: uploadErrorMessage(err) }));
+      return;
+    }
+    const next: AvatarDraft = { blob: file, name: file.name, type: file.type, updatedAt: Date.now() };
+    const preview = await blobToDataUrl(file);
+    setDraft(next);
+    setDraftPreview(preview);
+    await avatarDraft.put(profile.id, next).catch(() => {});
+  }
+
+  async function cancelDraft() {
+    setDraft(null);
+    setDraftPreview(null);
+    setErrors((e) => ({ ...e, avatar: undefined }));
+    await avatarDraft.remove(profile.id).catch(() => {});
+  }
+
+  // Unggah draft (sekali): URL hasil unggah dicatat di draft supaya kalau PATCH gagal, Simpan berikutnya tidak mengunggah lagi
+  async function uploadDraft(d: AvatarDraft): Promise<string> {
+    if (d.uploadedUrl) return d.uploadedUrl;
+    setUploading(true);
+    try {
+      const { url } = await uploadAvatar(new File([d.blob], d.name, { type: d.type }));
+      const uploaded = { ...d, uploadedUrl: url };
+      setDraft(uploaded);
+      await avatarDraft.put(profile.id, uploaded).catch(() => {});
+      return url;
     } finally {
       setUploading(false);
-      if (fileRef.current) fileRef.current.value = "";
     }
   }
 
@@ -115,6 +165,18 @@ export function PersonalInfoForm({ profile, onSaved }: { profile: CustomerProfil
     }
     setSaving(true);
     setJustSaved(false);
+    let avatarUrl = savedAvatarUrl;
+    if (draft) {
+      try {
+        avatarUrl = await uploadDraft(draft);
+      } catch (err) {
+        const msg = uploadErrorMessage(err);
+        setErrors((e) => ({ ...e, avatar: msg }));
+        toast.error(msg);
+        setSaving(false);
+        return;
+      }
+    }
     try {
       const saved = await updatePersonalInfo({
         first_name: firstName.trim(),
@@ -125,6 +187,11 @@ export function PersonalInfoForm({ profile, onSaved }: { profile: CustomerProfil
         avatar_url: avatarUrl,
       });
       setAuthUser({ name: saved.name, email: saved.email, avatar_url: saved.avatar_url });
+      // foto draft kini permanen: bersihkan draft
+      setSavedAvatarUrl(saved.avatar_url);
+      setDraft(null);
+      setDraftPreview(null);
+      await avatarDraft.remove(profile.id).catch(() => {});
       onSaved(saved);
       toast.success(t("saved"));
       setJustSaved(true);
@@ -162,9 +229,9 @@ export function PersonalInfoForm({ profile, onSaved }: { profile: CustomerProfil
               aria-label={t("changeAvatar")}
               className="group relative h-20 w-20 shrink-0 overflow-hidden rounded-full border border-border bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary sm:h-24 sm:w-24"
             >
-              {avatarUrl ? (
-                // eslint-disable-next-line @next/next/no-img-element -- URL Cloudinary dinamis milik pengguna
-                <img src={avatarUrl} alt="" className="h-full w-full object-cover" />
+              {draftPreview || savedAvatarUrl ? (
+                // eslint-disable-next-line @next/next/no-img-element -- preview draft (data URL) / URL Cloudinary milik pengguna
+                <img src={draftPreview ?? savedAvatarUrl ?? ""} alt="" className="h-full w-full object-cover" />
               ) : (
                 <span className="flex h-full w-full items-center justify-center bg-primary font-display text-3xl font-bold text-primary-foreground">
                   {initial}
@@ -190,6 +257,19 @@ export function PersonalInfoForm({ profile, onSaved }: { profile: CustomerProfil
                 {uploading ? t("uploading") : t("changeAvatar")}
               </button>
               <p className="text-xs text-muted-foreground">{t("avatarHint")}</p>
+              {draft && (
+                <p className="flex flex-wrap items-center gap-x-2 text-xs">
+                  <span className="font-semibold text-warning">{t("avatarDraft")}</span>
+                  <button
+                    type="button"
+                    onClick={cancelDraft}
+                    disabled={busy}
+                    className="font-semibold text-muted-foreground underline-offset-2 hover:text-foreground hover:underline disabled:opacity-60"
+                  >
+                    {t("avatarDraftCancel")}
+                  </button>
+                </p>
+              )}
             </div>
             <input
               ref={fileRef}
@@ -273,17 +353,14 @@ export function PersonalInfoForm({ profile, onSaved }: { profile: CustomerProfil
 
         <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 sm:gap-8">
           <FieldRow label={t("birthDate")} htmlFor={fid("birth_date")} required error={errors.birth_date}>
-            <input
+            <BirthDatePicker
               id={fid("birth_date")}
-              type="date"
               value={birthDate}
               min="1900-01-01"
               max={today}
-              onChange={(e) => setBirthDate(e.target.value)}
-              autoComplete="bday"
-              aria-invalid={!!errors.birth_date}
-              aria-describedby={errors.birth_date ? fid("birth_date-error") : undefined}
-              className={cn(lineInput(!!errors.birth_date), "font-mono")}
+              onChange={setBirthDate}
+              invalid={!!errors.birth_date}
+              describedBy={errors.birth_date ? fid("birth_date-error") : undefined}
             />
           </FieldRow>
 
@@ -333,7 +410,7 @@ export function PersonalInfoForm({ profile, onSaved }: { profile: CustomerProfil
           )}
         >
           {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : justSaved && <CircleCheck className="h-4 w-4" />}
-          {saving ? t("saving") : justSaved ? t("savedButton") : t("save")}
+          {uploading ? t("uploading") : saving ? t("saving") : justSaved ? t("savedButton") : t("save")}
         </button>
       </div>
     </form>

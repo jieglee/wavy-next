@@ -31,9 +31,15 @@ export function uploadImage(file: File, kind: UploadKind): Promise<Uploaded> {
   return upload(file, () => bsPost<Signature>("/backstage/uploads/sign", { kind }), MAX_UPLOAD_BYTES);
 }
 
-export const MAX_AVATAR_BYTES = 2 * 1024 * 1024;
+export const MAX_AVATAR_BYTES = 1024 * 1024;
 
-/** Foto profil pelanggan (sesi customer). Batas 2 MB. */
+/** Cek foto profil sebelum disimpan sebagai draft (format JPG/PNG/WebP, maks 1 MB). Lempar UploadError. */
+export function checkAvatarFile(file: Blob) {
+  if (!ACCEPT_IMAGES.split(",").includes(file.type)) throw new UploadError("type");
+  if (file.size > MAX_AVATAR_BYTES) throw new UploadError("too_large");
+}
+
+/** Foto profil pelanggan (sesi customer). Batas 1 MB. */
 export function uploadAvatar(file: File): Promise<Uploaded> {
   return upload(file, () => apiPost<Signature>("/me/avatar/sign"), MAX_AVATAR_BYTES);
 }
