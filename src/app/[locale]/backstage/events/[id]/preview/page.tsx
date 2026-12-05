@@ -12,7 +12,11 @@ import ConcertTicketSidebar from "@/components/concerts/concert-ticket-sidebar";
 import ConcertTerms from "@/components/concerts/concert-terms";
 import ConcertArtist from "@/components/concerts/concert-artist";
 import ConcertLineup from "@/components/concerts/concert-lineup";
-import { useWorkspaceEvent } from "@/components/backstage/event-workspace";
+import { publishBlockers, useWorkspaceEvent } from "@/components/backstage/event-workspace";
+import { bsGet } from "@/lib/backstage-session";
+import type { StudioArtist } from "@/lib/backoffice";
+import { useApiResource } from "@/hooks/use-api-resource";
+import { useBackstageSession } from "@/hooks/use-backstage-session";
 import { useNow } from "@/hooks/use-now";
 
 /**
@@ -24,6 +28,12 @@ export default function EventPreviewPage() {
   const tDetail = useTranslations("ConcertDetail");
   const { event: ev } = useWorkspaceEvent();
   const now = useNow(60_000);
+  // genre & bio headliner: halaman publik mengambilnya dari tabel artis (baris kategori "Musik • Orkestra",
+  // bagian Artis). Event backstage hanya membawa artist_name, jadi ambil dari daftar artis EO yang sama.
+  const { ready, isAdmin } = useBackstageSession();
+  const artistsPath = isAdmin ? `/backstage/artists?organizer_id=${ev.organizer_id}` : "/backstage/artists";
+  const artists = useApiResource(ready ? artistsPath : null, () => bsGet<StudioArtist[]>(artistsPath));
+  const headliner = artists.data?.find((a) => a.id === ev.artist_id);
 
   const categories: TicketCategory[] = ev.ticket_categories
     .filter((c) => c.is_active)
@@ -52,9 +62,10 @@ export default function EventPreviewPage() {
     remaining: ev.total_remaining ?? 0,
     artist_id: ev.artist_id,
     description: ev.description,
-    genre: "",
-    photo_url: "",
-    bio: "",
+    genre: headliner?.genre ?? "",
+    photo_url: headliner?.photo_url ?? "",
+    bio: headliner?.bio ?? "",
+    organizer: ev.organizer_name ? { id: ev.organizer_id, name: ev.organizer_name } : undefined,
     countdown_seconds: Math.max(0, Math.floor((new Date(ev.date).getTime() - now) / 1000)),
     gallery: ev.gallery.map((g) => g.url),
     seatmap: null,
@@ -88,7 +99,7 @@ export default function EventPreviewPage() {
         <div className="mx-auto max-w-[1440px] px-2 sm:px-4 lg:px-6">
         <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_520px]">
         <div className="min-w-0 space-y-6 pb-10 pt-6">
-          {concert.description ? <ConcertDescription description={concert.description} /> : <p className="text-sm text-muted-foreground">{t("descriptionEmpty")}</p>}
+          {!publishBlockers(ev).description ? <ConcertDescription description={concert.description} /> : <p className="text-sm text-muted-foreground">{t("descriptionEmpty")}</p>}
           {!!concert.gallery?.length && <ConcertGallery gallery={concert.gallery} seatmap={null} posterUrl={concert.poster_url} title={concert.title} />}
           {categories.length > 0 && (
             <ConcertTicketSidebar
@@ -100,7 +111,7 @@ export default function EventPreviewPage() {
             />
           )}
           <ConcertTerms terms={concert.terms_conditions || tDetail("defaultTerms")} />
-          <ConcertArtist artistName={concert.artist_name} bio="" genre="" isFollowing={false} onFollow={() => {}} />
+          <ConcertArtist artistName={concert.artist_name} bio={concert.bio} genre={concert.genre} isFollowing={false} onFollow={() => {}} />
           <ConcertLineup artists={ev.lineup.filter((a) => a.id !== ev.artist_id)} />
         </div>
         </div>
