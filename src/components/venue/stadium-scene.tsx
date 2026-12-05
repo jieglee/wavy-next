@@ -494,16 +494,18 @@ function CameraRig({
   const home = useHomeView(layout);
   const size = useThree((s) => s.size);
   const first = useRef(true);
+  // dibandingkan per nilai (mode + key), bukan objek view, supaya objek baru dengan isi sama tidak memicu terbang ulang
+  const mode = view.mode;
+  const viewKey = view.mode === "home" ? null : view.key;
   useEffect(() => {
     const c = controls.current;
     if (!c) return;
     const animate = !first.current;
     first.current = false;
-    const section =
-      view.mode === "home"
-        ? undefined
-        : sections.find((s) => s.key === view.key);
-    if (view.mode === "seat" && section) {
+    const section = viewKey
+      ? sections.find((s) => s.key === viewKey)
+      : undefined;
+    if (mode === "seat" && section) {
       const { eye, target } = seatViewpoint(layout, section);
       const dir = new THREE.Vector3(
         target.x - eye.x,
@@ -521,7 +523,7 @@ function CameraRig({
       );
       return;
     }
-    if (view.mode === "focus" && section) {
+    if (mode === "focus" && section) {
       const t = section.center;
       const st = stagePlacement(layout);
       // tribun: dari arah tengah lapangan; floor: dari sisi yang membelakangi panggung
@@ -553,15 +555,13 @@ function CameraRig({
       animate,
     );
     void c.fitToSphere(sphere, animate);
-    // view sengaja dibandingkan per nilai (mode + key) supaya objek baru dengan isi sama tidak memicu terbang ulang
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [
     controls,
     home,
     layout,
     sections,
-    view.mode,
-    view.mode === "home" ? null : view.key,
+    mode,
+    viewKey,
     size.width,
     size.height,
   ]);
