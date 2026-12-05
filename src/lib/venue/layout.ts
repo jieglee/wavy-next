@@ -15,14 +15,26 @@ export type VenueTier = {
   skip_arc: number;
 };
 
-export type VenueFloorBlock = { key: string; label: string; x: number; z: number; w: number; d: number };
+export type VenueFloorBlock = {
+  key: string;
+  label: string;
+  x: number;
+  z: number;
+  w: number;
+  d: number;
+};
 
 export type VenueLayout = {
   version: 1;
   kind: "stadium" | "arena";
   rx: number;
   rz: number;
-  stage: { angle: number; width: number; depth: number; screen: { width: number; height: number } };
+  stage: {
+    angle: number;
+    width: number;
+    depth: number;
+    screen: { width: number; height: number };
+  };
   tiers: VenueTier[];
   floor: VenueFloorBlock[];
 };
@@ -64,13 +76,19 @@ export type VenueSection =
 export const deg = (d: number) => (d * Math.PI) / 180;
 
 /** Titik di elips (rx+off, rz+off) pada sudut a (radian). */
-export const ellipsePoint = (layout: Pick<VenueLayout, "rx" | "rz">, a: number, off = 0): Vec2 => ({
+export const ellipsePoint = (
+  layout: Pick<VenueLayout, "rx" | "rz">,
+  a: number,
+  off = 0,
+): Vec2 => ({
   x: (layout.rx + off) * Math.cos(a),
   z: (layout.rz + off) * Math.sin(a),
 });
 
 /** Offset radial (dalam & luar) tiap tingkat. */
-export function tierBands(layout: VenueLayout): { inner: number; outer: number }[] {
+export function tierBands(
+  layout: VenueLayout,
+): { inner: number; outer: number }[] {
   let edge = 0;
   return layout.tiers.map((t) => {
     const inner = edge + t.gap;
@@ -81,7 +99,8 @@ export function tierBands(layout: VenueLayout): { inner: number; outer: number }
 }
 
 /** Tinggi permukaan tribun pada offset radial `s` (meter dari tepi dalam tingkat). */
-export const tierHeight = (t: Pick<VenueTier, "base" | "rise">, s: number) => t.base + s * t.rise;
+export const tierHeight = (t: Pick<VenueTier, "base" | "rise">, s: number) =>
+  t.base + s * t.rise;
 
 export function buildSections(layout: VenueLayout): VenueSection[] {
   const bands = tierBands(layout);
@@ -114,9 +133,16 @@ export function buildSections(layout: VenueLayout): VenueSection[] {
       };
     });
   });
-  const floor = layout.floor.map(
-    (b): VenueSection => ({ kind: "floor", key: b.key, label: b.label, x: b.x, z: b.z, w: b.w, d: b.d, center: { x: b.x, y: 0.4, z: b.z } })
-  );
+  const floor = layout.floor.map((b): VenueSection => ({
+    kind: "floor",
+    key: b.key,
+    label: b.label,
+    x: b.x,
+    z: b.z,
+    w: b.w,
+    d: b.d,
+    center: { x: b.x, y: 0.4, z: b.z },
+  }));
   return [...tiers, ...floor];
 }
 
@@ -140,7 +166,9 @@ export function stagePlacement(layout: VenueLayout) {
 export function roofHeight(layout: VenueLayout) {
   const bands = tierBands(layout);
   const last = layout.tiers.length - 1;
-  return tierHeight(layout.tiers[last], bands[last].outer - bands[last].inner) + 6;
+  return (
+    tierHeight(layout.tiers[last], bands[last].outer - bands[last].inner) + 6
+  );
 }
 
 /** Radius luar total (tepi tingkat terluar) per sumbu. */
@@ -154,15 +182,23 @@ export function outerRadii(layout: VenueLayout) {
 export function seatViewpoint(layout: VenueLayout, section: VenueSection) {
   const st = stagePlacement(layout);
   const screenY = layout.stage.screen.height / 2 + 4;
-  const target = { x: st.x - st.dir.x * (layout.stage.depth / 2), y: screenY, z: st.z - st.dir.z * (layout.stage.depth / 2) };
+  const target = {
+    x: st.x - st.dir.x * (layout.stage.depth / 2),
+    y: screenY,
+    z: st.z - st.dir.z * (layout.stage.depth / 2),
+  };
   if (section.kind === "floor") {
     return { eye: { x: section.x, y: 1.7, z: section.z }, target };
   }
   const mid = (section.a0 + section.a1) / 2;
   const s = (section.outer - section.inner) * 0.6;
   const p = ellipsePoint(layout, mid, section.inner + s);
-  return { eye: { x: p.x, y: section.base + s * section.rise + 1.3, z: p.z }, target };
+  return {
+    eye: { x: p.x, y: section.base + s * section.rise + 1.3, z: p.z },
+    target,
+  };
 }
 
 /** Semua key section (sama dengan sectionKeys di backend). */
-export const sectionKeys = (layout: VenueLayout) => buildSections(layout).map((s) => s.key);
+export const sectionKeys = (layout: VenueLayout) =>
+  buildSections(layout).map((s) => s.key);

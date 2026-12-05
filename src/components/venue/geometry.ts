@@ -1,16 +1,26 @@
 import * as THREE from "three";
-import { ellipsePoint, outerRadii, roofHeight, type VenueLayout, type VenueSection } from "@/lib/venue/layout";
+import {
+  ellipsePoint,
+  outerRadii,
+  roofHeight,
+  type VenueLayout,
+  type VenueSection,
+} from "@/lib/venue/layout";
 
 // Geometri stadion prosedural (dari data layout, bukan file model). Dibuat sekali per layout (useMemo).
 
 /** Jumlah potongan busur per derajat: cukup halus tanpa banyak segitiga. */
-const arcSteps = (a0: number, a1: number) => Math.max(3, Math.ceil(((a1 - a0) * 180) / Math.PI / 3));
+const arcSteps = (a0: number, a1: number) =>
+  Math.max(3, Math.ceil(((a1 - a0) * 180) / Math.PI / 3));
 
 /**
  * Permukaan tribun berundak untuk satu section: tiap baris = pijakan datar + tegakan, ditambah dinding depan
  * (ke lapangan) dan dinding belakang. Non-indexed supaya normal per sisi tegas (tampilan undakan).
  */
-export function sectionGeometry(layout: VenueLayout, s: Extract<VenueSection, { kind: "tier" }>) {
+export function sectionGeometry(
+  layout: VenueLayout,
+  s: Extract<VenueSection, { kind: "tier" }>,
+) {
   const pos: number[] = [];
   const steps = arcSteps(s.a0, s.a1);
   const rowDepth = (s.outer - s.inner) / s.rows;
@@ -19,22 +29,38 @@ export function sectionGeometry(layout: VenueLayout, s: Extract<VenueSection, { 
     const e = ellipsePoint(layout, a, off);
     return [e.x, y, e.z];
   };
-  const quad = (a: number[], b: number[], c: number[], d: number[]) => pos.push(...a, ...b, ...c, ...a, ...c, ...d);
+  const quad = (a: number[], b: number[], c: number[], d: number[]) =>
+    pos.push(...a, ...b, ...c, ...a, ...c, ...d);
   for (let i = 0; i < steps; i++) {
     const a0 = s.a0 + ((s.a1 - s.a0) * i) / steps;
     const a1 = s.a0 + ((s.a1 - s.a0) * (i + 1)) / steps;
     // dinding depan (lapangan -> baris pertama)
-    quad(p(a0, s.inner, 0), p(a1, s.inner, 0), p(a1, s.inner, h(0)), p(a0, s.inner, h(0)));
+    quad(
+      p(a0, s.inner, 0),
+      p(a1, s.inner, 0),
+      p(a1, s.inner, h(0)),
+      p(a0, s.inner, h(0)),
+    );
     for (let r = 0; r < s.rows; r++) {
       const o0 = s.inner + r * rowDepth;
       const o1 = o0 + rowDepth;
       // pijakan baris r
       quad(p(a0, o0, h(r)), p(a1, o0, h(r)), p(a1, o1, h(r)), p(a0, o1, h(r)));
       // tegakan ke baris berikutnya
-      quad(p(a0, o1, h(r)), p(a1, o1, h(r)), p(a1, o1, h(r + 1)), p(a0, o1, h(r + 1)));
+      quad(
+        p(a0, o1, h(r)),
+        p(a1, o1, h(r)),
+        p(a1, o1, h(r + 1)),
+        p(a0, o1, h(r + 1)),
+      );
     }
     // dinding belakang
-    quad(p(a1, s.outer, 0), p(a0, s.outer, 0), p(a0, s.outer, h(s.rows) + 1.5), p(a1, s.outer, h(s.rows) + 1.5));
+    quad(
+      p(a1, s.outer, 0),
+      p(a0, s.outer, 0),
+      p(a0, s.outer, h(s.rows) + 1.5),
+      p(a1, s.outer, h(s.rows) + 1.5),
+    );
   }
   const g = new THREE.BufferGeometry();
   g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
@@ -43,15 +69,24 @@ export function sectionGeometry(layout: VenueLayout, s: Extract<VenueSection, { 
   return g;
 }
 
-export type SeatInfo = { matrices: THREE.Matrix4[]; ranges: Map<string, [number, number]> };
+export type SeatInfo = {
+  matrices: THREE.Matrix4[];
+  ranges: Map<string, [number, number]>;
+};
 
 /**
  * Posisi kursi (visual saja, InstancedMesh): per section, per baris, berjarak `spacing` meter di sepanjang busur.
  * `ranges` = indeks instance per section supaya warna kursi bisa diubah per section (hover/status).
  * Jarak dilonggarkan otomatis bila total melebihi `max` instance (jaga FPS).
  */
-export function seatLayout(layout: VenueLayout, sections: VenueSection[], max = 14000): SeatInfo {
-  const tiers = sections.filter((s): s is Extract<VenueSection, { kind: "tier" }> => s.kind === "tier");
+export function seatLayout(
+  layout: VenueLayout,
+  sections: VenueSection[],
+  max = 14000,
+): SeatInfo {
+  const tiers = sections.filter(
+    (s): s is Extract<VenueSection, { kind: "tier" }> => s.kind === "tier",
+  );
   const build = (spacing: number) => {
     const matrices: THREE.Matrix4[] = [];
     const ranges = new Map<string, [number, number]>();
@@ -64,7 +99,10 @@ export function seatLayout(layout: VenueLayout, sections: VenueSection[], max = 
         const y = s.base + r * rowDepth * s.rise + 0.25;
         // panjang busur kira-kira (elips ~ lingkaran rata-rata)
         const radius = (layout.rx + layout.rz) / 2 + off;
-        const count = Math.max(1, Math.floor(((s.a1 - s.a0) * radius) / spacing) - 1);
+        const count = Math.max(
+          1,
+          Math.floor(((s.a1 - s.a0) * radius) / spacing) - 1,
+        );
         for (let k = 0; k < count; k++) {
           const a = s.a0 + ((s.a1 - s.a0) * (k + 1)) / (count + 1);
           const e = ellipsePoint(layout, a, off);
@@ -120,7 +158,10 @@ export function roofCurve(layout: VenueLayout) {
 }
 
 /** Tekstur layar LED: gradien token + judul, digambar di canvas (tanpa aset luar). */
-export function ledTexture(colors: { from: string; to: string; text: string }, title: string) {
+export function ledTexture(
+  colors: { from: string; to: string; text: string },
+  title: string,
+) {
   const c = document.createElement("canvas");
   c.width = 1024;
   c.height = 384;
@@ -139,7 +180,11 @@ export function ledTexture(colors: { from: string; to: string; text: string }, t
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
   ctx.font = "bold 72px Poppins, system-ui, sans-serif";
-  ctx.fillText(title.length > 28 ? `${title.slice(0, 27)}…` : title, c.width / 2, c.height / 2);
+  ctx.fillText(
+    title.length > 28 ? `${title.slice(0, 27)}…` : title,
+    c.width / 2,
+    c.height / 2,
+  );
   const tex = new THREE.CanvasTexture(c);
   tex.colorSpace = THREE.SRGBColorSpace;
   return tex;

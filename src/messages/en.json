@@ -2562,7 +2562,7 @@
         "loadingScene": "Preparing the 3D stadium…",
         "noVenue": "This event has no venue map yet.",
         "unmappedHint": "This section is not open for this event.",
-        "remaining": "{count} tickets left",
+        "remaining": "{count, plural, one {# ticket left} other {# tickets left}}",
         "detailTitle": "Section {key} details",
         "sectionName": "Section {key}",
         "closeDetail": "Close details",
@@ -2573,6 +2573,18 @@
             "soldout": "Sold out",
             "offsale": "Not on sale",
             "unmapped": "Not available"
-        }
+        },
+        "overview": "Full view",
+        "minimap": "Venue mini map",
+        "seatView": "View from this section",
+        "leaveSeatView": "Back above the section",
+        "quantity": "Tickets",
+        "quantityMax": "Up to {max} tickets per order",
+        "decrease": "Decrease",
+        "increase": "Increase",
+        "categories": "Ticket categories",
+        "categoriesHint": "Pick a category or click a section on the map.",
+        "noMappedCategory": "No category is mapped to the venue yet.",
+        "sectionCount": "{count, plural, one {# section} other {# sections}}"
     }
 }

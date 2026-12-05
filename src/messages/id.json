@@ -2573,6 +2573,18 @@
             "soldout": "Habis",
             "offsale": "Belum/tidak dijual",
             "unmapped": "Belum tersedia"
-        }
+        },
+        "overview": "Tampilan penuh",
+        "minimap": "Peta mini venue",
+        "seatView": "Lihat dari section ini",
+        "leaveSeatView": "Kembali ke atas section",
+        "quantity": "Jumlah tiket",
+        "quantityMax": "Maksimal {max} tiket per pesanan",
+        "decrease": "Kurangi",
+        "increase": "Tambah",
+        "categories": "Kategori tiket",
+        "categoriesHint": "Pilih kategori atau klik section di peta.",
+        "noMappedCategory": "Belum ada kategori yang dipetakan ke venue.",
+        "sectionCount": "{count} section"
     }
 }

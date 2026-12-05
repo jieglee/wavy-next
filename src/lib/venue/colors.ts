@@ -19,12 +19,24 @@ const TOKENS = [
 export type VenueToken = (typeof TOKENS)[number];
 export type VenuePalette = Record<VenueToken, string>;
 
-export function readVenuePalette(el: Element = document.documentElement): VenuePalette {
+export function readVenuePalette(
+  el: Element = document.documentElement,
+): VenuePalette {
   const style = getComputedStyle(el);
-  return Object.fromEntries(TOKENS.map((t) => [t, style.getPropertyValue(`--${t}`).trim()])) as VenuePalette;
+  return Object.fromEntries(
+    TOKENS.map((t) => [t, style.getPropertyValue(`--${t}`).trim()]),
+  ) as VenuePalette;
 }
 
 /** Warna per kategori (urutan tetap mengikuti urutan kategori dari API). */
-export const CATEGORY_TOKENS: VenueToken[] = ["primary", "info", "primary-glow", "success", "chart-3", "warning"];
+export const CATEGORY_TOKENS: VenueToken[] = [
+  "primary",
+  "info",
+  "primary-glow",
+  "success",
+  "chart-3",
+  "warning",
+];
 
-export const categoryToken = (index: number): VenueToken => CATEGORY_TOKENS[index % CATEGORY_TOKENS.length];
+export const categoryToken = (index: number): VenueToken =>
+  CATEGORY_TOKENS[index % CATEGORY_TOKENS.length];
