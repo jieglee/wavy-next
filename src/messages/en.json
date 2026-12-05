@@ -130,23 +130,6 @@
             "help": "Help Center",
             "verify": "Verify Event Page",
             "logout": "Log out"
-        },
-        "verify": {
-            "title": "Verify Event Page",
-            "body": "Make sure the event page you opened is official on Wavy before buying tickets. Paste the event page link or its event ID.",
-            "label": "Event link or ID",
-            "placeholder": "e.g. wavy.id/en/concerts/12 or 12",
-            "submit": "Check page",
-            "checking": "Checking...",
-            "invalid": "Enter a Wavy event page link (…/concerts/ID) or an event ID.",
-            "verified": "Official Wavy event page",
-            "by": "by {organizer}",
-            "open": "Open event page",
-            "notVerified": "Page not verified",
-            "notVerifiedBody": "This event is not listed on Wavy. Don't pay outside Wavy.",
-            "failed": "Check failed. Please try again.",
-            "offline": "Can't reach the server. Check your connection and try again.",
-            "close": "Close"
         }
     },
     "Auth": {
@@ -2295,5 +2278,50 @@
             "logout": "Log out",
             "loggedOut": "Logged out."
         }
+    },
+    "VerifyEvent": {
+        "metaTitle": "Verify Event Page",
+        "bannerAlt": "Wavy concert crowd under stage lights",
+        "title": "Verify Before You Buy",
+        "intro": "Check whether a ticket sales page has been officially verified by LOKÉT. Enter the website URL below.",
+        "cardTitle": "Verify a sales page link",
+        "info": "Only event pages listed on the official domain are marked as verified.",
+        "label": "Website URL",
+        "placeholder": "Enter a website URL, e.g. loket.com/event-list",
+        "submit": "Verify URL",
+        "checking": "Checking...",
+        "invalid": "Invalid URL format. Example: https://loket.com/event-list",
+        "examples": "Example URLs",
+        "useExample": "Use example {url}",
+        "verified": "Officially verified page",
+        "by": "by {organizer}",
+        "open": "Open event page",
+        "notVerified": "Page not verified",
+        "notVerifiedBody": "{host} is not an official domain. Don't make any payment through this link.",
+        "notFound": "Event not found",
+        "notFoundBody": "{host} is official, but the event in this link is not listed or not published yet.",
+        "notEvent": "Not a ticket sales page",
+        "notEventBody": "{host} is official, but this link doesn't point to an event page. Paste the link of the event you want to buy tickets for.",
+        "failed": "Check failed. Please try again.",
+        "offline": "Can't reach the server. Check your connection and try again.",
+        "guideTitle": "Check Before You Click, Buy Tickets Safely.",
+        "guideIntro": "Follow these simple steps to spot suspicious ticket sales links before making a payment.",
+        "steps": [
+            {
+                "title": "Check the Source",
+                "lead": "Use links from official channels.",
+                "body": "Find ticket purchase links through Loket.com, LOKÉT X, or the organizer's official social media accounts. Avoid links from messages or ads from unknown sources."
+            },
+            {
+                "title": "Look Carefully",
+                "lead": "Make sure the website address is correct.",
+                "body": "Check every character of the website address. One extra character can take you to a different website. Always match the URL with the link from official channels."
+            },
+            {
+                "title": "Check the Domain",
+                "lead": "Verify the ticket sales domain.",
+                "body": "LOKÉT ticket pages use a registered official domain. If you find another domain, verify it first with the feature above before buying tickets."
+            }
+        ]
     }
 }

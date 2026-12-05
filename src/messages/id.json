@@ -130,23 +130,6 @@
             "help": "Pusat Bantuan",
             "verify": "Verifikasi Halaman Event",
             "logout": "Keluar"
-        },
-        "verify": {
-            "title": "Verifikasi Halaman Event",
-            "body": "Pastikan halaman event yang kamu buka benar-benar resmi di Wavy sebelum membeli tiket. Tempel tautan halaman event atau ID event-nya.",
-            "label": "Tautan atau ID event",
-            "placeholder": "mis. wavy.id/id/concerts/12 atau 12",
-            "submit": "Cek halaman",
-            "checking": "Memeriksa...",
-            "invalid": "Masukkan tautan halaman event Wavy (…/concerts/ID) atau ID event.",
-            "verified": "Halaman event resmi Wavy",
-            "by": "oleh {organizer}",
-            "open": "Buka halaman event",
-            "notVerified": "Halaman tidak terverifikasi",
-            "notVerifiedBody": "Event ini tidak terdaftar di Wavy. Jangan lakukan pembayaran di luar Wavy.",
-            "failed": "Gagal memeriksa. Coba lagi.",
-            "offline": "Tidak bisa terhubung ke server. Periksa koneksi lalu coba lagi.",
-            "close": "Tutup"
         }
     },
     "Auth": {
@@ -2295,5 +2278,50 @@
             "logout": "Keluar akun",
             "loggedOut": "Berhasil keluar."
         }
+    },
+    "VerifyEvent": {
+        "metaTitle": "Verifikasi Halaman Event",
+        "bannerAlt": "Penonton konser Wavy di bawah lampu panggung",
+        "title": "Verify Before You Buy",
+        "intro": "Periksa apakah halaman penjualan tiket telah terverifikasi secara resmi oleh LOKÉT. Masukkan URL website di bawah ini.",
+        "cardTitle": "Verifikasi tautan halaman penjualan",
+        "info": "Hanya halaman event yang terdaftar di domain resmi yang dinyatakan terverifikasi.",
+        "label": "URL website",
+        "placeholder": "Masukkan URL website, mis. loket.com/event-list",
+        "submit": "Verifikasi URL",
+        "checking": "Memeriksa...",
+        "invalid": "Format URL tidak valid. Contoh: https://loket.com/event-list",
+        "examples": "Contoh URL",
+        "useExample": "Gunakan contoh {url}",
+        "verified": "Halaman terverifikasi resmi",
+        "by": "oleh {organizer}",
+        "open": "Buka halaman event",
+        "notVerified": "Halaman tidak terverifikasi",
+        "notVerifiedBody": "Domain {host} bukan domain resmi. Jangan lakukan pembayaran melalui tautan ini.",
+        "notFound": "Event tidak ditemukan",
+        "notFoundBody": "Domain {host} resmi, tetapi event pada tautan ini tidak terdaftar atau belum dipublikasikan.",
+        "notEvent": "Bukan halaman penjualan tiket",
+        "notEventBody": "Domain {host} resmi, tetapi tautan ini tidak mengarah ke halaman event. Tempel tautan halaman event yang ingin kamu beli tiketnya.",
+        "failed": "Gagal memeriksa. Coba lagi.",
+        "offline": "Tidak bisa terhubung ke server. Periksa koneksi lalu coba lagi.",
+        "guideTitle": "Periksa Sebelum Klik, Beli Tiket dengan Aman.",
+        "guideIntro": "Ikuti beberapa langkah sederhana berikut untuk mengenali tautan penjualan tiket mencurigakan sebelum melakukan pembayaran.",
+        "steps": [
+            {
+                "title": "Pastikan Sumbernya",
+                "lead": "Gunakan tautan dari kanal resmi.",
+                "body": "Temukan tautan pembelian tiket melalui Loket.com, LOKÉT X, atau akun media sosial resmi penyelenggara. Hindari tautan dari pesan atau iklan yang sumbernya tidak dikenal."
+            },
+            {
+                "title": "Perhatikan dengan teliti",
+                "lead": "Pastikan alamat website sudah benar.",
+                "body": "Periksa setiap karakter pada alamat website. Satu karakter tambahan dapat mengarahkan kamu ke website yang berbeda. Selalu cocokkan URL dengan tautan dari kanal resmi."
+            },
+            {
+                "title": "Cek Domain",
+                "lead": "Verifikasi domain penjualan tiket.",
+                "body": "Halaman tiket LOKÉT menggunakan domain resmi yang terdaftar. Jika menemukan domain lain, lakukan verifikasi terlebih dahulu melalui fitur di atas ini sebelum membeli tiket."
+            }
+        ]
     }
 }
