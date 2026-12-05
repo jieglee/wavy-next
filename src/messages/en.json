@@ -2554,5 +2554,12 @@
                 "body": "LOKÉT ticket pages use a registered official domain. If you find another domain, verify it first with the feature above before buying tickets."
             }
         ]
+    },
+    "Venue": {
+        "title": "Choose a section",
+        "back": "Back",
+        "loading": "Loading venue…",
+        "loadingScene": "Preparing the 3D stadium…",
+        "noVenue": "This event has no venue map yet."
     }
 }

@@ -2554,5 +2554,12 @@
                 "body": "Halaman tiket LOKÉT menggunakan domain resmi yang terdaftar. Jika menemukan domain lain, lakukan verifikasi terlebih dahulu melalui fitur di atas ini sebelum membeli tiket."
             }
         ]
+    },
+    "Venue": {
+        "title": "Pilih section",
+        "back": "Kembali",
+        "loading": "Memuat venue…",
+        "loadingScene": "Menyiapkan stadion 3D…",
+        "noVenue": "Event ini belum punya denah venue."
     }
 }

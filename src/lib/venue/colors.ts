@@ -1,0 +1,30 @@
+"use client";
+
+// Warna stadion 3D diambil dari token CSS (DESIGN §2) saat runtime — tidak ada hex di kode.
+// three.js butuh nilai warna nyata, jadi token dibaca lewat getComputedStyle (var() sudah ter-resolve).
+
+const TOKENS = [
+  "primary",
+  "primary-glow",
+  "stage",
+  "info",
+  "success",
+  "warning",
+  "chart-3",
+  "muted-foreground",
+  "foreground",
+  "background",
+] as const;
+
+export type VenueToken = (typeof TOKENS)[number];
+export type VenuePalette = Record<VenueToken, string>;
+
+export function readVenuePalette(el: Element = document.documentElement): VenuePalette {
+  const style = getComputedStyle(el);
+  return Object.fromEntries(TOKENS.map((t) => [t, style.getPropertyValue(`--${t}`).trim()])) as VenuePalette;
+}
+
+/** Warna per kategori (urutan tetap mengikuti urutan kategori dari API). */
+export const CATEGORY_TOKENS: VenueToken[] = ["primary", "info", "primary-glow", "success", "chart-3", "warning"];
+
+export const categoryToken = (index: number): VenueToken => CATEGORY_TOKENS[index % CATEGORY_TOKENS.length];
