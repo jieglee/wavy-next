@@ -230,11 +230,11 @@ async function main() {
 
   // ------------------------------------------------------------------ EO: daftar 2 tahap
   const eo = await newPage(browser, "eo");
-  await step("1a. EO daftar dari navbar Kerja sama -> /creator -> form -> OTP email -> menunggu admin", async () => {
+  await step("1a. EO daftar dari navbar Kerjasama dengan kami -> /creator -> form -> OTP email -> menunggu admin", async () => {
     await eo.goto(`${WEB}/id/concerts`);
-    await eo.getByRole("link", { name: msg.Navbar.partner, exact: true }).click();
+    await eo.getByRole("link", { name: msg.Navbar.kerjasama, exact: true }).click();
     await eo.waitForURL(/\/id\/creator$/, { timeout: 15000 });
-    await eo.getByRole("link", { name: msg.Creator.landing.register }).click();
+    await eo.getByRole("link", { name: msg.Creator.cta.button }).first().click();
     await eo.waitForURL(/\/creator\/register/, { timeout: 15000 });
     await eo.locator("#reg-organizer_name").fill(EO.name);
     await eo.locator("#reg-email").fill(EO.email);
