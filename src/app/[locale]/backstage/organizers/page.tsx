@@ -13,6 +13,7 @@ import { useAdminError } from "@/hooks/use-admin-error";
 import { AsyncContent, EmptyState } from "@/components/states/async-states";
 import { AdminPageHeader, btn, inputCls, labelCls } from "@/components/admin/admin-ui";
 import { OrganizerStatusBadge, type Organizer } from "@/components/backstage/organizer-status-badge";
+import { LegalReview } from "@/components/backstage/legal-review";
 
 type Tab = "review" | "unverified" | "active" | "rejected" | "suspended" | "all";
 const TABS: Tab[] = ["review", "unverified", "active", "suspended", "rejected", "all"];
@@ -243,6 +244,7 @@ function OrganizerPanel({ organizer: o, onClose, onChanged }: { organizer: Organ
         </div>
         {o.status === "pending" && !o.email_verified_at && <p className="mt-2 text-xs text-muted-foreground">{t("needVerified")}</p>}
         <p className="mt-3 text-xs text-muted-foreground">{t("emailNote")}</p>
+        <LegalReview organizerId={o.id} />
       </aside>
     </>
   );

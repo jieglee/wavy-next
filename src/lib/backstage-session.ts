@@ -1,6 +1,6 @@
 // Sesi Backstage (EO & admin) terpisah dari sesi pelanggan (localStorage "wavy_auth_*").
 // Token di cookie supaya proxy bisa menolak /backstage/* sebelum halaman dirender.
-import { ApiError, api } from "@/lib/api";
+import { API_BASE, ApiError, api, parseApiError } from "@/lib/api";
 import { BACKSTAGE_TOKEN_COOKIE, backstageTokenRole, type BackstageRole } from "@/lib/backstage-token";
 
 const ACCOUNT_KEY = "wavy_backstage_account";
@@ -78,8 +78,8 @@ export const bsPut = <T>(path: string, data?: unknown) => request<T>(path, withB
 export const bsPatch = <T>(path: string, data?: unknown) => request<T>(path, withBody("PATCH", data));
 export const bsDelete = <T>(path: string) => request<T>(path, { method: "DELETE" });
 
-/** Unduh file (mis. export CSV/XLSX) dengan token backstage; nama file dari Content-Disposition. */
-export async function bsDownload(path: string): Promise<void> {
+/** Unduh file (mis. export CSV/XLSX, dokumen legal) dengan token backstage; nama file dari argumen atau Content-Disposition. */
+export async function bsDownload(path: string, fileName?: string): Promise<void> {
   const token = getBackstageToken();
   if (!token) throw new ApiError(401, "backstage session missing");
   const base = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:1420/api/v1";
@@ -93,7 +93,7 @@ export async function bsDownload(path: string): Promise<void> {
     const { parseApiError } = await import("@/lib/api");
     throw parseApiError(res.status, await res.json().catch(() => ({})));
   }
-  const name = /filename="([^"]+)"/.exec(res.headers.get("content-disposition") ?? "")?.[1] ?? "wavy-export";
+  const name = fileName ?? /filename="([^"]+)"/.exec(res.headers.get("content-disposition") ?? "")?.[1] ?? "wavy-export";
   const url = URL.createObjectURL(await res.blob());
   const a = document.createElement("a");
   a.href = url;
@@ -103,3 +103,19 @@ export async function bsDownload(path: string): Promise<void> {
   a.remove();
   URL.revokeObjectURL(url);
 }
+
+/** Kirim multipart/form-data (unggah dokumen). Content-Type diisi browser beserta boundary-nya. */
+export async function bsUpload<T>(path: string, form: FormData, method = "POST"): Promise<T> {
+  const token = getBackstageToken();
+  if (!token) throw new ApiError(401, "backstage session missing");
+  let res: Response;
+  try {
+    res = await fetch(`${API_BASE}${path}`, { method, body: form, headers: { Authorization: `Bearer ${token}` }, cache: "no-store" });
+  } catch (cause) {
+    throw new ApiError(0, cause instanceof Error ? cause.message : "Network error", "NETWORK_ERROR");
+  }
+  const body: unknown = await res.json().catch(() => ({}));
+  if (!res.ok) throw parseApiError(res.status, body);
+  return body as T;
+}
+

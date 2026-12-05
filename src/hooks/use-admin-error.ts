@@ -28,6 +28,10 @@ const STUDIO_CODES = [
   "EMAIL_TAKEN",
   "WRONG_PASSWORD",
   "EMAIL_NOT_VERIFIED",
+  // Rekening & Informasi Legal EO
+  "LEGAL_LOCKED",
+  "LEGAL_NOT_PENDING",
+  "INVALID_FILE",
 ] as const;
 
 /**
