@@ -120,11 +120,11 @@ export function AccountShell({ children }: { children: ReactNode }) {
   const avatar = (size: string) =>
     user.avatar_url ? (
       // eslint-disable-next-line @next/next/no-img-element -- foto profil Cloudinary milik pengguna
-      <img src={user.avatar_url} alt="" className={cn("shrink-0 rounded-full object-cover ring-2 ring-background", size)} />
+      <img src={user.avatar_url} alt="" className={cn("shrink-0 rounded-full object-cover ring-2 ring-primary-foreground/60", size)} />
     ) : (
       <span
         className={cn(
-          "flex shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-primary to-primary-glow font-bold text-primary-foreground ring-2 ring-background",
+          "flex shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-primary to-primary-glow font-bold text-primary-foreground ring-2 ring-primary-foreground/60",
           size
         )}
       >
@@ -134,13 +134,13 @@ export function AccountShell({ children }: { children: ReactNode }) {
 
   // mini = sidebar desktop yang diciutkan: hanya ikon, label jadi tooltip (title) + aria-label
   const nav = (mini: boolean, onNavigate?: () => void) => (
-    <nav aria-label={t("navLabel")} className="space-y-6">
+    <nav aria-label={t("navLabel")} className="space-y-5">
       {NAV_GROUPS.map((g) => (
         <div key={g.key}>
           {mini ? (
-            <div className="mx-auto mb-2 h-px w-6 bg-border" aria-hidden />
+            <div className="mx-auto mb-2 h-px w-6 bg-primary-foreground/25" aria-hidden />
           ) : (
-            <p className="mb-2 px-3 text-[11px] font-semibold uppercase tracking-widest text-muted-foreground/80">{t(`group.${g.key}`)}</p>
+            <p className="mb-2 px-3 text-[11px] font-semibold uppercase tracking-widest text-primary-foreground/60">{t(`group.${g.key}`)}</p>
           )}
           <ul className="space-y-1">
             {g.items.map((item) => {
@@ -155,17 +155,17 @@ export function AccountShell({ children }: { children: ReactNode }) {
                     aria-label={mini ? label : undefined}
                     title={mini ? label : undefined}
                     className={cn(
-                      "group flex items-center gap-3 rounded-xl py-2.5 text-sm font-medium transition-all duration-150",
+                      "group flex items-center gap-3 rounded-xl py-2 text-sm font-medium transition-all duration-150",
                       mini ? "justify-center px-0" : "px-3",
                       active
-                        ? "bg-gradient-to-r from-primary to-primary-glow font-semibold text-primary-foreground shadow-md shadow-primary/25"
-                        : "text-muted-foreground hover:bg-info-subtle hover:text-info"
+                        ? "bg-primary-foreground font-semibold text-info shadow-lg shadow-foreground/15"
+                        : "text-primary-foreground/80 hover:bg-primary-foreground/15 hover:text-primary-foreground"
                     )}
                   >
                     <span
                       className={cn(
                         "flex size-8 shrink-0 items-center justify-center rounded-lg transition-colors",
-                        active ? "bg-primary-foreground/20" : "bg-muted group-hover:bg-background"
+                        active ? "bg-gradient-to-br from-primary to-primary-glow text-primary-foreground" : "bg-primary-foreground/10 group-hover:bg-primary-foreground/20"
                       )}
                     >
                       <item.icon className="h-4 w-4" />
@@ -183,24 +183,26 @@ export function AccountShell({ children }: { children: ReactNode }) {
 
   const brand = (mini: boolean) => (
     <Link href="/tickets" className={cn("flex items-center gap-2", mini && "justify-center")} aria-label={mini ? "Wavy" : undefined}>
-      <WavyIcon size={28} />
-      {!mini && <span className="font-display text-xl font-bold tracking-tight text-foreground">Wavy</span>}
+      <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-primary-foreground shadow-sm">
+        <WavyIcon size={24} />
+      </span>
+      {!mini && <span className="font-display text-xl font-bold tracking-tight text-primary-foreground">Wavy</span>}
     </Link>
   );
 
   // bawah sidebar: kartu profil singkat + Keluar
   const footer = (mini: boolean, onNavigate?: () => void) => (
-    <div className="space-y-2 border-t border-border pt-4">
+    <div className="space-y-1.5 border-t border-primary-foreground/20 pt-3">
       {!mini && (
         <Link
           href="/me"
           onClick={onNavigate}
-          className="flex items-center gap-3 rounded-xl border border-border bg-pastel-blue/60 p-2.5 transition-colors hover:border-info/30"
+          className="flex items-center gap-3 rounded-xl border border-primary-foreground/20 bg-primary-foreground/10 p-2.5 transition-colors hover:bg-primary-foreground/20"
         >
           {avatar("size-9 text-sm")}
           <span className="min-w-0 flex-1">
-            <span className="block truncate text-sm font-semibold text-foreground">{name}</span>
-            {user.email && <span className="block truncate text-xs text-muted-foreground">{user.email}</span>}
+            <span className="block truncate text-sm font-semibold text-primary-foreground">{name}</span>
+            {user.email && <span className="block truncate text-xs text-primary-foreground/70">{user.email}</span>}
           </span>
         </Link>
       )}
@@ -210,7 +212,7 @@ export function AccountShell({ children }: { children: ReactNode }) {
         aria-label={mini ? t("logout") : undefined}
         title={mini ? t("logout") : undefined}
         className={cn(
-          "flex w-full items-center gap-3 rounded-xl py-2.5 text-sm font-medium text-muted-foreground transition-colors hover:bg-destructive/5 hover:text-destructive",
+          "flex w-full items-center gap-3 rounded-xl py-2 text-sm font-medium text-primary-foreground/80 transition-colors hover:bg-primary-foreground/15 hover:text-primary-foreground",
           mini ? "justify-center px-0" : "px-3"
         )}
       >
@@ -222,12 +224,13 @@ export function AccountShell({ children }: { children: ReactNode }) {
     </div>
   );
 
-  // Sidebar terang: putih dengan cahaya pastel biru & pink tipis di atas (identitas Wavy, bukan navy gelap).
-  const sidebarSurface = "relative isolate overflow-hidden bg-background";
+  // Sidebar bergradasi biru → ungu khas Wavy (kontras dengan konten putih), cahaya pink lembut di bawah.
+  // Scrollbar disembunyikan; isi tetap bisa digulir di layar yang sangat pendek.
+  const sidebarSurface = "scrollbar-hide relative isolate overflow-y-auto bg-gradient-to-b from-info via-info to-primary-glow";
   const glow = (
-    <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-72">
-      <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_left,var(--pastel-blue),transparent_70%)]" />
-      <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,var(--primary),transparent_65%)] opacity-[0.08]" />
+    <div aria-hidden className="pointer-events-none absolute inset-0 -z-10">
+      <div className="absolute inset-x-0 top-0 h-56 bg-[radial-gradient(ellipse_at_top_left,var(--primary-foreground),transparent_65%)] opacity-20" />
+      <div className="absolute inset-x-0 bottom-0 h-72 bg-[radial-gradient(ellipse_at_bottom,var(--primary),transparent_70%)] opacity-40" />
     </div>
   );
 
@@ -237,12 +240,12 @@ export function AccountShell({ children }: { children: ReactNode }) {
         id="account-sidebar"
         className={cn(
           sidebarSurface,
-          "sticky top-0 hidden h-dvh shrink-0 flex-col justify-between overflow-y-auto border-r border-border py-4 transition-[width] duration-200 ease-out motion-reduce:transition-none md:flex",
+          "sticky top-0 hidden h-dvh shrink-0 flex-col justify-between py-4 transition-[width] duration-200 ease-out motion-reduce:transition-none md:flex",
           collapsed ? "w-[76px] px-3" : "w-64 px-4"
         )}
       >
         {glow}
-        <div className="space-y-8">
+        <div className="space-y-6">
           <div className={cn("flex h-10 items-center", collapsed ? "justify-center" : "px-3")}>{brand(collapsed)}</div>
           {nav(collapsed)}
         </div>
@@ -303,7 +306,7 @@ export function AccountShell({ children }: { children: ReactNode }) {
       {open && (
         <div className="fixed inset-0 z-50 md:hidden" role="dialog" aria-modal="true" aria-label={t("navLabel")} id="account-drawer">
           <button type="button" aria-label={t("closeMenu")} className="absolute inset-0 bg-foreground/40 backdrop-blur-[2px]" onClick={() => setOpen(false)} />
-          <div className={cn(sidebarSurface, "absolute inset-y-0 left-0 flex w-[min(18rem,85vw)] flex-col justify-between gap-6 overflow-y-auto p-4 shadow-xl")}>
+          <div className={cn(sidebarSurface, "absolute inset-y-0 left-0 flex w-[min(18rem,85vw)] flex-col justify-between gap-6 p-4 shadow-xl")}>
             {glow}
             <div className="space-y-8">
               <div className="flex items-center justify-between px-3 pt-2">
@@ -312,7 +315,7 @@ export function AccountShell({ children }: { children: ReactNode }) {
                   type="button"
                   onClick={() => setOpen(false)}
                   aria-label={t("closeMenu")}
-                  className="rounded-lg p-2 text-muted-foreground hover:bg-info-subtle hover:text-info"
+                  className="rounded-lg p-2 text-primary-foreground hover:bg-primary-foreground/15"
                 >
                   <X className="h-5 w-5" />
                 </button>
