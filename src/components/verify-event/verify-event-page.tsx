@@ -2,7 +2,7 @@ import Image from "next/image";
 import { useTranslations } from "next-intl";
 import Navbar from "@/components/landing/navbar";
 import Footer from "@/components/landing/footer";
-import { pixelifySans } from "@/lib/fonts";
+import { vt323 } from "@/lib/fonts";
 import { cn } from "@/lib/utils";
 import { VerifyUrlCard } from "./verify-url-card";
 
@@ -18,7 +18,7 @@ export function VerifyEventPage() {
   const steps = t.raw("steps") as Step[];
 
   return (
-    <div className={cn(pixelifySans.variable, "flex min-h-screen flex-col overflow-x-clip bg-background")}>
+    <div className={cn(vt323.variable, "flex min-h-screen flex-col overflow-x-clip bg-background")}>
       <Navbar />
       <main className="flex-1">
         {/* Banner */}
@@ -38,7 +38,7 @@ export function VerifyEventPage() {
           />
           <div className="mx-auto w-full max-w-6xl px-4 pt-10 sm:px-6 sm:pt-14 lg:flex lg:h-full lg:items-center lg:px-8 lg:pb-24 lg:pt-0">
             <div className="max-w-xl">
-              <h1 className="font-pixel text-[2.15rem] font-bold leading-[1.05] tracking-wide text-white drop-shadow-md sm:text-5xl lg:text-6xl">
+              <h1 className="font-pixel text-5xl font-normal leading-[0.95] text-white drop-shadow-md sm:text-6xl lg:text-[5.5rem]">
                 {t("title")}
               </h1>
               <p className="mt-4 max-w-md text-sm leading-6 text-white/90 drop-shadow sm:text-base sm:leading-7">{t("intro")}</p>
@@ -55,7 +55,7 @@ export function VerifyEventPage() {
         <section className="mt-12 bg-pastel-blue py-12 sm:mt-16 sm:py-16">
           <div className="mx-auto w-full max-w-6xl px-4 sm:px-6 lg:px-8">
             <div className="grid gap-4 lg:grid-cols-2 lg:items-end lg:gap-12">
-              <h2 className="font-pixel text-2xl font-bold leading-tight tracking-wide text-foreground sm:text-3xl lg:text-4xl">
+              <h2 className="font-pixel text-4xl font-normal leading-none text-foreground sm:text-[2.75rem] lg:text-5xl">
                 {t("guideTitle")}
               </h2>
               <p className="max-w-lg text-sm leading-6 text-muted-foreground sm:text-base sm:leading-7">{t("guideIntro")}</p>
@@ -69,7 +69,7 @@ export function VerifyEventPage() {
                 >
                   <span
                     aria-hidden
-                    className="flex size-11 items-center justify-center rounded-xl bg-gradient-to-br from-primary to-primary-glow font-pixel text-xl font-bold text-primary-foreground shadow-sm"
+                    className="flex size-11 items-center justify-center rounded-xl bg-gradient-to-br from-primary to-primary-glow font-pixel text-3xl font-normal leading-none text-primary-foreground shadow-sm"
                   >
                     {i + 1}
                   </span>

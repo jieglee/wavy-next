@@ -1,11 +1,11 @@
-import { Bagel_Fat_One, Pixelify_Sans, Poppins } from 'next/font/google'
+import { Bagel_Fat_One, Poppins, VT323 } from 'next/font/google'
 
-/** Font pixel/retro untuk judul halaman Verifikasi Halaman Event */
-export const pixelifySans = Pixelify_Sans({
+/** Font pixel/retro (VT323, sama dengan judul halaman verify LOKÉT) untuk judul halaman Verifikasi Halaman Event */
+export const vt323 = VT323({
   subsets: ['latin'],
-  weight: ['600', '700'],
+  weight: '400',
   display: 'swap',
-  variable: '--font-pixelify',
+  variable: '--font-vt323',
 })
 
 export const poppins = Poppins({
