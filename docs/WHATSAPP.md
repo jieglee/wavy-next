@@ -11,7 +11,7 @@ Backend mengirim WA untuk order customer lewat abstraksi provider
 | `FONNTE_TOKEN` | Token device Fonnte (dashboard Fonnte → Device → Token). **Rahasia**. Kosong dengan `fonnte` = kembali ke `log`. |
 | `WEB_URL` | Dasar link di pesan (`<WEB_URL>/orders/<id>` dan `/orders/<id>/pay`). |
 
-Migration: `bun scripts/migrate.ts` (`005_whatsapp_logs.sql`).
+Migration: `bun scripts/migrate.ts` (`006_whatsapp_logs.sql`).
 
 ## Kapan dikirim
 
