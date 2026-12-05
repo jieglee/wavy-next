@@ -2560,6 +2560,19 @@
         "back": "Kembali",
         "loading": "Memuat venue…",
         "loadingScene": "Menyiapkan stadion 3D…",
-        "noVenue": "Event ini belum punya denah venue."
+        "noVenue": "Event ini belum punya denah venue.",
+        "unmappedHint": "Section ini belum dibuka untuk event ini.",
+        "remaining": "Sisa {count} tiket",
+        "detailTitle": "Detail section {key}",
+        "sectionName": "Section {key}",
+        "closeDetail": "Tutup detail",
+        "status": {
+            "legend": "Keterangan warna",
+            "available": "Tersedia",
+            "low": "Hampir habis",
+            "soldout": "Habis",
+            "offsale": "Belum/tidak dijual",
+            "unmapped": "Belum tersedia"
+        }
     }
 }

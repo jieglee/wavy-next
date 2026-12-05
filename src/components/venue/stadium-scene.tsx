@@ -1,55 +1,127 @@
 "use client";
 
 import { useEffect, useMemo, useRef } from "react";
+import type { ThreeEvent } from "@react-three/fiber";
 import * as THREE from "three";
 import { Canvas, useThree } from "@react-three/fiber";
 import { CameraControls, Stars } from "@react-three/drei";
 import type CameraControlsImpl from "camera-controls";
 import { buildSections, outerRadii, roofHeight, stagePlacement, type VenueLayout, type VenueSection } from "@/lib/venue/layout";
 import { readVenuePalette, type VenuePalette } from "@/lib/venue/colors";
-import { ellipseShapeGeometry, ledTexture, roofCurve, roofLightPositions, seatLayout, sectionGeometry } from "./geometry";
+import type { SectionInfo } from "@/lib/venue/sections";
+import { ellipseShapeGeometry, labelTexture, ledTexture, roofCurve, roofLightPositions, seatLayout, sectionGeometry } from "./geometry";
 
 // Stadion 3D prosedural (three.js + @react-three/fiber + drei, semuanya open source). Dimuat lewat next/dynamic ssr:false.
 // Performa: kursi = satu InstancedMesh, tanpa bayangan, dpr dibatasi, geometri dibuat sekali per layout.
 
-export type StadiumSceneProps = { layout: VenueLayout; title: string };
+export type StadiumSceneProps = {
+  layout: VenueLayout;
+  title: string;
+  info: Map<string, SectionInfo>;
+  hovered: string | null;
+  selected: string | null;
+  onHover: (key: string | null, e?: PointerEvent) => void;
+  onMove: (e: PointerEvent) => void;
+  onSelect: (key: string) => void;
+};
+
+type Interaction = Pick<StadiumSceneProps, "info" | "hovered" | "selected" | "onHover" | "onMove" | "onSelect">;
 
 const col = (c: string) => new THREE.Color(c);
 const mix = (a: string, b: string, t: number) => col(a).lerp(col(b), t);
 
-function Bowl({ layout, sections, palette }: { layout: VenueLayout; sections: VenueSection[]; palette: VenuePalette }) {
+/**
+ * Warna permukaan & kursi section dari status (DESIGN: kategori = warna token; habis = abu-abu;
+ * belum dijual / belum dipetakan = redup). Hover & terpilih dicerahkan ke arah foreground.
+ */
+function sectionColors(palette: VenuePalette, s: SectionInfo | undefined, hovered: boolean, selected: boolean) {
+  const concrete = mix(palette.stage, palette["muted-foreground"], 0.35);
+  let surface: THREE.Color;
+  let seat: THREE.Color;
+  if (!s || s.status === "unmapped" || !s.token) {
+    surface = mix(palette.stage, palette["muted-foreground"], 0.18);
+    seat = mix(palette.stage, palette["muted-foreground"], 0.25);
+  } else if (s.status === "soldout") {
+    surface = mix(palette.stage, palette["muted-foreground"], 0.55);
+    seat = mix(palette.stage, palette["muted-foreground"], 0.75);
+  } else if (s.status === "offsale") {
+    surface = concrete.clone().lerp(col(palette[s.token]), 0.1);
+    seat = mix(palette.stage, palette[s.token], 0.18);
+  } else {
+    surface = concrete.clone().lerp(col(palette[s.token]), 0.6);
+    // hampir habis: kursi condong ke warna peringatan
+    seat = s.status === "low" ? mix(palette[s.token], palette.warning, 0.55) : col(palette[s.token]);
+  }
+  const lift = selected ? 0.6 : hovered ? 0.3 : 0;
+  if (lift) {
+    surface.lerp(col(palette.foreground), lift);
+    seat.lerp(col(palette.foreground), lift);
+  }
+  return { surface, seat };
+}
+
+/** Handler pointer bersama untuk mesh section (tribun & floor). Klik setelah menggeser kamera diabaikan. */
+function sectionHandlers(key: string, ix: Interaction) {
+  return {
+    onPointerOver: (e: ThreeEvent<PointerEvent>) => {
+      e.stopPropagation();
+      ix.onHover(key, e.nativeEvent);
+    },
+    onPointerMove: (e: ThreeEvent<PointerEvent>) => {
+      e.stopPropagation();
+      ix.onMove(e.nativeEvent);
+    },
+    onPointerOut: () => ix.onHover(null),
+    onClick: (e: ThreeEvent<MouseEvent>) => {
+      e.stopPropagation();
+      if (e.delta > 6) return;
+      ix.onSelect(key);
+    },
+  };
+}
+
+function Bowl({ layout, sections, palette, ix }: { layout: VenueLayout; sections: VenueSection[]; palette: VenuePalette; ix: Interaction }) {
   const tiers = useMemo(
     () => sections.filter((s): s is Extract<VenueSection, { kind: "tier" }> => s.kind === "tier"),
     [sections]
   );
   const geometries = useMemo(() => tiers.map((s) => sectionGeometry(layout, s)), [layout, tiers]);
   useEffect(() => () => geometries.forEach((g) => g.dispose()), [geometries]);
-  const concrete = useMemo(() => mix(palette.stage, palette["muted-foreground"], 0.35), [palette]);
   return (
     <group>
       {tiers.map((s, i) => (
-        <mesh key={s.key} geometry={geometries[i]}>
-          <meshStandardMaterial color={concrete} roughness={0.85} side={THREE.DoubleSide} />
+        <mesh key={s.key} geometry={geometries[i]} {...sectionHandlers(s.key, ix)}>
+          <meshStandardMaterial
+            color={sectionColors(palette, ix.info.get(s.key), ix.hovered === s.key, ix.selected === s.key).surface}
+            roughness={0.85}
+            side={THREE.DoubleSide}
+          />
         </mesh>
       ))}
     </group>
   );
 }
 
-function Seats({ layout, sections, palette }: { layout: VenueLayout; sections: VenueSection[]; palette: VenuePalette }) {
+function Seats({ layout, sections, palette, ix }: { layout: VenueLayout; sections: VenueSection[]; palette: VenuePalette; ix: Interaction }) {
   const ref = useRef<THREE.InstancedMesh>(null);
   const info = useMemo(() => seatLayout(layout, sections), [layout, sections]);
-  const seatColor = useMemo(() => mix(palette.stage, palette["primary-glow"], 0.45), [palette]);
   useEffect(() => {
     const mesh = ref.current;
     if (!mesh) return;
-    info.matrices.forEach((m, i) => {
-      mesh.setMatrixAt(i, m);
-      mesh.setColorAt(i, seatColor);
-    });
+    info.matrices.forEach((m, i) => mesh.setMatrixAt(i, m));
     mesh.instanceMatrix.needsUpdate = true;
+  }, [info]);
+  // warna kursi per section: hanya rentang instance section itu yang diubah
+  const { info: sectionInfo, hovered, selected } = ix;
+  useEffect(() => {
+    const mesh = ref.current;
+    if (!mesh) return;
+    for (const [key, [from, to]] of info.ranges) {
+      const { seat } = sectionColors(palette, sectionInfo.get(key), hovered === key, selected === key);
+      for (let i = from; i < to; i++) mesh.setColorAt(i, seat);
+    }
     if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
-  }, [info, seatColor]);
+  }, [info, palette, sectionInfo, hovered, selected]);
   return (
     // raycast dimatikan: hover/klik memakai mesh section, bukan ribuan kursi
     <instancedMesh ref={ref} args={[undefined, undefined, info.matrices.length]} raycast={() => null}>
@@ -79,14 +151,38 @@ function Field({ layout, palette }: { layout: VenueLayout; palette: VenuePalette
   );
 }
 
-function FloorBlocks({ layout, palette }: { layout: VenueLayout; palette: VenuePalette }) {
+function FloorBlocks({ layout, palette, ix }: { layout: VenueLayout; palette: VenuePalette; ix: Interaction }) {
   return (
     <group>
       {layout.floor.map((b) => (
-        <mesh key={b.key} position={[b.x, 0.2, b.z]}>
-          <boxGeometry args={[b.w, 0.4, b.d]} />
-          <meshStandardMaterial color={mix(palette.stage, palette["muted-foreground"], 0.4)} roughness={0.8} />
+        <mesh key={b.key} position={[b.x, 0.2, b.z]} {...sectionHandlers(b.key, ix)}>
+          <boxGeometry args={[b.w - 0.6, 0.4, b.d - 0.6]} />
+          <meshStandardMaterial
+            color={sectionColors(palette, ix.info.get(b.key), ix.hovered === b.key, ix.selected === b.key).seat}
+            roughness={0.8}
+          />
         </mesh>
+      ))}
+    </group>
+  );
+}
+
+/** Label key section (A1, VIP-1) melayang di atas section; sprite canvas, tidak ikut raycast. */
+function Labels({ layout, sections, palette }: { layout: VenueLayout; sections: VenueSection[]; palette: VenuePalette }) {
+  const textures = useMemo(() => sections.map((s) => labelTexture(s.key, palette.foreground)), [sections, palette]);
+  useEffect(() => () => textures.forEach((t) => t.dispose()), [textures]);
+  const size = Math.max(layout.rx, layout.rz) / 66;
+  return (
+    <group>
+      {sections.map((s, i) => (
+        <sprite
+          key={s.key}
+          position={[s.center.x, s.center.y + (s.kind === "floor" ? 2.5 : 4) * Math.max(size, 0.6), s.center.z]}
+          scale={[6 * Math.max(size, 0.5), 3 * Math.max(size, 0.5), 1]}
+          raycast={() => null}
+        >
+          <spriteMaterial map={textures[i]} transparent depthWrite={false} opacity={0.9} />
+        </sprite>
       ))}
     </group>
   );
@@ -189,7 +285,7 @@ function CameraRig({ layout, controls }: { layout: VenueLayout; controls: React.
   return null;
 }
 
-export default function StadiumScene({ layout, title }: StadiumSceneProps) {
+export default function StadiumScene({ layout, title, ...ix }: StadiumSceneProps) {
   const palette = useMemo(() => readVenuePalette(), []);
   const sections = useMemo(() => buildSections(layout), [layout]);
   const outer = outerRadii(layout);
@@ -211,9 +307,10 @@ export default function StadiumScene({ layout, title }: StadiumSceneProps) {
       <hemisphereLight args={[col(palette["primary-glow"]), col(palette.stage), 0.6]} />
       <directionalLight position={[R, roof * 3, R * 0.5]} intensity={0.9} />
       <Field layout={layout} palette={palette} />
-      <Bowl layout={layout} sections={sections} palette={palette} />
-      <Seats layout={layout} sections={sections} palette={palette} />
-      <FloorBlocks layout={layout} palette={palette} />
+      <Bowl layout={layout} sections={sections} palette={palette} ix={ix} />
+      <Seats layout={layout} sections={sections} palette={palette} ix={ix} />
+      <FloorBlocks layout={layout} palette={palette} ix={ix} />
+      <Labels layout={layout} sections={sections} palette={palette} />
       <Stage layout={layout} palette={palette} title={title} />
       <RoofRing layout={layout} palette={palette} />
       <CameraControls ref={controls} makeDefault minDistance={4} maxDistance={R * 4} maxPolarAngle={Math.PI * 0.47} smoothTime={0.5} />

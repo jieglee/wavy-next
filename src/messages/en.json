@@ -2560,6 +2560,19 @@
         "back": "Back",
         "loading": "Loading venue…",
         "loadingScene": "Preparing the 3D stadium…",
-        "noVenue": "This event has no venue map yet."
+        "noVenue": "This event has no venue map yet.",
+        "unmappedHint": "This section is not open for this event.",
+        "remaining": "{count} tickets left",
+        "detailTitle": "Section {key} details",
+        "sectionName": "Section {key}",
+        "closeDetail": "Close details",
+        "status": {
+            "legend": "Colour key",
+            "available": "Available",
+            "low": "Almost gone",
+            "soldout": "Sold out",
+            "offsale": "Not on sale",
+            "unmapped": "Not available"
+        }
     }
 }
