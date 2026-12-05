@@ -77,14 +77,24 @@ const withTarget = (links: FooterLink[]) =>
   links.filter((l): l is { label: string; href: string } => l.href !== null)
 
 // kelas statis supaya terbaca Tailwind
-const smCols: Record<number, string> = { 1: "sm:grid-cols-1", 2: "sm:grid-cols-2", 3: "sm:grid-cols-3", 4: "sm:grid-cols-4" }
+const smCols: Record<number, string> = {
+  1: "sm:grid-cols-1",
+  2: "sm:grid-cols-2",
+  3: "sm:grid-cols-3",
+  4: "sm:grid-cols-4",
+  5: "sm:grid-cols-3 lg:grid-cols-5",
+}
 
 export default function Footer() {
   const t = useTranslations("Footer");
-  const menuLinks = withTarget([
+  const aboutLinks = withTarget([
     { label: t("aboutUs"), href: "/about" },
-    { label: t("costSimulation"), href: null },
-    { label: t("help"), href: null },
+    { label: t("verifyEvent"), href: "/verify-event" },
+  ]);
+
+  const creatorLinks = withTarget([
+    { label: t("creatorPricing"), href: "/creator/pricing" },
+    { label: t("partnerWithUs"), href: "/creator" },
   ]);
 
   const panduanLinks = withTarget([
@@ -100,7 +110,8 @@ export default function Footer() {
   ]);
 
   const visibleSocials = SHOW_SOCIAL_LINKS ? socials.filter((s) => s.href !== null) : [];
-  const columns = 1 + (menuLinks.length ? 1 : 0) + (panduanLinks.length ? 1 : 0) + (SHOW_PAYMENT_LOGOS ? 1 : 0);
+  const columns =
+    1 + (aboutLinks.length ? 1 : 0) + (creatorLinks.length ? 1 : 0) + (panduanLinks.length ? 1 : 0) + (SHOW_PAYMENT_LOGOS ? 1 : 0);
 
   return (
     <footer className="border-t border-border px-4 py-14 sm:px-6 lg:px-8">
@@ -137,12 +148,30 @@ export default function Footer() {
             )}
           </FooterColumn>
 
-          {/* Menu */}
-          {menuLinks.length > 0 && (
+          {/* Tentang Wavy */}
+          {aboutLinks.length > 0 && (
           <FooterColumn>
-            <p className="font-display text-sm font-semibold text-foreground">{t("menu")}</p>
+            <p className="font-display text-sm font-semibold text-foreground">{t("aboutWavy")}</p>
             <nav className="mt-4 flex flex-col gap-3">
-              {menuLinks.map((l) => (
+              {aboutLinks.map((l) => (
+                <Link
+                  key={l.label}
+                  href={l.href}
+                  className="text-sm text-muted-foreground transition-[color,translate] duration-200 ease-out hover:text-foreground motion-safe:hover:translate-x-1"
+                >
+                  {l.label}
+                </Link>
+              ))}
+            </nav>
+          </FooterColumn>
+          )}
+
+          {/* Event Creator */}
+          {creatorLinks.length > 0 && (
+          <FooterColumn>
+            <p className="font-display text-sm font-semibold text-foreground">{t("eventCreator")}</p>
+            <nav className="mt-4 flex flex-col gap-3">
+              {creatorLinks.map((l) => (
                 <Link
                   key={l.label}
                   href={l.href}
