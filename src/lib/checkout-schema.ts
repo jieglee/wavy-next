@@ -1,3 +1,4 @@
+// Zod 4 (versi yang sama dengan tooling: eslint-plugin-react-hooks, shadcn) — satu versi di pohon dependensi.
 import { z } from "zod";
 
 // Validasi data pemesan & pemegang tiket di checkout. Aturan SAMA dengan backend
@@ -42,7 +43,7 @@ const dob = z
   .object({ day: z.string(), month: z.string(), year: z.string() })
   .superRefine((v, ctx) => {
     const issue = dobIssue(v.day, v.month, v.year);
-    if (issue) ctx.addIssue({ code: z.ZodIssueCode.custom, message: issue });
+    if (issue) ctx.addIssue({ code: "custom", message: issue });
   })
   .transform((v) => `${v.year}-${v.month.padStart(2, "0")}-${v.day.padStart(2, "0")}`);
 
@@ -57,11 +58,11 @@ export const checkoutSchema = z.object({
     .pipe(z.string().min(1, "phoneRequired").regex(WA_NUMBER, "phoneFormat")),
   idNumber: nik,
   dob,
-  gender: z.enum(["L", "P"], { errorMap: () => ({ message: "gender" }) }),
-  waConsent: z.enum(["Ya", "Tidak"]),
-  holders: z.array(holderSchema).min(1).max(4),
-  agreeTerms: z.literal(true, { errorMap: () => ({ message: "agreeTerms" }) }),
-  agreeData: z.literal(true, { errorMap: () => ({ message: "agreeData" }) }),
+  gender: z.enum(["L", "P"], { error: "gender" }),
+  waConsent: z.enum(["Ya", "Tidak"], { error: "completeForm" }),
+  holders: z.array(holderSchema).min(1, "completeForm").max(4, "completeForm"),
+  agreeTerms: z.literal(true, { error: "agreeTerms" }),
+  agreeData: z.literal(true, { error: "agreeData" }),
 });
 
 export type CheckoutInput = z.input<typeof checkoutSchema>;
