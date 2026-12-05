@@ -8,6 +8,8 @@ const intlProxy = createMiddleware(routing);
 
 // Menu Backstage yang hanya untuk admin; EO diarahkan ke dashboard (backend tetap menjawab 403).
 const ADMIN_ONLY = /^\/backstage\/(platform|organizers|users)(\/|$)/;
+// Rekening & Informasi Legal milik EO; admin meninjau dokumen di /backstage/organizers
+const ORGANIZER_ONLY = /^\/backstage\/(bank-account|legal)(\/|$)/;
 
 /** "/id/backstage/x" -> { locale: "id", path: "/backstage/x" }. Tanpa prefix: bahasa dari cookie NEXT_LOCALE. */
 function split(pathname: string, savedLocale: string | undefined) {
@@ -34,6 +36,7 @@ export function proxy(request: NextRequest) {
     if (!role) target = "/creator/login";
     else if (path === "/backstage") target = "/backstage/dashboard";
     else if (role !== "admin" && ADMIN_ONLY.test(path)) target = "/backstage/dashboard";
+    else if (role === "admin" && ORGANIZER_ONLY.test(path)) target = "/backstage/organizers";
   } else if (path === "/creator/login" || path === "/admin/login") {
     if (role) target = "/backstage/dashboard";
   } else if (path === "/admin" || path.startsWith("/admin/")) {

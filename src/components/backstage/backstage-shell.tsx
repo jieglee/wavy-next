@@ -7,10 +7,15 @@ import {
   CalendarDays,
   CalendarPlus,
   FileSpreadsheet,
+  Landmark,
   LayoutDashboard,
+  LineChart,
   LogOut,
   Menu,
   Mic2,
+  ReceiptText,
+  ScrollText,
+  Ticket,
   UserRoundCheck,
   ShieldCheck,
   UserCog,
@@ -47,9 +52,21 @@ export const NAV_GROUPS: NavGroup[] = [
       { href: "/backstage/dashboard", key: "dashboard", icon: LayoutDashboard },
       { href: "/backstage/events", key: "events", icon: CalendarDays, exact: true },
       { href: "/backstage/events/new", key: "newEvent", icon: CalendarPlus, exact: true },
+      { href: "/backstage/tickets", key: "tickets", icon: Ticket },
+      { href: "/backstage/orders", key: "orders", icon: ReceiptText },
+      { href: "/backstage/analytics", key: "analytics", icon: LineChart },
       { href: "/backstage/artists", key: "artists", icon: Mic2 },
       { href: "/backstage/staff", key: "staff", icon: UserRoundCheck },
       { href: "/backstage/reports", key: "reports", icon: FileSpreadsheet },
+    ],
+  },
+  {
+    // Rekening & Informasi Legal milik EO (admin meninjau dokumen di Verifikasi EO)
+    key: "finance",
+    roles: ["organizer"],
+    items: [
+      { href: "/backstage/bank-account", key: "bankAccount", icon: Landmark },
+      { href: "/backstage/legal", key: "legal", icon: ScrollText },
     ],
   },
   {
@@ -97,7 +114,9 @@ export function BackstageShell({ children }: { children: ReactNode }) {
                   aria-current={active(item) ? "page" : undefined}
                   className={cn(
                     "flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors duration-150",
-                    active(item) ? "bg-foreground text-background" : "text-muted-foreground hover:bg-surface hover:text-foreground"
+                    active(item)
+                      ? "bg-gradient-to-r from-primary to-primary-glow font-semibold text-primary-foreground shadow-md shadow-primary/20"
+                      : "text-muted-foreground hover:bg-info-subtle hover:text-info"
                   )}
                 >
                   <item.icon className="h-4 w-4 shrink-0" />

@@ -735,7 +735,10 @@
             "UPLOAD_NOT_CONFIGURED": "Image upload is not configured. Paste an image URL instead.",
             "EMAIL_TAKEN": "This email is already used by another account.",
             "WRONG_PASSWORD": "The current password is wrong.",
-            "EMAIL_NOT_VERIFIED": "The organizer has not verified the email yet."
+            "EMAIL_NOT_VERIFIED": "The organizer has not verified the email yet.",
+            "LEGAL_LOCKED": "Documents are under review or already verified. Contact our team to change them.",
+            "LEGAL_NOT_PENDING": "There are no documents awaiting verification.",
+            "INVALID_FILE": "Invalid file. Use a PDF, JPG, or PNG up to 2 MB."
         },
         "events": {
             "title": "Events",
@@ -1429,7 +1432,6 @@
                 },
                 "gmv": "Total Ticket Sales",
                 "fee": "Ticket Service Fee ({rate})",
-                "free": "Free",
                 "net": "Total you receive",
                 "sumCategories": "Ticket Categories",
                 "sumTickets": "Number of Tickets",
@@ -1440,12 +1442,30 @@
                     "rate": "{rate} commission applies to your total sales (GMV)",
                     "minimum": "Minimum commission: {min}/Event"
                 },
-                "minimumApplied": "Min. commission of {min} applies",
                 "netNote": {
                     "creator": "Estimated net revenue if the fee is covered by the Event Creator",
                     "customer": "Estimated net revenue if the fee is paid by customers"
                 },
-                "addHint": "Need another ticket? Just tap the button beside this"
+                "addHint": "Need another ticket? Just tap the button beside this",
+                "stale": "Not updated — press Calculate Revenue again",
+                "emptyHint": "Fill in the ticket price & quantity, then press Calculate Revenue to see the breakdown.",
+                "invalid": "Enter a ticket price and quantity above 0 for {name}.",
+                "applied": {
+                    "title": "Commission applied",
+                    "body": "{rate} fee is applied to your total GMV."
+                },
+                "minimumNotice": {
+                    "title": "Increase your GMV to reduce the fee percentage",
+                    "body": "Minimum commission applied, you will be charged {min}"
+                },
+                "exceeds": {
+                    "title": "Commission exceeds your revenue",
+                    "body": "You will have an outstanding balance. Increase your GMV"
+                },
+                "feeBy": {
+                    "creator": "Borne by the event creator",
+                    "customer": "Paid by customers"
+                }
             }
         },
         "auth": {
@@ -1553,7 +1573,8 @@
             "group": {
                 "platform": "Platform",
                 "manage": "Manage events",
-                "account": "Account"
+                "account": "Account",
+                "finance": "Finance & Legal"
             },
             "nav": {
                 "platform": "Platform dashboard",
@@ -1566,7 +1587,12 @@
                 "account": "Account settings",
                 "staff": "Staff",
                 "organizers": "Organizer verification",
-                "users": "Users"
+                "users": "Users",
+                "tickets": "Tickets",
+                "orders": "Orders",
+                "analytics": "Analytics",
+                "bankAccount": "Bank account",
+                "legal": "Legal information"
             }
         },
         "filter": {
@@ -2185,6 +2211,179 @@
             "inactive": "Inactive",
             "empty": "No users yet",
             "noMatch": "No matches"
+        },
+        "ordersPage": {
+            "title": "Orders",
+            "subtitle": "All ticket orders for your events, with payment verification and refunds."
+        },
+        "ticketsPage": {
+            "title": "Tickets",
+            "subtitle": "Quota, tickets sold, and revenue per ticket category for every event.",
+            "manage": "Manage tickets",
+            "counts": "{sold} sold of {quota} · {remaining} left",
+            "empty": "No ticket categories yet",
+            "emptyText": "Create an event and add ticket categories to start selling.",
+            "toEvents": "View events"
+        },
+        "analytics": {
+            "title": "Analytics",
+            "subtitle": "Track sales trends and your best-selling events.",
+            "trendTitle": "Sales trend",
+            "trendCaption": "Last {days} days · {revenue} · {tickets} tickets",
+            "rangeLabel": "Time range",
+            "rangeDays": "{n} days",
+            "byEventTitle": "Revenue per event",
+            "byEventCaption": "Sorted by highest revenue",
+            "soldOf": "{sold} of {quota} tickets sold",
+            "topTitle": "Best-selling categories",
+            "topCaption": "Top 5 ticket categories by sales",
+            "ticketsN": "{n} tickets",
+            "empty": "No sales yet",
+            "emptyText": "Data appears once tickets are sold."
+        },
+        "bank": {
+            "title": "Bank account",
+            "subtitle": "The account that receives your ticket sales payouts.",
+            "emptyTitle": "Bank account",
+            "emptyBody": "Please add your bank account first to be able to process sales withdrawals.",
+            "add": "Add Bank Account",
+            "formTitle": "Add Bank Account",
+            "editTitle": "Edit Bank Account",
+            "formHint": "Make sure the details match your bank book so payouts aren't delayed.",
+            "bank": "Bank",
+            "bankPlaceholder": "Choose a bank",
+            "holder": "Account Holder Name",
+            "holderPlaceholder": "As shown in your bank book",
+            "number": "Account Number",
+            "numberPlaceholder": "Enter your account number",
+            "numberHelp": "Digits only, 5–20 digits.",
+            "numberKeep": "Leave empty to keep it (number ending in {last4}).",
+            "branch": "Branch Office",
+            "branchPlaceholder": "e.g. Kaliurang Branch",
+            "branchHelp": "The branch where you opened the account. Example: Kaliurang Branch.",
+            "city": "City",
+            "cityPlaceholder": "e.g. Yogyakarta",
+            "cityHelp": "The city of the branch where you opened the account. Example: Yogyakarta.",
+            "save": "Save Bank Account",
+            "saving": "Saving...",
+            "cancel": "Cancel",
+            "saved": "Bank account saved.",
+            "savedTitle": "Payout account",
+            "updated": "Updated {date}",
+            "edit": "Edit",
+            "privacy": "For security, only the last 4 digits of the account number are shown.",
+            "errBank": "Choose a bank from the list.",
+            "errHolder": "Enter the account holder name (min. 2 characters).",
+            "errHolderChars": "The name may only contain letters.",
+            "errNumber": "The account number must be 5–20 digits.",
+            "errRequired": "Required (min. 2 characters)."
+        },
+        "legal": {
+            "title": "Legal information",
+            "subtitle": "Manage your identity and legal documents as an Event Creator.",
+            "status": {
+                "unverified": "Not Verified",
+                "pending": "Awaiting Verification",
+                "verified": "Verified",
+                "needs_revision": "Needs Revision"
+            },
+            "chooseType": "Choose the document type that matches you as an organizer.",
+            "individual": {
+                "title": "Individual",
+                "hint": "For individual organizers: KTP required, NPWP optional."
+            },
+            "company": {
+                "title": "Legal Entity",
+                "hint": "For PT/CV/foundations: NPWP, Articles of Association, and NIB."
+            },
+            "upload": {
+                "ktp": "Upload KTP",
+                "npwp": "Upload NPWP",
+                "formats": "PDF, JPG, or PNG · max. 2 MB",
+                "drop": {
+                    "ktp": "Upload your KTP document here",
+                    "npwp": "Upload your NPWP document here",
+                    "deed": "Upload your Articles of Association here",
+                    "nib": "Upload your NIB document here"
+                }
+            },
+            "ktp": {
+                "section": "KTP",
+                "number": "KTP",
+                "help": "Ignore the punctuation printed on the KTP.",
+                "name": "Full Name (as on KTP)",
+                "address": "Address (as on KTP)"
+            },
+            "npwp": {
+                "section": "NPWP",
+                "number": "NPWP Number",
+                "help": "Ignore the punctuation printed on the NPWP.",
+                "name": "Full Name (as on NPWP)",
+                "address": "Address (as on NPWP)"
+            },
+            "deed": {
+                "section": "Articles of Association",
+                "number": "Articles of Association Number",
+                "help": "As stated in the Articles of Association.",
+                "name": "Full Name (as in the Articles of Association)",
+                "address": "Address (as in the Articles of Association)"
+            },
+            "nib": {
+                "section": "Business Identification Number (NIB)",
+                "number": "Business Identification Number",
+                "help": "13 digits as shown on the NIB document."
+            },
+            "placeholder": {
+                "ktp_number": "Enter the 16-digit KTP number here",
+                "npwp_number": "Enter the 15-digit NPWP number here",
+                "nib_number": "Enter the 13-digit NIB here"
+            },
+            "optional": "Optional",
+            "notice": "Please make sure the identity on your KTP and NPWP match. If they differ, tax invoices will be issued according to the identity on the NPWP. If no NPWP document is uploaded, you are considered not to have an NPWP.",
+            "declaration": "I hereby truthfully declare that all information provided, including all attachments, is correct. Should any error/fraud/forgery in the information I provided be found and/or proven, PT. Global Loket Sejahtera (LOKET) is released from any consequences of the use of such data/documents.",
+            "lockedInfo": "Uploaded documents can only be changed by contacting our team.",
+            "contact": "Contact us",
+            "contactSubject": "Legal information document change",
+            "submit": "Submit Documents",
+            "sending": "Submitting...",
+            "sent": "Documents submitted. Status: Awaiting Verification.",
+            "pendingBody": "Your documents are being reviewed by the Wavy team. We'll let you know once verification is done.",
+            "verifiedBody": "Your legal documents are verified.",
+            "revisionTitle": "Documents need revision",
+            "submittedAt": "Submitted {date}",
+            "reviewedAt": "Reviewed {date}",
+            "documents": "Uploaded documents",
+            "docLabel": {
+                "ktp": "KTP",
+                "npwp": "NPWP",
+                "deed": "Articles of Association",
+                "nib": "NIB"
+            },
+            "download": "Download {name}",
+            "removeFile": "Remove {name}",
+            "replace": "Replace document",
+            "storedFile": "Saved: {name}",
+            "fileErrors": {
+                "type": "The file must be a PDF, JPG, or PNG.",
+                "size": "The file must be at most 2 MB."
+            },
+            "errRequired": "Required.",
+            "errKtp": "The KTP number must be 16 digits.",
+            "errNpwp": "The NPWP number must be 15 digits.",
+            "errNib": "The NIB must be 13 digits.",
+            "errFile": "Upload this document.",
+            "errFileInvalid": "Invalid file. Use a PDF, JPG, or PNG up to 2 MB.",
+            "errDeclaration": "Tick this declaration to submit the documents.",
+            "review": {
+                "title": "Legal information",
+                "none": "This organizer hasn't submitted legal documents yet.",
+                "entity": "Type",
+                "approve": "Verify",
+                "revise": "Request revision",
+                "notePlaceholder": "Explain what needs to be fixed",
+                "noteRequired": "Write a revision note (min. 5 characters).",
+                "done": "Legal information status updated."
+            }
         }
     },
     "Payment": {

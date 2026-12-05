@@ -3,9 +3,9 @@
 import { useId, useRef, useState } from "react";
 import Image from "next/image";
 import { useTranslations } from "next-intl";
-import { Calculator, CheckCircle2, Info, Layers, Plus, Receipt, Ticket, Trash2 } from "lucide-react";
+import { TriangleAlert, BadgeCheck, Calculator, CheckCircle2, Info, Layers, Plus, Receipt, RefreshCw, Ticket, Trash2, TrendingUp } from "lucide-react";
 import { useReducedMotionSafe } from "@/hooks/use-reduced-motion-safe";
-import { WAVY_SERVICE_FEE, calcServiceFee, formatPercent, formatRupiah, type FeeModel } from "@/lib/service-fee";
+import { WAVY_SERVICE_FEE, calcServiceFee, formatPercent, formatRupiah, type FeeBreakdown, type FeeModel } from "@/lib/service-fee";
 import { cn } from "@/lib/utils";
 
 const CONTAINER = "mx-auto max-w-6xl px-4 sm:px-6 lg:px-8";
@@ -16,6 +16,8 @@ const PAYMENT_METHODS = ["GoPay", "GoPay Later", "ShopeePay", "Shopee PayLater",
 
 const digits = (v: string, max: number) => v.replace(/\D/g, "").slice(0, max);
 const num = (v: string) => Number(v || 0);
+/** Rupiah dengan spasi ("Rp 18.900.000") khusus rincian pendapatan */
+const rp = (n: number) => `Rp ${Math.round(Math.abs(n)).toLocaleString("id-ID")}`;
 
 /* ── Banner: satu-satunya bagian yang memakai gambar latar gelombang pink-biru ── */
 export function PricingBanner() {
@@ -116,6 +118,9 @@ export function PricingFees() {
 
 /* ── Kalkulator ── */
 type Category = { id: number; name: string; price: string; qty: string };
+/** Hasil "Hitung Pendapatan": dibekukan saat tombol ditekan, beserta input yang dipakai (untuk deteksi perubahan). */
+type Calculated = { key: string; model: FeeModel; categories: number; tickets: number; b: FeeBreakdown };
+const inputKey = (cats: Category[], model: FeeModel) => JSON.stringify([model, cats.map((c) => [c.price, c.qty])]);
 
 export function PricingCalculator() {
   const t = useTranslations("Creator.pricing.calc");
@@ -123,6 +128,8 @@ export function PricingCalculator() {
   const reduce = useReducedMotionSafe();
   const [model, setModel] = useState<FeeModel>("creator");
   const [cats, setCats] = useState<Category[]>([{ id: 1, name: "", price: "50000", qty: "100" }]);
+  const [calc, setCalc] = useState<Calculated | null>(null);
+  const [error, setError] = useState<string | null>(null);
   const resultRef = useRef<HTMLDivElement>(null);
 
   const update = (id: number, patch: Partial<Category>) => setCats((cs) => cs.map((c) => (c.id === id ? { ...c, ...patch } : c)));
@@ -130,15 +137,31 @@ export function PricingCalculator() {
     setCats((cs) => (cs.length >= MAX_CATEGORIES ? cs : [...cs, { id: Math.max(0, ...cs.map((c) => c.id)) + 1, name: "", price: "", qty: "" }]));
   const remove = (id: number) => setCats((cs) => (cs.length > 1 ? cs.filter((c) => c.id !== id) : cs));
 
-  const totalTickets = cats.reduce((s, c) => s + num(c.qty), 0);
-  const sales = cats.reduce((s, c) => s + num(c.price) * num(c.qty), 0);
-  const b = calcServiceFee(sales, model);
   const rate = formatPercent(WAVY_SERVICE_FEE.rate);
   const catName = (c: Category, i: number) => c.name.trim() || t("defaultName", { n: i + 1 });
+  // hasil lama tetap terlihat tapi ditandai belum diperbarui bila harga/jumlah/model berubah
+  const stale = calc !== null && calc.key !== inputKey(cats, model);
+  const b = calc?.b;
+  const outstanding = !!b && calc.model === "creator" && b.fee > b.ticketSales;
 
-  // hasil selalu dihitung langsung; di mobile (rincian di bawah) tombol membawa ke rincian
-  const showResult = () => {
-    resultRef.current?.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "nearest" });
+  // Hitung hanya saat tombol ditekan: GMV = harga × jumlah, komisi = MAX(3,5% × GMV, minimum)
+  const calculate = () => {
+    const bad = cats.findIndex((c) => !(num(c.price) > 0) || !(num(c.qty) > 0));
+    if (bad !== -1) {
+      setError(t("invalid", { name: catName(cats[bad], bad) }));
+      return;
+    }
+    setError(null);
+    const sales = cats.reduce((s, c) => s + num(c.price) * num(c.qty), 0);
+    setCalc({
+      key: inputKey(cats, model),
+      model,
+      categories: cats.length,
+      tickets: cats.reduce((s, c) => s + num(c.qty), 0),
+      b: calcServiceFee(sales, model),
+    });
+    // di mobile (rincian di bawah) tombol membawa ke rincian
+    requestAnimationFrame(() => resultRef.current?.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "nearest" }));
   };
 
   const input =
@@ -251,9 +274,14 @@ export function PricingCalculator() {
               </div>
             </fieldset>
 
+            {error && (
+              <p role="alert" className="mt-4 rounded-lg bg-destructive/10 px-3 py-2 text-sm text-destructive">
+                {error}
+              </p>
+            )}
             <button
               type="button"
-              onClick={showResult}
+              onClick={calculate}
               className="mt-6 flex w-full items-center justify-center gap-2 rounded-lg bg-primary px-6 py-3 text-sm font-bold text-primary-foreground shadow-[0_12px_28px_-12px_var(--primary)] transition-[filter,translate] hover:brightness-110 motion-safe:hover:-translate-y-0.5 sm:text-base"
             >
               <Calculator className="size-4.5" aria-hidden />
@@ -262,54 +290,113 @@ export function PricingCalculator() {
           </div>
 
           {/* kanan: rincian pendapatan */}
-          <div ref={resultRef} className="scroll-mt-24 p-4 sm:p-6">
-            <h3 className="font-display text-lg font-bold text-foreground">{t("breakdownTitle")}</h3>
-
-            <div className="mt-4 rounded-lg border border-info/20 bg-info-subtle p-4">
-              <p className="flex items-center gap-2 text-sm font-bold text-foreground">
-                <Info className="size-4 text-info" aria-hidden />
-                {t("commission.title")}
-              </p>
-              <p className="mt-1.5 text-sm leading-6 text-foreground/80">{t("commission.rate", { rate })}</p>
-              {WAVY_SERVICE_FEE.minimum > 0 && (
-                <p className="text-sm font-semibold leading-6 text-info">{t("commission.minimum", { min: formatRupiah(WAVY_SERVICE_FEE.minimum) })}</p>
+          <div ref={resultRef} className="scroll-mt-24 p-4 sm:p-6" aria-live="polite">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h3 className="font-display text-lg font-bold text-foreground">{t("breakdownTitle")}</h3>
+              {stale && (
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-warning/10 px-2.5 py-1 text-xs font-semibold text-warning">
+                  <RefreshCw className="size-3.5" aria-hidden />
+                  {t("stale")}
+                </span>
               )}
             </div>
 
-            <dl className="mt-4 space-y-3 text-sm" aria-live="polite">
-              <div className="flex items-center justify-between gap-3 rounded-lg border border-border px-4 py-3">
-                <dt className="text-muted-foreground">{t("gmv")}</dt>
-                <dd className="font-mono font-bold text-foreground">{formatRupiah(b.ticketSales)}</dd>
-              </div>
-              <div className="rounded-lg border border-border px-4 py-3">
-                <div className="flex items-center justify-between gap-3">
-                  <dt className="text-muted-foreground">{t("fee", { rate })}</dt>
-                  <dd className="flex items-center gap-2">
-                    {isFree && <span className="rounded-full bg-info-subtle px-2 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-wider text-info">{t("free")}</span>}
-                    <span className="whitespace-nowrap font-mono font-bold text-foreground">
-                      {model === "creator" ? "-" : "+"}
-                      {formatRupiah(b.fee)}
-                    </span>
-                  </dd>
+            {!b ? (
+              // sebelum menghitung: hanya penjelasan sistem komisi
+              <>
+                <div className="mt-4 rounded-lg border border-info/20 bg-info-subtle p-4">
+                  <p className="flex items-center gap-2 text-sm font-bold text-foreground">
+                    <Info className="size-4 text-info" aria-hidden />
+                    {t("commission.title")}
+                  </p>
+                  <p className="mt-1.5 text-sm leading-6 text-foreground/80">{t("commission.rate", { rate })}</p>
+                  {WAVY_SERVICE_FEE.minimum > 0 && (
+                    <p className="text-sm font-bold leading-6 text-info">{t("commission.minimum", { min: formatRupiah(WAVY_SERVICE_FEE.minimum) })}</p>
+                  )}
                 </div>
-                {b.minimumApplied && <p className="mt-1 text-xs text-info">{t("minimumApplied", { min: formatRupiah(WAVY_SERVICE_FEE.minimum) })}</p>}
-              </div>
-            </dl>
+                <p className="mt-4 flex items-center gap-2 rounded-lg border border-dashed border-border px-4 py-6 text-sm text-muted-foreground">
+                  <Calculator className="size-4 shrink-0" aria-hidden />
+                  {t("emptyHint")}
+                </p>
+              </>
+            ) : (
+              <div className={cn("transition-opacity", stale && "opacity-50")}>
+                <div className="mt-4 rounded-lg border border-info/20 bg-info-subtle p-4">
+                  <p className="flex items-center gap-2 text-sm font-bold text-foreground">
+                    <BadgeCheck className="size-4 text-info" aria-hidden />
+                    {t("applied.title")}
+                  </p>
+                  <p className="mt-1.5 text-sm leading-6 text-foreground/80">{t("applied.body", { rate })}</p>
+                </div>
 
-            <div className="mt-4 rounded-xl border border-success/25 bg-success/8 p-4 sm:p-5">
-              <p className="text-sm font-bold text-success">{t("net")}</p>
-              <p className="mt-1 break-all font-mono text-2xl font-extrabold text-success sm:text-3xl">{formatRupiah(b.net)}</p>
-              <p className="mt-1 text-xs leading-5 text-success/90">{t(`netNote.${model}`)}</p>
-            </div>
+                {b.minimumApplied && (
+                  <div className="mt-3 rounded-lg border border-primary/25 bg-primary/5 p-4">
+                    <p className="flex items-center gap-2 text-sm font-bold text-foreground">
+                      <TrendingUp className="size-4 text-primary" aria-hidden />
+                      {t("minimumNotice.title")}
+                    </p>
+                    <p className="mt-1.5 text-sm leading-6 text-foreground/80">
+                      {t("minimumNotice.body", { min: rp(WAVY_SERVICE_FEE.minimum) })}
+                    </p>
+                  </div>
+                )}
+
+                {outstanding && (
+                  <div role="alert" className="mt-3 rounded-lg border border-destructive/30 bg-destructive/5 p-4">
+                    <p className="flex items-center gap-2 text-sm font-bold text-destructive">
+                      <TriangleAlert className="size-4" aria-hidden />
+                      {t("exceeds.title")}
+                    </p>
+                    <p className="mt-1.5 text-sm leading-6 text-foreground/80">{t("exceeds.body")}</p>
+                  </div>
+                )}
+
+                <dl className="mt-4 space-y-3 text-sm">
+                  <div className="flex items-center justify-between gap-3 rounded-lg border border-border px-4 py-3">
+                    <dt className="text-foreground">{t("gmv")}</dt>
+                    <dd className="font-mono font-bold text-foreground">{rp(b.ticketSales)}</dd>
+                  </div>
+                  <div className="flex items-start justify-between gap-3 rounded-lg border border-border px-4 py-3">
+                    <dt className="text-foreground">{t("fee", { rate })}</dt>
+                    <dd className="text-right">
+                      <span
+                        className={cn(
+                          "block whitespace-nowrap font-mono font-bold",
+                          calc.model === "creator" ? "text-destructive" : "text-foreground"
+                        )}
+                      >
+                        {calc.model === "creator" ? "-" : "+"}
+                        {rp(b.fee)}
+                      </span>
+                      <span className="mt-0.5 block text-xs text-muted-foreground">{t(`feeBy.${calc.model}`)}</span>
+                    </dd>
+                  </div>
+                </dl>
+
+                <div
+                  className={cn(
+                    "mt-4 rounded-xl border p-4 sm:p-5",
+                    b.net < 0 ? "border-destructive/30 bg-destructive/5" : "border-success/25 bg-success/8"
+                  )}
+                >
+                  <p className={cn("text-sm font-bold", b.net < 0 ? "text-destructive" : "text-success")}>{t("net")}</p>
+                  <p className={cn("mt-1 break-all font-mono text-2xl font-extrabold sm:text-3xl", b.net < 0 ? "text-destructive" : "text-success")}>
+                    {b.net < 0 ? "-" : ""}
+                    {rp(b.net)}
+                  </p>
+                  <p className={cn("mt-1 text-xs leading-5", b.net < 0 ? "text-destructive/90" : "text-success/90")}>{t(`netNote.${calc.model}`)}</p>
+                </div>
+              </div>
+            )}
           </div>
         </div>
 
-        {/* ringkasan */}
-        <dl className="mt-6 grid gap-3 sm:grid-cols-3">
+        {/* ringkasan (dari hasil perhitungan terakhir) */}
+        <dl className={cn("mt-6 grid gap-3 transition-opacity sm:grid-cols-3", stale && "opacity-50")}>
           {[
-            { icon: Layers, label: t("sumCategories"), value: cats.length.toLocaleString("id-ID") },
-            { icon: Ticket, label: t("sumTickets"), value: totalTickets.toLocaleString("id-ID") },
-            { icon: Receipt, label: t("sumFee", { rate }), value: formatRupiah(b.fee) },
+            { icon: Layers, label: t("sumCategories"), value: calc ? calc.categories.toLocaleString("id-ID") : "—" },
+            { icon: Ticket, label: t("sumTickets"), value: calc ? calc.tickets.toLocaleString("id-ID") : "—" },
+            { icon: Receipt, label: t("sumFee", { rate }), value: b ? rp(b.fee) : "—" },
           ].map(({ icon: Icon, label, value }) => (
             <div key={label} className="flex items-center gap-3 rounded-xl border border-border bg-card p-4">
               <span className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-info-subtle text-info">

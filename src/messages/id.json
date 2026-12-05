@@ -735,7 +735,10 @@
             "UPLOAD_NOT_CONFIGURED": "Upload gambar belum dikonfigurasi. Tempel URL gambar sebagai gantinya.",
             "EMAIL_TAKEN": "Email sudah dipakai akun lain.",
             "WRONG_PASSWORD": "Kata sandi saat ini salah.",
-            "EMAIL_NOT_VERIFIED": "EO belum memverifikasi email."
+            "EMAIL_NOT_VERIFIED": "EO belum memverifikasi email.",
+            "LEGAL_LOCKED": "Dokumen sedang diverifikasi atau sudah terverifikasi. Hubungi tim kami untuk mengubahnya.",
+            "LEGAL_NOT_PENDING": "Tidak ada dokumen yang menunggu verifikasi.",
+            "INVALID_FILE": "File tidak valid. Gunakan PDF, JPG, atau PNG maks. 2 MB."
         },
         "events": {
             "title": "Event",
@@ -1429,7 +1432,6 @@
                 },
                 "gmv": "Total Penjualan Tiket",
                 "fee": "Biaya Layanan Tiket ({rate})",
-                "free": "Gratis",
                 "net": "Total yang kamu terima",
                 "sumCategories": "Kategori Tiket",
                 "sumTickets": "Jumlah Tiket",
@@ -1440,12 +1442,30 @@
                     "rate": "{rate} commission applies to your total sales (GMV)",
                     "minimum": "Minimum commission: {min}/Event"
                 },
-                "minimumApplied": "Min. komisi {min} berlaku",
                 "netNote": {
                     "creator": "Estimasi pendapatan bersih jika biaya ditanggung Event Creator",
                     "customer": "Estimasi pendapatan bersih jika biaya dibayar pelanggan"
                 },
-                "addHint": "Mau tambah tiket? Cukup tekan tombol di samping"
+                "addHint": "Mau tambah tiket? Cukup tekan tombol di samping",
+                "stale": "Belum diperbarui — tekan Hitung Pendapatan lagi",
+                "emptyHint": "Isi harga & jumlah tiket, lalu tekan Hitung Pendapatan untuk melihat rinciannya.",
+                "invalid": "Isi harga dan jumlah tiket lebih dari 0 untuk {name}.",
+                "applied": {
+                    "title": "Commission applied",
+                    "body": "{rate} fee is applied to your total GMV."
+                },
+                "minimumNotice": {
+                    "title": "Increase your GMV to reduce the fee percentage",
+                    "body": "Minimum commission applied, you will be charged {min}"
+                },
+                "exceeds": {
+                    "title": "Commission exceeds your revenue",
+                    "body": "You will have an outstanding balance. Increase your GMV"
+                },
+                "feeBy": {
+                    "creator": "Ditanggung event creator",
+                    "customer": "Dibayar pelanggan"
+                }
             }
         },
         "auth": {
@@ -1553,7 +1573,8 @@
             "group": {
                 "platform": "Platform",
                 "manage": "Kelola event",
-                "account": "Akun"
+                "account": "Akun",
+                "finance": "Keuangan & Legal"
             },
             "nav": {
                 "platform": "Dashboard platform",
@@ -1566,7 +1587,12 @@
                 "account": "Pengaturan akun",
                 "staff": "Staff",
                 "organizers": "Verifikasi EO",
-                "users": "Pengguna"
+                "users": "Pengguna",
+                "tickets": "Tiket",
+                "orders": "Pesanan",
+                "analytics": "Analitik",
+                "bankAccount": "Rekening",
+                "legal": "Informasi Legal"
             }
         },
         "filter": {
@@ -2185,6 +2211,179 @@
             "inactive": "Nonaktif",
             "empty": "Belum ada pengguna",
             "noMatch": "Tidak ada yang cocok"
+        },
+        "ordersPage": {
+            "title": "Pesanan",
+            "subtitle": "Semua pesanan tiket dari event kamu, lengkap dengan verifikasi pembayaran dan refund."
+        },
+        "ticketsPage": {
+            "title": "Tiket",
+            "subtitle": "Kuota, tiket terjual, dan pendapatan per kategori tiket di setiap event.",
+            "manage": "Kelola tiket",
+            "counts": "{sold} terjual dari {quota} · sisa {remaining}",
+            "empty": "Belum ada kategori tiket",
+            "emptyText": "Buat event lalu tambahkan kategori tiket untuk mulai berjualan.",
+            "toEvents": "Lihat event"
+        },
+        "analytics": {
+            "title": "Analitik",
+            "subtitle": "Pantau tren penjualan dan event yang paling laris.",
+            "trendTitle": "Tren penjualan",
+            "trendCaption": "{days} hari terakhir · {revenue} · {tickets} tiket",
+            "rangeLabel": "Rentang waktu",
+            "rangeDays": "{n} hari",
+            "byEventTitle": "Pendapatan per event",
+            "byEventCaption": "Diurutkan dari pendapatan tertinggi",
+            "soldOf": "{sold} dari {quota} tiket terjual",
+            "topTitle": "Kategori terlaris",
+            "topCaption": "5 kategori tiket dengan penjualan terbanyak",
+            "ticketsN": "{n} tiket",
+            "empty": "Belum ada penjualan",
+            "emptyText": "Data akan muncul setelah ada tiket yang terjual."
+        },
+        "bank": {
+            "title": "Rekening",
+            "subtitle": "Rekening tujuan pencairan hasil penjualan tiket.",
+            "emptyTitle": "Rekening",
+            "emptyBody": "Silakan masukkan rekening kamu terlebih dahulu untuk dapat memproses penarikan penjualan.",
+            "add": "Masukkan Rekening",
+            "formTitle": "Masukkan Rekening",
+            "editTitle": "Ubah Rekening",
+            "formHint": "Pastikan data sesuai dengan buku tabungan agar pencairan tidak tertunda.",
+            "bank": "Bank",
+            "bankPlaceholder": "Pilih bank",
+            "holder": "Nama Pemilik Rekening",
+            "holderPlaceholder": "Sesuai buku tabungan",
+            "number": "Nomor Rekening",
+            "numberPlaceholder": "Masukkan nomor rekening",
+            "numberHelp": "Hanya angka, 5–20 digit.",
+            "numberKeep": "Kosongkan jika tidak berubah (nomor berakhiran {last4}).",
+            "branch": "Kantor Cabang",
+            "branchPlaceholder": "Contoh: Kantor Cabang Kaliurang",
+            "branchHelp": "Kantor cabang saat kamu membuka rekening. Contoh: Kantor Cabang Kaliurang.",
+            "city": "Kota",
+            "cityPlaceholder": "Contoh: Yogyakarta",
+            "cityHelp": "Kota tempat kantor cabang saat kamu membuka rekening. Contoh: Yogyakarta.",
+            "save": "Simpan Rekening",
+            "saving": "Menyimpan...",
+            "cancel": "Batal",
+            "saved": "Rekening tersimpan.",
+            "savedTitle": "Rekening pencairan",
+            "updated": "Diperbarui {date}",
+            "edit": "Ubah",
+            "privacy": "Demi keamanan, nomor rekening hanya ditampilkan 4 digit terakhir.",
+            "errBank": "Pilih bank dari daftar.",
+            "errHolder": "Isi nama pemilik rekening (min. 2 karakter).",
+            "errHolderChars": "Nama hanya boleh berisi huruf.",
+            "errNumber": "Nomor rekening harus berupa angka 5–20 digit.",
+            "errRequired": "Wajib diisi (min. 2 karakter)."
+        },
+        "legal": {
+            "title": "Informasi Legal",
+            "subtitle": "Kelola dokumen identitas dan legalitas sebagai Event Creator.",
+            "status": {
+                "unverified": "Belum Terverifikasi",
+                "pending": "Menunggu Verifikasi",
+                "verified": "Terverifikasi",
+                "needs_revision": "Perlu Perbaikan"
+            },
+            "chooseType": "Pilih jenis dokumen sesuai status kamu sebagai penyelenggara.",
+            "individual": {
+                "title": "Individu",
+                "hint": "Untuk penyelenggara perorangan: KTP wajib, NPWP opsional."
+            },
+            "company": {
+                "title": "Badan Hukum",
+                "hint": "Untuk PT/CV/yayasan: NPWP, Anggaran Dasar, dan NIB."
+            },
+            "upload": {
+                "ktp": "Upload KTP",
+                "npwp": "Upload NPWP",
+                "formats": "PDF, JPG, atau PNG · maks. 2 MB",
+                "drop": {
+                    "ktp": "Unggah dokumen KTP di sini",
+                    "npwp": "Unggah dokumen NPWP di sini",
+                    "deed": "Unggah dokumen Anggaran Dasar di sini",
+                    "nib": "Unggah dokumen NIB di sini"
+                }
+            },
+            "ktp": {
+                "section": "KTP",
+                "number": "KTP",
+                "help": "Abaikan tanda baca yang tertera di KTP.",
+                "name": "Nama Lengkap (sesuai KTP)",
+                "address": "Alamat (sesuai KTP)"
+            },
+            "npwp": {
+                "section": "NPWP",
+                "number": "Nomor NPWP",
+                "help": "Abaikan tanda baca yang tertera di NPWP.",
+                "name": "Nama Lengkap (sesuai NPWP)",
+                "address": "Alamat (sesuai NPWP)"
+            },
+            "deed": {
+                "section": "Anggaran Dasar",
+                "number": "Nomor Anggaran Dasar",
+                "help": "Sesuai Anggaran Dasar.",
+                "name": "Nama Lengkap (sesuai Anggaran Dasar)",
+                "address": "Alamat (sesuai Anggaran Dasar)"
+            },
+            "nib": {
+                "section": "Nomor Induk Berusaha (NIB)",
+                "number": "Nomor Induk Berusaha",
+                "help": "13 digit sesuai dokumen NIB."
+            },
+            "placeholder": {
+                "ktp_number": "Masukkan 16 digit nomor KTP di sini",
+                "npwp_number": "Masukkan 15 digit nomor NPWP di sini",
+                "nib_number": "Masukkan 13 digit NIB di sini"
+            },
+            "optional": "Opsional",
+            "notice": "Harap perhatikan kesesuaian antara identitas pada KTP dan NPWP. Dalam hal terdapat ketidaksesuaian antara KTP dan NPWP, faktur pajak akan diterbitkan sesuai dengan identitas pada NPWP. Dalam hal dokumen NPWP tidak diunggah, kamu dianggap tidak memiliki NPWP.",
+            "declaration": "Dengan ini saya menyatakan dengan sesungguhnya bahwa semua informasi yang disampaikan dalam seluruh lampiran-lampirannya ini adalah benar adanya. Apabila diketemukan dan/atau dibuktikan adanya kesalahan/penipuan/pemalsuan atas informasi yang saya sampaikan PT. Global Loket Sejahtera (LOKET) dibebaskan dari setiap akibat dari penggunaan data/dokumen tersebut.",
+            "lockedInfo": "Dokumen yang sudah diunggah hanya dapat diubah dengan cara menghubungi tim kami.",
+            "contact": "Hubungi kami",
+            "contactSubject": "Perubahan dokumen Informasi Legal",
+            "submit": "Kirim Dokumen",
+            "sending": "Mengirim...",
+            "sent": "Dokumen terkirim. Status: Menunggu Verifikasi.",
+            "pendingBody": "Dokumen kamu sedang diperiksa tim Wavy. Kami akan memberi tahu hasilnya setelah verifikasi selesai.",
+            "verifiedBody": "Dokumen legal kamu sudah terverifikasi.",
+            "revisionTitle": "Dokumen perlu diperbaiki",
+            "submittedAt": "Dikirim {date}",
+            "reviewedAt": "Ditinjau {date}",
+            "documents": "Dokumen terunggah",
+            "docLabel": {
+                "ktp": "KTP",
+                "npwp": "NPWP",
+                "deed": "Anggaran Dasar",
+                "nib": "NIB"
+            },
+            "download": "Unduh {name}",
+            "removeFile": "Hapus {name}",
+            "replace": "Ganti dokumen",
+            "storedFile": "Tersimpan: {name}",
+            "fileErrors": {
+                "type": "Format file harus PDF, JPG, atau PNG.",
+                "size": "Ukuran file maksimal 2 MB."
+            },
+            "errRequired": "Wajib diisi.",
+            "errKtp": "Nomor KTP harus 16 digit.",
+            "errNpwp": "Nomor NPWP harus 15 digit.",
+            "errNib": "NIB harus 13 digit.",
+            "errFile": "Unggah dokumen ini.",
+            "errFileInvalid": "File tidak valid. Gunakan PDF, JPG, atau PNG maks. 2 MB.",
+            "errDeclaration": "Centang pernyataan ini untuk mengirim dokumen.",
+            "review": {
+                "title": "Informasi Legal",
+                "none": "EO ini belum mengirim dokumen legal.",
+                "entity": "Jenis",
+                "approve": "Verifikasi",
+                "revise": "Minta perbaikan",
+                "notePlaceholder": "Jelaskan bagian yang perlu diperbaiki",
+                "noteRequired": "Tulis catatan perbaikan (min. 5 karakter).",
+                "done": "Status informasi legal diperbarui."
+            }
         }
     },
     "Payment": {
