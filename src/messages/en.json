@@ -1447,7 +1447,6 @@
                     "customer": "Estimated net revenue if the fee is paid by customers"
                 },
                 "addHint": "Need another ticket? Just tap the button beside this",
-                "stale": "Not updated — press Calculate Revenue again",
                 "emptyHint": "Fill in the ticket price & quantity, then press Calculate Revenue to see the breakdown.",
                 "invalid": "Enter a ticket price and quantity above 0 for {name}.",
                 "applied": {

@@ -3,7 +3,7 @@
 import { useId, useRef, useState } from "react";
 import Image from "next/image";
 import { useTranslations } from "next-intl";
-import { TriangleAlert, BadgeCheck, Calculator, CheckCircle2, Info, Layers, Plus, Receipt, RefreshCw, Ticket, Trash2, TrendingUp } from "lucide-react";
+import { TriangleAlert, BadgeCheck, Calculator, CheckCircle2, Info, Layers, Plus, Receipt, Ticket, Trash2, TrendingUp } from "lucide-react";
 import { useReducedMotionSafe } from "@/hooks/use-reduced-motion-safe";
 import { WAVY_SERVICE_FEE, calcServiceFee, formatPercent, formatRupiah, type FeeBreakdown, type FeeModel } from "@/lib/service-fee";
 import { cn } from "@/lib/utils";
@@ -118,31 +118,29 @@ export function PricingFees() {
 
 /* ── Kalkulator ── */
 type Category = { id: number; name: string; price: string; qty: string };
-/** Hasil "Hitung Pendapatan": dibekukan saat tombol ditekan, beserta input yang dipakai (untuk deteksi perubahan). */
-type Calculated = { key: string; model: FeeModel; categories: number; tickets: number; b: FeeBreakdown };
-const inputKey = (cats: Category[], model: FeeModel) => JSON.stringify([model, cats.map((c) => [c.price, c.qty])]);
+/** Hasil "Hitung Pendapatan": dibekukan saat tombol ditekan. */
+type Calculated = { model: FeeModel; categories: number; tickets: number; b: FeeBreakdown };
 
 export function PricingCalculator() {
   const t = useTranslations("Creator.pricing.calc");
   const uid = useId();
   const reduce = useReducedMotionSafe();
   const [model, setModel] = useState<FeeModel>("creator");
-  const [cats, setCats] = useState<Category[]>([{ id: 1, name: "", price: "50000", qty: "100" }]);
+  const [cats, setCats] = useState<Category[]>([{ id: 1, name: "", price: "0", qty: "0" }]);
   const [calc, setCalc] = useState<Calculated | null>(null);
   const [error, setError] = useState<string | null>(null);
   const resultRef = useRef<HTMLDivElement>(null);
 
   const update = (id: number, patch: Partial<Category>) => setCats((cs) => cs.map((c) => (c.id === id ? { ...c, ...patch } : c)));
   const add = () =>
-    setCats((cs) => (cs.length >= MAX_CATEGORIES ? cs : [...cs, { id: Math.max(0, ...cs.map((c) => c.id)) + 1, name: "", price: "", qty: "" }]));
+    setCats((cs) => (cs.length >= MAX_CATEGORIES ? cs : [...cs, { id: Math.max(0, ...cs.map((c) => c.id)) + 1, name: "", price: "0", qty: "0" }]));
   const remove = (id: number) => setCats((cs) => (cs.length > 1 ? cs.filter((c) => c.id !== id) : cs));
 
   const rate = formatPercent(WAVY_SERVICE_FEE.rate);
   const catName = (c: Category, i: number) => c.name.trim() || t("defaultName", { n: i + 1 });
-  // hasil lama tetap terlihat tapi ditandai belum diperbarui bila harga/jumlah/model berubah
-  const stale = calc !== null && calc.key !== inputKey(cats, model);
   const b = calc?.b;
-  const outstanding = !!b && calc.model === "creator" && b.fee > b.ticketSales;
+  // satu kotak keterangan yang berganti sesuai hasil: melebihi pendapatan > minimum > komisi normal
+  const notice = !calc ? null : calc.model === "creator" && calc.b.fee > calc.b.ticketSales ? "exceeds" : calc.b.minimumApplied ? "minimum" : "applied";
 
   // Hitung hanya saat tombol ditekan: GMV = harga × jumlah, komisi = MAX(3,5% × GMV, minimum)
   const calculate = () => {
@@ -154,7 +152,6 @@ export function PricingCalculator() {
     setError(null);
     const sales = cats.reduce((s, c) => s + num(c.price) * num(c.qty), 0);
     setCalc({
-      key: inputKey(cats, model),
       model,
       categories: cats.length,
       tickets: cats.reduce((s, c) => s + num(c.qty), 0),
@@ -232,7 +229,7 @@ export function PricingCalculator() {
                             inputMode="numeric"
                             placeholder="0"
                             value={c.price ? num(c.price).toLocaleString("id-ID") : ""}
-                            onChange={(e) => update(c.id, { price: digits(e.target.value, 10) })}
+                            onChange={(e) => update(c.id, { price: String(num(digits(e.target.value, 10))) })}
                             className={cn(input, "pl-9 font-mono font-bold")}
                           />
                         </span>
@@ -244,7 +241,7 @@ export function PricingCalculator() {
                           inputMode="numeric"
                           placeholder="0"
                           value={c.qty ? num(c.qty).toLocaleString("id-ID") : ""}
-                          onChange={(e) => update(c.id, { qty: digits(e.target.value, 6) })}
+                          onChange={(e) => update(c.id, { qty: String(num(digits(e.target.value, 6))) })}
                           className={cn(input, "mt-1.5 font-mono font-bold")}
                         />
                       </label>
@@ -291,15 +288,7 @@ export function PricingCalculator() {
 
           {/* kanan: rincian pendapatan */}
           <div ref={resultRef} className="scroll-mt-24 p-4 sm:p-6" aria-live="polite">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <h3 className="font-display text-lg font-bold text-foreground">{t("breakdownTitle")}</h3>
-              {stale && (
-                <span className="inline-flex items-center gap-1.5 rounded-full bg-warning/10 px-2.5 py-1 text-xs font-semibold text-warning">
-                  <RefreshCw className="size-3.5" aria-hidden />
-                  {t("stale")}
-                </span>
-              )}
-            </div>
+            <h3 className="font-display text-lg font-bold text-foreground">{t("breakdownTitle")}</h3>
 
             {!b ? (
               // sebelum menghitung: hanya penjelasan sistem komisi
@@ -320,34 +309,30 @@ export function PricingCalculator() {
                 </p>
               </>
             ) : (
-              <div className={cn("transition-opacity", stale && "opacity-50")}>
-                <div className="mt-4 rounded-lg border border-info/20 bg-info-subtle p-4">
-                  <p className="flex items-center gap-2 text-sm font-bold text-foreground">
-                    <BadgeCheck className="size-4 text-info" aria-hidden />
-                    {t("applied.title")}
-                  </p>
-                  <p className="mt-1.5 text-sm leading-6 text-foreground/80">{t("applied.body", { rate })}</p>
-                </div>
-
-                {b.minimumApplied && (
-                  <div className="mt-3 rounded-lg border border-primary/25 bg-primary/5 p-4">
-                    <p className="flex items-center gap-2 text-sm font-bold text-foreground">
-                      <TrendingUp className="size-4 text-primary" aria-hidden />
-                      {t("minimumNotice.title")}
-                    </p>
-                    <p className="mt-1.5 text-sm leading-6 text-foreground/80">
-                      {t("minimumNotice.body", { min: rp(WAVY_SERVICE_FEE.minimum) })}
-                    </p>
-                  </div>
-                )}
-
-                {outstanding && (
-                  <div role="alert" className="mt-3 rounded-lg border border-destructive/30 bg-destructive/5 p-4">
+              <div>
+                {notice === "exceeds" ? (
+                  <div role="alert" className="mt-4 rounded-lg border border-destructive/30 bg-destructive/5 p-4">
                     <p className="flex items-center gap-2 text-sm font-bold text-destructive">
                       <TriangleAlert className="size-4" aria-hidden />
                       {t("exceeds.title")}
                     </p>
                     <p className="mt-1.5 text-sm leading-6 text-foreground/80">{t("exceeds.body")}</p>
+                  </div>
+                ) : notice === "minimum" ? (
+                  <div className="mt-4 rounded-lg border border-primary/25 bg-primary/5 p-4">
+                    <p className="flex items-center gap-2 text-sm font-bold text-foreground">
+                      <TrendingUp className="size-4 text-primary" aria-hidden />
+                      {t("minimumNotice.title")}
+                    </p>
+                    <p className="mt-1.5 text-sm leading-6 text-foreground/80">{t("minimumNotice.body", { min: rp(WAVY_SERVICE_FEE.minimum) })}</p>
+                  </div>
+                ) : (
+                  <div className="mt-4 rounded-lg border border-info/20 bg-info-subtle p-4">
+                    <p className="flex items-center gap-2 text-sm font-bold text-foreground">
+                      <BadgeCheck className="size-4 text-info" aria-hidden />
+                      {t("applied.title")}
+                    </p>
+                    <p className="mt-1.5 text-sm leading-6 text-foreground/80">{t("applied.body", { rate })}</p>
                   </div>
                 )}
 
@@ -392,7 +377,7 @@ export function PricingCalculator() {
         </div>
 
         {/* ringkasan (dari hasil perhitungan terakhir) */}
-        <dl className={cn("mt-6 grid gap-3 transition-opacity sm:grid-cols-3", stale && "opacity-50")}>
+        <dl className="mt-6 grid gap-3 sm:grid-cols-3">
           {[
             { icon: Layers, label: t("sumCategories"), value: calc ? calc.categories.toLocaleString("id-ID") : "—" },
             { icon: Ticket, label: t("sumTickets"), value: calc ? calc.tickets.toLocaleString("id-ID") : "—" },
