@@ -19,6 +19,7 @@ import { CancelOrderButton } from "@/components/orders/cancel-order-button";
 import { ResendWhatsAppButton } from "@/components/orders/resend-whatsapp-button";
 import { useErrorMessage } from "@/lib/error-message";
 import { useFormatter, useTranslations } from "next-intl";
+import { seatLabelArgs } from "@/lib/venue/seat-label";
 import { ArrowLeft } from "lucide-react";
 import { formatIDR } from "@/lib/price";
 import { useApiResource } from "@/hooks/use-api-resource";
@@ -32,6 +33,7 @@ export default function OrderDetailPage({ params }: { params: Promise<{ id: stri
   const { id } = use(params);
   const router = useRouter();
   const tOrder = useTranslations("OrderDetail");
+  const tv = useTranslations("Venue.seat");
   const format = useFormatter();
 
   const orderRes = useApiResource(`order-${id}`, () => apiGet<Order>(`/orders/${id}`));
@@ -247,6 +249,9 @@ export default function OrderDetailPage({ params }: { params: Promise<{ id: stri
                               <span className="min-w-0 truncate text-foreground">
                                 <span className="font-mono text-xs text-muted-foreground">{tOrder("buyer.ticket", { n: h.position })} · </span>
                                 {h.full_name}
+                                {seatLabelArgs(h) && (
+                                  <span className="block font-mono text-xs text-primary">{tv("label", seatLabelArgs(h)!)}</span>
+                                )}
                               </span>
                               <span className="font-mono text-xs text-muted-foreground">{h.id_number}</span>
                             </li>

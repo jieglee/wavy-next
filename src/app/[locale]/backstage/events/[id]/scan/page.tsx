@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
+import { seatLabelArgs } from "@/lib/venue/seat-label";
 import { AlertTriangle, Camera, CameraOff, CheckCircle2, Keyboard, XCircle } from "lucide-react";
 import { ApiError } from "@/lib/api";
 import { useWorkspaceEvent } from "@/components/backstage/event-workspace";
@@ -22,6 +23,10 @@ type ScanTicket = {
   venue: string;
   category_name?: string;
   owner_name?: string | null;
+  holder_name?: string | null;
+  seat_section?: string | null;
+  seat_row?: number | null;
+  seat_number?: number | null;
 };
 // VALID / SUDAH DIPAKAI / TIDAK VALID (sama dengan app staff)
 type Result =
@@ -280,6 +285,7 @@ export default function EventScanPage() {
 
 function ResultCard({ result, locale }: { result: Result; locale: string }) {
   const t = useTranslations("Studio.scan");
+  const tvSeat = useTranslations("Venue.seat");
   if (!result.ok && result.kind === "used")
     return (
       <div role="alert" className="flex flex-col items-center gap-2 rounded-2xl border border-warning/30 bg-warning/10 p-6 text-center">
@@ -297,11 +303,15 @@ function ResultCard({ result, locale }: { result: Result; locale: string }) {
       </div>
     );
   const tk = result.ticket;
+  const tv = tvSeat;
   return (
     <div className="flex flex-col items-center gap-2 rounded-2xl border border-success/30 bg-success/10 p-6 text-center">
       <CheckCircle2 className="h-12 w-12 text-success" />
       <p className="font-display text-2xl font-bold tracking-tight text-success">{t("valid")}</p>
-      {tk.owner_name && <p className="text-lg font-semibold text-foreground">{tk.owner_name}</p>}
+      {(tk.holder_name || tk.owner_name) && <p className="text-lg font-semibold text-foreground">{tk.holder_name || tk.owner_name}</p>}
+      {seatLabelArgs(tk) && (
+        <p className="rounded-lg bg-background px-3 py-1.5 font-mono text-base font-bold text-foreground">{tv("label", seatLabelArgs(tk)!)}</p>
+      )}
       <p className="font-mono text-xs text-muted-foreground">
         {[tk.category_name, tk.code, `${t("order")} #${tk.order_id}`].filter(Boolean).join(" · ")}
       </p>
