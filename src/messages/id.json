@@ -526,7 +526,9 @@
             "hint": "Isi nama dan NIK setiap pemegang tiket. Nama pemegang tampil di e-ticket dan dicek di gate.",
             "ticket": "Tiket {n}",
             "sameAsBuyer": "Sama dengan data pemesan"
-        }
+        },
+        "pickedSection": "Section {key}",
+        "venueMap": "Pilih di peta venue"
     },
     "ConcertDetail": {
         "loading": "Memuat informasi konser...",
@@ -1819,7 +1821,8 @@
                 "owners": "Pemilik tiket",
                 "checkin": "Statistik check-in",
                 "scan": "Scan QR",
-                "staff": "Staff event"
+                "staff": "Staff event",
+                "venue": "Venue & section"
             },
             "publish": "Publish",
             "published": "Event dipublikasikan",
@@ -2414,6 +2417,32 @@
                 "noteRequired": "Tulis catatan perbaikan (min. 5 karakter).",
                 "done": "Status informasi legal diperbarui."
             }
+        },
+        "venue": {
+            "title": "Venue & section",
+            "hint": "Pilih template venue, lalu petakan setiap section ke kategori tiket. Pelanggan memilih tiket lewat peta ini; section yang belum dipetakan tampil redup.",
+            "template": "Template venue",
+            "noTemplate": "Tanpa venue (tampilan daftar)",
+            "noTemplateHint": "Event tanpa venue memakai tampilan daftar kategori biasa di halaman beli tiket.",
+            "confirmTemplate": "Ganti template? Semua pemetaan section yang belum disimpan akan dikosongkan.",
+            "summary": "{total} section · {mapped} dipetakan · {unmapped} belum",
+            "noCategories": "Event ini belum punya kategori tiket.",
+            "addCategory": "Tambah kategori",
+            "mapLabel": "Peta venue tampak atas, klik section untuk memilih",
+            "legend": "Warna kategori",
+            "inactive": "nonaktif",
+            "unmapped": "Belum dipetakan",
+            "pickHint": "Klik satu atau beberapa section di peta, lalu pilih kategorinya di sini.",
+            "picked": "{count} section dipilih",
+            "clearPick": "Batalkan pilihan section",
+            "assignTo": "Petakan ke kategori…",
+            "sectionCategory": "Kategori section {key}",
+            "floorGroup": "Floor",
+            "openPublic": "Lihat halaman pelanggan",
+            "unsaved": "Belum disimpan",
+            "save": "Simpan venue",
+            "saving": "Menyimpan…",
+            "saved": "Venue disimpan."
         }
     },
     "Payment": {
@@ -2554,5 +2583,41 @@
                 "body": "Halaman tiket LOKÉT menggunakan domain resmi yang terdaftar. Jika menemukan domain lain, lakukan verifikasi terlebih dahulu melalui fitur di atas ini sebelum membeli tiket."
             }
         ]
+    },
+    "Venue": {
+        "title": "Pilih section",
+        "back": "Kembali",
+        "loading": "Memuat venue…",
+        "loadingScene": "Menyiapkan stadion 3D…",
+        "unmappedHint": "Section ini belum dibuka untuk event ini.",
+        "remaining": "Sisa {count} tiket",
+        "detailTitle": "Detail section {key}",
+        "sectionName": "Section {key}",
+        "closeDetail": "Tutup detail",
+        "status": {
+            "legend": "Keterangan warna",
+            "available": "Tersedia",
+            "low": "Hampir habis",
+            "soldout": "Habis",
+            "offsale": "Belum/tidak dijual",
+            "unmapped": "Belum tersedia"
+        },
+        "overview": "Tampilan penuh",
+        "minimap": "Peta mini venue",
+        "seatView": "Lihat dari section ini",
+        "leaveSeatView": "Kembali ke atas section",
+        "quantity": "Jumlah tiket",
+        "quantityMax": "Maksimal {max} tiket per pesanan",
+        "decrease": "Kurangi",
+        "increase": "Tambah",
+        "categories": "Kategori tiket",
+        "categoriesHint": "Pilih kategori atau klik section di peta.",
+        "noMappedCategory": "Belum ada kategori yang dipetakan ke venue.",
+        "sectionCount": "{count} section",
+        "listView": "Tampilan daftar",
+        "noWebgl": "Perangkat atau browser ini tidak mendukung tampilan 3D. Pilih section di peta 2D, atau pakai tampilan daftar.",
+        "map2d": "Peta venue tampak atas",
+        "continue": "Lanjut · {price}",
+        "toList": "Membuka tampilan daftar…"
     }
 }

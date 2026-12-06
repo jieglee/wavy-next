@@ -526,7 +526,9 @@
             "hint": "Enter the name and NIK of each ticket holder. The holder's name appears on the e-ticket and is checked at the gate.",
             "ticket": "Ticket {n}",
             "sameAsBuyer": "Same as buyer"
-        }
+        },
+        "pickedSection": "Section {key}",
+        "venueMap": "Pick on the venue map"
     },
     "ConcertDetail": {
         "loading": "Loading concert info...",
@@ -1819,7 +1821,8 @@
                 "owners": "Ticket holders",
                 "checkin": "Check-in statistics",
                 "scan": "Scan QR",
-                "staff": "Event staff"
+                "staff": "Event staff",
+                "venue": "Venue & sections"
             },
             "publish": "Publish",
             "published": "Event published",
@@ -2414,6 +2417,32 @@
                 "noteRequired": "Write a revision note (min. 5 characters).",
                 "done": "Legal information status updated."
             }
+        },
+        "venue": {
+            "title": "Venue & sections",
+            "hint": "Choose a venue template, then map each section to a ticket category. Customers pick tickets on this map; unmapped sections are dimmed.",
+            "template": "Venue template",
+            "noTemplate": "No venue (list view)",
+            "noTemplateHint": "Events without a venue use the regular category list on the ticket page.",
+            "confirmTemplate": "Change template? All unsaved section mappings will be cleared.",
+            "summary": "{total} sections · {mapped} mapped · {unmapped} unmapped",
+            "noCategories": "This event has no ticket categories yet.",
+            "addCategory": "Add a category",
+            "mapLabel": "Top-down venue map, click a section to select it",
+            "legend": "Category colours",
+            "inactive": "inactive",
+            "unmapped": "Unmapped",
+            "pickHint": "Click one or more sections on the map, then choose their category here.",
+            "picked": "{count} sections selected",
+            "clearPick": "Clear section selection",
+            "assignTo": "Map to category…",
+            "sectionCategory": "Category for section {key}",
+            "floorGroup": "Floor",
+            "openPublic": "Open customer page",
+            "unsaved": "Unsaved",
+            "save": "Save venue",
+            "saving": "Saving…",
+            "saved": "Venue saved."
         }
     },
     "Payment": {
@@ -2554,5 +2583,41 @@
                 "body": "LOKÉT ticket pages use a registered official domain. If you find another domain, verify it first with the feature above before buying tickets."
             }
         ]
+    },
+    "Venue": {
+        "title": "Choose a section",
+        "back": "Back",
+        "loading": "Loading venue…",
+        "loadingScene": "Preparing the 3D stadium…",
+        "unmappedHint": "This section is not open for this event.",
+        "remaining": "{count, plural, one {# ticket left} other {# tickets left}}",
+        "detailTitle": "Section {key} details",
+        "sectionName": "Section {key}",
+        "closeDetail": "Close details",
+        "status": {
+            "legend": "Colour key",
+            "available": "Available",
+            "low": "Almost gone",
+            "soldout": "Sold out",
+            "offsale": "Not on sale",
+            "unmapped": "Not available"
+        },
+        "overview": "Full view",
+        "minimap": "Venue mini map",
+        "seatView": "View from this section",
+        "leaveSeatView": "Back above the section",
+        "quantity": "Tickets",
+        "quantityMax": "Up to {max} tickets per order",
+        "decrease": "Decrease",
+        "increase": "Increase",
+        "categories": "Ticket categories",
+        "categoriesHint": "Pick a category or click a section on the map.",
+        "noMappedCategory": "No category is mapped to the venue yet.",
+        "sectionCount": "{count, plural, one {# section} other {# sections}}",
+        "listView": "List view",
+        "noWebgl": "This device or browser doesn't support the 3D view. Pick a section on the 2D map, or use the list view.",
+        "map2d": "Top-down venue map",
+        "continue": "Continue · {price}",
+        "toList": "Opening the list view…"
     }
 }
