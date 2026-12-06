@@ -95,9 +95,8 @@ export interface Order {
   birth_date?: string | null;
   gender?: string | null;
   wa_consent?: string | null;
-  /** pembayaran masuk setelah order tidak berlaku & tiket tidak bisa diterbitkan (migration 010) */
-  refund_required_at?: string | null;
-  refund_handled_at?: string | null;
+  /** pembayaran Midtrans yang tidak menerbitkan tiket & perlu dikembalikan (migration 011). Tanpa catatan internal. */
+  refunds?: OrderRefund[];
   /** pemegang per tiket dari checkout (NIK ter-mask) */
   holders?: {
     position: number;
@@ -112,6 +111,18 @@ export interface Order {
 }
 
 // status order dari backend; "expired" = pending yang lewat 15 menit (lazy expiry)
+export type RefundReason = "quota" | "seats" | "cancelled" | "rejected" | "duplicate";
+
+/** Refund yang terlihat customer: status + pesan opsional dari admin/EO. */
+export interface OrderRefund {
+  id: number;
+  reason: RefundReason;
+  amount: number | string;
+  created_at: string;
+  handled_at: string | null;
+  customer_message: string;
+}
+
 export type OrderStatus = "pending_payment" | "paid" | "rejected" | "refunded" | "expired" | "cancelled";
 
 export interface FavoritesResponse {

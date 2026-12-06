@@ -143,14 +143,17 @@ export interface SalesDashboard {
   kpi?: DashboardKpi;
   per_category?: DashboardCategory[];
   recent_orders?: StudioOrder[];
-  /** pembayaran terlambat yang perlu refund manual (belum ditandai selesai) */
+  /** pembayaran Midtrans yang perlu refund manual: terlambat atau ganda (belum ditandai selesai) */
   refunds_required?: RefundRequired[];
 }
 
-export type RefundReason = "quota" | "seats" | "cancelled" | "rejected";
+export type RefundReason = "quota" | "seats" | "cancelled" | "rejected" | "duplicate";
 
+/** Satu pembayaran Midtrans yang perlu dikembalikan (payment_refunds). */
 export interface RefundRequired {
+  /** id refund (bukan id order) */
   id: number;
+  order_id: number;
   event_id: number;
   event_title: string;
   category_name: string | null;
@@ -160,9 +163,11 @@ export interface RefundRequired {
   email: string;
   phone: string;
   status: OrderStatus;
-  refund_reason: RefundReason;
-  refund_required_at: string;
-  payment_ref: string | null;
+  reason: RefundReason;
+  amount: string | number;
+  created_at: string;
+  payment_ref: string;
+  transaction_id: string | null;
   payment_type: string | null;
 }
 

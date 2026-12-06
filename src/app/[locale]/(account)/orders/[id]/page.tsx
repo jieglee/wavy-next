@@ -99,10 +99,12 @@ export default function OrderDetailPage({ params }: { params: Promise<{ id: stri
 
   const isPaid = status === "paid";
   const isPending = status === "pending_payment";
-  // pembayaran masuk terlambat & tiket tidak bisa diterbitkan: info refund menggantikan blok expired/batal
-  const refund = order.refund_handled_at ? "handled" : order.refund_required_at ? "required" : null;
-  const isExpired = status === "expired" && !refund;
-  const isCancelled = status === "cancelled" && !refund;
+  // pembayaran Midtrans yang tidak menerbitkan tiket (terlambat / ganda): satu kotak per pembayaran.
+  // Pembayaran terlambat menggantikan blok expired/batal; pembayaran ganda tampil di samping tiket yang tetap berlaku.
+  const refunds = order.refunds ?? [];
+  const lateRefund = refunds.some((r) => r.reason !== "duplicate");
+  const isExpired = status === "expired" && !lateRefund;
+  const isCancelled = status === "cancelled" && !lateRefund;
 
   return (
     <div className="mx-auto max-w-3xl">
@@ -141,18 +143,30 @@ export default function OrderDetailPage({ params }: { params: Promise<{ id: stri
               </div>
             )}
 
-            {/* Pembayaran terlambat: perlu refund / sudah dikembalikan */}
-            {refund && (
-              <div role="status" className="mt-6 space-y-2 rounded-2xl border border-warning/30 bg-warning/5 p-4">
-                <div className="flex items-center gap-2 text-sm font-bold text-foreground">
-                  <AlertCircle className="h-4 w-4 shrink-0 text-warning" />
-                  {tOrder(refund === "handled" ? "refundHandledTitle" : "refundRequiredTitle")}
+            {/* Pembayaran yang perlu dikembalikan: status selalu tampil; pesan admin/EO bila ada */}
+            {refunds.map((r) => {
+              const handled = !!r.handled_at;
+              const title = handled ? "refundHandledTitle" : r.reason === "duplicate" ? "refundDuplicateTitle" : "refundRequiredTitle";
+              const body = handled ? "refundHandledBody" : r.reason === "duplicate" ? "refundDuplicateBody" : "refundRequiredBody";
+              return (
+                <div key={r.id} role="status" className="mt-6 space-y-2 rounded-2xl border border-warning/30 bg-warning/5 p-4">
+                  <div className="flex items-center gap-2 text-sm font-bold text-foreground">
+                    <AlertCircle className="h-4 w-4 shrink-0 text-warning" />
+                    {tOrder(title)}
+                  </div>
+                  <p className="text-xs text-muted-foreground">{tOrder(body)}</p>
+                  <p className="font-mono text-xs font-semibold text-foreground">
+                    {tOrder("refundAmount", { amount: formatIDR(Number(r.amount)) })}
+                  </p>
+                  {r.customer_message && (
+                    <div className="rounded-lg border border-border bg-background p-3">
+                      <p className="font-mono text-[11px] uppercase tracking-widest text-muted-foreground">{tOrder("refundMessage")}</p>
+                      <p className="mt-1 whitespace-pre-line break-words text-sm text-foreground">{r.customer_message}</p>
+                    </div>
+                  )}
                 </div>
-                <p className="text-xs text-muted-foreground">
-                  {tOrder(refund === "handled" ? "refundHandledBody" : "refundRequiredBody")}
-                </p>
-              </div>
-            )}
+              );
+            })}
 
             {/* Lewat batas waktu */}
             {isExpired && (

@@ -653,7 +653,11 @@
         "refundRequiredTitle": "Pembayaran diterima, tiket tidak tersedia",
         "refundRequiredBody": "Pembayaranmu masuk setelah pesanan tidak berlaku dan tiketnya sudah tidak tersedia. Penyelenggara akan mengembalikan dananya dan menghubungimu.",
         "refundHandledTitle": "Dana sudah dikembalikan",
-        "refundHandledBody": "Penyelenggara sudah memproses pengembalian dana untuk pesanan ini."
+        "refundHandledBody": "Penyelenggara sudah memproses pengembalian dana untuk pembayaran ini.",
+        "refundDuplicateTitle": "Pembayaran ganda terdeteksi",
+        "refundDuplicateBody": "Pesanan ini sudah lunas dan tiketmu tetap berlaku. Pembayaran berikutnya tidak menerbitkan tiket tambahan; penyelenggara akan mengembalikan dananya dan menghubungimu.",
+        "refundAmount": "Jumlah: {amount}",
+        "refundMessage": "Pesan dari penyelenggara"
     },
     "Tickets": {
         "transferRecipientNotFound": "Email penerima belum terdaftar di Wavy.",
@@ -1675,24 +1679,30 @@
             "recentEmpty": "Belum ada order",
             "refunds": {
                 "title": "Perlu refund",
-                "caption": "Pembayaran masuk setelah pesanan tidak berlaku",
-                "intro": "Uang pembeli sudah diterima Midtrans, tapi tiket tidak bisa diterbitkan. Kembalikan dananya di luar Wavy, lalu tandai selesai.",
+                "caption": "Pembayaran Midtrans yang tidak menerbitkan tiket",
+                "intro": "Uang pembeli sudah diterima Midtrans, tapi tidak menerbitkan tiket: pesanan sudah tidak berlaku, atau pesanan sudah lunas dan ini pembayaran kedua. Kembalikan dananya di luar Wavy, lalu tandai selesai.",
                 "reason": {
                     "quota": "Kuota sudah habis",
                     "seats": "Kursi sudah diambil pembeli lain",
                     "cancelled": "Pesanan sudah dibatalkan pembeli",
-                    "rejected": "Pesanan sudah ditolak"
+                    "rejected": "Pesanan sudah ditolak",
+                    "duplicate": "Pembayaran ganda: pesanan sudah lunas, tiket tetap berlaku"
                 },
                 "order": "#{id} · {count} tiket · {category}",
                 "paidAt": "Ditandai {time}",
                 "ref": "Ref. Midtrans {ref}",
                 "markHandled": "Tandai sudah dikembalikan",
-                "noteLabel": "Catatan refund",
+                "noteLabel": "Catatan internal",
                 "notePlaceholder": "Mis. transfer balik ke BCA a.n. pembeli, 6 Des 2026",
-                "noteRequired": "Isi catatan refund dulu.",
+                "noteRequired": "Isi catatan internal dulu.",
                 "save": "Simpan",
                 "cancel": "Batal",
-                "handled": "Refund pesanan #{id} ditandai selesai"
+                "handled": "Refund pesanan #{id} ditandai selesai",
+                "txn": "ID transaksi {id}",
+                "noteHint": "Hanya terlihat oleh admin & EO, tidak dikirim ke pembeli.",
+                "messageLabel": "Pesan untuk pembeli (opsional)",
+                "messageHint": "Tampil di halaman pesanan pembeli.",
+                "messagePlaceholder": "Mis. Dana sudah dikembalikan ke rekening asal pada 6 Des 2026."
             }
         },
         "account": {

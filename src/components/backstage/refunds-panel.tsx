@@ -11,8 +11,10 @@ import { useAdminError } from "@/hooks/use-admin-error";
 import { btn, inputCls, labelCls } from "@/components/admin/admin-ui";
 
 /**
- * Dashboard Backstage: pembayaran Midtrans yang masuk setelah order tidak berlaku dan tiketnya tidak bisa diterbitkan.
- * Admin/EO mengembalikan dana di luar Wavy lalu menandai selesai dengan catatan. Panel hanya tampil bila ada isinya.
+ * Dashboard Backstage: pembayaran Midtrans yang tidak menerbitkan tiket (masuk setelah order tidak berlaku, atau
+ * pembayaran kedua untuk order yang sudah lunas). Satu baris = satu pembayaran. Admin/EO mengembalikan dana di luar
+ * Wavy lalu menandai selesai: catatan internal (wajib, tidak pernah ke pembeli) + pesan untuk pembeli (opsional).
+ * Panel hanya tampil bila ada isinya.
  */
 export function RefundsPanel({ items, onChanged, className }: { items: RefundRequired[]; onChanged: () => void; className?: string }) {
   const t = useTranslations("Backstage.dashboard.refunds");
@@ -46,8 +48,10 @@ function RefundItem({ item, onChanged }: { item: RefundRequired; onChanged: () =
   const locale = useLocale();
   const adminError = useAdminError();
   const noteId = useId();
+  const messageId = useId();
   const [open, setOpen] = useState(false);
   const [note, setNote] = useState("");
+  const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -59,8 +63,8 @@ function RefundItem({ item, onChanged }: { item: RefundRequired; onChanged: () =
     setBusy(true);
     setError(null);
     try {
-      await bsPost(`/backstage/orders/${item.id}/refund-handled`, { note: note.trim() });
-      toast.success(t("handled", { id: item.id }));
+      await bsPost(`/backstage/refunds/${item.id}/handled`, { internal_note: note.trim(), customer_message: message.trim() });
+      toast.success(t("handled", { id: item.order_id }));
       onChanged();
     } catch (err) {
       setError(adminError(err));
@@ -74,19 +78,19 @@ function RefundItem({ item, onChanged }: { item: RefundRequired; onChanged: () =
       <div className="min-w-0 space-y-1">
         <p className="truncate font-semibold text-foreground">{item.event_title}</p>
         <p className="font-mono text-xs text-muted-foreground">
-          {t("order", { id: item.id, count: item.quantity, category: item.category_name ?? "—" })}
+          {t("order", { id: item.order_id, count: item.quantity, category: item.category_name ?? "—" })}
         </p>
         <p className="text-sm text-foreground">
           {item.full_name} · <span className="break-all">{item.email}</span> · {item.phone}
         </p>
-        <p className="text-sm font-medium text-warning">{t(`reason.${item.refund_reason}`)}</p>
-        <p className="font-mono text-[11px] text-muted-foreground">
-          {t("paidAt", { time: formatWib(item.refund_required_at, locale) })}
-          {item.payment_ref && <> · {t("ref", { ref: item.payment_ref })}</>}
+        <p className="text-sm font-medium text-warning">{t(`reason.${item.reason}`)}</p>
+        <p className="break-all font-mono text-[11px] text-muted-foreground">
+          {t("paidAt", { time: formatWib(item.created_at, locale) })} · {t("ref", { ref: item.payment_ref })}
+          {item.transaction_id && <> · {t("txn", { id: item.transaction_id })}</>}
         </p>
       </div>
       <div className="flex flex-col items-start gap-2 md:items-end">
-        <p className="font-mono text-base font-bold text-foreground">{formatIDR(Number(item.total_price))}</p>
+        <p className="font-mono text-base font-bold text-foreground">{formatIDR(Number(item.amount))}</p>
         {!open && (
           <button type="button" className={btn.outline} onClick={() => setOpen(true)}>
             {t("markHandled")}
@@ -106,14 +110,33 @@ function RefundItem({ item, onChanged }: { item: RefundRequired; onChanged: () =
             onChange={(e) => setNote(e.target.value)}
             placeholder={t("notePlaceholder")}
             aria-invalid={!!error}
-            aria-describedby={error ? `${noteId}-err` : undefined}
+            aria-describedby={error ? `${noteId}-hint ${noteId}-err` : `${noteId}-hint`}
             className={inputCls}
           />
+          <p id={`${noteId}-hint`} className="text-xs text-muted-foreground">
+            {t("noteHint")}
+          </p>
           {error && (
             <p id={`${noteId}-err`} role="alert" className="text-xs text-destructive">
               {error}
             </p>
           )}
+          <label htmlFor={messageId} className={labelCls}>
+            {t("messageLabel")}
+          </label>
+          <textarea
+            id={messageId}
+            rows={2}
+            maxLength={500}
+            value={message}
+            onChange={(e) => setMessage(e.target.value)}
+            placeholder={t("messagePlaceholder")}
+            aria-describedby={`${messageId}-hint`}
+            className={inputCls}
+          />
+          <p id={`${messageId}-hint`} className="text-xs text-muted-foreground">
+            {t("messageHint")}
+          </p>
           <div className="flex flex-wrap gap-2">
             <button type="button" className={btn.primary} disabled={busy} onClick={save}>
               {t("save")}

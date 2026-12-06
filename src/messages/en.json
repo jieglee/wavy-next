@@ -653,7 +653,11 @@
         "refundRequiredTitle": "Payment received, tickets unavailable",
         "refundRequiredBody": "Your payment arrived after the order lapsed and the tickets are no longer available. The organizer will refund you and get in touch.",
         "refundHandledTitle": "Refund processed",
-        "refundHandledBody": "The organizer has processed the refund for this order."
+        "refundHandledBody": "The organizer has processed the refund for this payment.",
+        "refundDuplicateTitle": "Double payment detected",
+        "refundDuplicateBody": "This order is already paid and your tickets stay valid. The extra payment doesn't issue more tickets; the organizer will refund it and get in touch.",
+        "refundAmount": "Amount: {amount}",
+        "refundMessage": "Message from the organizer"
     },
     "Tickets": {
         "transferRecipientNotFound": "The recipient's email isn't registered on Wavy.",
@@ -1675,24 +1679,30 @@
             "recentEmpty": "No orders yet",
             "refunds": {
                 "title": "Refund needed",
-                "caption": "Payments received after the order lapsed",
-                "intro": "Midtrans received the buyer's money, but the tickets can't be issued. Refund it outside Wavy, then mark it as handled.",
+                "caption": "Midtrans payments that issued no tickets",
+                "intro": "Midtrans received the buyer's money, but no tickets were issued: the order had lapsed, or it was already paid and this is a second payment. Refund it outside Wavy, then mark it as handled.",
                 "reason": {
                     "quota": "Quota is used up",
                     "seats": "Seats were taken by another buyer",
                     "cancelled": "The buyer had cancelled the order",
-                    "rejected": "The order had been rejected"
+                    "rejected": "The order had been rejected",
+                    "duplicate": "Double payment: order already paid, tickets stay valid"
                 },
                 "order": "#{id} · {count} tickets · {category}",
                 "paidAt": "Flagged {time}",
                 "ref": "Midtrans ref. {ref}",
                 "markHandled": "Mark as refunded",
-                "noteLabel": "Refund note",
+                "noteLabel": "Internal note",
                 "notePlaceholder": "e.g. bank transfer back to the buyer, 6 Dec 2026",
-                "noteRequired": "Add a refund note first.",
+                "noteRequired": "Add an internal note first.",
                 "save": "Save",
                 "cancel": "Cancel",
-                "handled": "Refund for order #{id} marked as handled"
+                "handled": "Refund for order #{id} marked as handled",
+                "txn": "Transaction ID {id}",
+                "noteHint": "Only admins and organizers see this; it is never sent to the buyer.",
+                "messageLabel": "Message to the buyer (optional)",
+                "messageHint": "Shown on the buyer's order page.",
+                "messagePlaceholder": "e.g. The money was returned to the original account on 6 Dec 2026."
             }
         },
         "account": {
