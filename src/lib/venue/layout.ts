@@ -179,14 +179,27 @@ export function outerRadii(layout: VenueLayout) {
 }
 
 /** Titik pandang "duduk di section ini": baris tengah-belakang, setinggi mata, ke arah layar panggung. */
-export function seatViewpoint(layout: VenueLayout, section: VenueSection) {
+/** Titik tengah layar LED panggung (arah pandang dari kursi). */
+export function screenTarget(layout: VenueLayout) {
   const st = stagePlacement(layout);
-  const screenY = layout.stage.screen.height / 2 + 4;
-  const target = {
+  return {
     x: st.x - st.dir.x * (layout.stage.depth / 2),
-    y: screenY,
+    y: layout.stage.screen.height / 2 + 4,
     z: st.z - st.dir.z * (layout.stage.depth / 2),
   };
+}
+
+export type Point3 = { x: number; y: number; z: number };
+export type SeatPose = { eye: Point3; target: Point3 };
+
+/** Pandangan dari satu kursi bernomor: mata ~1,2 m di atas dudukan, menghadap layar panggung. */
+export const seatEyePose = (layout: VenueLayout, spot: Point3): SeatPose => ({
+  eye: { x: spot.x, y: spot.y + 1.2, z: spot.z },
+  target: screenTarget(layout),
+});
+
+export function seatViewpoint(layout: VenueLayout, section: VenueSection): SeatPose {
+  const target = screenTarget(layout);
   if (section.kind === "floor") {
     return { eye: { x: section.x, y: 1.7, z: section.z }, target };
   }
