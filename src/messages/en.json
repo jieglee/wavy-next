@@ -526,7 +526,9 @@
             "hint": "Enter the name and NIK of each ticket holder. The holder's name appears on the e-ticket and is checked at the gate.",
             "ticket": "Ticket {n}",
             "sameAsBuyer": "Same as buyer"
-        }
+        },
+        "pickedSection": "Section {key}",
+        "venueMap": "Pick on the venue map"
     },
     "ConcertDetail": {
         "loading": "Loading concert info...",
@@ -2587,7 +2589,6 @@
         "back": "Back",
         "loading": "Loading venue…",
         "loadingScene": "Preparing the 3D stadium…",
-        "noVenue": "This event has no venue map yet.",
         "unmappedHint": "This section is not open for this event.",
         "remaining": "{count, plural, one {# ticket left} other {# tickets left}}",
         "detailTitle": "Section {key} details",
@@ -2612,6 +2613,11 @@
         "categories": "Ticket categories",
         "categoriesHint": "Pick a category or click a section on the map.",
         "noMappedCategory": "No category is mapped to the venue yet.",
-        "sectionCount": "{count, plural, one {# section} other {# sections}}"
+        "sectionCount": "{count, plural, one {# section} other {# sections}}",
+        "listView": "List view",
+        "noWebgl": "This device or browser doesn't support the 3D view. Pick a section on the 2D map, or use the list view.",
+        "map2d": "Top-down venue map",
+        "continue": "Continue · {price}",
+        "toList": "Opening the list view…"
     }
 }

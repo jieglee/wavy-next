@@ -526,7 +526,9 @@
             "hint": "Isi nama dan NIK setiap pemegang tiket. Nama pemegang tampil di e-ticket dan dicek di gate.",
             "ticket": "Tiket {n}",
             "sameAsBuyer": "Sama dengan data pemesan"
-        }
+        },
+        "pickedSection": "Section {key}",
+        "venueMap": "Pilih di peta venue"
     },
     "ConcertDetail": {
         "loading": "Memuat informasi konser...",
@@ -2587,7 +2589,6 @@
         "back": "Kembali",
         "loading": "Memuat venue…",
         "loadingScene": "Menyiapkan stadion 3D…",
-        "noVenue": "Event ini belum punya denah venue.",
         "unmappedHint": "Section ini belum dibuka untuk event ini.",
         "remaining": "Sisa {count} tiket",
         "detailTitle": "Detail section {key}",
@@ -2612,6 +2613,11 @@
         "categories": "Kategori tiket",
         "categoriesHint": "Pilih kategori atau klik section di peta.",
         "noMappedCategory": "Belum ada kategori yang dipetakan ke venue.",
-        "sectionCount": "{count} section"
+        "sectionCount": "{count} section",
+        "listView": "Tampilan daftar",
+        "noWebgl": "Perangkat atau browser ini tidak mendukung tampilan 3D. Pilih section di peta 2D, atau pakai tampilan daftar.",
+        "map2d": "Peta venue tampak atas",
+        "continue": "Lanjut · {price}",
+        "toList": "Membuka tampilan daftar…"
     }
 }

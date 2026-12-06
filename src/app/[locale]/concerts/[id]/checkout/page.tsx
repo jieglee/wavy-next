@@ -59,6 +59,8 @@ export default function ConcertCheckoutPage({ params }: { params: Promise<{ id: 
   const [loadError, setLoadError] = useState<unknown>(null);
   const [loadNonce, setLoadNonce] = useState(0);
   const [summaryOpen, setSummaryOpen] = useState(false);
+  // section yang dipilih di peta venue (hanya info tampilan; order tetap per kategori)
+  const [section, setSection] = useState<string | null>(null);
   const t = useTranslations("Checkout");
   const format = useFormatter();
   const sales = useSalesText();
@@ -92,6 +94,7 @@ export default function ConcertCheckoutPage({ params }: { params: Promise<{ id: 
             form?: Record<string, string>;
             holderNames?: string[];
             sameAsBuyer?: boolean;
+            section?: string;
           };
           const cats = data.ticket_categories ?? [];
           // satu kategori per checkout: pulihkan kategori valid pertama saja
@@ -107,6 +110,7 @@ export default function ConcertCheckoutPage({ params }: { params: Promise<{ id: 
           if (total > 0 && total <= MAX_TICKETS) {
             setQtyMap(validQty);
             if (s.step === 2 || s.step === 3) setStep(s.step);
+            if (typeof s.section === "string" && /^[A-Za-z0-9-]{1,20}$/.test(s.section)) setSection(s.section);
             // NIK tidak pernah disimpan di sessionStorage (privasi), jadi diisi ulang setelah muat ulang
             const f = s.form ?? {};
             if (f.fullName) setFullName(f.fullName);
@@ -148,12 +152,12 @@ export default function ConcertCheckoutPage({ params }: { params: Promise<{ id: 
     if (loading) return;
     try {
       sessionStorage.setItem(`wavy-checkout-${id}`, JSON.stringify({
-        qtyMap, step, sameAsBuyer,
+        qtyMap, step, sameAsBuyer, section,
         form: { fullName, email, phone, dobDay, dobMonth, dobYear, gender, waConsent },
         holderNames: holders.map((h) => h.fullName),
       }));
     } catch { /* abaikan storage penuh */ }
-  }, [loading, id, qtyMap, step, fullName, email, phone, dobDay, dobMonth, dobYear, gender, waConsent, holders, sameAsBuyer]);
+  }, [loading, id, qtyMap, step, section, fullName, email, phone, dobDay, dobMonth, dobYear, gender, waConsent, holders, sameAsBuyer]);
 
   function dropStored() {
     try { sessionStorage.removeItem(`wavy-checkout-${id}`); } catch { /* abaikan */ }
@@ -270,6 +274,7 @@ export default function ConcertCheckoutPage({ params }: { params: Promise<{ id: 
 
   function setQty(catId: number, v: number) {
     if (v <= 0) {
+      setSection(null);
       setQtyMap((prev) => {
         const next = { ...prev };
         delete next[catId];
@@ -281,6 +286,8 @@ export default function ConcertCheckoutPage({ params }: { params: Promise<{ id: 
     // Memilih kategori lain mengganti pilihan sebelumnya.
     const switching = Object.entries(qtyMap).some(([k, q]) => Number(k) !== catId && q > 0);
     if (switching) toast(t("oneCategorySwitched"));
+    // section dari peta hanya berlaku untuk kategori yang dipilih di peta
+    if (switching || !(catId in qtyMap)) setSection(null);
     setQtyMap({ [catId]: Math.min(v, MAX_TICKETS) });
   }
 
@@ -401,6 +408,7 @@ export default function ConcertCheckoutPage({ params }: { params: Promise<{ id: 
       when={eventWhen}
       venue={concert.venue}
       entries={entries}
+      section={section}
       totalTickets={totalTickets}
       totalPrice={totalPrice}
       detailed={step === 3}
@@ -456,7 +464,12 @@ export default function ConcertCheckoutPage({ params }: { params: Promise<{ id: 
                 ) : null}
 
                 <section className="rounded-xl border border-border bg-background p-4 sm:p-6">
-                  <h2 className="font-display text-lg font-bold text-foreground">{t("categoriesTitle")}</h2>
+                  <div className="flex flex-wrap items-start justify-between gap-2">
+                    <h2 className="font-display text-lg font-bold text-foreground">{t("categoriesTitle")}</h2>
+                    <Link href={`/concerts/${id}/venue`} className="text-xs font-semibold text-primary hover:underline">
+                      {t("venueMap")}
+                    </Link>
+                  </div>
                   <p className="mt-1 text-xs text-muted-foreground">{t("oneCategoryHint")}</p>
 
                   {soldOutCount > 0 && (
@@ -817,6 +830,7 @@ function OrderSummaryBody({
   when,
   venue,
   entries,
+  section,
   totalTickets,
   totalPrice,
   detailed,
@@ -825,11 +839,13 @@ function OrderSummaryBody({
   when: string;
   venue: string;
   entries: { cat: TicketCategory; qty: number }[];
+  section: string | null;
   totalTickets: number;
   totalPrice: number;
   detailed: boolean;
 }) {
   const t = useTranslations("Checkout.summary");
+  const tc = useTranslations("Checkout");
   return (
     <div>
       <p className="text-sm font-bold leading-snug text-foreground">{title}</p>
@@ -848,6 +864,7 @@ function OrderSummaryBody({
               <Ticket className="mt-0.5 h-5 w-5 shrink-0 text-primary" />
               <div className="min-w-0 flex-1">
                 <p className="text-sm font-semibold leading-tight text-foreground">{cat.name}</p>
+                {section && <p className="mt-0.5 text-xs text-muted-foreground">{tc("pickedSection", { key: section })}</p>}
                 <p className="mt-0.5 font-mono text-xs text-muted-foreground">
                   {t("line", { qty, price: formatIDR(Number(cat.price)) })}
                 </p>
