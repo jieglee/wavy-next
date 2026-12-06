@@ -172,7 +172,9 @@ async function customerLogin(page, email, name) {
     await input.fill(name);
     await page.getByRole("button", { name: msg.Auth.nameSubmit, exact: true }).click();
   }
-  await page.waitForURL(/\/home/, { timeout: 20000 });
+  // login OTP langsung ke Tiket saya (/home lama hanya redirect ke /tickets)
+  await page.waitForURL(/\/tickets$/, { timeout: 20000 });
+  await page.getByRole("heading", { name: msg.Tickets.title, exact: true }).waitFor({ timeout: 15000 });
 }
 
 /** Checkout lewat UI; mengembalikan id order baru, atau null bila tetap di halaman checkout. */
@@ -232,7 +234,8 @@ async function main() {
   const eo = await newPage(browser, "eo");
   await step("1a. EO daftar dari navbar Kerjasama dengan kami -> /creator -> form -> OTP email -> menunggu admin", async () => {
     await eo.goto(`${WEB}/id/concerts`);
-    await eo.getByRole("link", { name: msg.Navbar.kerjasama, exact: true }).click();
+    // footer juga punya link "Kerjasama dengan kami"; langkah ini menguji yang di navbar (header)
+    await eo.getByRole("banner").getByRole("link", { name: msg.Navbar.kerjasama, exact: true }).click();
     await eo.waitForURL(/\/id\/creator$/, { timeout: 15000 });
     await eo.getByRole("link", { name: msg.Creator.cta.button }).first().click();
     await eo.waitForURL(/\/creator\/register/, { timeout: 15000 });
