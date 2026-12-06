@@ -25,6 +25,10 @@ export const KNOWN_ERROR_CODES = [
   "CATEGORY_INACTIVE",
   "CATEGORY_NOT_ON_SALE",
   "ORGANIZER_SUSPENDED",
+  // kursi bernomor
+  "SEAT_TAKEN",
+  "SEAT_HOLD_EXPIRED",
+  "SEATS_REQUIRED",
 ] as const;
 export type KnownErrorCode = (typeof KNOWN_ERROR_CODES)[number];
 
