@@ -95,6 +95,9 @@ export interface Order {
   birth_date?: string | null;
   gender?: string | null;
   wa_consent?: string | null;
+  /** pembayaran masuk setelah order tidak berlaku & tiket tidak bisa diterbitkan (migration 010) */
+  refund_required_at?: string | null;
+  refund_handled_at?: string | null;
   /** pemegang per tiket dari checkout (NIK ter-mask) */
   holders?: {
     position: number;

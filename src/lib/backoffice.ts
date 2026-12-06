@@ -143,6 +143,27 @@ export interface SalesDashboard {
   kpi?: DashboardKpi;
   per_category?: DashboardCategory[];
   recent_orders?: StudioOrder[];
+  /** pembayaran terlambat yang perlu refund manual (belum ditandai selesai) */
+  refunds_required?: RefundRequired[];
+}
+
+export type RefundReason = "quota" | "seats" | "cancelled" | "rejected";
+
+export interface RefundRequired {
+  id: number;
+  event_id: number;
+  event_title: string;
+  category_name: string | null;
+  quantity: number;
+  total_price: string | number;
+  full_name: string;
+  email: string;
+  phone: string;
+  status: OrderStatus;
+  refund_reason: RefundReason;
+  refund_required_at: string;
+  payment_ref: string | null;
+  payment_type: string | null;
 }
 
 export interface SalesPoint {

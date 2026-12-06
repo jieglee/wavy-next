@@ -34,6 +34,8 @@ const STUDIO_CODES = [
   "INVALID_FILE",
   // kursi bernomor
   "SEATS_SOLD",
+  // pembayaran terlambat
+  "REFUND_NOT_REQUIRED",
 ] as const;
 
 /**

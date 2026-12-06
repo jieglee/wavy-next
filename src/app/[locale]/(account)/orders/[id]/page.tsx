@@ -99,8 +99,10 @@ export default function OrderDetailPage({ params }: { params: Promise<{ id: stri
 
   const isPaid = status === "paid";
   const isPending = status === "pending_payment";
-  const isExpired = status === "expired";
-  const isCancelled = status === "cancelled";
+  // pembayaran masuk terlambat & tiket tidak bisa diterbitkan: info refund menggantikan blok expired/batal
+  const refund = order.refund_handled_at ? "handled" : order.refund_required_at ? "required" : null;
+  const isExpired = status === "expired" && !refund;
+  const isCancelled = status === "cancelled" && !refund;
 
   return (
     <div className="mx-auto max-w-3xl">
@@ -136,6 +138,19 @@ export default function OrderDetailPage({ params }: { params: Promise<{ id: stri
                 >
                   {formatCountdown(remainingMs)}
                 </div>
+              </div>
+            )}
+
+            {/* Pembayaran terlambat: perlu refund / sudah dikembalikan */}
+            {refund && (
+              <div role="status" className="mt-6 space-y-2 rounded-2xl border border-warning/30 bg-warning/5 p-4">
+                <div className="flex items-center gap-2 text-sm font-bold text-foreground">
+                  <AlertCircle className="h-4 w-4 shrink-0 text-warning" />
+                  {tOrder(refund === "handled" ? "refundHandledTitle" : "refundRequiredTitle")}
+                </div>
+                <p className="text-xs text-muted-foreground">
+                  {tOrder(refund === "handled" ? "refundHandledBody" : "refundRequiredBody")}
+                </p>
               </div>
             )}
 

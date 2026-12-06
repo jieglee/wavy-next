@@ -649,7 +649,11 @@
             "sending": "Mengirim...",
             "sentAt": "E-ticket terakhir dikirim ke WhatsApp {when}.",
             "failedAt": "Pengiriman WhatsApp {when} gagal. Coba kirim ulang."
-        }
+        },
+        "refundRequiredTitle": "Pembayaran diterima, tiket tidak tersedia",
+        "refundRequiredBody": "Pembayaranmu masuk setelah pesanan tidak berlaku dan tiketnya sudah tidak tersedia. Penyelenggara akan mengembalikan dananya dan menghubungimu.",
+        "refundHandledTitle": "Dana sudah dikembalikan",
+        "refundHandledBody": "Penyelenggara sudah memproses pengembalian dana untuk pesanan ini."
     },
     "Tickets": {
         "transferRecipientNotFound": "Email penerima belum terdaftar di Wavy.",
@@ -779,7 +783,8 @@
             "LEGAL_LOCKED": "Dokumen sedang diverifikasi atau sudah terverifikasi. Hubungi tim kami untuk mengubahnya.",
             "LEGAL_NOT_PENDING": "Tidak ada dokumen yang menunggu verifikasi.",
             "INVALID_FILE": "File tidak valid. Gunakan PDF, JPG, atau PNG maks. 2 MB.",
-            "SEATS_SOLD": "Perubahan ini menyentuh kursi yang sudah terjual atau sedang ditahan pembeli. Section itu tidak bisa dilepas, dipindah kategori, atau diganti template."
+            "SEATS_SOLD": "Perubahan ini menyentuh kursi yang sudah terjual atau sedang ditahan pembeli. Section itu tidak bisa dilepas, dipindah kategori, atau diganti template.",
+            "REFUND_NOT_REQUIRED": "Pesanan ini tidak perlu refund atau sudah ditandai selesai."
         },
         "events": {
             "title": "Event",
@@ -1667,7 +1672,28 @@
             "recentTitle": "Order terbaru",
             "recentCaption": "5 terakhir",
             "recentAll": "Semua order",
-            "recentEmpty": "Belum ada order"
+            "recentEmpty": "Belum ada order",
+            "refunds": {
+                "title": "Perlu refund",
+                "caption": "Pembayaran masuk setelah pesanan tidak berlaku",
+                "intro": "Uang pembeli sudah diterima Midtrans, tapi tiket tidak bisa diterbitkan. Kembalikan dananya di luar Wavy, lalu tandai selesai.",
+                "reason": {
+                    "quota": "Kuota sudah habis",
+                    "seats": "Kursi sudah diambil pembeli lain",
+                    "cancelled": "Pesanan sudah dibatalkan pembeli",
+                    "rejected": "Pesanan sudah ditolak"
+                },
+                "order": "#{id} · {count} tiket · {category}",
+                "paidAt": "Ditandai {time}",
+                "ref": "Ref. Midtrans {ref}",
+                "markHandled": "Tandai sudah dikembalikan",
+                "noteLabel": "Catatan refund",
+                "notePlaceholder": "Mis. transfer balik ke BCA a.n. pembeli, 6 Des 2026",
+                "noteRequired": "Isi catatan refund dulu.",
+                "save": "Simpan",
+                "cancel": "Batal",
+                "handled": "Refund pesanan #{id} ditandai selesai"
+            }
         },
         "account": {
             "title": "Pengaturan akun",
