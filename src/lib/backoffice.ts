@@ -53,6 +53,8 @@ export interface StudioCategory {
   sales_end_at: string | null;
   is_active: boolean;
   sales_status?: CategorySalesStatus;
+  /** section = pilih section (kuota diisi EO), seat = kursi bernomor (kuota = jumlah kursi section yang dipetakan) */
+  selection_mode?: "section" | "seat";
 }
 
 export type TermsGroup = { title: string; items: string[] };
