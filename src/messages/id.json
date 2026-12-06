@@ -283,7 +283,9 @@
             "CATEGORY_INACTIVE": "Kategori tiket ini sedang tidak tersedia.",
             "CATEGORY_NOT_ON_SALE": "Kategori tiket ini sedang tidak dijual. Cek periode penjualannya.",
             "ORGANIZER_SUSPENDED": "Penjualan tiket event ini sedang dihentikan.",
-            "ORDER_ALREADY_PAID": "Pesanan ini sudah lunas. E-ticket kamu sudah terbit."
+            "ORDER_ALREADY_PAID": "Pesanan ini sudah lunas. E-ticket kamu sudah terbit.",
+            "ORDER_NOT_PAID": "Pesanan ini belum lunas, jadi e-ticket belum bisa dikirim.",
+            "RATE_LIMITED": "Terlalu sering dicoba. Tunggu beberapa menit lalu coba lagi."
         }
     },
     "OrderStatus": {
@@ -633,6 +635,12 @@
             "whatsapp": "WhatsApp",
             "holders": "Pemegang tiket",
             "ticket": "Tiket {n}"
+        },
+        "whatsapp": {
+            "resend": "Kirim ulang ke WhatsApp",
+            "sending": "Mengirim...",
+            "sentAt": "E-ticket terakhir dikirim ke WhatsApp {when}.",
+            "failedAt": "Pengiriman WhatsApp {when} gagal. Coba kirim ulang."
         }
     },
     "Tickets": {

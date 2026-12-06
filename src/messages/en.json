@@ -283,7 +283,9 @@
             "CATEGORY_INACTIVE": "This ticket category is not available right now.",
             "CATEGORY_NOT_ON_SALE": "This ticket category is not on sale right now. Check its sales period.",
             "ORGANIZER_SUSPENDED": "Ticket sales for this event are suspended.",
-            "ORDER_ALREADY_PAID": "This order has already been paid. Your e-tickets have been issued."
+            "ORDER_ALREADY_PAID": "This order has already been paid. Your e-tickets have been issued.",
+            "ORDER_NOT_PAID": "This order is not paid yet, so the e-tickets can not be sent.",
+            "RATE_LIMITED": "Too many attempts. Wait a few minutes and try again."
         }
     },
     "OrderStatus": {
@@ -633,6 +635,12 @@
             "whatsapp": "WhatsApp",
             "holders": "Ticket holders",
             "ticket": "Ticket {n}"
+        },
+        "whatsapp": {
+            "resend": "Resend to WhatsApp",
+            "sending": "Sending...",
+            "sentAt": "E-tickets last sent to WhatsApp on {when}.",
+            "failedAt": "WhatsApp delivery on {when} failed. Try resending."
         }
     },
     "Tickets": {
