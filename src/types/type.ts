@@ -31,6 +31,8 @@ export interface TicketCategory {
   /** periode penjualan kategori (v3); null = ikut tenggat event. Kategori nonaktif tidak dikirim ke pelanggan. */
   sales_start_at?: string | null;
   sales_end_at?: string | null;
+  /** section = pilih section, seat = pilih kursi bernomor di peta venue */
+  selection_mode?: "section" | "seat";
 }
 
 // status penjualan dari backend (wavy-backend src/utils/sales-status.ts)
@@ -94,7 +96,14 @@ export interface Order {
   gender?: string | null;
   wa_consent?: string | null;
   /** pemegang per tiket dari checkout (NIK ter-mask) */
-  holders?: { position: number; full_name: string; id_number: string }[];
+  holders?: {
+    position: number;
+    full_name: string;
+    id_number: string;
+    seat_section?: string | null;
+    seat_row?: number | null;
+    seat_number?: number | null;
+  }[];
   /** pengiriman WhatsApp terakhir untuk order ini (GET /orders/:id) */
   whatsapp_last?: { id: number; template: string; status: "sent" | "failed"; error: string; created_at: string } | null;
 }
@@ -117,6 +126,10 @@ export interface Ticket {
   /** nama pemegang tiket (checkout / penerima transfer); NIK pemegang selalu ter-mask */
   holder_name?: string;
   holder_id_number?: string;
+  /** kategori kursi bernomor: Section / Baris / Kursi (null untuk kategori per section) */
+  seat_section?: string | null;
+  seat_row?: number | null;
+  seat_number?: number | null;
   event_id: number;
   title: string;
   date: string;
