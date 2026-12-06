@@ -1819,7 +1819,8 @@
                 "owners": "Ticket holders",
                 "checkin": "Check-in statistics",
                 "scan": "Scan QR",
-                "staff": "Event staff"
+                "staff": "Event staff",
+                "venue": "Venue & sections"
             },
             "publish": "Publish",
             "published": "Event published",
@@ -2414,6 +2415,32 @@
                 "noteRequired": "Write a revision note (min. 5 characters).",
                 "done": "Legal information status updated."
             }
+        },
+        "venue": {
+            "title": "Venue & sections",
+            "hint": "Choose a venue template, then map each section to a ticket category. Customers pick tickets on this map; unmapped sections are dimmed.",
+            "template": "Venue template",
+            "noTemplate": "No venue (list view)",
+            "noTemplateHint": "Events without a venue use the regular category list on the ticket page.",
+            "confirmTemplate": "Change template? All unsaved section mappings will be cleared.",
+            "summary": "{total} sections · {mapped} mapped · {unmapped} unmapped",
+            "noCategories": "This event has no ticket categories yet.",
+            "addCategory": "Add a category",
+            "mapLabel": "Top-down venue map, click a section to select it",
+            "legend": "Category colours",
+            "inactive": "inactive",
+            "unmapped": "Unmapped",
+            "pickHint": "Click one or more sections on the map, then choose their category here.",
+            "picked": "{count} sections selected",
+            "clearPick": "Clear section selection",
+            "assignTo": "Map to category…",
+            "sectionCategory": "Category for section {key}",
+            "floorGroup": "Floor",
+            "openPublic": "Open customer page",
+            "unsaved": "Unsaved",
+            "save": "Save venue",
+            "saving": "Saving…",
+            "saved": "Venue saved."
         }
     },
     "Payment": {

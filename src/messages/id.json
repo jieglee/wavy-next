@@ -1819,7 +1819,8 @@
                 "owners": "Pemilik tiket",
                 "checkin": "Statistik check-in",
                 "scan": "Scan QR",
-                "staff": "Staff event"
+                "staff": "Staff event",
+                "venue": "Venue & section"
             },
             "publish": "Publish",
             "published": "Event dipublikasikan",
@@ -2414,6 +2415,32 @@
                 "noteRequired": "Tulis catatan perbaikan (min. 5 karakter).",
                 "done": "Status informasi legal diperbarui."
             }
+        },
+        "venue": {
+            "title": "Venue & section",
+            "hint": "Pilih template venue, lalu petakan setiap section ke kategori tiket. Pelanggan memilih tiket lewat peta ini; section yang belum dipetakan tampil redup.",
+            "template": "Template venue",
+            "noTemplate": "Tanpa venue (tampilan daftar)",
+            "noTemplateHint": "Event tanpa venue memakai tampilan daftar kategori biasa di halaman beli tiket.",
+            "confirmTemplate": "Ganti template? Semua pemetaan section yang belum disimpan akan dikosongkan.",
+            "summary": "{total} section · {mapped} dipetakan · {unmapped} belum",
+            "noCategories": "Event ini belum punya kategori tiket.",
+            "addCategory": "Tambah kategori",
+            "mapLabel": "Peta venue tampak atas, klik section untuk memilih",
+            "legend": "Warna kategori",
+            "inactive": "nonaktif",
+            "unmapped": "Belum dipetakan",
+            "pickHint": "Klik satu atau beberapa section di peta, lalu pilih kategorinya di sini.",
+            "picked": "{count} section dipilih",
+            "clearPick": "Batalkan pilihan section",
+            "assignTo": "Petakan ke kategori…",
+            "sectionCategory": "Kategori section {key}",
+            "floorGroup": "Floor",
+            "openPublic": "Lihat halaman pelanggan",
+            "unsaved": "Belum disimpan",
+            "save": "Simpan venue",
+            "saving": "Menyimpan…",
+            "saved": "Venue disimpan."
         }
     },
     "Payment": {
