@@ -517,7 +517,7 @@ export default function VenuePicker({ concertId }: { concertId: string }) {
               {holdRanOut && (
                 <p
                   role="alert"
-                  className="absolute left-1/2 top-14 z-10 w-[calc(100%-1.5rem)] max-w-md -translate-x-1/2 rounded-xl border border-destructive/40 bg-stage/95 px-3 py-2 text-center text-xs text-white sm:top-3"
+                  className="absolute left-1/2 top-16 z-10 w-[calc(100%-1.5rem)] max-w-md -translate-x-1/2 rounded-xl border border-destructive/40 bg-stage/95 px-3 py-2 text-center text-xs text-white"
                 >
                   {ts("holdExpiredReturn")}
                 </p>
