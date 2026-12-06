@@ -147,7 +147,7 @@ export interface SalesDashboard {
   refunds_required?: RefundRequired[];
 }
 
-export type RefundReason = "quota" | "seats" | "cancelled" | "rejected" | "duplicate";
+export type RefundReason = "quota" | "seats" | "cancelled" | "rejected" | "duplicate" | "after_refund";
 
 /** Satu pembayaran Midtrans yang perlu dikembalikan (payment_refunds). */
 export interface RefundRequired {

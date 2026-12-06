@@ -1686,7 +1686,8 @@
                     "seats": "Seats were taken by another buyer",
                     "cancelled": "The buyer had cancelled the order",
                     "rejected": "The order had been rejected",
-                    "duplicate": "Double payment: order already paid, tickets stay valid"
+                    "duplicate": "Double payment: order already paid, tickets stay valid",
+                    "after_refund": "The order had already been refunded and its tickets revoked"
                 },
                 "order": "#{id} · {count} tickets · {category}",
                 "paidAt": "Flagged {time}",

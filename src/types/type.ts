@@ -111,7 +111,7 @@ export interface Order {
 }
 
 // status order dari backend; "expired" = pending yang lewat 15 menit (lazy expiry)
-export type RefundReason = "quota" | "seats" | "cancelled" | "rejected" | "duplicate";
+export type RefundReason = "quota" | "seats" | "cancelled" | "rejected" | "duplicate" | "after_refund";
 
 /** Refund yang terlihat customer: status + pesan opsional dari admin/EO. */
 export interface OrderRefund {

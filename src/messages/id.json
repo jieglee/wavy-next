@@ -1686,7 +1686,8 @@
                     "seats": "Kursi sudah diambil pembeli lain",
                     "cancelled": "Pesanan sudah dibatalkan pembeli",
                     "rejected": "Pesanan sudah ditolak",
-                    "duplicate": "Pembayaran ganda: pesanan sudah lunas, tiket tetap berlaku"
+                    "duplicate": "Pembayaran ganda: pesanan sudah lunas, tiket tetap berlaku",
+                    "after_refund": "Pesanan sudah di-refund, tiketnya dibatalkan"
                 },
                 "order": "#{id} · {count} tiket · {category}",
                 "paidAt": "Ditandai {time}",
