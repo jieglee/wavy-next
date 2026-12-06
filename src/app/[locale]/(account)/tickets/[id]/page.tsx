@@ -79,6 +79,13 @@ export default function TicketDetailPage({ params }: { params: Promise<{ id: str
                         {format.dateTime(date, { hour: "2-digit", minute: "2-digit", hour12: false, timeZone: "Asia/Jakarta" })} WIB
                       </dd>
                     </div>
+                    {tk.holder_name && (
+                      <div className="col-span-2">
+                        <dt className="font-mono text-[10px] font-medium uppercase tracking-widest text-muted-foreground">{t("detail.holder")}</dt>
+                        <dd className="mt-1 text-sm font-bold text-foreground">{tk.holder_name}</dd>
+                        {tk.holder_id_number && <dd className="font-mono text-xs text-muted-foreground">{tk.holder_id_number}</dd>}
+                      </div>
+                    )}
                     <div className="col-span-2">
                       <dt className="font-mono text-[10px] font-medium uppercase tracking-widest text-muted-foreground">{t("detail.venue")}</dt>
                       <dd className="mt-1 text-sm text-foreground">{tk.venue}</dd>

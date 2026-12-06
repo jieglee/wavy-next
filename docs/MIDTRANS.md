@@ -21,7 +21,7 @@ Endpoint simulasi (auth customer) mengecek: order milik customer (bukan → 404)
 (dibatalkan → `409 ORDER_NOT_PENDING`), belum lewat `expires_at` (→ `409 ORDER_EXPIRED`). Body opsional
 `{ "method": "va_bca" | "va_bni" | "va_bri" | "va_mandiri" | "qris" | "gopay" | "ovo" | "dana" | "shopeepay" }`, disimpan di `orders.payment_type`.
 
-Migration: `cd wavy-backend && bun scripts/migrate.ts` (menerapkan `003_payment_method.sql`).
+Migration: `cd wavy-backend && bun scripts/migrate.ts` (menerapkan `004_payment_method.sql`).
 
 ## 1. Env yang harus diisi (mode `midtrans`)
 

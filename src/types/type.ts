@@ -93,6 +93,8 @@ export interface Order {
   birth_date?: string | null;
   gender?: string | null;
   wa_consent?: string | null;
+  /** pemegang per tiket dari checkout (NIK ter-mask) */
+  holders?: { position: number; full_name: string; id_number: string }[];
 }
 
 // status order dari backend; "expired" = pending yang lewat 15 menit (lazy expiry)
@@ -110,6 +112,9 @@ export interface Ticket {
   code?: string;
   qr_code: string;
   is_scanned: boolean;
+  /** nama pemegang tiket (checkout / penerima transfer); NIK pemegang selalu ter-mask */
+  holder_name?: string;
+  holder_id_number?: string;
   event_id: number;
   title: string;
   date: string;
