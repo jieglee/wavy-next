@@ -1,6 +1,7 @@
 "use client";
 
-import { Calendar, MapPin, QrCode, Send, UserRound } from "lucide-react";
+import { Armchair, Calendar, MapPin, QrCode, Send, UserRound } from "lucide-react";
+import { seatLabelArgs } from "@/lib/venue/seat-label";
 import { useFormatter, useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import { cn } from "@/lib/utils";
@@ -34,6 +35,7 @@ export function Perforation({ notchClass = "bg-surface" }: { notchClass?: string
 
 /** Kartu tiket berbentuk tiket fisik untuk grid "Tiket saya" (DESIGN §4 Modular). */
 export function TicketStub({ ticket, onTransfer }: { ticket: Ticket; onTransfer: (ticket: Ticket) => void }) {
+  const tv = useTranslations("Venue.seat");
   const t = useTranslations("Tickets");
   const format = useFormatter();
   const date = format.dateTime(new Date(ticket.date), {
@@ -67,6 +69,12 @@ export function TicketStub({ ticket, onTransfer }: { ticket: Ticket; onTransfer:
             <p className="flex items-center gap-1.5 text-foreground/85">
               <UserRound className="h-3.5 w-3.5 shrink-0" />
               <span className="min-w-0 truncate">{t("holder", { name: ticket.holder_name })}</span>
+            </p>
+          )}
+          {seatLabelArgs(ticket) && (
+            <p className="flex items-center gap-1.5 font-semibold text-foreground">
+              <Armchair className="h-3.5 w-3.5 shrink-0" />
+              <span className="min-w-0">{tv("label", seatLabelArgs(ticket)!)}</span>
             </p>
           )}
         </div>

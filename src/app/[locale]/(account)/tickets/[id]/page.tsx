@@ -3,6 +3,7 @@
 import { use, useEffect, useState } from "react";
 import { ArrowLeft, Send } from "lucide-react";
 import { useFormatter, useTranslations } from "next-intl";
+import { seatLabelArgs } from "@/lib/venue/seat-label";
 import { Link, useRouter } from "@/i18n/navigation";
 import { apiGet, getAuthToken } from "@/lib/api";
 import { useApiResource } from "@/hooks/use-api-resource";
@@ -19,6 +20,7 @@ export default function TicketDetailPage({ params }: { params: Promise<{ id: str
   const { id } = use(params);
   const router = useRouter();
   const t = useTranslations("Tickets");
+  const tv = useTranslations("Venue.seat");
   const format = useFormatter();
   const authed = !!useAuthToken();
   const ticket = useApiResource(authed ? `ticket-${id}` : null, () => apiGet<Ticket>(`/tickets/${id}`));
@@ -85,6 +87,12 @@ export default function TicketDetailPage({ params }: { params: Promise<{ id: str
                         <dt className="font-mono text-[10px] font-medium uppercase tracking-widest text-muted-foreground">{t("detail.holder")}</dt>
                         <dd className="mt-1 text-sm font-bold text-foreground">{tk.holder_name}</dd>
                         {tk.holder_id_number && <dd className="font-mono text-xs text-muted-foreground">{tk.holder_id_number}</dd>}
+                      </div>
+                    )}
+                    {seatLabelArgs(tk) && (
+                      <div className="col-span-2">
+                        <dt className="font-mono text-[10px] font-medium uppercase tracking-widest text-muted-foreground">{t("detail.seat")}</dt>
+                        <dd className="mt-1 text-sm font-bold text-foreground">{tv("label", seatLabelArgs(tk)!)}</dd>
                       </div>
                     )}
                     <div className="col-span-2">

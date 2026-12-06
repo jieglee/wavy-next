@@ -53,6 +53,8 @@ export interface StudioCategory {
   sales_end_at: string | null;
   is_active: boolean;
   sales_status?: CategorySalesStatus;
+  /** section = pilih section (kuota diisi EO), seat = kursi bernomor (kuota = jumlah kursi section yang dipetakan) */
+  selection_mode?: "section" | "seat";
 }
 
 export type TermsGroup = { title: string; items: string[] };
@@ -141,6 +143,32 @@ export interface SalesDashboard {
   kpi?: DashboardKpi;
   per_category?: DashboardCategory[];
   recent_orders?: StudioOrder[];
+  /** pembayaran Midtrans yang perlu refund manual: terlambat atau ganda (belum ditandai selesai) */
+  refunds_required?: RefundRequired[];
+}
+
+export type RefundReason = "quota" | "seats" | "cancelled" | "rejected" | "duplicate" | "after_refund";
+
+/** Satu pembayaran Midtrans yang perlu dikembalikan (payment_refunds). */
+export interface RefundRequired {
+  /** id refund (bukan id order) */
+  id: number;
+  order_id: number;
+  event_id: number;
+  event_title: string;
+  category_name: string | null;
+  quantity: number;
+  total_price: string | number;
+  full_name: string;
+  email: string;
+  phone: string;
+  status: OrderStatus;
+  reason: RefundReason;
+  amount: string | number;
+  created_at: string;
+  payment_ref: string;
+  transaction_id: string | null;
+  payment_type: string | null;
 }
 
 export interface SalesPoint {

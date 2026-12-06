@@ -17,6 +17,7 @@ import { VenueMap2D } from "@/components/venue/venue-map-2d";
 import { tokenVar } from "@/components/venue/venue-panels";
 import { buildSections, type VenueTemplate } from "@/lib/venue/layout";
 import { categoryToken } from "@/lib/venue/colors";
+import { sectionSeatCount } from "@/lib/venue/seats";
 
 type Mapping = { template_key: string | null; sections: { key: string; category_id: number }[] };
 
@@ -182,6 +183,13 @@ function VenueEditor({ templates, saved, onSaved }: { templates: VenueTemplate[]
                 <li key={c.id} className="inline-flex items-center gap-1.5">
                   <span className="h-2.5 w-2.5 rounded-sm" style={{ background: tokenVar(tokenOf.get(c.id) ?? null) }} />
                   {c.name}
+                  {c.selection_mode === "seat" && template && (
+                    <span className="font-mono text-info">
+                      · {t("seatCount", {
+                        count: [...map].reduce((n, [key, cat]) => (cat === c.id ? n + sectionSeatCount(template.layout, key) : n), 0),
+                      })}
+                    </span>
+                  )}
                   {!c.is_active && <span className="text-warning">({t("inactive")})</span>}
                 </li>
               ))}

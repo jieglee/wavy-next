@@ -32,6 +32,10 @@ const STUDIO_CODES = [
   "LEGAL_LOCKED",
   "LEGAL_NOT_PENDING",
   "INVALID_FILE",
+  // kursi bernomor
+  "SEATS_SOLD",
+  // pembayaran terlambat
+  "REFUND_NOT_REQUIRED",
 ] as const;
 
 /**

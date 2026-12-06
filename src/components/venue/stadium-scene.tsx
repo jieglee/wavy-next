@@ -1,22 +1,27 @@
 "use client";
 
-import { useEffect, useMemo, useRef } from "react";
+import { useEffect, useMemo, useRef, type RefObject } from "react";
 import type { ThreeEvent } from "@react-three/fiber";
 import * as THREE from "three";
-import { Canvas, useThree } from "@react-three/fiber";
+import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { CameraControls, Stars } from "@react-three/drei";
 import type CameraControlsImpl from "camera-controls";
 import {
   buildSections,
   outerRadii,
   roofHeight,
+  seatEyePose,
   seatViewpoint,
   stagePlacement,
+  type Point3,
+  type SeatPose,
   type VenueLayout,
   type VenueSection,
 } from "@/lib/venue/layout";
 import { readVenuePalette, type VenuePalette } from "@/lib/venue/colors";
 import type { SectionInfo } from "@/lib/venue/sections";
+import type { SeatSpot } from "@/lib/venue/seats";
+import { PREVIEW_H, PREVIEW_W, seatId, type SeatState } from "@/lib/venue/seat-pick";
 import {
   ellipseShapeGeometry,
   labelTexture,
@@ -30,8 +35,21 @@ import {
 // Stadion 3D prosedural (three.js + @react-three/fiber + drei, semuanya open source). Dimuat lewat next/dynamic ssr:false.
 // Performa: kursi = satu InstancedMesh, tanpa bayangan, dpr dibatasi, geometri dibuat sekali per layout.
 
+/** seat: layar penuh dari mata penonton; `eye` = kursi bernomor tertentu, tanpa eye = tengah section. */
 export type VenueView =
-  { mode: "home" } | { mode: "focus" | "seat"; key: string };
+  | { mode: "home" }
+  | { mode: "focus"; key: string }
+  | { mode: "seat"; key: string; eye?: Point3 };
+
+/** Kursi detail section yang sedang di-zoom (hanya untuk kategori per kursi). */
+export type SeatDetail = {
+  key: string;
+  seats: SeatSpot[];
+  state: (row: number, seat: number) => SeatState;
+  hovered: string | null;
+  onHover: (spot: SeatSpot | null, e?: PointerEvent) => void;
+  onPick: (spot: SeatSpot) => void;
+};
 
 export type StadiumSceneProps = {
   view: VenueView;
@@ -43,7 +61,13 @@ export type StadiumSceneProps = {
   onHover: (key: string | null, e?: PointerEvent) => void;
   onMove: (e: PointerEvent) => void;
   onSelect: (key: string) => void;
+  seatDetail?: SeatDetail | null;
+  /** jendela pratinjau: pose kamera kedua (null = tidak terlihat, tidak dirender) */
+  preview?: SeatPose | null;
+  previewCanvas?: RefObject<HTMLCanvasElement | null>;
 };
+
+
 
 type Interaction = Pick<
   StadiumSceneProps,
@@ -165,20 +189,27 @@ function Seats({
   sections,
   palette,
   ix,
+  hide,
 }: {
   layout: VenueLayout;
   sections: VenueSection[];
   palette: VenuePalette;
   ix: Interaction;
+  /** section yang sedang menampilkan kursi detail: kursi kasarnya disembunyikan */
+  hide: string | null;
 }) {
   const ref = useRef<THREE.InstancedMesh>(null);
   const info = useMemo(() => seatLayout(layout, sections), [layout, sections]);
   useEffect(() => {
     const mesh = ref.current;
     if (!mesh) return;
-    info.matrices.forEach((m, i) => mesh.setMatrixAt(i, m));
+    const zero = new THREE.Matrix4().makeScale(0, 0, 0);
+    const [from, to] = (hide && info.ranges.get(hide)) || [-1, -1];
+    info.matrices.forEach((m, i) =>
+      mesh.setMatrixAt(i, i >= from && i < to ? zero : m),
+    );
     mesh.instanceMatrix.needsUpdate = true;
-  }, [info]);
+  }, [info, hide]);
   // warna kursi per section: hanya rentang instance section itu yang diubah
   const { info: sectionInfo, hovered, selected } = ix;
   useEffect(() => {
@@ -206,6 +237,140 @@ function Seats({
       <meshStandardMaterial roughness={0.7} />
     </instancedMesh>
   );
+}
+
+/** Warna kursi bernomor dari status (token): tersedia = warna kategori, ditahan = peringatan, terjual = abu-abu. */
+function seatColor(
+  palette: VenuePalette,
+  token: SectionInfo["token"],
+  state: SeatState,
+  hovered: boolean,
+) {
+  let c: THREE.Color;
+  // panggung selalu gelap: "pilihanmu" = warna terang (background) supaya menonjol
+  if (state === "selected") c = col(palette.background);
+  else if (state === "sold") c = mix(palette.stage, palette["muted-foreground"], 0.45);
+  else if (state === "held") c = mix(palette.warning, palette.stage, 0.25);
+  else c = col(palette[token ?? "primary"]);
+  if (hovered) c.lerp(col(palette.background), 0.55);
+  return c;
+}
+
+/**
+ * Kursi bernomor section yang di-zoom: satu InstancedMesh (raycast per instance) — hanya section ini
+ * yang dirender detail, jadi ribuan kursi venue tetap ringan.
+ */
+function DetailSeats({
+  detail,
+  token,
+  palette,
+}: {
+  detail: SeatDetail;
+  token: SectionInfo["token"];
+  palette: VenuePalette;
+}) {
+  const ref = useRef<THREE.InstancedMesh>(null);
+  const { seats, state, hovered } = detail;
+  useEffect(() => {
+    const mesh = ref.current;
+    if (!mesh) return;
+    const dummy = new THREE.Object3D();
+    seats.forEach((s, i) => {
+      dummy.position.set(s.x, s.y + 0.3, s.z);
+      dummy.rotation.set(0, s.rotY, 0);
+      dummy.updateMatrix();
+      mesh.setMatrixAt(i, dummy.matrix);
+    });
+    mesh.instanceMatrix.needsUpdate = true;
+    mesh.computeBoundingSphere();
+  }, [seats]);
+  useEffect(() => {
+    const mesh = ref.current;
+    if (!mesh) return;
+    seats.forEach((s, i) =>
+      mesh.setColorAt(
+        i,
+        seatColor(palette, token, state(s.row, s.seat), hovered === seatId(s.row, s.seat)),
+      ),
+    );
+    if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
+  }, [seats, state, hovered, palette, token]);
+  const spot = (e: ThreeEvent<PointerEvent | MouseEvent>) =>
+    e.instanceId === undefined ? undefined : seats[e.instanceId];
+  return (
+    <instancedMesh
+      key={detail.key}
+      ref={ref}
+      args={[undefined, undefined, seats.length]}
+      onPointerMove={(e) => {
+        e.stopPropagation();
+        const s = spot(e);
+        detail.onHover(s ?? null, e.nativeEvent);
+      }}
+      onPointerOut={() => detail.onHover(null)}
+      onClick={(e) => {
+        e.stopPropagation();
+        if (e.delta > 6) return;
+        const s = spot(e);
+        if (s) detail.onPick(s);
+      }}
+    >
+      <boxGeometry args={[0.6, 0.55, 0.55]} />
+      <meshStandardMaterial roughness={0.6} />
+    </instancedMesh>
+  );
+}
+
+/**
+ * Kamera kedua untuk jendela pratinjau: render ke target resolusi rendah lalu disalin ke <canvas> 2D di panel.
+ * Hanya dirender saat pose berubah (sudah di-debounce pemanggil) dan saat jendela terlihat (pose tidak null).
+ */
+function PreviewRenderer({
+  pose,
+  canvas,
+}: {
+  pose: SeatPose | null;
+  canvas: RefObject<HTMLCanvasElement | null>;
+}) {
+  const gl = useThree((s) => s.gl);
+  const scene = useThree((s) => s.scene);
+  const camera = useMemo(
+    () => new THREE.PerspectiveCamera(60, PREVIEW_W / PREVIEW_H, 0.3, 4000),
+    [],
+  );
+  const target = useMemo(() => {
+    const rt = new THREE.WebGLRenderTarget(PREVIEW_W, PREVIEW_H);
+    rt.texture.colorSpace = THREE.SRGBColorSpace;
+    return rt;
+  }, []);
+  useEffect(() => () => target.dispose(), [target]);
+  const dirty = useRef(true);
+  useEffect(() => {
+    dirty.current = true;
+  }, [pose]);
+  useFrame(() => {
+    const out = canvas.current;
+    if (!dirty.current || !pose || !out) return;
+    dirty.current = false;
+    camera.position.set(pose.eye.x, pose.eye.y, pose.eye.z);
+    camera.lookAt(pose.target.x, pose.target.y, pose.target.z);
+    camera.updateMatrixWorld();
+    const prev = gl.getRenderTarget();
+    gl.setRenderTarget(target);
+    gl.render(scene, camera);
+    gl.setRenderTarget(prev);
+    const buf = new Uint8Array(PREVIEW_W * PREVIEW_H * 4);
+    gl.readRenderTargetPixels(target, 0, 0, PREVIEW_W, PREVIEW_H, buf);
+    const ctx = out.getContext("2d");
+    if (!ctx) return;
+    const img = ctx.createImageData(PREVIEW_W, PREVIEW_H);
+    const stride = PREVIEW_W * 4;
+    // WebGL membaca dari bawah: balik baris
+    for (let y = 0; y < PREVIEW_H; y++)
+      img.data.set(buf.subarray((PREVIEW_H - 1 - y) * stride, (PREVIEW_H - y) * stride), y * stride);
+    ctx.putImageData(img, 0, 0);
+  });
+  return null;
 }
 
 function Field({
@@ -484,11 +649,16 @@ function CameraRig({
   layout,
   sections,
   view,
+  pose,
+  close,
   controls,
 }: {
   layout: VenueLayout;
   sections: VenueSection[];
   view: VenueView;
+  pose: SeatPose | null;
+  /** section kursi bernomor: kamera lebih dekat supaya kursi bisa diklik */
+  close: boolean;
   controls: React.RefObject<CameraControlsImpl | null>;
 }) {
   const home = useHomeView(layout);
@@ -505,8 +675,8 @@ function CameraRig({
     const section = viewKey
       ? sections.find((s) => s.key === viewKey)
       : undefined;
-    if (mode === "seat" && section) {
-      const { eye, target } = seatViewpoint(layout, section);
+    if (mode === "seat" && pose) {
+      const { eye, target } = pose;
       const dir = new THREE.Vector3(
         target.x - eye.x,
         target.y - eye.y,
@@ -533,8 +703,8 @@ function CameraRig({
           ? inward
           : new THREE.Vector3(st.dir.x, 0, st.dir.z);
       const eye = new THREE.Vector3(t.x, t.y, t.z)
-        .addScaledVector(away, home.R * 0.7)
-        .setY(t.y + home.R * 0.45);
+        .addScaledVector(away, home.R * (close ? 0.3 : 0.7))
+        .setY(t.y + home.R * (close ? 0.26 : 0.45));
       void c.setLookAt(eye.x, eye.y, eye.z, t.x, t.y, t.z, animate);
       return;
     }
@@ -562,16 +732,55 @@ function CameraRig({
     sections,
     mode,
     viewKey,
+    pose,
+    close,
     size.width,
     size.height,
   ]);
   return null;
 }
 
+/** Pose kamera mode duduk (kursi bernomor atau tengah section). */
+function useSeatPose(layout: VenueLayout, sections: VenueSection[], view: VenueView) {
+  const key = view.mode === "seat" ? view.key : null;
+  const eye = view.mode === "seat" ? view.eye : undefined;
+  const ex = eye?.x;
+  const ey = eye?.y;
+  const ez = eye?.z;
+  return useMemo(() => {
+    if (!key) return null;
+    if (ex !== undefined && ey !== undefined && ez !== undefined)
+      return seatEyePose(layout, { x: ex, y: ey, z: ez });
+    const section = sections.find((s) => s.key === key);
+    return section ? seatViewpoint(layout, section) : null;
+  }, [layout, sections, key, ex, ey, ez]);
+}
+
+/** Batas menoleh dari kursi: ±60° kiri-kanan, ±25° atas-bawah dari arah ke panggung. */
+function lookLimits(pose: SeatPose | null) {
+  if (!pose) return null;
+  const dx = pose.eye.x - pose.target.x;
+  const dy = pose.eye.y - pose.target.y;
+  const dz = pose.eye.z - pose.target.z;
+  const len = Math.hypot(dx, dy, dz) || 1;
+  // offset kamera terhadap target-nya = kebalikan arah pandang
+  const az = Math.atan2(dx, dz);
+  const polar = Math.acos(dy / len);
+  return {
+    minAzimuth: az - Math.PI / 3,
+    maxAzimuth: az + Math.PI / 3,
+    minPolar: Math.max(0.05, polar - 0.45),
+    maxPolar: Math.min(Math.PI - 0.05, polar + 0.45),
+  };
+}
+
 export default function StadiumScene({
   layout,
   title,
   view,
+  seatDetail,
+  preview,
+  previewCanvas,
   ...ix
 }: StadiumSceneProps) {
   const palette = useMemo(() => readVenuePalette(), []);
@@ -584,6 +793,9 @@ export default function StadiumScene({
   );
   const roof = roofHeight(layout);
   const controls = useRef<CameraControlsImpl>(null);
+  const pose = useSeatPose(layout, sections, view);
+  const limits = lookLimits(pose);
+  const detailToken = seatDetail ? ix.info.get(seatDetail.key)?.token ?? null : null;
 
   return (
     <Canvas
@@ -601,7 +813,19 @@ export default function StadiumScene({
       <directionalLight position={[R, roof * 3, R * 0.5]} intensity={0.9} />
       <Field layout={layout} palette={palette} />
       <Bowl layout={layout} sections={sections} palette={palette} ix={ix} />
-      <Seats layout={layout} sections={sections} palette={palette} ix={ix} />
+      <Seats
+        layout={layout}
+        sections={sections}
+        palette={palette}
+        ix={ix}
+        hide={seatDetail?.key ?? null}
+      />
+      {seatDetail && (
+        <DetailSeats detail={seatDetail} token={detailToken} palette={palette} />
+      )}
+      {previewCanvas && (
+        <PreviewRenderer pose={preview ?? null} canvas={previewCanvas} />
+      )}
       <FloorBlocks layout={layout} palette={palette} ix={ix} />
       <Labels layout={layout} sections={sections} palette={palette} />
       <Stage layout={layout} palette={palette} title={title} />
@@ -612,13 +836,18 @@ export default function StadiumScene({
         makeDefault
         minDistance={view.mode === "seat" ? 0.5 : 4}
         maxDistance={view.mode === "seat" ? 1 : R * 4}
-        maxPolarAngle={view.mode === "seat" ? Math.PI : Math.PI * 0.47}
+        minPolarAngle={limits ? limits.minPolar : 0}
+        maxPolarAngle={limits ? limits.maxPolar : Math.PI * 0.47}
+        minAzimuthAngle={limits ? limits.minAzimuth : -Infinity}
+        maxAzimuthAngle={limits ? limits.maxAzimuth : Infinity}
         smoothTime={0.5}
       />
       <CameraRig
         layout={layout}
         sections={sections}
         view={view}
+        pose={pose}
+        close={!!seatDetail}
         controls={controls}
       />
     </Canvas>

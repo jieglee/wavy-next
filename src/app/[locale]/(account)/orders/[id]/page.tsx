@@ -19,6 +19,7 @@ import { CancelOrderButton } from "@/components/orders/cancel-order-button";
 import { ResendWhatsAppButton } from "@/components/orders/resend-whatsapp-button";
 import { useErrorMessage } from "@/lib/error-message";
 import { useFormatter, useTranslations } from "next-intl";
+import { seatLabelArgs } from "@/lib/venue/seat-label";
 import { ArrowLeft } from "lucide-react";
 import { formatIDR } from "@/lib/price";
 import { useApiResource } from "@/hooks/use-api-resource";
@@ -32,6 +33,7 @@ export default function OrderDetailPage({ params }: { params: Promise<{ id: stri
   const { id } = use(params);
   const router = useRouter();
   const tOrder = useTranslations("OrderDetail");
+  const tv = useTranslations("Venue.seat");
   const format = useFormatter();
 
   const orderRes = useApiResource(`order-${id}`, () => apiGet<Order>(`/orders/${id}`));
@@ -97,8 +99,12 @@ export default function OrderDetailPage({ params }: { params: Promise<{ id: stri
 
   const isPaid = status === "paid";
   const isPending = status === "pending_payment";
-  const isExpired = status === "expired";
-  const isCancelled = status === "cancelled";
+  // pembayaran Midtrans yang tidak menerbitkan tiket (terlambat / ganda): satu kotak per pembayaran.
+  // Pembayaran terlambat menggantikan blok expired/batal; pembayaran ganda tampil di samping tiket yang tetap berlaku.
+  const refunds = order.refunds ?? [];
+  const lateRefund = refunds.some((r) => r.reason !== "duplicate");
+  const isExpired = status === "expired" && !lateRefund;
+  const isCancelled = status === "cancelled" && !lateRefund;
 
   return (
     <div className="mx-auto max-w-3xl">
@@ -136,6 +142,31 @@ export default function OrderDetailPage({ params }: { params: Promise<{ id: stri
                 </div>
               </div>
             )}
+
+            {/* Pembayaran yang perlu dikembalikan: status selalu tampil; pesan admin/EO bila ada */}
+            {refunds.map((r) => {
+              const handled = !!r.handled_at;
+              const title = handled ? "refundHandledTitle" : r.reason === "duplicate" ? "refundDuplicateTitle" : "refundRequiredTitle";
+              const body = handled ? "refundHandledBody" : r.reason === "duplicate" ? "refundDuplicateBody" : "refundRequiredBody";
+              return (
+                <div key={r.id} role="status" className="mt-6 space-y-2 rounded-2xl border border-warning/30 bg-warning/5 p-4">
+                  <div className="flex items-center gap-2 text-sm font-bold text-foreground">
+                    <AlertCircle className="h-4 w-4 shrink-0 text-warning" />
+                    {tOrder(title)}
+                  </div>
+                  <p className="text-xs text-muted-foreground">{tOrder(body)}</p>
+                  <p className="font-mono text-xs font-semibold text-foreground">
+                    {tOrder("refundAmount", { amount: formatIDR(Number(r.amount)) })}
+                  </p>
+                  {r.customer_message && (
+                    <div className="rounded-lg border border-border bg-background p-3">
+                      <p className="font-mono text-[11px] uppercase tracking-widest text-muted-foreground">{tOrder("refundMessage")}</p>
+                      <p className="mt-1 whitespace-pre-line break-words text-sm text-foreground">{r.customer_message}</p>
+                    </div>
+                  )}
+                </div>
+              );
+            })}
 
             {/* Lewat batas waktu */}
             {isExpired && (
@@ -247,6 +278,9 @@ export default function OrderDetailPage({ params }: { params: Promise<{ id: stri
                               <span className="min-w-0 truncate text-foreground">
                                 <span className="font-mono text-xs text-muted-foreground">{tOrder("buyer.ticket", { n: h.position })} · </span>
                                 {h.full_name}
+                                {seatLabelArgs(h) && (
+                                  <span className="block font-mono text-xs text-primary">{tv("label", seatLabelArgs(h)!)}</span>
+                                )}
                               </span>
                               <span className="font-mono text-xs text-muted-foreground">{h.id_number}</span>
                             </li>

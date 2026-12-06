@@ -15,12 +15,13 @@ import { AdminPageHeader, btn } from "@/components/admin/admin-ui";
 import { OrderStatusBadge } from "@/components/orders/order-status-badge";
 import { ChartState, DailyChart, Kpi, Panel, QuotaRing, compactIDR } from "@/components/backstage/dashboard-parts";
 import { OrganizerFilter, organizerQuery, useOrganizerFilter } from "@/components/backstage/organizer-filter";
+import { RefundsPanel } from "@/components/backstage/refunds-panel";
 
 const RANGES = [7, 30, 90] as const;
 
 /**
  * Dashboard Backstage (DESIGN §4 Modular bento). EO: event miliknya; admin: semua EO atau satu EO (filter).
- * KPI (6) → penjualan per hari (8) + kuota terisi (4) → order terbaru (12).
+ * Perlu refund (12, hanya bila ada) → KPI (6) → penjualan per hari (8) + kuota terisi (4) → order terbaru (12).
  */
 export default function BackstageDashboardPage() {
   const t = useTranslations("Backstage.dashboard");
@@ -56,6 +57,9 @@ export default function BackstageDashboardPage() {
       />
 
       <div className="grid grid-cols-1 gap-4 md:grid-cols-12">
+        {sales.data?.refunds_required && (
+          <RefundsPanel className="md:col-span-12" items={sales.data.refunds_required} onChanged={sales.reload} />
+        )}
         {sales.loading ? (
           <div className="grid grid-cols-2 gap-4 md:col-span-12 lg:grid-cols-3" role="status" aria-busy>
             {Array.from({ length: 6 }, (_, i) => (

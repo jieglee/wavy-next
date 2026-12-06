@@ -3,9 +3,23 @@
 import dynamic from "next/dynamic";
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { useTranslations } from "next-intl";
-import { ArrowLeft, ArrowRight, Eye, List, Maximize2, Undo2 } from "lucide-react";
+import { ArrowLeft, ArrowRight, Check, Eye, List, Maximize2, Sparkles, Undo2 } from "lucide-react";
+import toast from "react-hot-toast";
+import { useSearchParams } from "next/navigation";
 import { Link, useRouter } from "@/i18n/navigation";
-import { apiGet } from "@/lib/api";
+import { apiGet, getAuthToken } from "@/lib/api";
+import { useErrorMessage } from "@/lib/error-message";
+import { seatEyePose, seatViewpoint, type SeatPose } from "@/lib/venue/layout";
+import { sectionSeats, type SeatSpot } from "@/lib/venue/seats";
+import {
+  bestAdjacentSeats,
+  secondsLeft,
+  seatId,
+  type SeatState,
+} from "@/lib/venue/seat-pick";
+import type { SeatRef } from "@/lib/venue/api";
+import { isSeatTaken, useSeatHold, useSeatStatus } from "./use-seats";
+import { SeatLegend, SeatPreview, SeatTooltip, SelectedSeats } from "./seat-panels";
 import { useApiResource } from "@/hooks/use-api-resource";
 import { ErrorState, LoadingState } from "@/components/states/async-states";
 import { buildSections, type VenueLayout } from "@/lib/venue/layout";
@@ -27,7 +41,7 @@ import {
 } from "./venue-panels";
 import { VenueMap2D } from "./venue-map-2d";
 import { formatIDR } from "@/lib/price";
-import type { VenueView } from "./stadium-scene";
+import type { SeatDetail, VenueView } from "./stadium-scene";
 
 /** Batas tiket per checkout (sama dengan checkout & backend). */
 const MAX_PER_ORDER = 4;
@@ -112,9 +126,37 @@ export function useAreaLabels(layout: VenueLayout | undefined) {
   );
 }
 
+/** Detik sekarang, berdetak tiap detik hanya selama `active`. */
+function useNow(active: boolean) {
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => {
+    if (!active) return;
+    const id = setInterval(() => setNow(Date.now()), 1000);
+    return () => clearInterval(id);
+  }, [active]);
+  return now;
+}
+
+/** Nilai yang baru diteruskan setelah `ms` tanpa perubahan (pratinjau kursi: 150 ms). */
+function useDebounced<T>(value: T, ms: number) {
+  const [out, setOut] = useState(value);
+  useEffect(() => {
+    const id = setTimeout(() => setOut(value), ms);
+    return () => clearTimeout(id);
+  }, [value, ms]);
+  return out;
+}
+
+const sameSeat = (a: SeatRef, b: SeatRef) =>
+  a.section === b.section && a.row === b.row && a.seat === b.seat;
+
 export default function VenuePicker({ concertId }: { concertId: string }) {
   const t = useTranslations("Venue");
+  const ts = useTranslations("Venue.seat");
+  const errorMessage = useErrorMessage();
   const router = useRouter();
+  const search = useSearchParams();
+  const holdRanOut = search.get("hold") === "expired";
   const webgl = useWebglSupported();
   const venue = useApiResource(`venue-${concertId}`, () =>
     apiGet<VenueResponse>(`/concerts/${concertId}/venue`),
@@ -178,9 +220,182 @@ export default function VenuePicker({ concertId }: { concertId: string }) {
     if (!c || !selected || !isBuyable(selectedInfo)) return;
     handOffToCheckout(concertId, c.id, Math.min(qty, maxQty), {
       section: selected,
+      seats: null,
+      holdExpiresAt: null,
     });
     router.push(listHref);
   };
+
+  // ---------- kursi bernomor (kategori selection_mode = seat) ----------
+  const seatMode = selectedInfo?.category?.selection_mode === "seat";
+  const spots = useMemo(
+    () => (layout && selected && seatMode ? sectionSeats(layout, selected) : []),
+    [layout, selected, seatMode],
+  );
+  const status = useSeatStatus(concertId, seatMode ? selected : null);
+  const { hold, setSeats, pending, expired } = useSeatHold(concertId);
+  const mySeats = useMemo(() => hold?.seats ?? [], [hold]);
+  const now = useNow(mySeats.length > 0);
+  const left = secondsLeft(hold?.expires_at ?? null, now);
+  const holdLost = mySeats.length > 0 && left <= 0;
+  const refreshSeats = status.refresh;
+  useEffect(() => {
+    if (!holdLost) return;
+    expired();
+    refreshSeats();
+    toast.error(ts("holdExpired"));
+  }, [holdLost, expired, refreshSeats, ts]);
+
+  const mine = useMemo(
+    () => new Set(mySeats.filter((s) => s.section === selected).map((s) => seatId(s.row, s.seat))),
+    [mySeats, selected],
+  );
+  const seatState = useCallback(
+    (row: number, seat: number): SeatState => {
+      const id = seatId(row, seat);
+      if (mine.has(id)) return "selected";
+      if (status.sold.has(id)) return "sold";
+      if (status.held.has(id)) return "held";
+      return "available";
+    },
+    [mine, status.sold, status.held],
+  );
+  // kursi disimpan bersama key section-nya: ganti section = otomatis tidak berlaku lagi
+  const [hoverAt, setHoverAt] = useState<{ key: string; spot: SeatSpot } | null>(null);
+  const [focusAt, setFocusAt] = useState<{ key: string; spot: SeatSpot } | null>(null);
+  const hoverSeat = hoverAt && hoverAt.key === selected ? hoverAt.spot : null;
+  const focusSeat = focusAt && focusAt.key === selected ? focusAt.spot : null;
+  const setFocusSeat = useCallback(
+    (spot: SeatSpot) => selected && setFocusAt({ key: selected, spot }),
+    [selected],
+  );
+  const seatTipRef = useRef<HTMLDivElement>(null);
+
+  const commitSeats = async (next: SeatRef[]) => {
+    if (!getAuthToken()) {
+      toast.error(ts("loginFirst"));
+      router.push("/auth/login");
+      return;
+    }
+    try {
+      await setSeats(next);
+    } catch (e) {
+      toast.error(isSeatTaken(e) ? ts("taken") : errorMessage(e));
+    } finally {
+      status.refresh();
+    }
+  };
+  const toggleSeat = (spot: SeatSpot) => {
+    if (!selected || pending) return;
+    setFocusSeat(spot);
+    const ref: SeatRef = { section: selected, row: spot.row, seat: spot.seat };
+    const state = seatState(spot.row, spot.seat);
+    if (state === "selected")
+      return void commitSeats(mySeats.filter((s) => !sameSeat(s, ref)));
+    // terjual/ditahan orang lain: tetap bisa dipratinjau, tidak bisa dipilih
+    if (state !== "available") return;
+    const catId = selectedInfo?.category?.id;
+    const keep = hold?.category_id === catId ? mySeats : [];
+    if (keep.length >= MAX_PER_ORDER) {
+      toast.error(ts("max", { max: MAX_PER_ORDER }));
+      return;
+    }
+    void commitSeats([...keep, ref]);
+  };
+  const pickBest = () => {
+    if (!selected) return;
+    const blocked = new Set(
+      [...status.sold, ...status.held].filter((id) => !mine.has(id)),
+    );
+    const best = bestAdjacentSeats(spots, blocked, qty);
+    if (!best) {
+      toast.error(ts("noAdjacent", { n: qty }));
+      return;
+    }
+    setFocusSeat(best[0]);
+    void commitSeats(best.map((s) => ({ section: selected, row: s.row, seat: s.seat })));
+  };
+  const proceedSeats = () => {
+    if (!hold?.category_id || !mySeats.length || holdLost) return;
+    handOffToCheckout(concertId, hold.category_id, mySeats.length, {
+      section: mySeats[0].section,
+      seats: mySeats,
+      holdExpiresAt: hold.expires_at,
+    });
+    router.push(listHref);
+  };
+  const seatCategory = venue.data?.categories.find((c) => c.id === hold?.category_id);
+
+  const placeSeatTip = useCallback((e: PointerEvent) => {
+    const box = stageRef.current?.getBoundingClientRect();
+    const tip = seatTipRef.current;
+    if (!box || !tip) return;
+    const x = e.clientX - box.left;
+    const y = e.clientY - box.top;
+    const flipX = x + tip.offsetWidth + 24 > box.width;
+    const flipY = y + tip.offsetHeight + 24 > box.height;
+    tip.style.transform = `translate(${flipX ? x - tip.offsetWidth - 14 : x + 14}px, ${flipY ? y - tip.offsetHeight - 14 : y + 14}px)`;
+  }, []);
+  const onSeatHover = useCallback(
+    (spot: SeatSpot | null, e?: PointerEvent) => {
+      setHoverAt((prev) =>
+        prev?.spot.row === spot?.row && prev?.spot.seat === spot?.seat && prev?.key === selected
+          ? prev
+          : spot && selected
+            ? { key: selected, spot }
+            : null,
+      );
+      document.body.style.cursor = spot ? "pointer" : "";
+      if (e) requestAnimationFrame(() => placeSeatTip(e));
+    },
+    [placeSeatTip, selected],
+  );
+  const hoverId = hoverSeat ? seatId(hoverSeat.row, hoverSeat.seat) : null;
+  const seatDetail = useMemo<SeatDetail | null>(
+    () =>
+      seatMode && selected && spots.length && view.mode !== "home"
+        ? {
+            key: selected,
+            seats: spots,
+            state: seatState,
+            hovered: hoverId,
+            onHover: onSeatHover,
+            onPick: (s) => toggleSeatRef.current(s),
+          }
+        : null,
+    [seatMode, selected, spots, seatState, hoverId, onSeatHover, view.mode],
+  );
+  const toggleSeatRef = useRef(toggleSeat);
+  useEffect(() => {
+    toggleSeatRef.current = toggleSeat;
+  });
+
+  // ---------- pratinjau pandangan (kamera kedua) ----------
+  const previewCanvas = useRef<HTMLCanvasElement>(null);
+  const previewSpot = seatMode ? (hoverSeat ?? focusSeat) : null;
+  const rawPose = useMemo<SeatPose | null>(() => {
+    if (!layout || !selected || !webgl || view.mode === "seat") return null;
+    if (seatMode) return previewSpot ? seatEyePose(layout, previewSpot) : null;
+    const section = buildSections(layout).find((s) => s.key === selected);
+    return section ? seatViewpoint(layout, section) : null;
+  }, [layout, selected, webgl, view.mode, seatMode, previewSpot]);
+  const previewPose = useDebounced(rawPose, 150);
+  const previewLabel = selected
+    ? previewSpot
+      ? ts("viewFrom", { section: selected, row: previewSpot.row, seat: previewSpot.seat })
+      : ts("viewFromSection", { section: selected })
+    : "";
+  const openFullscreen = () => {
+    if (!selected) return;
+    if (seatMode && previewSpot) {
+      setFocusSeat(previewSpot);
+      setView({ mode: "seat", key: selected, eye: previewSpot });
+    } else setView({ mode: "seat", key: selected });
+  };
+  const fullscreenSeat = view.mode === "seat" && view.eye ? focusSeat : null;
+  const fullscreenState = fullscreenSeat
+    ? seatState(fullscreenSeat.row, fullscreenSeat.seat)
+    : undefined;
 
   // posisi tooltip diubah langsung lewat ref (tanpa re-render tiap gerakan pointer)
   const stageRef = useRef<HTMLDivElement>(null);
@@ -267,6 +482,9 @@ export default function VenuePicker({ concertId }: { concertId: string }) {
                   onHover={onHover}
                   onMove={placeTip}
                   onSelect={select}
+                  seatDetail={seatDetail}
+                  preview={previewPose}
+                  previewCanvas={previewCanvas}
                 />
               ) : (
                 <div className="flex h-full flex-col items-center justify-center gap-3 overflow-y-auto p-4">
@@ -287,9 +505,51 @@ export default function VenuePicker({ concertId }: { concertId: string }) {
               )}
               <SectionTooltip
                 ref={tipRef}
-                info={hovered ? info.get(hovered) : undefined}
+                info={hovered && !hoverSeat ? info.get(hovered) : undefined}
                 area={hovered ? areas.get(hovered) : undefined}
               />
+              <SeatTooltip
+                ref={seatTipRef}
+                seat={hoverSeat && selected ? { section: selected, row: hoverSeat.row, seat: hoverSeat.seat } : null}
+                state={hoverSeat ? seatState(hoverSeat.row, hoverSeat.seat) : undefined}
+                price={selectedInfo?.category?.price}
+              />
+              {holdRanOut && (
+                <p
+                  role="alert"
+                  className="absolute left-1/2 top-16 z-10 w-[calc(100%-1.5rem)] max-w-md -translate-x-1/2 rounded-xl border border-destructive/40 bg-stage/95 px-3 py-2 text-center text-xs text-white"
+                >
+                  {ts("holdExpiredReturn")}
+                </p>
+              )}
+              {view.mode === "seat" && (
+                <div className="absolute inset-x-3 bottom-3 z-10 mx-auto flex max-w-lg flex-col gap-2 rounded-xl bg-stage/90 p-3 backdrop-blur sm:flex-row sm:items-center">
+                  <p className="min-w-0 flex-1 text-xs text-white/85">
+                    {fullscreenSeat
+                      ? ts("viewFrom", { section: view.key, row: fullscreenSeat.row, seat: fullscreenSeat.seat })
+                      : ts("viewFromSection", { section: view.key })}
+                  </p>
+                  {fullscreenSeat && (
+                    <button
+                      type="button"
+                      disabled={fullscreenState !== "available" || pending}
+                      onClick={() => toggleSeat(fullscreenSeat)}
+                      className="inline-flex items-center justify-center gap-1.5 rounded-lg bg-primary px-3 py-2 text-xs font-bold text-primary-foreground hover:brightness-110 disabled:opacity-40"
+                    >
+                      <Check className="h-3.5 w-3.5" />
+                      {fullscreenState === "selected" ? ts("picked") : ts("pickThis")}
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    onClick={() => setView({ mode: "focus", key: view.key })}
+                    className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-white/20 px-3 py-2 text-xs font-medium hover:bg-white/10"
+                  >
+                    <Undo2 className="h-3.5 w-3.5" />
+                    {ts("backToMap")}
+                  </button>
+                </div>
+              )}
               <StatusLegend className="absolute bottom-3 left-3 max-w-[calc(100%-8.5rem)] sm:bottom-auto sm:top-3 sm:max-w-[calc(100%-12rem)]" />
               {webgl && view.mode !== "home" && (
                 <button
@@ -319,6 +579,60 @@ export default function VenuePicker({ concertId }: { concertId: string }) {
                 area={areas.get(selected)}
                 onClose={clear}
               >
+                {seatMode ? (
+                  <div className="mt-4 space-y-3">
+                    <SeatLegend />
+                    {!status.loaded && status.error === undefined && (
+                      <p className="text-xs text-white/60">{ts("loading")}</p>
+                    )}
+                    {status.error !== undefined && (
+                      <p role="alert" className="text-xs text-destructive">
+                        {errorMessage(status.error)}
+                      </p>
+                    )}
+                    {isBuyable(selectedInfo) && (
+                      <>
+                        <p className="text-xs text-white/70">{ts("hint")}</p>
+                        <QuantityPicker value={qty} max={MAX_PER_ORDER} onChange={setQty} />
+                        <button
+                          type="button"
+                          onClick={pickBest}
+                          disabled={pending || !status.loaded}
+                          className="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-white/20 px-4 py-2.5 text-sm font-medium hover:bg-white/10 disabled:opacity-40"
+                        >
+                          <Sparkles className="h-4 w-4" />
+                          {ts("best", { n: qty })}
+                        </button>
+                      </>
+                    )}
+                    {webgl && previewPose && (
+                      <SeatPreview
+                        canvasRef={previewCanvas}
+                        label={previewLabel}
+                        onFullscreen={openFullscreen}
+                      />
+                    )}
+                    <SelectedSeats
+                      seats={mySeats}
+                      seconds={left}
+                      onRemove={(r) => void commitSeats(mySeats.filter((s) => !sameSeat(s, r)))}
+                    >
+                      {mySeats.length > 0 && (
+                        <button
+                          type="button"
+                          onClick={proceedSeats}
+                          disabled={pending || holdLost}
+                          className="mt-3 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-primary px-4 py-3 text-sm font-bold text-primary-foreground hover:brightness-110 disabled:opacity-40"
+                        >
+                          {t("continue", {
+                            price: formatIDR(Number(seatCategory?.price ?? 0) * mySeats.length),
+                          })}
+                          <ArrowRight className="h-4 w-4" />
+                        </button>
+                      )}
+                    </SelectedSeats>
+                  </div>
+                ) : (
                 <div className="mt-4 space-y-3">
                   {isBuyable(selectedInfo) && (
                     <QuantityPicker
@@ -361,7 +675,15 @@ export default function VenuePicker({ concertId }: { concertId: string }) {
                       {t("seatView")}
                     </button>
                   )}
+                  {webgl && previewPose && (
+                    <SeatPreview
+                      canvasRef={previewCanvas}
+                      label={previewLabel}
+                      onFullscreen={openFullscreen}
+                    />
+                  )}
                 </div>
+                )}
               </SectionDetail>
             ) : (
               <CategoryList

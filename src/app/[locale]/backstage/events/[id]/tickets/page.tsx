@@ -23,7 +23,7 @@ export default function TicketCategoriesPage() {
   );
 }
 
-type Draft = { name: string; price: string; quota: string; benefits: string; start: string; end: string; active: boolean };
+type Draft = { name: string; price: string; quota: string; benefits: string; start: string; end: string; active: boolean; mode: "section" | "seat" };
 const toDraft = (c?: StudioCategory): Draft => ({
   name: c?.name ?? "",
   price: c ? String(toNumber(c.price)) : "",
@@ -32,6 +32,7 @@ const toDraft = (c?: StudioCategory): Draft => ({
   start: toWibInput(c?.sales_start_at),
   end: toWibInput(c?.sales_end_at),
   active: c?.is_active ?? true,
+  mode: c?.selection_mode ?? "section",
 });
 
 /**
@@ -152,6 +153,7 @@ function TicketCategories() {
                     <td className="px-3 py-3 font-mono text-xs text-muted-foreground">{i + 1}</td>
                     <td className="max-w-[14rem] px-3 py-3">
                       <p className="truncate font-semibold text-foreground">{c.name}</p>
+                      {c.selection_mode === "seat" && <p className="text-[11px] text-info">{t("modeSeatBadge")}</p>}
                       {c.sales_status && (
                         <div className="mt-1">
                           <CategoryStatusBadge status={c.sales_status} />
@@ -278,18 +280,20 @@ function CategoryDialog({
     const quota = Number(d.quota);
     if (!d.name.trim()) return setError(t("errName"));
     if (d.price === "" || !Number.isFinite(price) || price < 0) return setError(t("errPrice"));
-    if (!Number.isInteger(quota) || quota < 1) return setError(t("errQuota"));
+    // kategori kursi bernomor: kuota mengikuti jumlah kursi (dihitung server dari peta venue)
+    if (d.mode === "section" && (!Number.isInteger(quota) || quota < 1)) return setError(t("errQuota"));
     if (d.start && d.end && d.end <= d.start) return setError(t("errPeriod"));
     setSaving(true);
     setError(null);
     const body = {
       name: d.name.trim(),
       price,
-      quota,
+      quota: d.mode === "seat" ? Math.max(1, Number.isInteger(quota) && quota > 0 ? quota : 1) : quota,
       benefits: d.benefits.trim(),
       sales_start_at: fromWibInput(d.start),
       sales_end_at: fromWibInput(d.end),
       is_active: d.active,
+      selection_mode: d.mode,
     };
     try {
       if (category) await bsPut(`/backstage/ticket-categories/${category.id}`, body);
@@ -336,9 +340,40 @@ function CategoryDialog({
             <label htmlFor="cat-quota" className={labelCls}>
               {t("quota")}
             </label>
-            <input id="cat-quota" type="number" min={1} step={1} inputMode="numeric" className={`${inputCls} font-mono`} value={d.quota} onChange={set("quota")} />
+            <input id="cat-quota" type="number" min={1} step={1} inputMode="numeric" disabled={d.mode === "seat"} className={`${inputCls} font-mono disabled:bg-muted disabled:text-muted-foreground`} value={d.quota} onChange={set("quota")} />
           </div>
         </div>
+        <fieldset className="space-y-2">
+          <legend className={labelCls}>{t("mode")}</legend>
+          <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+            {(["section", "seat"] as const).map((m) => (
+              <label
+                key={m}
+                className={cn(
+                  "flex cursor-pointer items-start gap-2 rounded-lg border p-3 text-sm",
+                  d.mode === m ? "border-primary bg-primary/5" : "border-border",
+                )}
+              >
+                <input
+                  type="radio"
+                  name="cat-mode"
+                  value={m}
+                  checked={d.mode === m}
+                  disabled={!!category && (category.sold > 0 || (category.pending ?? 0) > 0)}
+                  onChange={() => setD((x) => ({ ...x, mode: m }))}
+                  className="mt-0.5 h-4 w-4 accent-[var(--primary)]"
+                />
+                <span>
+                  <span className="block font-semibold text-foreground">{t(`modes.${m}`)}</span>
+                  <span className="block text-xs text-muted-foreground">{t(`modes.${m}Hint`)}</span>
+                </span>
+              </label>
+            ))}
+          </div>
+          {category && (category.sold > 0 || (category.pending ?? 0) > 0) && (
+            <p className="text-xs text-muted-foreground">{t("modeLocked")}</p>
+          )}
+        </fieldset>
         <div>
           <label htmlFor="cat-benefits" className={labelCls}>
             {t("benefits")}

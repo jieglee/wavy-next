@@ -285,7 +285,10 @@
             "ORGANIZER_SUSPENDED": "Penjualan tiket event ini sedang dihentikan.",
             "ORDER_ALREADY_PAID": "Pesanan ini sudah lunas. E-ticket kamu sudah terbit.",
             "ORDER_NOT_PAID": "Pesanan ini belum lunas, jadi e-ticket belum bisa dikirim.",
-            "RATE_LIMITED": "Terlalu sering dicoba. Tunggu beberapa menit lalu coba lagi."
+            "RATE_LIMITED": "Terlalu sering dicoba. Tunggu beberapa menit lalu coba lagi.",
+            "SEAT_TAKEN": "Kursi yang dipilih sudah diambil orang lain. Pilih kursi lain.",
+            "SEAT_HOLD_EXPIRED": "Waktu tahan kursi sudah habis. Pilih kursi lagi.",
+            "SEATS_REQUIRED": "Kategori ini memakai kursi bernomor. Pilih kursi di peta venue."
         }
     },
     "OrderStatus": {
@@ -528,7 +531,10 @@
             "sameAsBuyer": "Sama dengan data pemesan"
         },
         "pickedSection": "Section {key}",
-        "venueMap": "Pilih di peta venue"
+        "venueMap": "Pilih di peta venue",
+        "seatHoldLabel": "Kursi ditahan untukmu",
+        "seatCount": "{count} kursi",
+        "pickSeats": "Pilih kursi di peta"
     },
     "ConcertDetail": {
         "loading": "Memuat informasi konser...",
@@ -643,7 +649,15 @@
             "sending": "Mengirim...",
             "sentAt": "E-ticket terakhir dikirim ke WhatsApp {when}.",
             "failedAt": "Pengiriman WhatsApp {when} gagal. Coba kirim ulang."
-        }
+        },
+        "refundRequiredTitle": "Pembayaran diterima, tiket tidak tersedia",
+        "refundRequiredBody": "Pembayaranmu masuk setelah pesanan tidak berlaku dan tiketnya sudah tidak tersedia. Penyelenggara akan mengembalikan dananya dan menghubungimu.",
+        "refundHandledTitle": "Dana sudah dikembalikan",
+        "refundHandledBody": "Penyelenggara sudah memproses pengembalian dana untuk pembayaran ini.",
+        "refundDuplicateTitle": "Pembayaran ganda terdeteksi",
+        "refundDuplicateBody": "Pesanan ini sudah lunas dan tiketmu tetap berlaku. Pembayaran berikutnya tidak menerbitkan tiket tambahan; penyelenggara akan mengembalikan dananya dan menghubungimu.",
+        "refundAmount": "Jumlah: {amount}",
+        "refundMessage": "Pesan dari penyelenggara"
     },
     "Tickets": {
         "transferRecipientNotFound": "Email penerima belum terdaftar di Wavy.",
@@ -676,7 +690,8 @@
             "ticket": "Kode tiket",
             "order": "Pesanan",
             "code": "Kode tiket",
-            "holder": "Pemegang tiket"
+            "holder": "Pemegang tiket",
+            "seat": "Kursi"
         },
         "transfer": {
             "action": "Transfer tiket",
@@ -771,7 +786,9 @@
             "EMAIL_NOT_VERIFIED": "EO belum memverifikasi email.",
             "LEGAL_LOCKED": "Dokumen sedang diverifikasi atau sudah terverifikasi. Hubungi tim kami untuk mengubahnya.",
             "LEGAL_NOT_PENDING": "Tidak ada dokumen yang menunggu verifikasi.",
-            "INVALID_FILE": "File tidak valid. Gunakan PDF, JPG, atau PNG maks. 2 MB."
+            "INVALID_FILE": "File tidak valid. Gunakan PDF, JPG, atau PNG maks. 2 MB.",
+            "SEATS_SOLD": "Perubahan ini menyentuh kursi yang sudah terjual atau sedang ditahan pembeli. Section itu tidak bisa dilepas, dipindah kategori, atau diganti template.",
+            "REFUND_NOT_REQUIRED": "Pesanan ini tidak perlu refund atau sudah ditandai selesai."
         },
         "events": {
             "title": "Event",
@@ -1659,7 +1676,35 @@
             "recentTitle": "Order terbaru",
             "recentCaption": "5 terakhir",
             "recentAll": "Semua order",
-            "recentEmpty": "Belum ada order"
+            "recentEmpty": "Belum ada order",
+            "refunds": {
+                "title": "Perlu refund",
+                "caption": "Pembayaran Midtrans yang tidak menerbitkan tiket",
+                "intro": "Uang pembeli sudah diterima Midtrans, tapi tidak menerbitkan tiket: pesanan sudah tidak berlaku, atau pesanan sudah lunas dan ini pembayaran kedua. Kembalikan dananya di luar Wavy, lalu tandai selesai.",
+                "reason": {
+                    "quota": "Kuota sudah habis",
+                    "seats": "Kursi sudah diambil pembeli lain",
+                    "cancelled": "Pesanan sudah dibatalkan pembeli",
+                    "rejected": "Pesanan sudah ditolak",
+                    "duplicate": "Pembayaran ganda: pesanan sudah lunas, tiket tetap berlaku",
+                    "after_refund": "Pesanan sudah di-refund, tiketnya dibatalkan"
+                },
+                "order": "#{id} · {count} tiket · {category}",
+                "paidAt": "Ditandai {time}",
+                "ref": "Ref. Midtrans {ref}",
+                "markHandled": "Tandai sudah dikembalikan",
+                "noteLabel": "Catatan internal",
+                "notePlaceholder": "Mis. transfer balik ke BCA a.n. pembeli, 6 Des 2026",
+                "noteRequired": "Isi catatan internal dulu.",
+                "save": "Simpan",
+                "cancel": "Batal",
+                "handled": "Refund pesanan #{id} ditandai selesai",
+                "txn": "ID transaksi {id}",
+                "noteHint": "Hanya terlihat oleh admin & EO, tidak dikirim ke pembeli.",
+                "messageLabel": "Pesan untuk pembeli (opsional)",
+                "messageHint": "Tampil di halaman pesanan pembeli.",
+                "messagePlaceholder": "Mis. Dana sudah dikembalikan ke rekening asal pada 6 Des 2026."
+            }
         },
         "account": {
             "title": "Pengaturan akun",
@@ -1909,7 +1954,16 @@
             "save": "Simpan",
             "saving": "Menyimpan...",
             "added": "Kategori ditambahkan",
-            "updated": "Kategori disimpan"
+            "updated": "Kategori disimpan",
+            "mode": "Cara memilih",
+            "modeSeatBadge": "Kursi bernomor",
+            "modes": {
+                "section": "Per section",
+                "sectionHint": "Pembeli memilih section; kuota diisi di atas.",
+                "seat": "Kursi bernomor",
+                "seatHint": "Pembeli memilih kursi di peta 3D; kuota = jumlah kursi di section yang dipetakan."
+            },
+            "modeLocked": "Cara memilih tidak bisa diubah setelah ada tiket terjual atau menunggu pembayaran."
         },
         "editor": {
             "toolbar": "Format teks",
@@ -2442,7 +2496,9 @@
             "unsaved": "Belum disimpan",
             "save": "Simpan venue",
             "saving": "Menyimpan…",
-            "saved": "Venue disimpan."
+            "saved": "Venue disimpan.",
+            "seatCount": "{count} kursi",
+            "seatCategory": "kursi bernomor"
         }
     },
     "Payment": {
@@ -2618,6 +2674,35 @@
         "noWebgl": "Perangkat atau browser ini tidak mendukung tampilan 3D. Pilih section di peta 2D, atau pakai tampilan daftar.",
         "map2d": "Peta venue tampak atas",
         "continue": "Lanjut · {price}",
-        "toList": "Membuka tampilan daftar…"
+        "toList": "Membuka tampilan daftar…",
+        "seat": {
+            "label": "Section {section} · Baris {row} · Kursi {seat}",
+            "remove": "Hapus Section {section} Baris {row} Kursi {seat}",
+            "viewFrom": "Pandangan dari Section {section} · Baris {row} · Kursi {seat}",
+            "viewFromSection": "Pandangan dari tengah Section {section}",
+            "fullscreen": "Lihat layar penuh",
+            "pickThis": "Pilih kursi ini",
+            "picked": "Kursi dipilih",
+            "backToMap": "Kembali ke peta",
+            "hint": "Klik kursi di peta untuk memilih atau melepasnya. Kursi ditahan 10 menit untukmu.",
+            "best": "Pilihkan {n} kursi terbaik",
+            "noAdjacent": "Tidak ada {n} kursi bersebelahan yang tersedia di section ini.",
+            "max": "Maksimal {max} kursi per pesanan.",
+            "taken": "Kursi itu baru saja diambil orang lain. Pilih kursi lain.",
+            "loginFirst": "Masuk dulu untuk menahan kursi.",
+            "loading": "Memuat status kursi…",
+            "holdTimer": "Ditahan {time}",
+            "holdExpired": "Waktu tahan kursi habis. Kursi dilepas, silakan pilih lagi.",
+            "holdExpiredReturn": "Waktu tahan kursimu habis sebelum pembayaran. Pilih kursi lagi di peta.",
+            "selectedTitle": "Kursi pilihanmu",
+            "selectedEmpty": "Belum ada kursi dipilih.",
+            "state": {
+                "legend": "Status kursi",
+                "available": "Tersedia",
+                "held": "Sedang ditahan",
+                "sold": "Terjual",
+                "selected": "Pilihanmu"
+            }
+        }
     }
 }

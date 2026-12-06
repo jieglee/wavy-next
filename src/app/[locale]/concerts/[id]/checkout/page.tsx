@@ -21,6 +21,8 @@ import Footer from "@/components/landing/footer";
 import ConcertSeatmap from "@/components/concerts/concert-seatmap";
 import { useSalesText } from "@/hooks/use-sales-text";
 import { EventArtwork } from "@/components/concerts/event-poster";
+import type { SeatRef } from "@/lib/venue/api";
+import { secondsLeft } from "@/lib/venue/seat-pick";
 
 const MAX_TICKETS = 4;
 
@@ -61,7 +63,12 @@ export default function ConcertCheckoutPage({ params }: { params: Promise<{ id: 
   const [summaryOpen, setSummaryOpen] = useState(false);
   // section yang dipilih di peta venue (hanya info tampilan; order tetap per kategori)
   const [section, setSection] = useState<string | null>(null);
+  // kategori kursi bernomor: kursi yang ditahan di peta (pemegang ke-n = kursi ke-n) + batas waktu hold
+  const [seats, setSeats] = useState<SeatRef[] | null>(null);
+  const [holdExpiresAt, setHoldExpiresAt] = useState<string | null>(null);
+  const [now, setNow] = useState(() => Date.now());
   const t = useTranslations("Checkout");
+  const tv = useTranslations("Venue.seat");
   const format = useFormatter();
   const sales = useSalesText();
   const paymentMode = usePaymentConfig().data?.mode;
@@ -95,6 +102,8 @@ export default function ConcertCheckoutPage({ params }: { params: Promise<{ id: 
             holderNames?: string[];
             sameAsBuyer?: boolean;
             section?: string;
+            seats?: unknown;
+            holdExpiresAt?: unknown;
           };
           const cats = data.ticket_categories ?? [];
           // satu kategori per checkout: pulihkan kategori valid pertama saja
@@ -111,6 +120,15 @@ export default function ConcertCheckoutPage({ params }: { params: Promise<{ id: 
             setQtyMap(validQty);
             if (s.step === 2 || s.step === 3) setStep(s.step);
             if (typeof s.section === "string" && /^[A-Za-z0-9-]{1,20}$/.test(s.section)) setSection(s.section);
+            const storedSeats = Array.isArray(s.seats)
+              ? (s.seats as SeatRef[]).filter(
+                  (x) => x && typeof x.section === "string" && Number.isInteger(x.row) && Number.isInteger(x.seat),
+                )
+              : [];
+            if (storedSeats.length && storedSeats.length === total && typeof s.holdExpiresAt === "string") {
+              setSeats(storedSeats);
+              setHoldExpiresAt(s.holdExpiresAt);
+            }
             // NIK tidak pernah disimpan di sessionStorage (privasi), jadi diisi ulang setelah muat ulang
             const f = s.form ?? {};
             if (f.fullName) setFullName(f.fullName);
@@ -138,26 +156,44 @@ export default function ConcertCheckoutPage({ params }: { params: Promise<{ id: 
     return () => clearInterval(timer);
   }, [step]);
 
+  // hold kursi: hitung mundur dari expires_at server; habis = kembali ke peta dengan pesan jelas
   useEffect(() => {
-    if ((step !== 2 && step !== 3) || timeLeft > 0) return;
+    if (!holdExpiresAt) return;
+    const timer = setInterval(() => setNow(Date.now()), 1000);
+    return () => clearInterval(timer);
+  }, [holdExpiresAt]);
+  const holdLeft = secondsLeft(holdExpiresAt, now);
+  const holdOver = !!seats && holdLeft <= 0;
+  useEffect(() => {
+    if (!holdOver) return;
+    try {
+      const key = `wavy-checkout-${id}`;
+      const prev = JSON.parse(sessionStorage.getItem(key) ?? "{}");
+      sessionStorage.setItem(key, JSON.stringify({ ...prev, seats: null, holdExpiresAt: null, step: 1 }));
+    } catch { /* abaikan */ }
+    router.replace(`/concerts/${id}/venue?hold=expired`);
+  }, [holdOver, id, router]);
+
+  useEffect(() => {
+    if (seats || (step !== 2 && step !== 3) || timeLeft > 0) return;
     const timer = setTimeout(() => {
       toast.error(t("timeUp"));
       setStep(1);
       setTimeLeft(600);
     }, 50);
     return () => clearTimeout(timer);
-  }, [step, timeLeft, t]);
+  }, [step, timeLeft, t, seats]);
 
   useEffect(() => {
     if (loading) return;
     try {
       sessionStorage.setItem(`wavy-checkout-${id}`, JSON.stringify({
-        qtyMap, step, sameAsBuyer, section,
+        qtyMap, step, sameAsBuyer, section, seats, holdExpiresAt,
         form: { fullName, email, phone, dobDay, dobMonth, dobYear, gender, waConsent },
         holderNames: holders.map((h) => h.fullName),
       }));
     } catch { /* abaikan storage penuh */ }
-  }, [loading, id, qtyMap, step, section, fullName, email, phone, dobDay, dobMonth, dobYear, gender, waConsent, holders, sameAsBuyer]);
+  }, [loading, id, qtyMap, step, section, seats, holdExpiresAt, fullName, email, phone, dobDay, dobMonth, dobYear, gender, waConsent, holders, sameAsBuyer]);
 
   function dropStored() {
     try { sessionStorage.removeItem(`wavy-checkout-${id}`); } catch { /* abaikan */ }
@@ -184,7 +220,8 @@ export default function ConcertCheckoutPage({ params }: { params: Promise<{ id: 
   const soldOutCount = categories.filter((c) => c.remaining !== undefined && c.remaining <= 0).length;
   // status dari backend; selain "open" checkout dikunci (POST /orders juga akan menolak)
   const salesBlocked = !!concert && concert.sales_status !== "open";
-  const timer = `${String(Math.floor(timeLeft / 60)).padStart(2, "0")}:${String(timeLeft % 60).padStart(2, "0")}`;
+  const shownLeft = seats ? holdLeft : timeLeft;
+  const timer = `${String(Math.floor(shownLeft / 60)).padStart(2, "0")}:${String(shownLeft % 60).padStart(2, "0")}`;
 
   function scrollTop() {
     window.scrollTo({ top: 0, behavior: "smooth" });
@@ -273,6 +310,9 @@ export default function ConcertCheckoutPage({ params }: { params: Promise<{ id: 
   }
 
   function setQty(catId: number, v: number) {
+    // mengubah pilihan = kursi dari peta tidak berlaku lagi (hold di server habis sendiri)
+    setSeats(null);
+    setHoldExpiresAt(null);
     if (v <= 0) {
       setSection(null);
       setQtyMap((prev) => {
@@ -319,6 +359,7 @@ export default function ConcertCheckoutPage({ params }: { params: Promise<{ id: 
         agree_terms: data.agreeTerms,
         agree_data: data.agreeData,
         save_to_profile: saveProfile,
+        ...(seats ? { seats } : {}),
       });
       dropStored();
       toast.success(t("created", { count: 1 }));
@@ -327,7 +368,12 @@ export default function ConcertCheckoutPage({ params }: { params: Promise<{ id: 
     } catch (err: unknown) {
       // server menolak field tertentu (aturan sama dengan klien): kembali ke form, error inline di field itu
       const field = err instanceof ApiError && err.code === "VALIDATION_ERROR" ? err.details.field : undefined;
-      if (typeof field === "string") {
+      if (err instanceof ApiError && (err.code === "SEAT_HOLD_EXPIRED" || err.code === "SEAT_TAKEN" || err.code === "SEATS_REQUIRED")) {
+        // kursi tidak lagi ditahan: pilih ulang di peta (pesan tampil di peta)
+        setSeats(null);
+        setHoldExpiresAt(null);
+        router.replace(`/concerts/${id}/venue?hold=expired`);
+      } else if (typeof field === "string") {
         setFormErrors({ [formFieldFromApi(field)]: t(`errors.${messageKeyForApiField(field)}` as never) });
         setStep(2);
         scrollTop();
@@ -409,6 +455,7 @@ export default function ConcertCheckoutPage({ params }: { params: Promise<{ id: 
       venue={concert.venue}
       entries={entries}
       section={section}
+      seats={seats}
       totalTickets={totalTickets}
       totalPrice={totalPrice}
       detailed={step === 3}
@@ -450,8 +497,8 @@ export default function ConcertCheckoutPage({ params }: { params: Promise<{ id: 
                 aria-label={t("timerLabel")}
                 className="flex items-center justify-between gap-3 rounded-xl bg-info-subtle px-4 py-2.5 text-sm text-foreground"
               >
-                <span className="font-medium">{t("timerLabel")}</span>
-                <span className={cn("font-mono text-base font-bold", timeLeft < 60 ? "text-destructive" : "text-info")}>{timer}</span>
+                <span className="font-medium">{seats ? t("seatHoldLabel") : t("timerLabel")}</span>
+                <span className={cn("font-mono text-base font-bold", shownLeft < 60 ? "text-destructive" : "text-info")}>{timer}</span>
               </div>
             )}
 
@@ -528,6 +575,14 @@ export default function ConcertCheckoutPage({ params }: { params: Promise<{ id: 
                                 </span>
                               ) : notOnSale ? (
                                 <SalesBadge status={catStatus} />
+                              ) : cat.selection_mode === "seat" ? (
+                                qty > 0 && seats ? (
+                                  <span className="font-mono text-sm font-semibold text-foreground">{t("seatCount", { count: qty })}</span>
+                                ) : (
+                                  <Link href={`/concerts/${id}/venue`} className="rounded-lg border border-primary px-3 py-1.5 text-xs font-semibold text-primary hover:bg-primary/10">
+                                    {t("pickSeats")}
+                                  </Link>
+                                )
                               ) : (
                                 <div className="relative">
                                   <select
@@ -653,6 +708,7 @@ export default function ConcertCheckoutPage({ params }: { params: Promise<{ id: 
                               <Ticket className="h-4 w-4 text-primary" />
                               {t("holders.ticket", { n: i + 1 })}
                               {entries[0] && <span className="font-mono text-[11px] font-medium text-muted-foreground">· {entries[0].cat.name}</span>}
+                              {seats?.[i] && <span className="font-mono text-[11px] font-medium text-primary">· {tv("label", seats[i])}</span>}
                             </p>
                             {i === 0 && (
                               <label className="flex cursor-pointer items-center gap-2 text-xs font-semibold text-foreground/85">
@@ -831,6 +887,7 @@ function OrderSummaryBody({
   venue,
   entries,
   section,
+  seats,
   totalTickets,
   totalPrice,
   detailed,
@@ -840,12 +897,14 @@ function OrderSummaryBody({
   venue: string;
   entries: { cat: TicketCategory; qty: number }[];
   section: string | null;
+  seats: SeatRef[] | null;
   totalTickets: number;
   totalPrice: number;
   detailed: boolean;
 }) {
   const t = useTranslations("Checkout.summary");
   const tc = useTranslations("Checkout");
+  const tv = useTranslations("Venue.seat");
   return (
     <div>
       <p className="text-sm font-bold leading-snug text-foreground">{title}</p>
@@ -864,7 +923,11 @@ function OrderSummaryBody({
               <Ticket className="mt-0.5 h-5 w-5 shrink-0 text-primary" />
               <div className="min-w-0 flex-1">
                 <p className="text-sm font-semibold leading-tight text-foreground">{cat.name}</p>
-                {section && <p className="mt-0.5 text-xs text-muted-foreground">{tc("pickedSection", { key: section })}</p>}
+                {seats?.length ? (
+                  <ul className="mt-0.5 text-xs text-muted-foreground">
+                    {seats.map((s) => <li key={`${s.section}-${s.row}-${s.seat}`}>{tv("label", s)}</li>)}
+                  </ul>
+                ) : section && <p className="mt-0.5 text-xs text-muted-foreground">{tc("pickedSection", { key: section })}</p>}
                 <p className="mt-0.5 font-mono text-xs text-muted-foreground">
                   {t("line", { qty, price: formatIDR(Number(cat.price)) })}
                 </p>
