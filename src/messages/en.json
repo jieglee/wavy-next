@@ -285,7 +285,10 @@
             "ORGANIZER_SUSPENDED": "Ticket sales for this event are suspended.",
             "ORDER_ALREADY_PAID": "This order has already been paid. Your e-tickets have been issued.",
             "ORDER_NOT_PAID": "This order is not paid yet, so the e-tickets can not be sent.",
-            "RATE_LIMITED": "Too many attempts. Wait a few minutes and try again."
+            "RATE_LIMITED": "Too many attempts. Wait a few minutes and try again.",
+            "SEAT_TAKEN": "The chosen seat was taken by someone else. Choose another seat.",
+            "SEAT_HOLD_EXPIRED": "Your seat hold has expired. Choose your seats again.",
+            "SEATS_REQUIRED": "This category uses numbered seats. Choose seats on the venue map."
         }
     },
     "OrderStatus": {
@@ -528,7 +531,10 @@
             "sameAsBuyer": "Same as buyer"
         },
         "pickedSection": "Section {key}",
-        "venueMap": "Pick on the venue map"
+        "venueMap": "Pick on the venue map",
+        "seatHoldLabel": "Seats held for you",
+        "seatCount": "{count, plural, one {# seat} other {# seats}}",
+        "pickSeats": "Choose seats on the map"
     },
     "ConcertDetail": {
         "loading": "Loading concert info...",
@@ -676,7 +682,8 @@
             "ticket": "Ticket code",
             "order": "Order",
             "code": "Ticket code",
-            "holder": "Ticket holder"
+            "holder": "Ticket holder",
+            "seat": "Seat"
         },
         "transfer": {
             "action": "Transfer ticket",
@@ -771,7 +778,8 @@
             "EMAIL_NOT_VERIFIED": "The organizer has not verified the email yet.",
             "LEGAL_LOCKED": "Documents are under review or already verified. Contact our team to change them.",
             "LEGAL_NOT_PENDING": "There are no documents awaiting verification.",
-            "INVALID_FILE": "Invalid file. Use a PDF, JPG, or PNG up to 2 MB."
+            "INVALID_FILE": "Invalid file. Use a PDF, JPG, or PNG up to 2 MB.",
+            "SEATS_SOLD": "This change touches seats that are already sold or held by a buyer. That section cannot be removed, moved to another category, or switched to another template."
         },
         "events": {
             "title": "Events",
@@ -1909,7 +1917,16 @@
             "save": "Save",
             "saving": "Saving...",
             "added": "Category added",
-            "updated": "Category saved"
+            "updated": "Category saved",
+            "mode": "Selection type",
+            "modeSeatBadge": "Numbered seats",
+            "modes": {
+                "section": "By section",
+                "sectionHint": "Buyers pick a section; quota is set above.",
+                "seat": "Numbered seats",
+                "seatHint": "Buyers pick seats on the 3D map; quota = number of seats in the mapped sections."
+            },
+            "modeLocked": "The selection type cannot change once tickets are sold or awaiting payment."
         },
         "editor": {
             "toolbar": "Text formatting",
@@ -2442,7 +2459,9 @@
             "unsaved": "Unsaved",
             "save": "Save venue",
             "saving": "Saving…",
-            "saved": "Venue saved."
+            "saved": "Venue saved.",
+            "seatCount": "{count, plural, one {# seat} other {# seats}}",
+            "seatCategory": "numbered seats"
         }
     },
     "Payment": {
@@ -2618,6 +2637,35 @@
         "noWebgl": "This device or browser doesn't support the 3D view. Pick a section on the 2D map, or use the list view.",
         "map2d": "Top-down venue map",
         "continue": "Continue · {price}",
-        "toList": "Opening the list view…"
+        "toList": "Opening the list view…",
+        "seat": {
+            "label": "Section {section} · Row {row} · Seat {seat}",
+            "remove": "Remove Section {section} Row {row} Seat {seat}",
+            "viewFrom": "View from Section {section} · Row {row} · Seat {seat}",
+            "viewFromSection": "View from the middle of Section {section}",
+            "fullscreen": "View full screen",
+            "pickThis": "Choose this seat",
+            "picked": "Seat chosen",
+            "backToMap": "Back to map",
+            "hint": "Click a seat on the map to choose or release it. Seats are held for you for 10 minutes.",
+            "best": "Pick the best {n} seats",
+            "noAdjacent": "No {n} adjacent seats are available in this section.",
+            "max": "At most {max} seats per order.",
+            "taken": "Someone just took that seat. Choose another one.",
+            "loginFirst": "Sign in first to hold seats.",
+            "loading": "Loading seat status…",
+            "holdTimer": "Held {time}",
+            "holdExpired": "Your seat hold ran out. The seats were released, please choose again.",
+            "holdExpiredReturn": "Your seat hold ran out before payment. Choose your seats again on the map.",
+            "selectedTitle": "Your seats",
+            "selectedEmpty": "No seats chosen yet.",
+            "state": {
+                "legend": "Seat status",
+                "available": "Available",
+                "held": "Being held",
+                "sold": "Sold",
+                "selected": "Yours"
+            }
+        }
     }
 }
