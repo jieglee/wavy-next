@@ -6,7 +6,8 @@ import type { SeatSpot } from "./seats";
 export const PREVIEW_W = 320;
 export const PREVIEW_H = 180;
 
-export type SeatState = "available" | "held" | "sold" | "selected";
+/** picked = dipilih tapi belum ditahan; selected = sedang kamu tahan. */
+export type SeatState = "available" | "held" | "sold" | "picked" | "selected";
 
 export const seatId = (row: number, seat: number) => `${row}-${seat}`;
 

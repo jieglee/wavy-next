@@ -175,6 +175,40 @@ Gradient placeholder hex lama (`#7DD3E8`, `#8B0000`, `#211F2B`, `#C084FC`, dst.)
 
 Komponen vendor Bklit (`src/components/charts/gradients.tsx`) berisi preset gradient hex dari registry. Preset ini tidak dipakai dan sengaja dibiarkan.
 
+### 2.7 Token venue 3D (`--venue-*`)
+
+Halaman pilih venue (`/[locale]/concerts/[id]/venue`) selalu gelap, jadi token venue bernilai **sama di mode terang
+dan gelap**. Didefinisikan di `src/app/globals.css` dan dipetakan ke Tailwind lewat `@theme` (`bg-venue-1`,
+`text-venue-5`, …). Hanya dipakai di komponen `src/components/venue/*`; halaman lain tetap memakai token §2.1.
+
+| Token | Nilai | Dipakai untuk |
+|---|---|---|
+| `--venue-1` | `#FF4FA3` pink | Kategori ke-1 |
+| `--venue-2` | `#FF3B4E` merah | Kategori ke-2 |
+| `--venue-3` | `#FF8A26` oranye | Kategori ke-3 |
+| `--venue-4` | `#FFD43B` kuning | Kategori ke-4 |
+| `--venue-5` | `#22D3C5` toska | Kategori ke-5 |
+| `--venue-6` | `#A66BFF` ungu | Kategori ke-6 |
+| `--venue-sky` | `#1A1636` | Langit / latar scene 3D, campuran warna kursi ditahan |
+| `--venue-haze` | `#8E86C9` | Kabut, section tanpa kategori, section habis |
+
+Aturan:
+
+- **Warna kategori** diberikan berurutan sesuai urutan kategori dari API (`CATEGORY_TOKENS` di
+  `src/lib/venue/colors.ts`); kategori ke-7 dan seterusnya mengulang dari `--venue-1`. Warna yang sama dipakai di peta
+  3D, peta mini 2D, daftar kategori, legenda harga, dan titik kategori di bar info kursi, jadi satu kategori selalu
+  satu warna.
+- three.js butuh warna nyata, jadi scene membaca token lewat `getComputedStyle` (`readVenuePalette`) saat runtime.
+  Kode 3D tidak boleh berisi hex; variasi (lebih gelap, lebih pudar, campuran) dibuat dengan `lerp` antar token.
+- **Status kursi** tidak memakai token venue: tersedia = warna kategori, dipilih (belum ditahan) = `--primary` dicampur
+  putih, kamu tahan = putih, ditahan orang lain = `--warning` dicampur `--venue-sky`, terjual = abu gelap dari
+  `--muted-foreground`. Titik legenda di panel memakai `bg-success`, `bg-primary`, `bg-warning`,
+  `bg-muted-foreground`, `bg-background`.
+- **Mode konser** (lightstick, layar LED, lampu sorot, laser, kabut) memakai warna tema event (`--primary`,
+  `--primary-glow`) dan warna kategori; tidak ada warna tambahan di luar tabel ini.
+- Teks di atas scene memakai `text-white` / `text-white/70` di atas panel `bg-stage/80–95` (kontras cukup di semua
+  sudut kamera). Pink (`--primary`) hanya untuk aksi utama (Tahan kursi, Lanjut) dan status "dipilih".
+
 ## 3. Tipografi
 
 | Font | Dipakai untuk |

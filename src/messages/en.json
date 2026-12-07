@@ -2682,7 +2682,7 @@
             "viewFromSection": "View from the middle of Section {section}",
             "fullscreen": "View full screen",
             "backToMap": "Back to map",
-            "hint": "Click a section to zoom in, then click a seat to see its details. Press \"Hold seat\" to hold it for 10 minutes.",
+            "hint": "Click a section to zoom in, then click seats to select them (several is fine). Press \"Hold seat\" to hold them all at once for 10 minutes.",
             "best": "Pick the best {n} seats",
             "noAdjacent": "No {n} adjacent seats are available in this section.",
             "max": "At most {max} seats per order.",
@@ -2692,14 +2692,15 @@
             "holdTimer": "Held {time}",
             "holdExpired": "Your seat hold ran out. The seats were released, please choose again.",
             "holdExpiredReturn": "Your seat hold ran out before payment. Choose your seats again on the map.",
-            "selectedTitle": "Your seats",
-            "selectedEmpty": "No seats chosen yet.",
+            "selectedTitle": "Held seats",
+            "selectedEmpty": "No seats held yet.",
             "state": {
                 "legend": "Seat status",
                 "available": "Available",
                 "held": "Being held",
                 "sold": "Sold",
-                "selected": "Yours"
+                "selected": "Held by you",
+                "picked": "Selected"
             },
             "infoSection": "Section",
             "infoRow": "Row",
@@ -2713,7 +2714,10 @@
             "release": "Release seat",
             "youAreHere": "You are here",
             "seatTitle": "Section {section} · Row {row} · Seat {seat}",
-            "jump": "Pick a seat by number"
+            "jump": "Pick a seat by number",
+            "unpick": "Unselect",
+            "holdMany": "Hold {n} seats",
+            "pickedTitle": "Selected seats"
         },
         "priceLegend": "Price by category",
         "concertMode": "Concert mode",

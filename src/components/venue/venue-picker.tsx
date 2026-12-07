@@ -3,7 +3,7 @@
 import dynamic from "next/dynamic";
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { useTranslations } from "next-intl";
-import { ArrowLeft, ArrowRight, Eye, List, Maximize2, Sparkles, Undo2 } from "lucide-react";
+import { ArrowLeft, ArrowRight, Eye, List, Lock, Maximize2, Sparkles, Undo2 } from "lucide-react";
 import toast from "react-hot-toast";
 import { useSearchParams } from "next/navigation";
 import { Link, useRouter } from "@/i18n/navigation";
@@ -298,15 +298,24 @@ export default function VenuePicker({ concertId }: { concertId: string }) {
     () => new Set(mySeats.filter((s) => s.section === selected).map((s) => seatId(s.row, s.seat))),
     [mySeats, selected],
   );
+  // kursi yang dipilih tapi belum ditahan; berlaku untuk section yang sedang dibuka saja
+  const [draftAt, setDraftAt] = useState<{ key: string; seats: SeatSpot[] }>({ key: "", seats: [] });
+  const draft = useMemo(() => (draftAt.key === selected ? draftAt.seats : []), [draftAt, selected]);
+  const picked = useMemo(() => new Set(draft.map((s) => seatId(s.row, s.seat))), [draft]);
+  const setDraft = useCallback(
+    (seats: SeatSpot[]) => setDraftAt({ key: selected ?? "", seats }),
+    [selected],
+  );
   const seatState = useCallback(
     (row: number, seat: number): SeatState => {
       const id = seatId(row, seat);
       if (mine.has(id)) return "selected";
       if (status.sold.has(id)) return "sold";
       if (status.held.has(id)) return "held";
+      if (picked.has(id)) return "picked";
       return "available";
     },
-    [mine, status.sold, status.held],
+    [mine, picked, status.sold, status.held],
   );
   // ---------- status kursi semua section (peta stadion) ----------
   const seatSections = useMemo(() => {
@@ -325,14 +334,15 @@ export default function VenuePicker({ concertId }: { concertId: string }) {
       const book = section === selected && status.loaded ? status : all.book.get(section);
       if (book?.sold.has(id)) return "sold";
       if (book?.held.has(id)) return "held";
+      if (section === selected && picked.has(id)) return "picked";
       return "available";
     };
     return {
       seatSections,
       state,
-      version: `${all.book.size}:${[...all.book.values()].map((b) => b.sold.size + b.held.size).join(",")}|${[...mineAll].join(",")}|${selected}:${status.sold.size}:${status.held.size}`,
+      version: `${all.book.size}:${[...all.book.values()].map((b) => b.sold.size + b.held.size).join(",")}|${[...mineAll].join(",")}|${selected}:${status.sold.size}:${status.held.size}|${[...picked].join(",")}`,
     };
-  }, [seatSections, all.book, mineAll, selected, status]);
+  }, [seatSections, all.book, mineAll, selected, status, picked]);
 
   // kursi disimpan bersama key section-nya: ganti section = otomatis tidak berlaku lagi
   const [hoverAt, setHoverAt] = useState<{ key: string; spot: SeatSpot } | null>(null);
@@ -345,16 +355,18 @@ export default function VenuePicker({ concertId }: { concertId: string }) {
   );
   const seatTipRef = useRef<HTMLDivElement>(null);
 
-  const commitSeats = async (next: SeatRef[]) => {
+  const commitSeats = async (next: SeatRef[]): Promise<boolean> => {
     if (!getAuthToken()) {
       toast.error(ts("loginFirst"));
       router.push("/auth/login");
-      return;
+      return false;
     }
     try {
       await setSeats(next);
+      return true;
     } catch (e) {
       toast.error(isSeatTaken(e) ? ts("taken") : errorMessage(e));
+      return false;
     } finally {
       status.refresh();
       all.refresh();
@@ -369,36 +381,64 @@ export default function VenuePicker({ concertId }: { concertId: string }) {
     setFocusAt({ key: r.section, spot });
     setView({ mode: "focus", key: r.section });
   };
-  /** Tahan / lepas kursi (tombol di bar info & layar penuh). Klik kursi di peta hanya memfokuskan. */
-  const toggleSeat = (spot: SeatSpot) => {
-    if (!selected || pending) return;
+  /** Kursi yang sudah kamu tahan di kategori section ini (ganti kategori = hold lama diganti). */
+  const keptSeats = () => (hold?.category_id === selectedInfo?.category?.id ? mySeats : []);
+  /** Klik kursi di peta: fokus + masukkan ke daftar dipilih (kalau tersedia). Belum ditahan. */
+  const pickSeat = (spot: SeatSpot) => {
+    if (!selected) return;
     setFocusSeat(spot);
-    const ref: SeatRef = { section: selected, row: spot.row, seat: spot.seat };
-    const state = seatState(spot.row, spot.seat);
-    if (state === "selected")
-      return void commitSeats(mySeats.filter((s) => !sameSeat(s, ref)));
-    // terjual/ditahan orang lain: tetap bisa dipratinjau, tidak bisa dipilih
-    if (state !== "available") return;
-    const catId = selectedInfo?.category?.id;
-    const keep = hold?.category_id === catId ? mySeats : [];
-    if (keep.length >= MAX_PER_ORDER) {
+    if (seatState(spot.row, spot.seat) !== "available" || !isBuyable(selectedInfo)) return;
+    if (keptSeats().length + draft.length >= MAX_PER_ORDER) {
       toast.error(ts("max", { max: MAX_PER_ORDER }));
       return;
     }
-    void commitSeats([...keep, ref]);
+    setDraft([...draft, spot]);
   };
+  const unpickSeat = (r: { row: number; seat: number }) =>
+    setDraft(draft.filter((s) => s.row !== r.row || s.seat !== r.seat));
+  /** Kursi yang akan ditahan oleh tombol "Tahan": semua yang dipilih + kursi fokus kalau masih tersedia. */
+  const toHold = (extra: SeatSpot | null) => {
+    const list = draft.filter((s) => seatState(s.row, s.seat) === "picked");
+    if (extra && seatState(extra.row, extra.seat) === "available") list.push(extra);
+    return list;
+  };
+  /** Tahan semua kursi yang dipilih sekaligus (satu permintaan hold). */
+  const holdPicked = async (extra: SeatSpot | null = null) => {
+    if (!selected || pending) return;
+    const list = toHold(extra);
+    if (!list.length) return;
+    const keep = keptSeats();
+    if (keep.length + list.length > MAX_PER_ORDER) {
+      toast.error(ts("max", { max: MAX_PER_ORDER }));
+      return;
+    }
+    const ok = await commitSeats([...keep, ...list.map((s) => ({ section: selected, row: s.row, seat: s.seat }))]);
+    if (ok) setDraftAt({ key: "", seats: [] });
+  };
+  /** Tombol di bar info: lepas kursi yang kamu tahan, atau tahan semua yang dipilih. */
+  const toggleSeat = (spot: SeatSpot) => {
+    if (!selected || pending) return;
+    if (seatState(spot.row, spot.seat) === "selected") {
+      const ref: SeatRef = { section: selected, row: spot.row, seat: spot.seat };
+      return void commitSeats(mySeats.filter((s) => !sameSeat(s, ref)));
+    }
+    void holdPicked(spot);
+  };
+  /** "Pilihkan kursi terbaik": isi daftar dipilih dengan kursi bersebelahan terbaik, lalu tekan Tahan. */
   const pickBest = () => {
     if (!selected) return;
-    const blocked = new Set(
-      [...status.sold, ...status.held].filter((id) => !mine.has(id)),
-    );
+    if (keptSeats().length + qty > MAX_PER_ORDER) {
+      toast.error(ts("max", { max: MAX_PER_ORDER }));
+      return;
+    }
+    const blocked = new Set([...status.sold, ...status.held, ...mine]);
     const best = bestAdjacentSeats(spots, blocked, qty);
     if (!best) {
       toast.error(ts("noAdjacent", { n: qty }));
       return;
     }
+    setDraft(best);
     setFocusSeat(best[0]);
-    void commitSeats(best.map((s) => ({ section: selected, row: s.row, seat: s.seat })));
   };
   const proceedSeats = () => {
     if (!hold?.category_id || !mySeats.length || holdLost) return;
@@ -445,14 +485,14 @@ export default function VenuePicker({ concertId }: { concertId: string }) {
             state: seatState,
             hovered: hoverId,
             onHover: onSeatHover,
-            onPick: (s) => setFocusSeatRef.current(s),
+            onPick: (s) => pickSeatRef.current(s),
           }
         : null,
     [seatMode, selected, spots, seatState, hoverId, onSeatHover, view.mode],
   );
-  const setFocusSeatRef = useRef(setFocusSeat);
+  const pickSeatRef = useRef(pickSeat);
   useEffect(() => {
-    setFocusSeatRef.current = setFocusSeat;
+    pickSeatRef.current = pickSeat;
   });
 
   // ---------- pratinjau pandangan (kamera kedua) ----------
@@ -672,6 +712,8 @@ export default function VenuePicker({ concertId }: { concertId: string }) {
                     onView={() => setView({ mode: "seat", key: selected, eye: focusSeat })}
                     onBack={() => setView({ mode: "focus", key: selected })}
                     onHold={() => toggleSeat(focusSeat)}
+                    holdCount={toHold(focusSeat).length}
+                    onUnpick={() => unpickSeat(focusSeat)}
                   />
                 </div>
               ) : view.mode === "seat" ? (
@@ -750,6 +792,27 @@ export default function VenuePicker({ concertId }: { concertId: string }) {
                         label={previewLabel}
                         onFullscreen={openFullscreen}
                       />
+                    )}
+                    {draft.length > 0 && selected && (
+                      <SelectedSeats
+                        seats={draft.map((d) => ({ section: selected, row: d.row, seat: d.seat }))}
+                        title={ts("pickedTitle")}
+                        onRemove={unpickSeat}
+                        onFocus={(r) => {
+                          const spot = spots.find((x) => x.row === r.row && x.seat === r.seat);
+                          if (spot) setFocusSeat(spot);
+                        }}
+                      >
+                        <button
+                          type="button"
+                          onClick={() => void holdPicked()}
+                          disabled={pending}
+                          className="mt-3 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-primary px-4 py-2.5 text-sm font-bold text-primary-foreground hover:brightness-110 disabled:opacity-40"
+                        >
+                          <Lock className="h-4 w-4" />
+                          {draft.length > 1 ? ts("holdMany", { n: draft.length }) : ts("hold")}
+                        </button>
+                      </SelectedSeats>
                     )}
                     <SelectedSeats
                       seats={mySeats}

@@ -2682,7 +2682,7 @@
             "viewFromSection": "Pandangan dari tengah Section {section}",
             "fullscreen": "Lihat layar penuh",
             "backToMap": "Kembali ke peta",
-            "hint": "Klik section untuk zoom, lalu klik kursi untuk melihat detailnya. Tekan \"Tahan kursi\" untuk menahannya 10 menit.",
+            "hint": "Klik section untuk zoom, lalu klik kursi untuk memilihnya (bisa beberapa). Tekan \"Tahan kursi\" untuk menahan semuanya sekaligus selama 10 menit.",
             "best": "Pilihkan {n} kursi terbaik",
             "noAdjacent": "Tidak ada {n} kursi bersebelahan yang tersedia di section ini.",
             "max": "Maksimal {max} kursi per pesanan.",
@@ -2692,14 +2692,15 @@
             "holdTimer": "Ditahan {time}",
             "holdExpired": "Waktu tahan kursi habis. Kursi dilepas, silakan pilih lagi.",
             "holdExpiredReturn": "Waktu tahan kursimu habis sebelum pembayaran. Pilih kursi lagi di peta.",
-            "selectedTitle": "Kursi pilihanmu",
-            "selectedEmpty": "Belum ada kursi dipilih.",
+            "selectedTitle": "Kursi ditahan",
+            "selectedEmpty": "Belum ada kursi ditahan.",
             "state": {
                 "legend": "Status kursi",
                 "available": "Tersedia",
                 "held": "Sedang ditahan",
                 "sold": "Terjual",
-                "selected": "Pilihanmu"
+                "selected": "Kamu tahan",
+                "picked": "Dipilih"
             },
             "infoSection": "Section",
             "infoRow": "Baris",
@@ -2713,7 +2714,10 @@
             "release": "Lepas kursi",
             "youAreHere": "Kamu di sini",
             "seatTitle": "Section {section} · Baris {row} · Kursi {seat}",
-            "jump": "Pilih kursi lewat nomor"
+            "jump": "Pilih kursi lewat nomor",
+            "unpick": "Batal pilih",
+            "holdMany": "Tahan {n} kursi",
+            "pickedTitle": "Kursi dipilih"
         },
         "priceLegend": "Harga per kategori",
         "concertMode": "Mode konser",

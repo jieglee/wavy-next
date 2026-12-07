@@ -12,6 +12,7 @@ const STATE_DOT: Record<SeatState, string> = {
   available: "bg-success",
   held: "bg-warning",
   sold: "bg-muted-foreground",
+  picked: "bg-primary",
   selected: "bg-background",
 };
 
@@ -25,7 +26,7 @@ export function SeatLegend({ className }: { className?: string }) {
         className,
       )}
     >
-      {(["available", "held", "sold", "selected"] as const).map((s) => (
+      {(["available", "held", "sold", "picked", "selected"] as const).map((s) => (
         <li key={s} className="inline-flex items-center gap-1.5">
           <span className={cn("h-2 w-2 rounded-sm", STATE_DOT[s])} />
           {t(s)}
@@ -129,28 +130,34 @@ export function HoldTimer({ seconds }: { seconds: number }) {
 export function SelectedSeats({
   seats,
   seconds,
+  title,
+  empty,
   onRemove,
   onFocus,
   children,
 }: {
   seats: SeatRef[];
-  seconds: number;
+  /** sisa waktu tahan; kosong = daftar kursi yang baru dipilih (belum ditahan) */
+  seconds?: number;
+  title?: string;
+  empty?: string;
   onRemove: (s: SeatRef) => void;
   /** lompat ke kursi ini di peta */
   onFocus?: (s: SeatRef) => void;
   children?: ReactNode;
 }) {
   const t = useTranslations("Venue.seat");
+  const heading = title ?? t("selectedTitle");
   return (
-    <section aria-label={t("selectedTitle")} className="mt-4 rounded-xl border border-white/10 p-3">
+    <section aria-label={heading} className="mt-4 rounded-xl border border-white/10 p-3">
       <div className="mb-2 flex items-center justify-between gap-2">
         <h3 className="text-sm font-bold">
-          {t("selectedTitle")} ({seats.length})
+          {heading} ({seats.length})
         </h3>
-        {seats.length > 0 && <HoldTimer seconds={seconds} />}
+        {seats.length > 0 && seconds !== undefined && <HoldTimer seconds={seconds} />}
       </div>
       {seats.length === 0 ? (
-        <p className="text-xs text-white/60">{t("selectedEmpty")}</p>
+        <p className="text-xs text-white/60">{empty ?? t("selectedEmpty")}</p>
       ) : (
         <ul className="space-y-1">
           {seats.map((s) => (
@@ -253,6 +260,8 @@ export function SeatInfoBar({
   onView,
   onBack,
   onHold,
+  holdCount,
+  onUnpick,
 }: {
   seat: SeatRef;
   category?: string;
@@ -265,6 +274,9 @@ export function SeatInfoBar({
   onView: () => void;
   onBack: () => void;
   onHold: () => void;
+  /** jumlah kursi yang akan ditahan sekaligus (kursi dipilih + kursi ini) */
+  holdCount: number;
+  onUnpick: () => void;
 }) {
   const t = useTranslations("Venue.seat");
   const fact = (label: string, value: ReactNode) => (
@@ -320,10 +332,20 @@ export function SeatInfoBar({
             {inSeatView ? <Undo2 className="h-3.5 w-3.5" /> : <Eye className="h-3.5 w-3.5" />}
             {inSeatView ? t("backToMap") : t("viewHere")}
           </button>
+          {state === "picked" && (
+            <button
+              type="button"
+              onClick={onUnpick}
+              className="inline-flex items-center gap-1.5 rounded-lg border border-white/20 px-3 py-2 text-xs font-medium hover:bg-white/10"
+            >
+              <X className="h-3.5 w-3.5" />
+              {t("unpick")}
+            </button>
+          )}
           <button
             type="button"
             onClick={onHold}
-            disabled={pending || (state !== "available" && state !== "selected")}
+            disabled={pending || state === "held" || state === "sold"}
             className={cn(
               "inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-xs font-bold disabled:opacity-40",
               state === "selected"
@@ -332,7 +354,7 @@ export function SeatInfoBar({
             )}
           >
             {state === "selected" ? <X className="h-3.5 w-3.5" /> : <Lock className="h-3.5 w-3.5" />}
-            {state === "selected" ? t("release") : t("hold")}
+            {state === "selected" ? t("release") : holdCount > 1 ? t("holdMany", { n: holdCount }) : t("hold")}
           </button>
         </div>
       </div>

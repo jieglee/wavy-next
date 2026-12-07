@@ -44,6 +44,7 @@ export function freeSeatColor(p: VenuePalette, info: SectionInfo | undefined) {
 export function seatStateColor(p: VenuePalette, info: SectionInfo | undefined, state: SeatState, hovered = false) {
   let c: THREE.Color;
   if (state === "selected") c = LIGHT_WHITE.clone();
+  else if (state === "picked") c = col(p.primary).lerp(LIGHT_WHITE, 0.3);
   else if (state === "sold") c = occupiedColor(p);
   else if (state === "held") c = mix(p.warning, p["venue-sky"], 0.45);
   else c = freeSeatColor(p, info);
