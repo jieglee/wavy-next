@@ -37,9 +37,9 @@ export default function CustomerProfilePage() {
           variants={staggerParent}
           initial="hidden"
           animate="show"
-          className="grid grid-cols-1 gap-6 lg:grid-cols-[300px_1fr] lg:items-start lg:gap-8"
+          className="grid grid-cols-1 gap-6 xl:grid-cols-[300px_1fr] xl:items-start xl:gap-8"
         >
-          <div className="lg:sticky lg:top-8">
+          <div className="xl:sticky xl:top-8">
             <ProfileHero profile={me.data} onSaved={onSaved} />
           </div>
           {/* key = id: form tiap grup memulai ulang nilainya kalau akun berganti */}
