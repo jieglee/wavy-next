@@ -3,17 +3,19 @@
 import { MIDTRANS_ENABLED } from "@/lib/midtrans";
 import {
   CHANNEL_TO_SIMULATED,
-  PAYMENT_CHANNEL_GROUPS,
+  CHECKOUT_CHANNELS,
+  CHECKOUT_PAY_OPTIONS,
   availableChannels,
   isPaymentChannel,
   previewFees,
   usePaymentConfig,
+  type CheckoutPayOption,
   type PaymentChannel,
 } from "@/lib/payment-config";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { useSelectedLayoutSegment } from "next/navigation";
 import { Link, useRouter } from "@/i18n/navigation";
-import { ChevronDown, ChevronLeft, ChevronUp, AlertTriangle, Info, RefreshCw, Trash2, Clock, Check, CircleCheck, MessageCircle, ShieldCheck } from "lucide-react";
+import { ChevronDown, ChevronLeft, ChevronUp, AlertTriangle, Info, RefreshCw, Trash2, Clock, CircleCheck, MessageCircle, ShieldCheck } from "lucide-react";
 import toast from "react-hot-toast";
 import { useFormatter, useTranslations } from "next-intl";
 import { OrderErrorAlert, type OrderSubmitError } from "@/components/checkout/order-error-alert";
@@ -286,7 +288,10 @@ export default function CheckoutFlow({ concertId: id }: { concertId: string }) {
   // Kanal dipilih di Detail Pesanan (wajib satu). Midtrans: disimpan di order -> enabled_payments Snap;
   // simulasi: dibawa ke halaman bayar demo (?method=). Hanya kanal yang dikirim backend yang tampil.
   const midtransLive = paymentMode === "midtrans" && MIDTRANS_ENABLED;
-  const channels = midtransLive || paymentMode === "simulation" ? availableChannels(paymentConfig) : [];
+  // hanya kanal yang punya opsi di Detail Pesanan (QRIS, BCA VA, GoPay, kartu Visa/Mastercard)
+  const channels = (midtransLive || paymentMode === "simulation" ? availableChannels(paymentConfig) : []).filter((c) =>
+    CHECKOUT_CHANNELS.has(c)
+  );
   const showPaymentMethods = channels.length > 0;
   // biaya pembeli: rumus sama dengan backend (orderFees); nominal final dihitung server saat POST /orders
   const protectionPrice = paymentConfig?.fees?.protection_fee_per_ticket ?? 0;
@@ -643,7 +648,7 @@ export default function CheckoutFlow({ concertId: id }: { concertId: string }) {
           <div className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_368px] lg:items-start lg:gap-8">
             <div className="min-w-0 space-y-6">
               {/* ---------- Pengunjung: satu form per tiket, judul = kategori (tanggal sesi) ---------- */}
-              <section className="rounded-lg border border-border bg-background" aria-labelledby="co-visitors">
+              <section className="rounded-xl border border-input bg-background" aria-labelledby="co-visitors">
                 <div className="border-b border-border px-5 py-4">
                   <h2 id="co-visitors" className="text-lg font-semibold text-foreground">{tl("visitors")}</h2>
                   {prefillError && (
@@ -759,7 +764,7 @@ export default function CheckoutFlow({ concertId: id }: { concertId: string }) {
 
             {/* ---------- Ringkasan Pesanan (sticky di desktop; di mobile di bawah form) ---------- */}
             <aside id="co-summary-panel" className="min-w-0 lg:sticky lg:top-24">
-              <div className="overflow-hidden rounded-lg border border-border bg-background">
+              <div className="overflow-hidden rounded-xl border border-input bg-background">
                 {bookingActive && (
                   <div className="hidden lg:block">
                     <BookingTimer timer={timer} urgent={timeLeft < 60} label={tl("timeLeft")} />
@@ -1303,10 +1308,20 @@ function PaymentMethods({ channels, poweredByMidtrans }: { channels: readonly Pa
   );
 }
 
+/** Logo per opsi checkout (berkas di /public/images/footer, rasio asli dipertahankan). */
+const OPTION_LOGOS: Record<CheckoutPayOption, readonly string[]> = {
+  qris: ["/images/footer/Logo_QRIS.svg.webp"],
+  bca: ["/images/footer/Bank_Central_Asia.svg.webp"],
+  gopay: ["/images/footer/Gopay_logo.svg.webp"],
+  visa: ["/images/footer/Visa_Inc._logo_(2021–present).svg.webp"],
+  mastercard: ["/images/footer/Mastercard-logo.svg.webp"],
+};
+
 /**
- * Metode pembayaran: satu kartu, satu baris per kategori kanal Midtrans (Credit Card, Virtual Account, Wallet,
- * PayLater, QR) yang bisa dibuka-tutup. Isinya grid logo + nama kanal, satu kanal terpilih untuk seluruh checkout.
- * QRIS terpilih -> kartu "Informasi Pembayaran".
+ * Metode pembayaran gaya Loket: satu kartu bergaris per opsi (radio bulat), hanya satu terpilih.
+ * Opsi terpilih: border & radio biru, latar biru muda, panel "Informasi Pembayaran" membuka di bawahnya.
+ * Nilai yang dikirim tetap kanal Midtrans (`value`/`onChange` = payMethod -> payment_channel di POST /orders);
+ * Visa & Mastercard sama-sama kanal credit_card, jadi merek yang dipilih hanya diingat untuk tampilan.
  */
 function PaymentMethodPicker({
   channels,
@@ -1322,91 +1337,100 @@ function PaymentMethodPicker({
   poweredByMidtrans: boolean;
 }) {
   const tl = useTranslations("Checkout.layout");
-  const tg = useTranslations("Checkout.layout.payGroups");
-  const tn = useTranslations("Checkout.layout.channels");
-  const groups = PAYMENT_CHANNEL_GROUPS.map((g) => ({
-    key: g.key,
-    channels: (g.channels as readonly PaymentChannel[]).filter((c) => channels.includes(c)),
-  })).filter((g) => g.channels.length > 0);
-  const [open, setOpen] = useState<string | null>(() => groups.find((g) => value && g.channels.includes(value))?.key ?? null);
+  const to = useTranslations("Checkout.layout.payOptions");
+  const options = CHECKOUT_PAY_OPTIONS.filter((o) => channels.includes(o.channel));
+  const [cardBrand, setCardBrand] = useState<"visa" | "mastercard">("visa");
+  // opsi terpilih diturunkan dari kanal (satu sumber: payMethod); kartu -> merek terakhir yang diklik
+  const selected: CheckoutPayOption | null =
+    value === "credit_card" ? cardBrand : (options.find((o) => o.channel === value)?.key ?? null);
+
+  const pick = (o: (typeof CHECKOUT_PAY_OPTIONS)[number]) => {
+    if (o.key === "visa" || o.key === "mastercard") setCardBrand(o.key);
+    onChange(o.channel);
+  };
+
   return (
-    <section className={cn("rounded-lg border bg-background", error ? "border-destructive" : "border-border")} aria-labelledby="co-pay-title">
-      <div className="border-b border-border px-4 py-4 sm:px-6">
+    <section
+      className={cn("rounded-xl border bg-background", error ? "border-destructive" : "border-input")}
+      aria-labelledby="co-pay-title"
+    >
+      <div className="border-b border-input px-4 py-4 sm:px-6">
         <h2 id="co-pay-title" className="font-display text-lg font-bold text-foreground">{tl("paymentTitle")}</h2>
         {error && <p role="alert" className="mt-1 text-xs font-semibold text-destructive">{error}</p>}
       </div>
-      <ul className="divide-y divide-border">
-        {groups.map((g) => {
-          const expanded = open === g.key;
-          const picked = value && g.channels.includes(value) ? value : null;
+      <div role="radiogroup" aria-labelledby="co-pay-title" className="flex flex-col gap-3 p-4 sm:p-6">
+        {options.map((o) => {
+          const checked = selected === o.key;
           return (
-            <li key={g.key}>
-              <button
-                type="button"
-                onClick={() => setOpen(expanded ? null : g.key)}
-                aria-expanded={expanded}
-                aria-controls={`co-pay-${g.key}`}
-                className="flex w-full items-center gap-3 px-4 py-4 text-left transition hover:bg-surface sm:px-6"
-              >
-                <span className="min-w-0 flex-1">
-                  <span className="block text-sm font-semibold text-foreground">{tg(g.key)}</span>
-                  {picked && <span className="mt-0.5 block text-xs font-medium text-info">{tn(picked)}</span>}
-                </span>
-                {!expanded && (
-                  <span className="hidden items-center gap-2 sm:flex" aria-hidden>
-                    {g.channels.map((c) => (
-                      <span key={c} className="flex h-5 w-9 items-center justify-center">
-                        <ChannelLogo channel={c} />
-                      </span>
-                    ))}
-                  </span>
-                )}
-                <ChevronDown className={cn("h-4 w-4 shrink-0 text-muted-foreground transition-transform duration-200", expanded && "rotate-180")} />
-              </button>
-              {expanded && (
-                <div id={`co-pay-${g.key}`} className="px-4 pb-4 sm:px-6">
-                  <div role="radiogroup" aria-label={tg(g.key)} className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-                    {g.channels.map((c) => {
-                      const checked = value === c;
-                      return (
-                        <label
-                          key={c}
-                          className={cn(
-                            "flex min-h-12 cursor-pointer items-center gap-3 rounded-lg border px-3 py-2 text-left text-sm font-medium transition",
-                            checked ? "border-info bg-info-subtle text-foreground" : "border-border bg-background text-foreground/85 hover:bg-surface"
-                          )}
-                        >
-                          <input
-                            type="radio"
-                            name="co-pay-channel"
-                            value={c}
-                            checked={checked}
-                            onChange={() => onChange(c)}
-                            className="peer sr-only"
-                          />
-                          <span className="flex h-6 w-12 shrink-0 items-center justify-center">
-                            <ChannelLogo channel={c} />
-                          </span>
-                          <span className="min-w-0 flex-1 truncate">{tn(c)}</span>
-                          {checked && <Check className="h-4 w-4 shrink-0 text-info" />}
-                        </label>
-                      );
-                    })}
-                  </div>
-                  {value === "qris" && g.channels.includes("qris") && (
-                    <div className="mt-2 rounded-lg border border-border bg-background px-4 py-3">
-                      <p className="text-sm font-semibold text-foreground">{tl("paymentInfo")}</p>
-                      <p className="mt-1.5 text-xs leading-relaxed text-foreground/80">{tl("qrisInfo")}</p>
-                    </div>
-                  )}
-                </div>
+            <div
+              key={o.key}
+              className={cn(
+                "overflow-hidden rounded-xl border transition-colors duration-200 motion-reduce:transition-none",
+                checked ? "border-info bg-info-subtle/50" : "border-input bg-background hover:border-info/40 hover:bg-surface"
               )}
-            </li>
+            >
+              <label className="flex min-h-14 cursor-pointer items-center gap-3 px-4 py-3 sm:gap-4">
+                <input
+                  type="radio"
+                  name="co-pay-option"
+                  value={o.key}
+                  checked={checked}
+                  onChange={() => pick(o)}
+                  aria-controls={`co-pay-info-${o.key}`}
+                  className="peer sr-only"
+                />
+                {/* radio bulat: lingkaran biru + titik biru saat terpilih */}
+                <span
+                  aria-hidden
+                  className={cn(
+                    "flex size-5 shrink-0 items-center justify-center rounded-full border-2 transition-colors duration-200 peer-focus-visible:ring-2 peer-focus-visible:ring-info/30 peer-focus-visible:ring-offset-2 motion-reduce:transition-none",
+                    checked ? "border-info" : "border-input"
+                  )}
+                >
+                  <span
+                    className={cn(
+                      "size-2.5 rounded-full bg-info transition-transform duration-200 motion-reduce:transition-none",
+                      checked ? "scale-100" : "scale-0"
+                    )}
+                  />
+                </span>
+                <span className="min-w-0 flex-1 text-sm font-semibold text-foreground sm:text-[15px]">{to(`${o.key}.name`)}</span>
+                <span aria-hidden className="flex h-6 shrink-0 items-center gap-1.5">
+                  {OPTION_LOGOS[o.key].map((src) => (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img key={src} src={src} alt="" loading="lazy" className="h-full w-auto max-w-16 object-contain" />
+                  ))}
+                </span>
+                <ChevronDown
+                  aria-hidden
+                  className={cn(
+                    "h-4 w-4 shrink-0 text-muted-foreground transition-transform duration-200 motion-reduce:transition-none",
+                    checked && "rotate-180 text-info"
+                  )}
+                />
+              </label>
+              {/* panel informasi: buka-tutup halus (grid-rows 0fr -> 1fr); isi tetap di DOM supaya tinggi teranimasi */}
+              <div
+                id={`co-pay-info-${o.key}`}
+                aria-hidden={!checked}
+                className={cn(
+                  "grid transition-[grid-template-rows] duration-300 ease-out motion-reduce:transition-none",
+                  checked ? "grid-rows-[1fr]" : "grid-rows-[0fr]"
+                )}
+              >
+                <div className="min-h-0 overflow-hidden">
+                  <div className="mx-4 mb-4 rounded-lg border border-info/20 bg-background/70 p-4">
+                    <p className="border-b border-info/15 pb-2 text-sm font-semibold text-foreground">{tl("paymentInfo")}</p>
+                    <p className="mt-2 text-sm leading-relaxed text-foreground/80">{to(`${o.key}.info`)}</p>
+                  </div>
+                </div>
+              </div>
+            </div>
           );
         })}
-      </ul>
+      </div>
       {poweredByMidtrans && (
-        <p className="border-t border-border px-4 py-3 text-center text-xs text-muted-foreground sm:px-6">
+        <p className="border-t border-input px-4 py-3 text-center text-xs text-muted-foreground sm:px-6">
           {tl("poweredBy")} <span className="font-display font-bold text-foreground">Midtrans</span>
         </p>
       )}
