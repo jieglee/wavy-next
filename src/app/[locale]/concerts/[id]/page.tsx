@@ -102,8 +102,8 @@ export default function ConcertDetailPage({ params }: { params: Promise<{ id: st
   function handleBuyTicket() {
     if (!concert || concert.sales_status !== "open") return;
     if (!getAuthToken()) { toast.error(tDetail("toast.loginToBuy")); router.push("/auth/login"); return; }
-    // peta venue dulu; event tanpa denah diarahkan halaman venue ke tampilan daftar (checkout)
-    router.push(`/concerts/${id}/venue`);
+    // event dengan denah: peta venue dulu; tanpa denah: langsung tampilan daftar (checkout step 1)
+    router.push(concert.venue_template ? `/concerts/${id}/venue` : `/concerts/${id}/checkout`);
   }
   async function handleSubmitReview(e: React.FormEvent) {
     e.preventDefault();

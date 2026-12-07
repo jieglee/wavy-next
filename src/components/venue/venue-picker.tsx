@@ -7,7 +7,7 @@ import { ArrowLeft, ArrowRight, Check, Eye, List, Maximize2, Sparkles, Undo2 } f
 import toast from "react-hot-toast";
 import { useSearchParams } from "next/navigation";
 import { Link, useRouter } from "@/i18n/navigation";
-import { apiGet, getAuthToken } from "@/lib/api";
+import { ApiError, apiGet, getAuthToken } from "@/lib/api";
 import { useErrorMessage } from "@/lib/error-message";
 import { seatEyePose, seatViewpoint, type SeatPose } from "@/lib/venue/layout";
 import { sectionSeats, type SeatSpot } from "@/lib/venue/seats";
@@ -164,8 +164,6 @@ export default function VenuePicker({ concertId }: { concertId: string }) {
   const concert = useApiResource(`concert-${concertId}`, () =>
     apiGet<ConcertDetail>(`/concerts/${concertId}`),
   );
-  const loading = venue.loading || concert.loading;
-  const error = venue.error ?? concert.error;
   const layout = venue.data?.template?.layout;
 
   const info = useMemo(
@@ -181,8 +179,15 @@ export default function VenuePicker({ concertId }: { concertId: string }) {
   const areas = useAreaLabels(layout);
   const listHref = `/concerts/${concertId}/checkout`;
 
-  // event tanpa denah venue: langsung ke tampilan daftar (checkout step 1)
-  const noTemplate = !!venue.data && !venue.data.template;
+  // Event tanpa denah venue tidak boleh berakhir di error/404: langsung ke tampilan daftar (checkout step 1).
+  // Tanpa denah = /venue membalas template null, detail konser menyebut venue_template null, atau
+  // endpoint /venue tidak ada (404, backend lama) padahal konsernya ada. 404 tetap untuk konser yang tidak ada.
+  const venueMissing = venue.error instanceof ApiError && venue.error.status === 404;
+  const noTemplate =
+    (!!venue.data && !venue.data.template) ||
+    (!!concert.data && (concert.data.venue_template === null || venueMissing));
+  const loading = venue.loading || concert.loading || noTemplate;
+  const error = concert.error ?? venue.error;
   useEffect(() => {
     if (noTemplate) router.replace(listHref);
   }, [noTemplate, router, listHref]);

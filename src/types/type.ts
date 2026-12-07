@@ -64,6 +64,8 @@ export interface ConcertDetail extends Concert {
   ticket_categories: TicketCategory[];
   /** EO penyelenggara (v3) */
   organizer?: { id: number; name: string };
+  /** key template venue 3D; null = event tanpa denah (beli lewat tampilan daftar/checkout) */
+  venue_template?: string | null;
   /** line up selain headliner (v3) */
   lineup?: { id: number; name: string; genre: string; photo_url: string }[];
   reviews: Review[];

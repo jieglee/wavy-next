@@ -513,9 +513,11 @@ export default function ConcertCheckoutPage({ params }: { params: Promise<{ id: 
                 <section className="rounded-xl border border-border bg-background p-4 sm:p-6">
                   <div className="flex flex-wrap items-start justify-between gap-2">
                     <h2 className="font-display text-lg font-bold text-foreground">{t("categoriesTitle")}</h2>
-                    <Link href={`/concerts/${id}/venue`} className="text-xs font-semibold text-primary hover:underline">
-                      {t("venueMap")}
-                    </Link>
+                    {concert.venue_template && (
+                      <Link href={`/concerts/${id}/venue`} className="text-xs font-semibold text-primary hover:underline">
+                        {t("venueMap")}
+                      </Link>
+                    )}
                   </div>
                   <p className="mt-1 text-xs text-muted-foreground">{t("oneCategoryHint")}</p>
 

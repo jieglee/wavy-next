@@ -463,6 +463,35 @@ async function main() {
     expect((await overflowX(buyerA)) <= 0, "detail order melebar di 360px");
   });
 
+  await step("4a2. event tanpa denah venue: Beli Tiket langsung ke checkout, /venue dialihkan, event tidak ada -> tidak ditemukan", async () => {
+    const [ev] = await sql`SELECT venue_template FROM events WHERE id = ${ctx.eventId}`;
+    expect(ev.venue_template === null, `event uji ternyata punya venue ${ev.venue_template}`);
+    const visited = [];
+    const onNav = (f) => f === buyerA.mainFrame() && visited.push(new URL(f.url()).pathname);
+    buyerA.on("framenavigated", onNav);
+    await buyerA.goto(`${WEB}/id/concerts/${ctx.eventId}`);
+    await buyerA.getByRole("button", { name: msg.Sales.buy, exact: true }).first().click();
+    await buyerA.waitForURL(new RegExp(`/concerts/${ctx.eventId}/checkout`), { timeout: 15000 });
+    buyerA.off("framenavigated", onNav);
+    expect(!visited.some((p) => p.endsWith("/venue")), `sempat membuka /venue: ${visited.join(" -> ")}`);
+    await buyerA.getByText(msg.Checkout.categoriesTitle, { exact: true }).waitFor({ timeout: 15000 });
+    expect((await buyerA.getByRole("link", { name: msg.Checkout.venueMap }).count()) === 0, "link peta venue tampil untuk event tanpa denah");
+
+    // /venue dibuka langsung -> tampilan daftar, bukan 404
+    const direct = await buyerA.goto(`${WEB}/id/concerts/${ctx.eventId}/venue`);
+    expect(direct.status() === 200, `/venue HTTP ${direct.status()}`);
+    await buyerA.waitForURL(new RegExp(`/concerts/${ctx.eventId}/checkout`), { timeout: 15000 });
+
+    // 404 hanya untuk event yang memang tidak ada
+    const api = await fetch(`${API}/concerts/${ctx.eventId}/venue`);
+    const body = await api.json();
+    expect(api.status === 200 && body.template === null && body.categories.length > 0, `GET /venue ${api.status}`);
+    expect((await fetch(`${API}/concerts/999999999/venue`)).status === 404, "event tidak ada harus 404 di API");
+    await buyerA.goto(`${WEB}/id/concerts/999999999/venue`);
+    await buyerA.getByText(msg.Errors.notFound).waitFor({ timeout: 15000 });
+    expect(buyerA.url().endsWith("/concerts/999999999/venue"), "event tidak ada malah dialihkan");
+  });
+
   await step("4b. EO memverifikasi pembayaran di Penjualan > Daftar transaksi (verified_by_organizer)", async () => {
     await eo.goto(`${WEB}/id/backstage/events/${ctx.eventId}/transactions`);
     await eo.getByText(`#${ctx.orderA} ·`).first().click();
