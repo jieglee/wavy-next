@@ -553,7 +553,22 @@
             "lineQty": "{price} x {qty}",
             "noTicketPicked": "Belum ada tiket dipilih",
             "pickTicket": "Pilih Tiket",
-            "platform": "wavy Platform"
+            "platform": "wavy Platform",
+            "detailsStep": "Detail Pesanan",
+            "visitors": "Pengunjung",
+            "visitorsHint": "Isi data setiap pengunjung sesuai kartu identitas. E-ticket dan info pesanan dikirim ke email dan WhatsApp pengunjung 1 (pemesan).",
+            "visitor": "Pengunjung {n}",
+            "buyerBadge": "Pemesan",
+            "buyerIsHolder": "Pemesan juga pemegang tiket 1",
+            "holderOne": "Pemegang tiket 1",
+            "countryCode": "Kode negara Indonesia",
+            "paymentTitle": "Metode Pembayaran",
+            "paymentRequired": "Pilih metode pembayaran dulu",
+            "paymentInSnap": "Metode dipilih di jendela pembayaran Midtrans setelah pesanan dibuat.",
+            "payNow": "Bayar Sekarang",
+            "grandTotal": "Total bayar",
+            "expired": "Waktu pemesanan habis. Pilihan tiketmu sudah dilepas, silakan pilih tiket lagi.",
+            "seatsHeld": "Kursi ditahan sampai waktu pemesanan habis."
         }
     },
     "ConcertDetail": {

@@ -71,6 +71,7 @@ Didefinisikan sekali di `wavy-next/src/app/globals.css`, di-expose lewat `@theme
 | `--chart-2` | = `--primary-glow` | = `--primary-glow` | |
 | `--pastel-blue` / `-yellow` / `-green` / `-peach` | `#EAF2FF` / `#FFF6DA` / `#E6F6EC` / `#FFEDE4` | warna yang sama, alpha 0.12 | Latar kartu fitur di `/creator` |
 | `--starburst` | `#FF8A3D` | `#FF9A57` | Dekorasi bintang oranye di banner guidebook `/creator` |
+| `--highlight` / `--highlight-foreground` | `#FFE27A` / `#1B1A3A` | `#FFD95A` / `#14131C` | Bar kuning sisa waktu pemesanan di checkout (Pilih Tiket & Detail Pesanan) |
 | `--chart-3` | `#FF9AAE` | `#FFB3C1` | Turunan primary, lebih muda |
 | `--chart-4` | = `--muted-foreground` | = `--muted-foreground` | Netral |
 | `--chart-5` | = `--foreground` | = `--foreground` | Netral |

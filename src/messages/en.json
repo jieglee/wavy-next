@@ -553,7 +553,22 @@
             "lineQty": "{price} x {qty}",
             "noTicketPicked": "No tickets selected yet",
             "pickTicket": "Select Tickets",
-            "platform": "wavy Platform"
+            "platform": "wavy Platform",
+            "detailsStep": "Order Details",
+            "visitors": "Attendees",
+            "visitorsHint": "Fill in each attendee as shown on their ID. The e-ticket and order updates go to attendee 1's (the buyer's) email and WhatsApp.",
+            "visitor": "Attendee {n}",
+            "buyerBadge": "Buyer",
+            "buyerIsHolder": "The buyer also holds ticket 1",
+            "holderOne": "Ticket 1 holder",
+            "countryCode": "Indonesia country code",
+            "paymentTitle": "Payment Method",
+            "paymentRequired": "Choose a payment method first",
+            "paymentInSnap": "You choose the method in the Midtrans payment window after the order is created.",
+            "payNow": "Pay Now",
+            "grandTotal": "Total to pay",
+            "expired": "Your booking time ran out. Your tickets were released, please select them again.",
+            "seatsHeld": "Seats are held until the booking time runs out."
         }
     },
     "ConcertDetail": {
