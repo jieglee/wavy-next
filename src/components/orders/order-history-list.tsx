@@ -5,6 +5,7 @@ import { useFormatter, useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import { OrderStatusBadge } from "@/components/orders/order-status-badge";
 import { formatIDR } from "@/lib/price";
+import { orderGrandTotal } from "@/lib/payment-config";
 import type { Order } from "@/types/type";
 
 /**
@@ -43,7 +44,7 @@ export function OrderHistoryList({ orders }: { orders: Order[] }) {
               <OrderStatusBadge status={o.status} />
             </div>
             <div className="flex items-center justify-end gap-1">
-              <span className="font-mono text-sm font-bold text-foreground">{formatIDR(Number(o.total_price))}</span>
+              <span className="font-mono text-sm font-bold text-foreground">{formatIDR(orderGrandTotal(o))}</span>
               <ChevronRight className="h-4 w-4 text-muted-foreground" aria-hidden />
             </div>
           </Link>

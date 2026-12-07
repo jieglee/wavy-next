@@ -1,11 +1,19 @@
 "use client";
 
 import { MIDTRANS_ENABLED } from "@/lib/midtrans";
-import { EWALLETS, SUPPORTED_METHODS, VA_BANKS, usePaymentConfig, type SimulatedMethod } from "@/lib/payment-config";
+import {
+  CHANNEL_TO_SIMULATED,
+  PAYMENT_CHANNEL_GROUPS,
+  availableChannels,
+  isPaymentChannel,
+  previewFees,
+  usePaymentConfig,
+  type PaymentChannel,
+} from "@/lib/payment-config";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { useSelectedLayoutSegment } from "next/navigation";
 import { Link, useRouter } from "@/i18n/navigation";
-import { ChevronDown, ChevronLeft, ChevronUp, AlertTriangle, Info, RefreshCw, Trash2, Clock, Check } from "lucide-react";
+import { ChevronDown, ChevronLeft, ChevronUp, AlertTriangle, Info, RefreshCw, Trash2, Clock, Check, CircleCheck, MessageCircle, ShieldCheck } from "lucide-react";
 import toast from "react-hot-toast";
 import { useFormatter, useTranslations } from "next-intl";
 import { OrderErrorAlert, type OrderSubmitError } from "@/components/checkout/order-error-alert";
@@ -38,6 +46,11 @@ const emptyHolder: Holder = { fullName: "", idNumber: "" };
 
 /** Nomor WhatsApp disimpan tanpa kode negara (input di samping prefix +62): 0812/62812/+62812 -> 812... */
 const localPhone = (v: string) => v.replace(/\D/g, "").replace(/^(62|0)/, "");
+/** Sesi pemesanan baru (dipanggil dari handler klik, bukan saat render). */
+function newBookingWindow() {
+  const start = Date.now();
+  return { start, expiresAt: new Date(start + BOOKING_SECONDS * 1000).toISOString() };
+}
 const mmss = (s: number) => `${String(Math.floor(s / 60)).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`;
 
 /**
@@ -63,8 +76,11 @@ export default function CheckoutFlow({ concertId: id }: { concertId: string }) {
   const [dobMonth, setDobMonth] = useState("");
   const [dobYear, setDobYear] = useState("");
   const [gender, setGender] = useState<"" | "L" | "P">("");
-  // pilihan WhatsApp tidak lagi ditampilkan di Detail Pesanan: notifikasi pesanan lewat WhatsApp = "Ya" (default sebelumnya)
-  const waConsent = "Ya" as const;
+  // Notifikasi WhatsApp (kartu hijau di ringkasan) -> wa_consent "Ya"/"Tidak"; default Ya seperti form sebelumnya
+  const [waNotify, setWaNotify] = useState(true);
+  const waConsent = waNotify ? ("Ya" as const) : ("Tidak" as const);
+  // Paket Proteksi (opsional, biaya per tiket dari backend); tidak dicentang otomatis
+  const [protection, setProtection] = useState(false);
   const [agreeTerms, setAgreeTerms] = useState(false);
   const [agreeData, setAgreeData] = useState(false);
   // pemegang tiket ke-n; tiket 1 = data pemesan (form pertama)
@@ -83,8 +99,7 @@ export default function CheckoutFlow({ concertId: id }: { concertId: string }) {
   const [holdExpiresAt, setHoldExpiresAt] = useState<string | null>(null);
   // batas waktu pemesanan kategori section, dibuat sekali saat "Pesan sekarang" (ISO, ikut sessionStorage)
   const [bookingExpiresAt, setBookingExpiresAt] = useState<string | null>(null);
-  const [expiredNotice, setExpiredNotice] = useState(false);
-  const [payMethod, setPayMethod] = useState<SimulatedMethod | null>(null);
+  const [payMethod, setPayMethod] = useState<PaymentChannel | null>(null);
   const [now, setNow] = useState(() => Date.now());
   const [refreshing, setRefreshing] = useState(false);
   const [refreshLeft, setRefreshLeft] = useState(REFRESH_SECONDS);
@@ -96,7 +111,8 @@ export default function CheckoutFlow({ concertId: id }: { concertId: string }) {
   const tv = useTranslations("Venue.seat");
   const format = useFormatter();
   const sales = useSalesText();
-  const paymentMode = usePaymentConfig().data?.mode;
+  const paymentConfig = usePaymentConfig().data;
+  const paymentMode = paymentConfig?.mode;
   const errorMessage = useErrorMessage();
 
   useEffect(() => {
@@ -133,6 +149,8 @@ export default function CheckoutFlow({ concertId: id }: { concertId: string }) {
             holdExpiresAt?: unknown;
             bookingExpiresAt?: unknown;
             payMethod?: unknown;
+            protection?: unknown;
+            waNotify?: unknown;
           };
           const cats = data.ticket_categories ?? [];
           // satu kategori per checkout: pulihkan kategori valid pertama saja
@@ -169,8 +187,9 @@ export default function CheckoutFlow({ concertId: id }: { concertId: string }) {
               // masuk Detail Pesanan tanpa sesi (dari peta venue / tautan langsung): mulai sesi sekali di sini
               setBookingExpiresAt(new Date(Date.now() + BOOKING_SECONDS * 1000).toISOString());
             }
-            const pm = SUPPORTED_METHODS.find((m) => m === s.payMethod);
-            if (pm) setPayMethod(pm);
+            if (isPaymentChannel(s.payMethod)) setPayMethod(s.payMethod);
+            if (typeof s.protection === "boolean") setProtection(s.protection);
+            if (typeof s.waNotify === "boolean") setWaNotify(s.waNotify);
             // NIK tidak pernah disimpan di sessionStorage (privasi), jadi diisi ulang setelah muat ulang
             const f = s.form ?? {};
             if (f.fullName) setFullName(f.fullName);
@@ -206,42 +225,38 @@ export default function CheckoutFlow({ concertId: id }: { concertId: string }) {
   const holdOver = !!seats && !!holdExpiresAt && timeLeft <= 0;
   const bookingOver = !seats && !!bookingExpiresAt && timeLeft <= 0;
 
-  // hold kursi habis: lepaskan di server (DELETE, idempoten) lalu kembali ke peta dengan pesan jelas
+  // Waktu habis (00:00): modal "Waktu pemesanan kamu telah habis"; tombol bayar terkunci (payDisabled + handlePesan).
+  // Hold kursi dilepas di server saat itu juga (DELETE, idempoten); pilihan dibersihkan saat tombol modal ditekan.
+  const timeUp = holdOver || bookingOver;
   useEffect(() => {
     if (!holdOver) return;
     void api(`/concerts/${id}/seats/hold`, { method: "DELETE" }).catch(() => { /* hold sudah habis di server */ });
-    try {
-      const key = `wavy-checkout-${id}`;
-      const prev = JSON.parse(sessionStorage.getItem(key) ?? "{}");
-      sessionStorage.setItem(key, JSON.stringify({ ...prev, seats: null, holdExpiresAt: null, step: 1 }));
-    } catch { /* abaikan */ }
-    router.replace(`/concerts/${id}/venue?hold=expired`);
-  }, [holdOver, id, router]);
+  }, [holdOver, id]);
 
-  // sesi pemesanan kategori section habis: pilihan dilepas, kembali ke Pilih Tiket dengan pesan
-  useEffect(() => {
-    if (!bookingOver) return;
-    const timer = setTimeout(() => {
-      toast.error(t("timeUp"));
-      setBookingExpiresAt(null);
-      setQtyMap({});
-      setSection(null);
-      setExpiredNotice(true);
-      if (view === "details") router.replace(pickHref);
-    }, 50);
-    return () => clearTimeout(timer);
-  }, [bookingOver, view, router, pickHref, t]);
+  function restartAfterTimeUp() {
+    const fromSeats = !!seats;
+    setSeats(null);
+    setHoldExpiresAt(null);
+    setBookingExpiresAt(null);
+    setQtyMap({});
+    setSection(null);
+    setOrderError(null);
+    // kategori kursi bernomor: pemilihan tiket = peta venue; selain itu halaman Pilih Tiket event yang sama
+    if (fromSeats) router.replace(`/concerts/${id}/venue`);
+    else if (view === "details") router.replace(pickHref);
+    else scrollTop();
+  }
 
   useEffect(() => {
     if (loading) return;
     try {
       sessionStorage.setItem(`wavy-checkout-${id}`, JSON.stringify({
-        qtyMap, step, section, seats, holdExpiresAt, bookingExpiresAt, payMethod,
+        qtyMap, step, section, seats, holdExpiresAt, bookingExpiresAt, payMethod, protection, waNotify,
         form: { fullName, email, phone, dobDay, dobMonth, dobYear, gender },
         holderNames: holders.map((h) => h.fullName),
       }));
     } catch { /* abaikan storage penuh */ }
-  }, [loading, id, qtyMap, step, section, seats, holdExpiresAt, bookingExpiresAt, payMethod, fullName, email, phone, dobDay, dobMonth, dobYear, gender, holders]);
+  }, [loading, id, qtyMap, step, section, seats, holdExpiresAt, bookingExpiresAt, payMethod, protection, waNotify, fullName, email, phone, dobDay, dobMonth, dobYear, gender, holders]);
 
   function dropStored() {
     try { sessionStorage.removeItem(`wavy-checkout-${id}`); } catch { /* abaikan */ }
@@ -268,10 +283,15 @@ export default function CheckoutFlow({ concertId: id }: { concertId: string }) {
   const soldOutCount = categories.filter((c) => c.remaining !== undefined && c.remaining <= 0).length;
   // status dari backend; selain "open" checkout dikunci (POST /orders juga akan menolak)
   const salesBlocked = !!concert && concert.sales_status !== "open";
-  // mode simulasi: metode dipilih di Detail Pesanan lalu dibawa ke halaman bayar; Midtrans: dipilih di Snap
+  // Kanal dipilih di Detail Pesanan (wajib satu). Midtrans: disimpan di order -> enabled_payments Snap;
+  // simulasi: dibawa ke halaman bayar demo (?method=). Hanya kanal yang dikirim backend yang tampil.
   const midtransLive = paymentMode === "midtrans" && MIDTRANS_ENABLED;
-  const showPaymentMethods = paymentMode === "simulation" || midtransLive;
-  const needsPayMethod = paymentMode === "simulation";
+  const channels = midtransLive || paymentMode === "simulation" ? availableChannels(paymentConfig) : [];
+  const showPaymentMethods = channels.length > 0;
+  // biaya pembeli: rumus sama dengan backend (orderFees); nominal final dihitung server saat POST /orders
+  const protectionPrice = paymentConfig?.fees?.protection_fee_per_ticket ?? 0;
+  const protectionAvailable = protectionPrice > 0;
+  const fees = previewFees(totalPrice, totalTickets, protectionAvailable && protection, paymentConfig?.fees);
 
   useEffect(() => {
     if (!summaryOpen) return;
@@ -389,11 +409,10 @@ export default function CheckoutFlow({ concertId: id }: { concertId: string }) {
     if (salesBlocked || !checkSelection()) return;
     void prefillFromProfile();
     if (!seats && !bookingActive) {
-      const start = Date.now();
-      setBookingExpiresAt(new Date(start + BOOKING_SECONDS * 1000).toISOString());
+      const { start, expiresAt } = newBookingWindow();
+      setBookingExpiresAt(expiresAt);
       setNow(start);
     }
-    setExpiredNotice(false);
     setSummaryOpen(false);
     router.push(detailsHref);
     scrollTop();
@@ -423,7 +442,7 @@ export default function CheckoutFlow({ concertId: id }: { concertId: string }) {
     const res = checkoutErrors(formValues());
     const errs: Record<string, string> = {};
     for (const [field, key] of Object.entries(res.errors ?? {})) errs[field] = t(`errors.${key}` as never);
-    if (needsPayMethod && !payMethod) errs.payMethod = tl("paymentRequired");
+    if (showPaymentMethods && !(payMethod && channels.includes(payMethod))) errs.payMethod = tl("paymentRequired");
     setFormErrors(errs);
     return Object.keys(errs).length ? null : res.data;
   }
@@ -432,7 +451,6 @@ export default function CheckoutFlow({ concertId: id }: { concertId: string }) {
     // mengubah pilihan = kursi dari peta tidak berlaku lagi (hold di server habis sendiri)
     setSeats(null);
     setHoldExpiresAt(null);
-    setExpiredNotice(false);
     if (v <= 0) {
       setSection(null);
       // tidak ada tiket lagi = sesi pemesanan selesai
@@ -454,6 +472,8 @@ export default function CheckoutFlow({ concertId: id }: { concertId: string }) {
   }
 
   async function handlePesan() {
+    // waktu pemesanan habis: tidak ada order baru (modal kedaluwarsa tampil)
+    if (timeUp || !bookingActive) return;
     if (salesBlocked || !checkSelection()) return;
     const data = validatePersonal();
     if (!data) {
@@ -481,6 +501,8 @@ export default function CheckoutFlow({ concertId: id }: { concertId: string }) {
         agree_terms: data.agreeTerms,
         agree_data: data.agreeData,
         save_to_profile: false,
+        protection: protectionAvailable && protection,
+        ...(payMethod ? { payment_channel: payMethod } : {}),
         ...(seats ? { seats } : {}),
       });
       dropStored();
@@ -488,7 +510,7 @@ export default function CheckoutFlow({ concertId: id }: { concertId: string }) {
       // mode simulasi: halaman bayar demo dengan metode pilihan; mode midtrans: detail pesanan (tombol Snap)
       router.push(
         paymentMode === "simulation"
-          ? `/orders/${order.id}/pay${payMethod ? `?method=${payMethod}` : ""}`
+          ? `/orders/${order.id}/pay${payMethod && CHANNEL_TO_SIMULATED[payMethod] ? `?method=${CHANNEL_TO_SIMULATED[payMethod]}` : ""}`
           : `/orders/${order.id}`
       );
     } catch (err: unknown) {
@@ -585,7 +607,7 @@ export default function CheckoutFlow({ concertId: id }: { concertId: string }) {
 
   // ===================================== Detail Pesanan =====================================
   if (view === "details") {
-    const payDisabled = salesBlocked || submitting || !agreeTerms || !agreeData || totalTickets === 0;
+    const payDisabled = salesBlocked || submitting || !agreeTerms || !agreeData || totalTickets === 0 || timeUp || !bookingActive;
     const payLabel = submitting ? t("cta.processing") : tl("payNow");
     const sessionDate = format.dateTime(eventDate, { day: "numeric", month: "long", timeZone: "Asia/Jakarta" });
     const visitorTitle = tl("visitorHeading", { name: entries[0]?.cat.name ?? "", date: sessionDate });
@@ -707,10 +729,10 @@ export default function CheckoutFlow({ concertId: id }: { concertId: string }) {
                 ))}
               </section>
 
-              {/* ---------- Metode pembayaran ---------- */}
+              {/* ---------- Metode pembayaran: accordion per kategori Snap ---------- */}
               {showPaymentMethods ? (
                 <PaymentMethodPicker
-                  selectable={needsPayMethod}
+                  channels={channels}
                   value={payMethod}
                   onChange={(m) => {
                     setPayMethod(m);
@@ -730,50 +752,65 @@ export default function CheckoutFlow({ concertId: id }: { concertId: string }) {
                 </div>
               )}
 
-              {/* ---------- Persetujuan: dua checkbox ringkas ---------- */}
-              <div className="space-y-3">
-                <Agreement checked={agreeTerms} onChange={setAgreeTerms} error={formErrors.agreeTerms}>
-                  {t.rich("form.agreeTerms", {
-                    link: (c) => <Link href="/terms" target="_blank" className="font-bold text-info hover:underline">{c}</Link>,
-                    privacy: (c) => <Link href="/privacy" target="_blank" className="font-bold text-info hover:underline">{c}</Link>,
-                  })}
-                </Agreement>
-                <Agreement checked={agreeData} onChange={setAgreeData} error={formErrors.agreeData}>
-                  {t.rich("form.agreeData", { link: (c) => <Link href="/privacy" target="_blank" className="font-bold text-info hover:underline">{c}</Link> })}
-                </Agreement>
-              </div>
-
               {orderError && (
                 <OrderErrorAlert value={orderError} concertId={id} onRetry={handlePesan} onReselect={handleReselect} />
               )}
             </div>
 
-            {/* ---------- Ringkasan (desktop, sticky) ---------- */}
-            <aside className="hidden lg:sticky lg:top-24 lg:block">
+            {/* ---------- Ringkasan Pesanan (sticky di desktop; di mobile di bawah form) ---------- */}
+            <aside id="co-summary-panel" className="min-w-0 lg:sticky lg:top-24">
               <div className="overflow-hidden rounded-lg border border-border bg-background">
-                {bookingActive && <BookingTimer timer={timer} urgent={timeLeft < 60} label={tl("timeLeft")} />}
+                {bookingActive && (
+                  <div className="hidden lg:block">
+                    <BookingTimer timer={timer} urgent={timeLeft < 60} label={tl("timeLeft")} />
+                  </div>
+                )}
                 <div className="px-5 py-5">
                   <h2 className="text-lg font-semibold text-foreground">{tl("summaryTitle")}</h2>
                   <OrderLines entries={entries} section={section} seats={seats} lineTotal when={sessionDate} />
                   <div className="my-4 h-px bg-border" />
-                  <div className="flex items-center justify-between gap-4 text-sm">
-                    <span className="text-muted-foreground">{tl("subtotal", { count: totalTickets })}</span>
-                    <span className="font-mono text-foreground">{formatIDR(totalPrice)}</span>
-                  </div>
+                  <dl className="space-y-3 text-sm">
+                    <FeeRow label={tl("subtotal", { count: totalTickets })} value={formatIDR(totalPrice)} />
+                    {fees.platformFee > 0 && (
+                      <FeeRow label={tl("platformFee")} note={tl("nonRefundable")} value={formatIDR(fees.platformFee)} />
+                    )}
+                    {fees.protectionFee > 0 && (
+                      <FeeRow label={tl("protectionFee")} note={tl("nonRefundable")} value={formatIDR(fees.protectionFee)} />
+                    )}
+                  </dl>
                   <div className="mt-4 flex items-center justify-between gap-4 border-t border-border pt-4">
                     <span className="text-base font-bold text-foreground">{tl("grandTotal")}</span>
-                    <span className="font-mono text-lg font-bold text-foreground">{formatIDR(totalPrice)}</span>
+                    <span className="font-mono text-lg font-bold text-foreground">{formatIDR(fees.grandTotal)}</span>
                   </div>
                 </div>
               </div>
-              <button
-                type="button"
-                onClick={handlePesan}
-                disabled={payDisabled}
-                className="mt-4 h-12 w-full rounded-lg bg-info text-base font-semibold text-info-foreground transition hover:brightness-110 disabled:cursor-not-allowed disabled:bg-muted disabled:text-muted-foreground disabled:hover:brightness-100"
-              >
-                {payLabel}
-              </button>
+
+              <div className="mt-4 space-y-3">
+                <WhatsAppConsent checked={waNotify} onChange={setWaNotify} />
+                {protectionAvailable && (
+                  <ProtectionCard price={formatIDR(protectionPrice)} on={protection} onChange={setProtection} />
+                )}
+                <div className="space-y-2.5 px-1 pt-1">
+                  <Agreement checked={agreeTerms} onChange={setAgreeTerms} error={formErrors.agreeTerms}>
+                    {tl.rich("agreeTermsShort", {
+                      link: (c) => <Link href="/terms" target="_blank" className="font-bold text-info hover:underline">{c}</Link>,
+                    })}
+                  </Agreement>
+                  <Agreement checked={agreeData} onChange={setAgreeData} error={formErrors.agreeData}>
+                    {tl.rich("agreeDataShort", {
+                      link: (c) => <Link href="/privacy" target="_blank" className="font-bold text-info hover:underline">{c}</Link>,
+                    })}
+                  </Agreement>
+                </div>
+                <button
+                  type="button"
+                  onClick={handlePesan}
+                  disabled={payDisabled}
+                  className="hidden h-12 w-full rounded-lg bg-info text-base font-semibold text-info-foreground transition hover:brightness-110 disabled:cursor-not-allowed disabled:bg-muted disabled:text-muted-foreground disabled:hover:brightness-100 lg:block"
+                >
+                  {payLabel}
+                </button>
+              </div>
             </aside>
           </div>
         </main>
@@ -784,18 +821,16 @@ export default function CheckoutFlow({ concertId: id }: { concertId: string }) {
           <div className="flex items-center justify-between gap-3 px-4 py-3">
             <div ref={summaryRef} className="relative min-w-0">
               <p className="text-xs text-muted-foreground">{tl("grandTotal")}</p>
-              <p className="truncate font-mono text-base font-bold leading-snug text-foreground">{formatIDR(totalPrice)}</p>
+              <p className="truncate font-mono text-base font-bold leading-snug text-foreground">{formatIDR(fees.grandTotal)}</p>
               <button
                 type="button"
-                onClick={() => setSummaryOpen((v) => !v)}
-                aria-expanded={summaryOpen}
-                aria-controls="co-summary"
+                onClick={() => document.getElementById("co-summary-panel")?.scrollIntoView({ behavior: "smooth", block: "start" })}
+                aria-controls="co-summary-panel"
                 className="mt-0.5 inline-flex items-center gap-1.5 text-sm font-medium text-info hover:underline"
               >
-                {summaryOpen ? tl("seeLess") : tl("seeMore")}
-                <ChevronUp className={cn("h-4 w-4 transition-transform duration-200", summaryOpen && "rotate-180")} />
+                {tl("seeMore")}
+                <ChevronDown className="h-4 w-4" />
               </button>
-              {summaryPopover}
             </div>
             <button
               type="button"
@@ -807,6 +842,7 @@ export default function CheckoutFlow({ concertId: id }: { concertId: string }) {
             </button>
           </div>
         </div>
+        {timeUp && <TimeUpModal onRestart={restartAfterTimeUp} />}
       </div>
     );
   }
@@ -855,13 +891,6 @@ export default function CheckoutFlow({ concertId: id }: { concertId: string }) {
                 <p className="text-sm font-semibold leading-relaxed text-destructive">
                   {sales.notOpen(concert.sales_status, concert.sales_start_at)}
                 </p>
-              </div>
-            )}
-
-            {expiredNotice && (
-              <div role="alert" className="mt-4 flex items-start gap-2.5 rounded-lg border border-warning/30 bg-warning/5 px-3.5 py-3">
-                <Clock className="mt-0.5 h-4 w-4 shrink-0 text-warning" />
-                <p className="text-sm font-semibold leading-relaxed text-warning">{tl("expired")}</p>
               </div>
             )}
 
@@ -1026,7 +1055,7 @@ export default function CheckoutFlow({ concertId: id }: { concertId: string }) {
               </ul>
             )}
 
-            {showPaymentMethods && <PaymentMethods poweredByMidtrans={midtransLive} />}
+            {showPaymentMethods && <PaymentMethods channels={channels} poweredByMidtrans={midtransLive} />}
           </div>
 
           {/* Bar bawah: countdown kuning (sesi pemesanan aktif) di atas subtotal + Pesan sekarang */}
@@ -1063,6 +1092,7 @@ export default function CheckoutFlow({ concertId: id }: { concertId: string }) {
           )}
         </div>
       </div>
+      {timeUp && <TimeUpModal onRestart={restartAfterTimeUp} />}
     </div>
   );
 }
@@ -1207,36 +1237,55 @@ function EventVisual({ poster, banner, title }: { poster?: string | null; banner
   );
 }
 
-// Logo per metode. Yang ditampilkan hanya SUPPORTED_METHODS (= SIMULATED_METHODS backend), tidak ada logo lain.
-const PAYMENT_LOGOS: Record<SimulatedMethod, string> = {
-  qris: "/images/footer/Logo_QRIS.svg.webp",
-  va_bca: "/images/footer/Bank_Central_Asia.svg.webp",
-  va_bni: "/images/footer/Bank_Negara_Indonesia_logo.svg.webp",
-  va_bri: "/images/footer/bri.png",
-  va_mandiri: "/images/footer/Bank_Mandiri_logo_2016.svg.webp",
-  gopay: "/images/footer/Gopay_logo.svg.webp",
-  ovo: "/images/footer/Logo_ovo_purple.svg.webp",
-  dana: "/images/footer/Dana_logo.png",
-  shopeepay: "/images/footer/shopeepay.png",
+// Logo per kanal Snap. Kanal tanpa berkas logo di /public ditampilkan sebagai nama singkat (tanpa logo dari luar).
+const CHANNEL_LOGOS: Record<PaymentChannel, readonly string[]> = {
+  credit_card: ["/images/footer/Visa_Inc._logo_(2021–present).svg.webp", "/images/footer/Mastercard-logo.svg.webp"],
+  bca_va: ["/images/footer/Bank_Central_Asia.svg.webp"],
+  echannel: ["/images/footer/Bank_Mandiri_logo_2016.svg.webp"],
+  bni_va: ["/images/footer/Bank_Negara_Indonesia_logo.svg.webp"],
+  bri_va: ["/images/footer/bri.png"],
+  permata_va: [],
+  cimb_va: [],
+  bsi_va: ["/images/footer/Bank_Syariah_Indonesia.svg.webp"],
+  gopay: ["/images/footer/Gopay_logo.svg.webp"],
+  shopeepay: ["/images/footer/shopeepay.png"],
+  ovo: ["/images/footer/Logo_ovo_purple.svg.webp"],
+  dana: ["/images/footer/Dana_logo.png"],
+  akulaku: [],
+  kredivo: [],
+  qris: ["/images/footer/Logo_QRIS.svg.webp"],
 };
 
-function PaymentLogo({ method, className }: { method: SimulatedMethod; className?: string }) {
-  const tp = useTranslations("Payment.methods");
+function ChannelLogo({ channel, className }: { channel: PaymentChannel; className?: string }) {
+  const tc = useTranslations("Checkout.layout.channelShort");
+  const tn = useTranslations("Checkout.layout.channels");
+  const logos = CHANNEL_LOGOS[channel];
+  if (!logos.length)
+    return (
+      <span title={tn(channel)} className="rounded border border-border px-1 font-display text-[10px] font-bold leading-4 text-foreground/80">
+        {tc(channel)}
+      </span>
+    );
   return (
-    // eslint-disable-next-line @next/next/no-img-element
-    <img src={PAYMENT_LOGOS[method]} alt={tp(method)} title={tp(method)} loading="lazy" className={cn("max-h-full max-w-full object-contain", className)} />
+    <span className={cn("flex h-full items-center gap-1", className)}>
+      {logos.map((src) => (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img key={src} src={src} alt={tn(channel)} title={tn(channel)} loading="lazy" className="max-h-full max-w-full object-contain" />
+      ))}
+    </span>
   );
 }
 
-function PaymentMethods({ poweredByMidtrans }: { poweredByMidtrans: boolean }) {
+/** Baris logo di bawah daftar tiket (Pilih Tiket): hanya kanal yang aktif. */
+function PaymentMethods({ channels, poweredByMidtrans }: { channels: readonly PaymentChannel[]; poweredByMidtrans: boolean }) {
   const tl = useTranslations("Checkout.layout");
   return (
     <section className="mt-8 border-t border-border pt-6 text-center">
       <h2 className="text-xs font-semibold text-foreground">{tl("paymentMethods")}</h2>
-      <ul className="mx-auto mt-4 grid max-w-md grid-cols-5 place-items-center gap-x-3 gap-y-3 sm:max-w-none sm:grid-cols-9">
-        {SUPPORTED_METHODS.map((m) => (
-          <li key={m} className="flex h-8 w-full max-w-12 items-center justify-center">
-            <PaymentLogo method={m} />
+      <ul className="mx-auto mt-4 flex max-w-md flex-wrap items-center justify-center gap-x-3 gap-y-3 sm:max-w-none">
+        {channels.map((c) => (
+          <li key={c} className="flex h-6 items-center justify-center">
+            <ChannelLogo channel={c} />
           </li>
         ))}
       </ul>
@@ -1251,42 +1300,42 @@ function PaymentMethods({ poweredByMidtrans }: { poweredByMidtrans: boolean }) {
   );
 }
 
-// Kelompok metode yang memang ada di Wavy (SIMULATED_METHODS backend). Tidak ada kartu kredit / PayLater.
-const PAYMENT_GROUPS: { key: "va" | "ewallet" | "qris"; methods: readonly SimulatedMethod[] }[] = [
-  { key: "va", methods: VA_BANKS },
-  { key: "ewallet", methods: EWALLETS },
-  { key: "qris", methods: ["qris"] },
-];
-
-/** Metode pembayaran per kelompok yang bisa dibuka-tutup. `selectable` = mode simulasi (metode dibawa ke halaman bayar). */
+/**
+ * Metode pembayaran: satu kartu, satu baris per kategori kanal Midtrans (Credit Card, Virtual Account, Wallet,
+ * PayLater, QR) yang bisa dibuka-tutup. Isinya grid logo + nama kanal, satu kanal terpilih untuk seluruh checkout.
+ * QRIS terpilih -> kartu "Informasi Pembayaran".
+ */
 function PaymentMethodPicker({
-  selectable,
+  channels,
   value,
   onChange,
   error,
   poweredByMidtrans,
 }: {
-  selectable: boolean;
-  value: SimulatedMethod | null;
-  onChange: (m: SimulatedMethod) => void;
+  channels: readonly PaymentChannel[];
+  value: PaymentChannel | null;
+  onChange: (m: PaymentChannel) => void;
   error?: string;
   poweredByMidtrans: boolean;
 }) {
   const tl = useTranslations("Checkout.layout");
-  const tg = useTranslations("Payment.groups");
-  const tp = useTranslations("Payment.methods");
-  const [open, setOpen] = useState<string | null>(() => PAYMENT_GROUPS.find((g) => value && g.methods.includes(value))?.key ?? null);
+  const tg = useTranslations("Checkout.layout.payGroups");
+  const tn = useTranslations("Checkout.layout.channels");
+  const groups = PAYMENT_CHANNEL_GROUPS.map((g) => ({
+    key: g.key,
+    channels: (g.channels as readonly PaymentChannel[]).filter((c) => channels.includes(c)),
+  })).filter((g) => g.channels.length > 0);
+  const [open, setOpen] = useState<string | null>(() => groups.find((g) => value && g.channels.includes(value))?.key ?? null);
   return (
     <section className={cn("rounded-lg border bg-background", error ? "border-destructive" : "border-border")} aria-labelledby="co-pay-title">
       <div className="border-b border-border px-4 py-4 sm:px-6">
         <h2 id="co-pay-title" className="font-display text-lg font-bold text-foreground">{tl("paymentTitle")}</h2>
-        {!selectable && <p className="mt-1 text-xs text-muted-foreground">{tl("paymentInSnap")}</p>}
         {error && <p role="alert" className="mt-1 text-xs font-semibold text-destructive">{error}</p>}
       </div>
       <ul className="divide-y divide-border">
-        {PAYMENT_GROUPS.map((g) => {
+        {groups.map((g) => {
           const expanded = open === g.key;
-          const picked = value && g.methods.includes(value) ? value : null;
+          const picked = value && g.channels.includes(value) ? value : null;
           return (
             <li key={g.key}>
               <button
@@ -1298,13 +1347,13 @@ function PaymentMethodPicker({
               >
                 <span className="min-w-0 flex-1">
                   <span className="block text-sm font-semibold text-foreground">{tg(g.key)}</span>
-                  {picked && <span className="mt-0.5 block text-xs font-medium text-info">{tp(picked)}</span>}
+                  {picked && <span className="mt-0.5 block text-xs font-medium text-info">{tn(picked)}</span>}
                 </span>
                 {!expanded && (
                   <span className="hidden items-center gap-2 sm:flex" aria-hidden>
-                    {g.methods.map((m) => (
-                      <span key={m} className="flex h-5 w-9 items-center justify-center">
-                        <PaymentLogo method={m} />
+                    {g.channels.map((c) => (
+                      <span key={c} className="flex h-5 w-9 items-center justify-center">
+                        <ChannelLogo channel={c} />
                       </span>
                     ))}
                   </span>
@@ -1313,36 +1362,40 @@ function PaymentMethodPicker({
               </button>
               {expanded && (
                 <div id={`co-pay-${g.key}`} className="px-4 pb-4 sm:px-6">
-                  <div role={selectable ? "radiogroup" : undefined} aria-label={tg(g.key)} className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-                    {g.methods.map((m) =>
-                      selectable ? (
-                        <button
-                          key={m}
-                          type="button"
-                          role="radio"
-                          aria-checked={value === m}
-                          onClick={() => onChange(m)}
+                  <div role="radiogroup" aria-label={tg(g.key)} className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                    {g.channels.map((c) => {
+                      const checked = value === c;
+                      return (
+                        <label
+                          key={c}
                           className={cn(
-                            "flex min-h-12 items-center gap-3 rounded-lg border px-3 py-2 text-left text-sm font-medium transition",
-                            value === m ? "border-info bg-info-subtle text-foreground" : "border-border bg-background text-foreground/85 hover:bg-surface"
+                            "flex min-h-12 cursor-pointer items-center gap-3 rounded-lg border px-3 py-2 text-left text-sm font-medium transition",
+                            checked ? "border-info bg-info-subtle text-foreground" : "border-border bg-background text-foreground/85 hover:bg-surface"
                           )}
                         >
+                          <input
+                            type="radio"
+                            name="co-pay-channel"
+                            value={c}
+                            checked={checked}
+                            onChange={() => onChange(c)}
+                            className="peer sr-only"
+                          />
                           <span className="flex h-6 w-12 shrink-0 items-center justify-center">
-                            <PaymentLogo method={m} />
+                            <ChannelLogo channel={c} />
                           </span>
-                          <span className="min-w-0 flex-1 truncate">{tp(m)}</span>
-                          {value === m && <Check className="h-4 w-4 shrink-0 text-info" />}
-                        </button>
-                      ) : (
-                        <div key={m} className="flex min-h-12 items-center gap-3 rounded-lg border border-border px-3 py-2 text-sm text-foreground/85">
-                          <span className="flex h-6 w-12 shrink-0 items-center justify-center">
-                            <PaymentLogo method={m} />
-                          </span>
-                          <span className="min-w-0 truncate">{tp(m)}</span>
-                        </div>
-                      )
-                    )}
+                          <span className="min-w-0 flex-1 truncate">{tn(c)}</span>
+                          {checked && <Check className="h-4 w-4 shrink-0 text-info" />}
+                        </label>
+                      );
+                    })}
                   </div>
+                  {value === "qris" && g.channels.includes("qris") && (
+                    <div className="mt-2 rounded-lg border border-border bg-background px-4 py-3">
+                      <p className="text-sm font-semibold text-foreground">{tl("paymentInfo")}</p>
+                      <p className="mt-1.5 text-xs leading-relaxed text-foreground/80">{tl("qrisInfo")}</p>
+                    </div>
+                  )}
                 </div>
               )}
             </li>
@@ -1355,6 +1408,133 @@ function PaymentMethodPicker({
         </p>
       )}
     </section>
+  );
+}
+
+/** Baris rincian biaya di ringkasan (label + catatan kecil di bawahnya, nominal di kanan). */
+function FeeRow({ label, note, value }: { label: string; note?: string; value: string }) {
+  return (
+    <div className="flex items-start justify-between gap-4">
+      <dt className="min-w-0 text-muted-foreground">
+        {label}
+        {note && <span className="block text-xs">{note}</span>}
+      </dt>
+      <dd className="shrink-0 font-mono text-foreground">{value}</dd>
+    </div>
+  );
+}
+
+/** Kartu hijau muda: persetujuan notifikasi WhatsApp (wa_consent Ya/Tidak). */
+function WhatsAppConsent({ checked, onChange }: { checked: boolean; onChange: (v: boolean) => void }) {
+  const tl = useTranslations("Checkout.layout");
+  return (
+    <label className="flex cursor-pointer items-start gap-3 rounded-lg border border-success/25 bg-success/10 px-4 py-3.5">
+      <span aria-hidden className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-success text-background">
+        <MessageCircle className="h-5 w-5" />
+      </span>
+      <span className="min-w-0 flex-1">
+        <span className="block text-sm font-semibold text-foreground">{tl("waTitle")}</span>
+        <span className="mt-0.5 block text-xs leading-relaxed text-foreground/80">{tl("waDesc")}</span>
+      </span>
+      <input
+        type="checkbox"
+        checked={checked}
+        onChange={(e) => onChange(e.target.checked)}
+        className="mt-1 h-5 w-5 shrink-0 cursor-pointer accent-success"
+      />
+    </label>
+  );
+}
+
+/** Kartu biru muda Paket Proteksi: harga per orang, S&K, tombol Ubah; status hijau bila aktif. */
+function ProtectionCard({ price, on, onChange }: { price: string; on: boolean; onChange: (v: boolean) => void }) {
+  const tl = useTranslations("Checkout.layout");
+  const [editing, setEditing] = useState(false);
+  return (
+    <div className="overflow-hidden rounded-lg border border-info/20 bg-info-subtle">
+      <div className="flex items-start gap-3 px-4 py-3.5">
+        <span aria-hidden className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-background text-info">
+          <ShieldCheck className="h-5 w-5" />
+        </span>
+        <div className="min-w-0 flex-1">
+          <p className="text-sm font-semibold text-foreground">{tl("protectionTitle")}</p>
+          <p className="mt-0.5 font-mono text-xs text-foreground/80">{tl("protectionPrice", { price })}</p>
+          <Link href="/terms" target="_blank" className="mt-0.5 inline-block text-xs font-bold text-info hover:underline">
+            {tl("protectionTerms")}
+          </Link>
+        </div>
+        <button
+          type="button"
+          onClick={() => setEditing((v) => !v)}
+          aria-expanded={editing}
+          className="shrink-0 rounded-md border border-info bg-background px-3 py-1.5 text-xs font-semibold text-info transition hover:bg-info/5"
+        >
+          {tl("change")}
+        </button>
+      </div>
+      {editing && (
+        <div role="radiogroup" aria-label={tl("protectionTitle")} className="space-y-2 border-t border-info/15 px-4 py-3">
+          {[true, false].map((v) => (
+            <label key={String(v)} className="flex cursor-pointer items-center gap-2.5 text-xs text-foreground">
+              <input
+                type="radio"
+                name="co-protection"
+                checked={on === v}
+                onChange={() => {
+                  onChange(v);
+                  setEditing(false);
+                }}
+                className="h-4 w-4 accent-info"
+              />
+              {v ? tl("protectionOn", { price }) : tl("protectionOff")}
+            </label>
+          ))}
+        </div>
+      )}
+      <p
+        className={cn(
+          "flex items-center gap-2 px-4 py-2.5 text-xs font-semibold",
+          on ? "bg-success/15 text-foreground" : "bg-background/60 text-muted-foreground"
+        )}
+      >
+        {on && <CircleCheck aria-hidden className="h-4 w-4 shrink-0 text-success" />}
+        {on ? tl("protectedYes") : tl("protectedNo")}
+      </p>
+    </div>
+  );
+}
+
+/** Modal waktu pemesanan habis: di tengah layar, latar gelap, satu tombol kembali ke pemilihan tiket. */
+function TimeUpModal({ onRestart }: { onRestart: () => void }) {
+  const tl = useTranslations("Checkout.layout");
+  const btnRef = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    btnRef.current?.focus();
+  }, []);
+  return (
+    <div className="fixed inset-0 z-[70] flex items-center justify-center bg-foreground/50 px-4 backdrop-blur-[2px]">
+      <div
+        role="alertdialog"
+        aria-modal="true"
+        aria-labelledby="co-timeup-title"
+        aria-describedby="co-timeup-desc"
+        className="w-full max-w-sm rounded-xl bg-background px-6 pb-6 pt-7 text-center shadow-2xl"
+      >
+        <span aria-hidden className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-highlight text-highlight-foreground">
+          <Clock className="h-7 w-7" />
+        </span>
+        <h2 id="co-timeup-title" className="mt-4 font-display text-lg font-bold text-foreground">{tl("expiredTitle")}</h2>
+        <p id="co-timeup-desc" className="mt-2 text-sm leading-relaxed text-muted-foreground">{tl("expiredDesc")}</p>
+        <button
+          ref={btnRef}
+          type="button"
+          onClick={onRestart}
+          className="mt-6 h-11 w-full rounded-lg bg-info text-sm font-semibold text-info-foreground transition hover:brightness-110"
+        >
+          {tl("expiredCta")}
+        </button>
+      </div>
+    </div>
   );
 }
 
@@ -1406,10 +1586,9 @@ function OrderLines({
       {entries.map(({ cat, qty }) => (
         <li key={cat.id}>
           <div className="flex items-start justify-between gap-4 text-sm text-foreground">
-            <span className="min-w-0 font-medium">{cat.name}</span>
+            <span className="min-w-0 font-medium">{when ? tl("visitorHeading", { name: cat.name, date: when }).toUpperCase() : cat.name}</span>
             <span className="shrink-0 font-mono">{formatIDR(Number(cat.price) * (lineTotal ? qty : 1))}</span>
           </div>
-          {when && <p className="mt-0.5 text-xs text-muted-foreground">{when}</p>}
           <p className="mt-1 font-mono text-xs text-muted-foreground">{tl("lineQty", { price: formatIDR(Number(cat.price)), qty })}</p>
           {seats?.length ? (
             <ul className="mt-1 text-xs text-muted-foreground">

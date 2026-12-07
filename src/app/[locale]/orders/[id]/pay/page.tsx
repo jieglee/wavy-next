@@ -12,7 +12,7 @@ import { ErrorState, LoadingState } from "@/components/states/async-states";
 import { EventArtwork } from "@/components/concerts/event-poster";
 import { ApiError, apiGet, apiPost, getAuthToken } from "@/lib/api";
 import { useErrorMessage } from "@/lib/error-message";
-import { EWALLETS, SUPPORTED_METHODS, VA_BANKS, dummyVaNumber, usePaymentConfig, type SimulatedMethod } from "@/lib/payment-config";
+import { EWALLETS, SUPPORTED_METHODS, VA_BANKS, dummyVaNumber, orderGrandTotal, usePaymentConfig, type SimulatedMethod } from "@/lib/payment-config";
 import { formatIDR } from "@/lib/price";
 import { cn } from "@/lib/utils";
 import { useApiResource } from "@/hooks/use-api-resource";
@@ -105,7 +105,7 @@ export default function SimulatedPaymentPage({ params }: { params: Promise<{ id:
     );
   }
 
-  const total = formatIDR(Number(order.total_price));
+  const total = formatIDR(orderGrandTotal(order));
   const when = order.event_date
     ? format.dateTime(new Date(order.event_date), { dateStyle: "medium", timeStyle: "short", timeZone: "Asia/Jakarta" })
     : null;
