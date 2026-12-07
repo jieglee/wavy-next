@@ -33,13 +33,13 @@ terhadap backend + Postgres **lokal** `*_test`. Tidak pernah ke Neon.
 Env opsional: `E2E_WEB`, `E2E_API`, `E2E_DB_URL` (wajib localhost + nama `*_test`), `E2E_SMTP_PORT` (harus sama dengan
 `SMTP_PORT` backend), `E2E_IMG_PORT` (default 2526; server gambar uji poster/banner milik skrip), `CHROMIUM_PATH`, `E2E_HEADED=1`.
 
-## Isi skenario (29 langkah)
+## Isi skenario (30 langkah)
 
 | Role | Yang diuji |
 |---|---|
 | EO | Navbar "Kerja sama" → `/creator` → daftar 2 tahap (validasi form, OTP email) → login ditolak selama pending; setelah disetujui: artis, buat event 3 tab (gambar lewat URL), publish terkunci tanpa kategori & deskripsi, 2 kategori, editor deskripsi, S&K, publish; verifikasi pembayaran di Daftar transaksi; toggle kategori nonaktif; tutup/buka penjualan; staff + penugasan; scan web (Input kode) VALID → SUDAH DIPAKAI; scan ganda tampil di Validasi; export CSV miliknya (event EO lain 403) |
 | Admin | `/admin/login` → Backstage; setujui EO (email terkirim), tolak wajib alasan, tangguhkan (sesi EO langsung berakhir, event hilang dari katalog, order ditolak) lalu aktifkan lagi; filter EO; export XLSX; Dashboard platform & Pengguna di 360px |
-| Pelanggan | OTP + isi nama, checkout, tiket + QR Ed25519 (diverifikasi offline dengan public key) + kode tiket, kuota habis ditolak, kategori nonaktif tersembunyi & `CATEGORY_INACTIVE` |
+| Pelanggan | OTP + isi nama, event tanpa denah venue: "Beli Tiket" langsung ke checkout & `/venue` dialihkan (404 hanya untuk event yang tidak ada), checkout, tiket + QR Ed25519 (diverifikasi offline dengan public key) + kode tiket, kuota habis ditolak, kategori nonaktif tersembunyi & `CATEGORY_INACTIVE` |
 | Staff | Lewat API yang sama dengan app mobile: login, hanya event tugas, manifest tanpa email/NIK, token staff ditolak Backstage, sinkron offline idempoten, scan ganda, staff nonaktif (scan sebelum penonaktifan diterima, sesudahnya `staff_inactive`) |
 | Umum | `/backstage` wajib sesi, sesi pelanggan tidak bisa masuk, `/admin/*` lama dialihkan, ganti bahasa di shell, backend mati → pesan error (bukan data palsu) |
 
