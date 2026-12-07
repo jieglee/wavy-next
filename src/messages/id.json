@@ -2562,25 +2562,113 @@
     },
     "Account": {
         "shell": {
-            "navLabel": "Menu dasbor",
+            "navLabel": "Menu akun",
+            "subtitle": "Akun pelanggan",
+            "search": "Cari konser atau halaman",
+            "searchPlaceholder": "Cari konser…",
             "group": {
-                "menu": "Menu",
+                "main": "Utama",
+                "explore": "Jelajah",
                 "account": "Akun"
             },
             "nav": {
-                "explore": "Jelajahi Event",
+                "home": "Beranda",
                 "tickets": "Tiket Saya",
-                "reservations": "Reservasi Saya",
+                "orders": "Pesanan",
+                "concerts": "Konser",
+                "favorites": "Favorit",
                 "profile": "Profil",
                 "settings": "Pengaturan"
             },
+            "withCount": "{label} ({count})",
+            "notifications": "Notifikasi",
+            "notificationsUnread": "Notifikasi, {count} belum dibaca",
+            "userMenu": "Menu akun {name}",
+            "more": "Lainnya",
             "logout": "Keluar",
             "loggedOut": "Berhasil keluar.",
-            "openMenu": "Buka menu",
             "closeMenu": "Tutup menu",
-            "fallbackName": "Customer",
+            "fallbackName": "Pelanggan",
             "collapseSidebar": "Ciutkan sidebar",
             "expandSidebar": "Lebarkan sidebar"
+        },
+        "palette": {
+            "title": "Cari di Wavy",
+            "placeholder": "Cari konser atau halaman…",
+            "close": "Tutup pencarian",
+            "concerts": "Konser",
+            "pages": "Halaman",
+            "searching": "Mencari…",
+            "noConcerts": "Tidak ada konser untuk “{query}”.",
+            "escKey": "Esc"
+        },
+        "notifications": {
+            "title": "Notifikasi",
+            "close": "Tutup notifikasi",
+            "emptyTitle": "Belum ada notifikasi",
+            "emptyDescription": "Kabar pesanan dan pengingat konser akan muncul di sini.",
+            "markRead": "Tandai dibaca: {title}"
+        },
+        "home": {
+            "greeting": {
+                "morning": "Selamat pagi, {name}",
+                "afternoon": "Selamat siang, {name}",
+                "evening": "Selamat sore, {name}",
+                "night": "Selamat malam, {name}",
+                "hello": "Halo, {name}",
+                "fallback": "Beranda"
+            },
+            "upcoming": "{count, plural, other {# konser akan datang}}",
+            "noUpcoming": "Belum ada konser mendatang",
+            "next": {
+                "eyebrow": "Konser terdekat",
+                "today": "Hari ini",
+                "tomorrow": "Besok",
+                "inDays": "{count, plural, other {# hari lagi}}",
+                "ticketCount": "{count, plural, other {# tiket}}",
+                "showQr": "Lihat QR",
+                "details": "Detail konser",
+                "emptyTitle": "Belum ada konser mendatang",
+                "emptyDescription": "Tiket yang kamu beli akan tampil di sini lengkap dengan QR untuk masuk venue.",
+                "browse": "Jelajahi konser"
+            },
+            "stats": {
+                "activeTickets": "Tiket aktif",
+                "activeTicketsHint": "{total, plural, other {dari # tiket}}",
+                "pending": "Menunggu bayar",
+                "pendingHint": "Selesaikan sebelum batas waktu",
+                "pendingNone": "Tidak ada tagihan",
+                "artists": "Artis diikuti",
+                "artistsHint": "Kabar konser baru dari mereka",
+                "orders": "Total pesanan",
+                "ordersHint": "{paid, plural, other {# lunas}}"
+            },
+            "status": {
+                "title": "Status pesanan",
+                "all": "Lihat pesanan",
+                "empty": "Belum ada pesanan.",
+                "paid": "Lunas",
+                "pending": "Menunggu bayar",
+                "closed": "Kedaluwarsa & batal",
+                "refunded": "Refund",
+                "aria": "Lunas {paid}, menunggu bayar {pending}, kedaluwarsa dan batal {closed}, refund {refunded}"
+            },
+            "recent": {
+                "title": "Pesanan terbaru",
+                "all": "Semua",
+                "emptyTitle": "Belum ada pesanan",
+                "emptyDescription": "Pesanan tiket yang kamu buat akan tercatat di sini.",
+                "colEvent": "Event",
+                "colDate": "Tanggal pesan",
+                "colStatus": "Status",
+                "colTotal": "Total"
+            },
+            "forYou": {
+                "artistsTitle": "Artis yang kamu ikuti",
+                "artistsEmpty": "Ikuti artis dari halaman konser untuk dapat kabar terbaru.",
+                "picksTitle": "Rekomendasi",
+                "picksEmpty": "Belum ada konser lain yang sedang dijual."
+            }
         },
         "settings": {
             "eyebrow": "Akun",

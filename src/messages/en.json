@@ -2562,25 +2562,113 @@
     },
     "Account": {
         "shell": {
-            "navLabel": "Dashboard menu",
+            "navLabel": "Account menu",
+            "subtitle": "Customer account",
+            "search": "Search concerts or pages",
+            "searchPlaceholder": "Search concerts…",
             "group": {
-                "menu": "Menu",
+                "main": "Main",
+                "explore": "Explore",
                 "account": "Account"
             },
             "nav": {
-                "explore": "Explore Events",
+                "home": "Home",
                 "tickets": "My Tickets",
-                "reservations": "My Reservations",
+                "orders": "Orders",
+                "concerts": "Concerts",
+                "favorites": "Favorites",
                 "profile": "Profile",
                 "settings": "Settings"
             },
+            "withCount": "{label} ({count})",
+            "notifications": "Notifications",
+            "notificationsUnread": "Notifications, {count} unread",
+            "userMenu": "Account menu for {name}",
+            "more": "More",
             "logout": "Log out",
             "loggedOut": "Logged out.",
-            "openMenu": "Open menu",
             "closeMenu": "Close menu",
             "fallbackName": "Customer",
             "collapseSidebar": "Collapse sidebar",
             "expandSidebar": "Expand sidebar"
+        },
+        "palette": {
+            "title": "Search Wavy",
+            "placeholder": "Search concerts or pages…",
+            "close": "Close search",
+            "concerts": "Concerts",
+            "pages": "Pages",
+            "searching": "Searching…",
+            "noConcerts": "No concerts for “{query}”.",
+            "escKey": "Esc"
+        },
+        "notifications": {
+            "title": "Notifications",
+            "close": "Close notifications",
+            "emptyTitle": "No notifications yet",
+            "emptyDescription": "Order updates and concert reminders will show up here.",
+            "markRead": "Mark as read: {title}"
+        },
+        "home": {
+            "greeting": {
+                "morning": "Good morning, {name}",
+                "afternoon": "Good afternoon, {name}",
+                "evening": "Good evening, {name}",
+                "night": "Good evening, {name}",
+                "hello": "Hi, {name}",
+                "fallback": "Home"
+            },
+            "upcoming": "{count, plural, one {# upcoming concert} other {# upcoming concerts}}",
+            "noUpcoming": "No upcoming concerts",
+            "next": {
+                "eyebrow": "Next concert",
+                "today": "Today",
+                "tomorrow": "Tomorrow",
+                "inDays": "{count, plural, one {in # day} other {in # days}}",
+                "ticketCount": "{count, plural, one {# ticket} other {# tickets}}",
+                "showQr": "Show QR",
+                "details": "Concert details",
+                "emptyTitle": "No upcoming concerts",
+                "emptyDescription": "Tickets you buy show up here, with the QR code for venue entry.",
+                "browse": "Browse concerts"
+            },
+            "stats": {
+                "activeTickets": "Active tickets",
+                "activeTicketsHint": "{total, plural, one {of # ticket} other {of # tickets}}",
+                "pending": "Awaiting payment",
+                "pendingHint": "Pay before the deadline",
+                "pendingNone": "Nothing to pay",
+                "artists": "Artists followed",
+                "artistsHint": "News about their new concerts",
+                "orders": "Total orders",
+                "ordersHint": "{paid, plural, other {# paid}}"
+            },
+            "status": {
+                "title": "Order status",
+                "all": "View orders",
+                "empty": "No orders yet.",
+                "paid": "Paid",
+                "pending": "Awaiting payment",
+                "closed": "Expired & cancelled",
+                "refunded": "Refunded",
+                "aria": "Paid {paid}, awaiting payment {pending}, expired and cancelled {closed}, refunded {refunded}"
+            },
+            "recent": {
+                "title": "Recent orders",
+                "all": "All",
+                "emptyTitle": "No orders yet",
+                "emptyDescription": "Ticket orders you place will be listed here.",
+                "colEvent": "Event",
+                "colDate": "Ordered",
+                "colStatus": "Status",
+                "colTotal": "Total"
+            },
+            "forYou": {
+                "artistsTitle": "Artists you follow",
+                "artistsEmpty": "Follow artists from a concert page to get their latest news.",
+                "picksTitle": "Recommended",
+                "picksEmpty": "No other concerts on sale right now."
+            }
         },
         "settings": {
             "eyebrow": "Account",

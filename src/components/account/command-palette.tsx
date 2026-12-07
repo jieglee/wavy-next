@@ -49,7 +49,7 @@ export function CommandPalette({ open, onClose }: { open: boolean; onClose: () =
   }, [q, open]);
 
   const searching = q.length >= 2 && search.q !== q;
-  const concerts = q.length >= 2 && search.q === q ? (search.list ?? []) : [];
+  const concerts = useMemo(() => (q.length >= 2 && search.q === q ? (search.list ?? []) : []), [q, search]);
 
   const results = useMemo<Result[]>(() => {
     const lower = q.toLowerCase();
@@ -129,7 +129,7 @@ export function CommandPalette({ open, onClose }: { open: boolean; onClose: () =
                 aria-controls="palette-results"
                 className="h-12 min-w-0 flex-1 bg-transparent text-[15px] text-foreground outline-none placeholder:text-muted-foreground"
               />
-              <kbd className="rounded-md border border-border px-1.5 py-0.5 font-sans text-[11px] text-muted-foreground">Esc</kbd>
+              <kbd className="rounded-md border border-border px-1.5 py-0.5 font-sans text-[11px] text-muted-foreground">{t("escKey")}</kbd>
             </div>
 
             <ul id="palette-results" role="listbox" aria-label={t("title")} className="max-h-[min(60vh,420px)] overflow-y-auto p-1.5">
