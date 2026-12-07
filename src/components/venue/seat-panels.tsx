@@ -2,7 +2,7 @@
 
 import type { ReactNode, Ref, RefObject } from "react";
 import { useTranslations } from "next-intl";
-import { Clock, Maximize2, X } from "lucide-react";
+import { ChevronRight, Clock, Eye, Lock, Maximize2, Undo2, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { formatIDR } from "@/lib/price";
 import type { SeatRef } from "@/lib/venue/api";
@@ -130,11 +130,14 @@ export function SelectedSeats({
   seats,
   seconds,
   onRemove,
+  onFocus,
   children,
 }: {
   seats: SeatRef[];
   seconds: number;
   onRemove: (s: SeatRef) => void;
+  /** lompat ke kursi ini di peta */
+  onFocus?: (s: SeatRef) => void;
   children?: ReactNode;
 }) {
   const t = useTranslations("Venue.seat");
@@ -155,7 +158,13 @@ export function SelectedSeats({
               key={`${s.section}-${s.row}-${s.seat}`}
               className="flex items-center justify-between gap-2 rounded-lg bg-white/5 px-2 py-1.5 text-sm"
             >
-              {t("label", s)}
+              {onFocus ? (
+                <button type="button" onClick={() => onFocus(s)} className="min-w-0 flex-1 truncate text-left hover:underline">
+                  {t("label", s)}
+                </button>
+              ) : (
+                t("label", s)
+              )}
               <button
                 type="button"
                 onClick={() => onRemove(s)}
@@ -170,5 +179,209 @@ export function SelectedSeats({
       )}
       {children}
     </section>
+  );
+}
+
+/** Breadcrumb di atas peta: Semua section › Section X › Baris Y, Kursi Z (tiap tingkat bisa diklik kembali). */
+export function VenueBreadcrumb({
+  section,
+  seat,
+  onAll,
+  onSection,
+}: {
+  section: string | null;
+  seat: { row: number; seat: number } | null;
+  onAll: () => void;
+  onSection: () => void;
+}) {
+  const t = useTranslations("Venue.crumb");
+  const item = "rounded-md px-1.5 py-0.5 hover:bg-white/10 hover:text-white";
+  return (
+    <nav aria-label={t("label")} className="max-w-full overflow-x-auto rounded-xl bg-stage/80 px-2 py-1.5 text-xs backdrop-blur scrollbar-hide">
+      <ol className="flex items-center gap-0.5 whitespace-nowrap text-white/70">
+        <li>
+          {section ? (
+            <button type="button" onClick={onAll} className={item}>
+              {t("all")}
+            </button>
+          ) : (
+            <span aria-current="page" className="px-1.5 font-semibold text-white">
+              {t("all")}
+            </span>
+          )}
+        </li>
+        {section && (
+          <li className="inline-flex items-center gap-0.5">
+            <ChevronRight aria-hidden className="h-3.5 w-3.5 text-white/40" />
+            {seat ? (
+              <button type="button" onClick={onSection} className={item}>
+                {t("section", { section })}
+              </button>
+            ) : (
+              <span aria-current="page" className="px-1.5 font-semibold text-white">
+                {t("section", { section })}
+              </span>
+            )}
+          </li>
+        )}
+        {section && seat && (
+          <li className="inline-flex items-center gap-0.5">
+            <ChevronRight aria-hidden className="h-3.5 w-3.5 text-white/40" />
+            <span aria-current="page" className="px-1.5 font-semibold text-white">
+              {t("seat", seat)}
+            </span>
+          </li>
+        )}
+      </ol>
+    </nav>
+  );
+}
+
+/**
+ * Bar info kursi di bawah peta: Section, Baris, Kursi, kategori (warna), harga, perkiraan jarak ke panggung,
+ * "Lihat dari sini" dan "Tahan kursi" (hold yang sudah ada; kursi milikmu = "Lepas kursi").
+ */
+export function SeatInfoBar({
+  seat,
+  category,
+  colorVar,
+  price,
+  distance,
+  state,
+  pending,
+  inSeatView,
+  onView,
+  onBack,
+  onHold,
+}: {
+  seat: SeatRef;
+  category?: string;
+  colorVar: string;
+  price?: string | number;
+  distance: number;
+  state: SeatState;
+  pending: boolean;
+  inSeatView: boolean;
+  onView: () => void;
+  onBack: () => void;
+  onHold: () => void;
+}) {
+  const t = useTranslations("Venue.seat");
+  const fact = (label: string, value: ReactNode) => (
+    <div className="min-w-0">
+      <dt className="text-[10px] uppercase tracking-wide text-white/50">{label}</dt>
+      <dd className="truncate text-sm font-semibold">{value}</dd>
+    </div>
+  );
+  return (
+    <section
+      aria-label={t("label", seat)}
+      className="rounded-2xl border border-white/10 bg-stage/90 p-3 text-white shadow-2xl backdrop-blur"
+    >
+      {/* HP: ringkas dua baris */}
+      <div className="sm:hidden">
+        <p className="text-sm font-bold">{t("label", seat)}</p>
+        <p className="mt-0.5 flex flex-wrap items-center gap-x-2 text-xs text-white/75">
+          <span className="inline-flex items-center gap-1">
+            <span aria-hidden className="h-2 w-2 rounded-full" style={{ background: colorVar }} />
+            {category ?? "—"}
+          </span>
+          <span>{price !== undefined ? formatIDR(Number(price)) : "—"}</span>
+          <span>
+            {t("infoDistance")} {t("meters", { n: distance })}
+          </span>
+        </p>
+      </div>
+      <dl className="hidden grid-cols-6 gap-x-3 gap-y-2 sm:grid">
+        {fact(t("infoSection"), seat.section)}
+        {fact(t("infoRow"), seat.row)}
+        {fact(t("infoSeat"), seat.seat)}
+        {fact(
+          t("infoCategory"),
+          <span className="inline-flex items-center gap-1.5">
+            <span aria-hidden className="h-2.5 w-2.5 shrink-0 rounded-full" style={{ background: colorVar }} />
+            <span className="truncate">{category ?? "—"}</span>
+          </span>,
+        )}
+        {fact(t("infoPrice"), price !== undefined ? formatIDR(Number(price)) : "—")}
+        {fact(t("infoDistance"), t("meters", { n: distance }))}
+      </dl>
+      <div className="mt-2 flex flex-wrap items-center gap-2 sm:mt-3">
+        <span className="inline-flex items-center gap-1.5 text-xs text-white/70">
+          <span className={cn("h-2 w-2 rounded-sm", STATE_DOT[state])} />
+          {t(`state.${state}`)}
+        </span>
+        <div className="ml-auto flex flex-wrap gap-2">
+          <button
+            type="button"
+            onClick={inSeatView ? onBack : onView}
+            className="inline-flex items-center gap-1.5 rounded-lg border border-white/20 px-3 py-2 text-xs font-medium hover:bg-white/10"
+          >
+            {inSeatView ? <Undo2 className="h-3.5 w-3.5" /> : <Eye className="h-3.5 w-3.5" />}
+            {inSeatView ? t("backToMap") : t("viewHere")}
+          </button>
+          <button
+            type="button"
+            onClick={onHold}
+            disabled={pending || (state !== "available" && state !== "selected")}
+            className={cn(
+              "inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-xs font-bold disabled:opacity-40",
+              state === "selected"
+                ? "border border-white/20 hover:bg-white/10"
+                : "bg-primary text-primary-foreground hover:brightness-110",
+            )}
+          >
+            {state === "selected" ? <X className="h-3.5 w-3.5" /> : <Lock className="h-3.5 w-3.5" />}
+            {state === "selected" ? t("release") : t("hold")}
+          </button>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/**
+ * Pilih kursi tanpa mouse/3D: Baris + Kursi (select), lalu fokus ke kursi itu (bar info & "Kamu di sini").
+ * Kursi terjual/ditahan tetap bisa dipilih untuk dilihat, tetapi tidak bisa ditahan.
+ */
+export function SeatJump({
+  seats,
+  value,
+  onChange,
+}: {
+  seats: { row: number; seat: number }[];
+  value: { row: number; seat: number } | null;
+  onChange: (row: number, seat: number) => void;
+}) {
+  const t = useTranslations("Venue.seat");
+  const rows = [...new Set(seats.map((s) => s.row))].sort((a, b) => a - b);
+  const row = value?.row ?? rows[0];
+  const inRow = seats.filter((s) => s.row === row).map((s) => s.seat).sort((a, b) => a - b);
+  const sel = "h-9 w-full rounded-lg border border-white/20 bg-stage px-2 text-sm text-white";
+  return (
+    <fieldset className="grid grid-cols-2 gap-2">
+      <legend className="mb-1 text-xs text-white/70">{t("jump")}</legend>
+      <label className="text-xs text-white/60">
+        {t("infoRow")}
+        <select className={sel} value={row ?? ""} onChange={(e) => onChange(Number(e.target.value), value?.seat && seats.some((s) => s.row === Number(e.target.value) && s.seat === value.seat) ? value.seat : 1)}>
+          {rows.map((r) => (
+            <option key={r} value={r}>
+              {r}
+            </option>
+          ))}
+        </select>
+      </label>
+      <label className="text-xs text-white/60">
+        {t("infoSeat")}
+        <select className={sel} value={value && value.row === row ? value.seat : ""} onChange={(e) => onChange(row, Number(e.target.value))}>
+          {!value && <option value="">—</option>}
+          {inRow.map((n) => (
+            <option key={n} value={n}>
+              {n}
+            </option>
+          ))}
+        </select>
+      </label>
+    </fieldset>
   );
 }

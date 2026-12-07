@@ -2681,10 +2681,8 @@
             "viewFrom": "Pandangan dari Section {section} · Baris {row} · Kursi {seat}",
             "viewFromSection": "Pandangan dari tengah Section {section}",
             "fullscreen": "Lihat layar penuh",
-            "pickThis": "Pilih kursi ini",
-            "picked": "Kursi dipilih",
             "backToMap": "Kembali ke peta",
-            "hint": "Klik kursi di peta untuk memilih atau melepasnya. Kursi ditahan 10 menit untukmu.",
+            "hint": "Klik section untuk zoom, lalu klik kursi untuk melihat detailnya. Tekan \"Tahan kursi\" untuk menahannya 10 menit.",
             "best": "Pilihkan {n} kursi terbaik",
             "noAdjacent": "Tidak ada {n} kursi bersebelahan yang tersedia di section ini.",
             "max": "Maksimal {max} kursi per pesanan.",
@@ -2702,7 +2700,28 @@
                 "held": "Sedang ditahan",
                 "sold": "Terjual",
                 "selected": "Pilihanmu"
-            }
+            },
+            "infoSection": "Section",
+            "infoRow": "Baris",
+            "infoSeat": "Kursi",
+            "infoCategory": "Kategori",
+            "infoPrice": "Harga",
+            "infoDistance": "Jarak ke panggung",
+            "meters": "± {n} m",
+            "viewHere": "Lihat dari sini",
+            "hold": "Tahan kursi",
+            "release": "Lepas kursi",
+            "youAreHere": "Kamu di sini",
+            "seatTitle": "Section {section} · Baris {row} · Kursi {seat}",
+            "jump": "Pilih kursi lewat nomor"
+        },
+        "priceLegend": "Harga per kategori",
+        "concertMode": "Mode konser",
+        "crumb": {
+            "label": "Lokasi di peta",
+            "all": "Semua section",
+            "section": "Section {section}",
+            "seat": "Baris {row}, Kursi {seat}"
         }
     }
 }
