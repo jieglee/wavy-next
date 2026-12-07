@@ -205,6 +205,18 @@ Tema terang/gelap/sistem dipasang sebagai class `.dark` di akar shell saja (hala
   `--chart-4` kedaluwarsa & batal, `--chart-3` refund; jumlah di legenda chip.
 - **Aksesibilitas**: `MotionConfig reducedMotion="user"`; `prefers-reduced-transparency` → varian
   `reduce-transparency:` membuat sidebar, bottom bar & kartu solid tanpa blur.
+- **Profil** (`/me`, gaya Apple ID): kartu identitas (foto 96–112px, nama, email) di kiri mulai `xl` (sticky), di
+  atas pada layar lebih sempit; grup isian di kanan: Nama, Data diri, Kontak (WhatsApp), Identitas (NIK tersamar).
+  Tiap grup = `InsetGroup` dengan tombol Simpan sendiri (aktif hanya kalau ada perubahan) dan status "Tersimpan".
+  Field: label 160px di kiri (≥ `sm`), kotak radius 10px. Validasi = aturan checkout (`lib/checkout-schema`).
+- **Pengaturan** (`/settings`, gaya System Settings): `InsetGroup` (judul 13px abu di luar kartu, baris dipisah
+  hairline `glass-border`), `Segmented` untuk tema/bahasa/sidebar, `MacSwitch` (track `success` saat menyala, kenop
+  selalu terang) untuk notifikasi dalam matriks jenis × saluran (Pesanan/Pengingat × WhatsApp/Email). Perubahan
+  langsung tersimpan ke akun; gagal = kembali ke nilai lama + pesan error, tanpa toast sukses.
+- **Tiket Saya & Pesanan**: header halaman yang sama; kartu tiket & daftar pesanan `bg-card` + `glass-border`
+  radius 18px (lubang sobekan tiket = `wallpaper-from`); filter pesanan = segmented control dengan jumlah.
+- **Preferensi**: tema, bahasa, sidebar, dan notifikasi tersimpan di akun (`/me/preferences`). Tema & sidebar
+  disalin ke localStorage supaya halaman langsung benar; bahasa akun dipakai sekali per sesi tab.
 
 ## 3. Tipografi
 

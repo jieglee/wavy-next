@@ -163,6 +163,7 @@ Kolom lengkap ada di §3. Diagram hanya menampilkan kolom utama.
 |---|---|---|
 | `admins` | `id`, `name`, `email`, `password` (bcrypt cost 10), `created_at` | `email` UNIQUE + harus berisi `@`; `name` tidak boleh kosong. Dibuat lewat `scripts/create-admin.ts` |
 | `customers` | `id`, `email`, `name`, `phone`, `created_at` | `email` UNIQUE; `name` NULL atau ≤ 80 karakter (NULL = akun baru, `needs_name`); `phone` ≤ 30 |
+| `customers` — preferensi (014) | `notify_wa_orders`, `notify_wa_reminders`, `notify_email_orders`, `notify_email_reminders` (boolean, default `true`); `pref_theme` (`light`/`dark`/`system`, default `system`); `pref_locale` (`id`/`en`, NULL = belum memilih); `pref_sidebar` (`panel`/`rail`, default `panel`) | Halaman Pengaturan lewat `GET/PATCH /me/preferences`. WA otomatis pesanan butuh `orders.wa_consent = 'Ya'` **dan** `notify_wa_orders`. Email pesanan & pengingat event belum punya pengirim: nilainya sudah tersimpan untuk dipakai pengirim nanti |
 | `otp_codes` | `id`, `email`, `code`, `expires_at`, `used`, `created_at` | `code` 6 digit; index `(email, code)`; maks 3 permintaan per email per 5 menit (service) |
 
 ### Katalog (milik platform)
