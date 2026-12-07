@@ -22,7 +22,10 @@ export type FeeConfig = {
 export function protectionPackages(fees: FeeConfig | undefined): { id: ProtectionPackage; price: number }[] {
   if (!fees) return [];
   if (fees.protection_packages) return fees.protection_packages.filter((p) => isProtectionPackage(p.id) && p.price_per_ticket > 0).map((p) => ({ id: p.id, price: p.price_per_ticket }));
-  return fees.protection_fee_per_ticket > 0 ? [{ id: "pasti", price: fees.protection_fee_per_ticket }] : [];
+  // backend tanpa protection_packages (migration 018 belum ada): tampilkan tiga paket dengan harga yang sama dengan
+  // backend baru (utils/order-fees.ts). Catatan: backend lama menagih semua paket dengan harga Paket Pasti.
+  const pasti = fees.protection_fee_per_ticket;
+  return pasti > 0 ? [{ id: "pasti", price: pasti }, { id: "aman", price: 10_000 }, { id: "tenang", price: 20_000 }] : [];
 }
 export type PaymentConfig = {
   mode: PaymentMode;
