@@ -10,9 +10,10 @@ const DESKTOP_RATIO = 520 / 252;
 
 export default function ConcertHero({ concert }: { concert: ConcertDetail }) {
   // tanpa gambar: latar polos bg-stage + poster pengganti, bukan banner situs lain.
-  // Bingkai desktop tetap 520×252 di tengah hero (jarak atas = bawah, untuk rasio gambar apa pun): EventArtwork
-  // memilih poster/banner yang paling cocok, cover kalau potongannya kecil, selain itu utuh di atas blur gambar
-  // yang sama — bingkai selalu terisi penuh dan sudutnya membulat.
+  // Desktop (DESIGN §2.5): bingkai tetap 520×252 menempel ke tepi bawah hero (tanpa celah, sudut bawah siku,
+  // sudut atas membulat); hero hanya punya padding atas. Judul panjang memanjangkan hero, poster tetap di bawah.
+  // EventArtwork memilih poster/banner yang paling cocok, cover kalau potongannya kecil, selain itu utuh di atas
+  // blur gambar yang sama — bingkai selalu terisi penuh.
   const desktop = useEventImage(concert.poster_url, concert.banner_url, DESKTOP_RATIO);
   const backdrop = desktop.src || concert.photo_url || "";
 
@@ -47,14 +48,15 @@ export default function ConcertHero({ concert }: { concert: ConcertDetail }) {
         <div className="absolute inset-0 bg-gradient-to-r from-black/50 via-black/25 to-black/40" />
       </div>
 
-      <div className="relative mx-auto flex max-w-[1440px] items-center px-2 py-8 sm:px-4 lg:min-h-[300px] lg:px-6 lg:py-6">
+      {/* lg: tanpa padding bawah dan grid mengisi tinggi hero, supaya poster (self-end) menempel ke tepi bawah */}
+      <div className="relative mx-auto flex max-w-[1440px] items-center px-2 py-8 sm:px-4 lg:min-h-[300px] lg:items-stretch lg:px-6 lg:pt-6 lg:pb-0">
         <div className="grid w-full grid-cols-1 items-center gap-4 lg:grid-cols-[minmax(0,1fr)_520px] lg:gap-4">
           {/* mobile/tablet: kotak poster desktop disembunyikan, jadi gambar tampil di bingkai 16:9
               (banner diutamakan; poster portrait tampil utuh di atas latar blur) */}
           <div className="relative aspect-video w-full overflow-hidden rounded-xl lg:hidden">
             <EventArtwork poster={concert.poster_url} banner={concert.banner_url} title={concert.title} size="lg" loading="eager" ratio={16 / 9} />
           </div>
-          <div className="min-w-0 text-white lg:py-4">
+          <div className="min-w-0 text-white lg:self-center lg:py-6">
           <h1 className="text-[22px] font-bold leading-tight tracking-tight sm:text-[26px] lg:text-[30px]">
             {concert.title}
           </h1>
@@ -98,7 +100,7 @@ export default function ConcertHero({ concert }: { concert: ConcertDetail }) {
           </div>
           </div>
 
-          <div className="relative hidden h-[252px] w-[520px] overflow-hidden rounded-xl lg:block">
+          <div data-hero-poster className="relative hidden h-[252px] w-[520px] self-end overflow-hidden rounded-t-xl lg:block">
             <EventArtwork poster={concert.poster_url} banner={concert.banner_url} title={concert.title} size="lg" loading="eager" ratio={DESKTOP_RATIO} />
           </div>
         </div>
