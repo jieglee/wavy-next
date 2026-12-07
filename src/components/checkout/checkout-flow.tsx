@@ -64,6 +64,7 @@ export default function CheckoutFlow({ concertId: id }: { concertId: string }) {
   const step = view === "details" ? 2 : 1;
   const pickHref = `/concerts/${id}/checkout`;
   const detailsHref = `/concerts/${id}/checkout/details`;
+  const venueHref = `/concerts/${id}/venue`;
   const [concert, setConcert] = useState<ConcertDetail | null>(null);
   const [loading, setLoading] = useState(true);
   const [qtyMap, setQtyMap] = useState<Record<number, number>>({});
@@ -100,6 +101,9 @@ export default function CheckoutFlow({ concertId: id }: { concertId: string }) {
   // batas waktu pemesanan kategori section, dibuat sekali saat "Pesan sekarang" (ISO, ikut sessionStorage)
   const [bookingExpiresAt, setBookingExpiresAt] = useState<string | null>(null);
   const [payMethod, setPayMethod] = useState<PaymentChannel | null>(null);
+  // tempat tiket dipilih: peta venue (event berdenah, langsung ke Detail Pesanan) atau Pilih Tiket (/checkout).
+  // Kembali / pilih ulang dari Detail Pesanan menuju tempat yang sama.
+  const [origin, setOrigin] = useState<"venue" | "list" | null>(null);
   const [now, setNow] = useState(() => Date.now());
   const [refreshing, setRefreshing] = useState(false);
   const [refreshLeft, setRefreshLeft] = useState(REFRESH_SECONDS);
@@ -149,6 +153,7 @@ export default function CheckoutFlow({ concertId: id }: { concertId: string }) {
             holdExpiresAt?: unknown;
             bookingExpiresAt?: unknown;
             payMethod?: unknown;
+            origin?: unknown;
             protection?: unknown;
             waNotify?: unknown;
           };
@@ -188,6 +193,7 @@ export default function CheckoutFlow({ concertId: id }: { concertId: string }) {
               setBookingExpiresAt(new Date(Date.now() + BOOKING_SECONDS * 1000).toISOString());
             }
             if (isPaymentChannel(s.payMethod)) setPayMethod(s.payMethod);
+            if (s.origin === "venue" || s.origin === "list") setOrigin(s.origin);
             if (typeof s.protection === "boolean") setProtection(s.protection);
             if (typeof s.waNotify === "boolean") setWaNotify(s.waNotify);
             // NIK tidak pernah disimpan di sessionStorage (privasi), jadi diisi ulang setelah muat ulang
@@ -205,13 +211,17 @@ export default function CheckoutFlow({ concertId: id }: { concertId: string }) {
       } catch { /* abaikan storage rusak */ }
       setNow(Date.now());
       setLoading(false);
-      // Detail Pesanan tanpa tiket terpilih -> kembali ke Pilih Tiket; dari peta venue (step 2) -> Detail Pesanan
-      if (view === "details" && !restored) router.replace(pickHref);
+      // Detail Pesanan tanpa tiket terpilih -> tempat memilih tiket (event berdenah: peta venue, selain itu Pilih Tiket);
+      // sesi lama dari peta venue yang masih mendarat di /checkout (step 2) -> Detail Pesanan
+      if (view === "details" && !restored) router.replace(data.venue_template ? venueHref : pickHref);
       else if (view === "pick" && restored && wantDetails) router.replace(detailsHref);
     })();
     // t stabil per locale; view hanya dibaca saat pertama dimuat (berpindah halaman tidak memuat ulang)
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [id, router, loadNonce]);
+
+  // tempat memilih tiket untuk tombol Kembali / pilih ulang di Detail Pesanan (lihat `origin`)
+  const selectHref = origin === "venue" && concert?.venue_template ? venueHref : pickHref;
 
   // ===== Satu sumber hitung mundur: hold kursi dari server, atau sesi pemesanan kategori section =====
   const deadline = seats ? holdExpiresAt : bookingExpiresAt;
@@ -242,8 +252,8 @@ export default function CheckoutFlow({ concertId: id }: { concertId: string }) {
     setSection(null);
     setOrderError(null);
     // kategori kursi bernomor: pemilihan tiket = peta venue; selain itu halaman Pilih Tiket event yang sama
-    if (fromSeats) router.replace(`/concerts/${id}/venue`);
-    else if (view === "details") router.replace(pickHref);
+    if (fromSeats) router.replace(venueHref);
+    else if (view === "details") router.replace(selectHref);
     else scrollTop();
   }
 
@@ -251,12 +261,12 @@ export default function CheckoutFlow({ concertId: id }: { concertId: string }) {
     if (loading) return;
     try {
       sessionStorage.setItem(`wavy-checkout-${id}`, JSON.stringify({
-        qtyMap, step, section, seats, holdExpiresAt, bookingExpiresAt, payMethod, protection, waNotify,
+        qtyMap, step, section, seats, holdExpiresAt, bookingExpiresAt, payMethod, origin, protection, waNotify,
         form: { fullName, email, phone, dobDay, dobMonth, dobYear, gender },
         holderNames: holders.map((h) => h.fullName),
       }));
     } catch { /* abaikan storage penuh */ }
-  }, [loading, id, qtyMap, step, section, seats, holdExpiresAt, bookingExpiresAt, payMethod, protection, waNotify, fullName, email, phone, dobDay, dobMonth, dobYear, gender, holders]);
+  }, [loading, id, qtyMap, step, section, seats, holdExpiresAt, bookingExpiresAt, payMethod, origin, protection, waNotify, fullName, email, phone, dobDay, dobMonth, dobYear, gender, holders]);
 
   function dropStored() {
     try { sessionStorage.removeItem(`wavy-checkout-${id}`); } catch { /* abaikan */ }
@@ -414,13 +424,14 @@ export default function CheckoutFlow({ concertId: id }: { concertId: string }) {
       setNow(start);
     }
     setSummaryOpen(false);
+    setOrigin("list");
     router.push(detailsHref);
     scrollTop();
   }
 
   function goBack() {
     setSummaryOpen(false);
-    router.push(pickHref);
+    router.push(selectHref);
     scrollTop();
   }
 
@@ -551,7 +562,7 @@ export default function CheckoutFlow({ concertId: id }: { concertId: string }) {
       setOrderError({ error: err });
       return;
     }
-    router.push(pickHref);
+    router.push(selectHref);
     scrollTop();
   }
 
