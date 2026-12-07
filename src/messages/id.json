@@ -538,8 +538,7 @@
         "layout": {
             "stepOfLong": "Langkah {step} <muted>dari {total}</muted>",
             "organizedBy": "Diselenggarakan oleh",
-            "refresh": "Muat ulang ketersediaan tiket",
-            "refreshing": "Memuat ulang...",
+            "refresh": "Muat Ulang Ketersediaan Tiket",
             "pick": "Pilih",
             "removeTicket": "Hapus tiket {name}",
             "salesEnd": "Batas akhir pembelian: {date} • {time}",
@@ -554,8 +553,7 @@
             "lineQty": "{price} x {qty}",
             "noTicketPicked": "Belum ada tiket dipilih",
             "pickTicket": "Pilih Tiket",
-            "platform": "wavy Platform",
-            "refreshCountdown": "Memeriksa ketersediaan tiket terbaru"
+            "platform": "wavy Platform"
         }
     },
     "ConcertDetail": {

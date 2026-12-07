@@ -574,14 +574,31 @@ export default function ConcertCheckoutPage({ params }: { params: Promise<{ id: 
 
             {step === 1 && (
               <>
+                {/* Muat ulang: tombol berubah jadi bar abu muda dengan jam kecil + hitung mundur 5 detik */}
                 <button
                   type="button"
                   onClick={refreshAvailability}
                   disabled={refreshing}
-                  className="mt-6 flex w-full items-center justify-center gap-2 rounded-lg bg-info-subtle px-6 py-3 text-sm font-semibold text-info transition hover:bg-info/15 disabled:cursor-wait disabled:opacity-70"
+                  aria-live="polite"
+                  aria-busy={refreshing}
+                  className={cn(
+                    "mt-6 flex h-11 w-full items-center justify-center gap-2 rounded-lg px-6 text-sm font-semibold transition",
+                    refreshing
+                      ? "cursor-wait bg-muted/60 text-muted-foreground"
+                      : "bg-info-subtle text-info hover:bg-info/15"
+                  )}
                 >
-                  <RefreshCw className={cn("h-4 w-4", refreshing && "animate-spin")} />
-                  {refreshing ? tl("refreshing") : tl("refresh")}
+                  {refreshing ? (
+                    <>
+                      <Clock className="h-4 w-4" aria-hidden />
+                      <span className="font-mono tabular-nums">00:{String(refreshLeft).padStart(2, "0")}</span>
+                    </>
+                  ) : (
+                    <>
+                      <RefreshCw className="h-4 w-4" aria-hidden />
+                      {tl("refresh")}
+                    </>
+                  )}
                 </button>
 
                 <div className="mt-4 flex flex-wrap items-start justify-between gap-x-3 gap-y-1">
@@ -604,19 +621,7 @@ export default function ConcertCheckoutPage({ params }: { params: Promise<{ id: 
                   </div>
                 ) : null}
 
-                {refreshing ? (
-                  <div
-                    role="status"
-                    aria-live="polite"
-                    className="mt-4 flex flex-col items-center justify-center gap-2 rounded-lg bg-muted/50 px-4 py-12"
-                  >
-                    <Clock className="h-8 w-8 text-muted-foreground" aria-hidden />
-                    <span className="font-mono text-2xl font-bold tabular-nums text-foreground">
-                      00:{String(refreshLeft).padStart(2, "0")}
-                    </span>
-                    <span className="text-xs text-muted-foreground">{tl("refreshCountdown")}</span>
-                  </div>
-                ) : categories.length === 0 ? (
+                {categories.length === 0 ? (
                   <p className="mt-4 rounded-lg border border-dashed border-border px-4 py-8 text-center text-sm text-muted-foreground">
                     {t("noCategories")}
                   </p>

@@ -538,8 +538,7 @@
         "layout": {
             "stepOfLong": "Step {step} <muted>of {total}</muted>",
             "organizedBy": "Organized by",
-            "refresh": "Reload ticket availability",
-            "refreshing": "Reloading...",
+            "refresh": "Reload Ticket Availability",
             "pick": "Select",
             "removeTicket": "Remove {name} tickets",
             "salesEnd": "Sales end: {date} • {time}",
@@ -554,8 +553,7 @@
             "lineQty": "{price} x {qty}",
             "noTicketPicked": "No tickets selected yet",
             "pickTicket": "Select Tickets",
-            "platform": "wavy Platform",
-            "refreshCountdown": "Checking the latest ticket availability"
+            "platform": "wavy Platform"
         }
     },
     "ConcertDetail": {
