@@ -45,7 +45,7 @@ export function NotificationsPanel({ open, onClose }: { open: boolean; onClose: 
             type="button"
             aria-label={t("close")}
             onClick={onClose}
-            className="absolute inset-0 bg-foreground/20"
+            className="absolute inset-0 bg-black/25"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}

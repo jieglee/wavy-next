@@ -180,7 +180,7 @@ function ShellFrame({ children }: { children: ReactNode }) {
                   type="button"
                   aria-label={t("closeMenu")}
                   onClick={() => setDrawerOpen(false)}
-                  className="absolute inset-0 bg-foreground/30"
+                  className="absolute inset-0 bg-black/35"
                   initial={{ opacity: 0 }}
                   animate={{ opacity: 1 }}
                   exit={{ opacity: 0 }}

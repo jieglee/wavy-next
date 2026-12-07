@@ -2636,10 +2636,10 @@
                 "activeTickets": "Active tickets",
                 "activeTicketsHint": "{total, plural, one {of # ticket} other {of # tickets}}",
                 "pending": "Awaiting payment",
-                "pendingHint": "Pay before the deadline",
+                "pendingHint": "Pay before it expires",
                 "pendingNone": "Nothing to pay",
                 "artists": "Artists followed",
-                "artistsHint": "News about their new concerts",
+                "artistsHint": "For new concert news",
                 "orders": "Total orders",
                 "ordersHint": "{paid, plural, other {# paid}}"
             },
@@ -2659,7 +2659,6 @@
                 "emptyTitle": "No orders yet",
                 "emptyDescription": "Ticket orders you place will be listed here.",
                 "colEvent": "Event",
-                "colDate": "Ordered",
                 "colStatus": "Status",
                 "colTotal": "Total"
             },

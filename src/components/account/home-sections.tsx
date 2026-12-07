@@ -246,19 +246,23 @@ export function OrderStatusCard({ now }: { now: number }) {
     const counts = Object.fromEntries(STATUS_SERIES.map((s) => [s.key, 0])) as Record<(typeof STATUS_SERIES)[number]["key"], number>;
     for (const o of orders.data) counts[statusBucket(o, now)]++;
     const visible = STATUS_SERIES.filter((s) => counts[s.key] > 0);
+    // Bklit memakai domain total×1.1 lalu nice(). Porsi dijumlah 90.9 -> domain tepat 100, jadi bar mengisi 90.9% lebar
+    // chart; chart dirender 110% lebar di dalam wrapper overflow-hidden supaya ujung bar tepat di tepi kartu.
+    // Jumlah sebenarnya tampil di legenda.
+    const share = Object.fromEntries(STATUS_SERIES.map((s) => [s.key, (counts[s.key] / orders.data!.length) * 90.9]));
     body = (
       <>
-        <div className="mt-4" role="img" aria-label={t("aria", { paid: counts.paid, pending: counts.pending, closed: counts.closed, refunded: counts.refunded })}>
+        <div className="mt-4 overflow-hidden" role="img" aria-label={t("aria", { paid: counts.paid, pending: counts.pending, closed: counts.closed, refunded: counts.refunded })}>
           <BarChart
-            data={[{ name: "orders", ...counts }]}
+            data={[{ name: "orders", ...share }]}
             xDataKey="name"
             orientation="horizontal"
             stacked
             stackGap={3}
-            aspectRatio="40 / 1"
+            aspectRatio="44 / 1"
             margin={{ top: 0, right: 0, bottom: 0, left: 0 }}
             barGap={0}
-            className="min-h-4"
+            className="min-h-4 w-[110%] max-w-none"
           >
             {visible.map((s) => (
               <Bar key={s.key} dataKey={s.key} fill={s.color} lineCap={6} fadedOpacity={1} />
@@ -335,9 +339,8 @@ export function RecentOrdersCard() {
         </div>
       ) : (
         <div className="mt-3">
-          <div className="hidden grid-cols-[minmax(0,1fr)_130px_120px_110px] gap-4 border-y border-border px-5 py-2 text-[11.5px] font-medium text-muted-foreground md:grid">
+          <div className="hidden grid-cols-[minmax(0,1fr)_auto_112px] gap-6 border-y border-border px-5 py-2 text-[11.5px] font-medium text-muted-foreground md:grid">
             <span>{t("colEvent")}</span>
-            <span>{t("colDate")}</span>
             <span>{t("colStatus")}</span>
             <span className="text-right">{t("colTotal")}</span>
           </div>
@@ -346,9 +349,9 @@ export function RecentOrdersCard() {
               <li key={o.id}>
                 <Link
                   href={`/orders/${o.id}`}
-                  className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-1 px-5 py-3.5 transition-colors hover:bg-foreground/[0.03] md:grid-cols-[minmax(0,1fr)_130px_120px_110px] md:py-4"
+                  className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-2 px-5 py-3.5 transition-colors hover:bg-foreground/[0.03] md:grid-cols-[minmax(0,1fr)_auto_112px] md:gap-x-6 md:py-4"
                 >
-                  <span className="flex min-w-0 items-center gap-3">
+                  <span className="col-span-2 flex min-w-0 items-center gap-3 md:col-span-1">
                     <span className="relative size-9 shrink-0 overflow-hidden rounded-lg">
                       <EventPoster src={o.poster_url} title={o.event_title || to("eventUnavailable")} size="sm" className="h-full w-full object-cover" />
                     </span>
@@ -356,18 +359,16 @@ export function RecentOrdersCard() {
                       <span className="block truncate text-[13.5px] font-medium text-foreground">{o.event_title || to("eventUnavailable")}</span>
                       <span className="block truncate text-[12px] text-muted-foreground">
                         {to("code", { id: o.id })}
+                        {` · ${format.dateTime(new Date(o.created_at), { day: "numeric", month: "short", year: "numeric", timeZone: JKT })}`}
                         {o.category_name && ` · ${o.category_name}`}
                         {` · ${to("quantity", { count: o.quantity })}`}
                       </span>
                     </span>
                   </span>
-                  <span className="hidden text-[12.5px] tabular-nums text-muted-foreground md:block">
-                    {format.dateTime(new Date(o.created_at), { day: "numeric", month: "short", year: "numeric", timeZone: JKT })}
+                  <span className="col-start-1 row-start-2 justify-self-start pl-12 md:col-start-auto md:row-start-auto md:pl-0">
+                    <OrderStatusBadge status={o.status} className="whitespace-nowrap" />
                   </span>
-                  <span className="col-start-2 row-start-1 justify-self-end md:col-start-auto md:row-start-auto md:justify-self-start">
-                    <OrderStatusBadge status={o.status} />
-                  </span>
-                  <span className="col-span-2 text-right text-[13px] font-semibold tabular-nums text-foreground md:col-span-1">
+                  <span className="col-start-2 row-start-2 text-right text-[13px] font-semibold tabular-nums text-foreground md:col-start-auto md:row-start-auto">
                     {formatIDR(Number(o.total_price))}
                   </span>
                 </Link>

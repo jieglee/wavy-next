@@ -15,7 +15,7 @@ export const PANEL_W = 260;
 
 /** Panel kaca maroon (DESIGN.md §2.6). Tanpa transparansi (preferensi sistem) -> maroon solid. */
 export const glassPanel =
-  "border border-white/15 bg-wine/60 text-white shadow-2xl shadow-black/25 backdrop-blur-2xl backdrop-saturate-150 reduce-transparency:bg-wine reduce-transparency:backdrop-blur-none";
+  "border border-white/15 bg-wine/75 text-white shadow-2xl shadow-black/25 backdrop-blur-2xl backdrop-saturate-150 reduce-transparency:bg-wine reduce-transparency:backdrop-blur-none";
 
 export type SidebarUser = { name: string; email?: string; avatar_url?: string | null };
 
@@ -137,7 +137,7 @@ export function SidebarContent({
         href="/home"
         onClick={onNavigate}
         aria-label={collapsed ? "Wavy" : undefined}
-        className="flex h-12 shrink-0 items-center gap-2.5 px-2 outline-none focus-visible:ring-2 focus-visible:ring-white/60"
+        className="flex h-12 shrink-0 items-center gap-2.5 px-0.5 outline-none focus-visible:ring-2 focus-visible:ring-white/60"
       >
         <span className="flex size-9 shrink-0 items-center justify-center rounded-[11px] bg-white shadow-sm shadow-black/20">
           <WavyIcon size={22} />
@@ -323,7 +323,7 @@ export function SidebarToggle({ collapsed, onToggle }: { collapsed: boolean; onT
       title={text}
       aria-expanded={!collapsed}
       aria-controls="account-sidebar"
-      className="absolute -right-3 top-[72px] z-10 flex size-6 items-center justify-center rounded-full border border-white/25 bg-wine text-white shadow-md shadow-black/30 transition-transform hover:scale-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70"
+      className="absolute -right-3 top-1/2 z-10 -translate-y-1/2 flex size-6 items-center justify-center rounded-full border border-white/25 bg-wine text-white shadow-md shadow-black/30 transition-transform hover:scale-110 hover:-translate-y-1/2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70"
     >
       {collapsed ? <ChevronRight className="h-3.5 w-3.5" strokeWidth={2.5} /> : <ChevronLeft className="h-3.5 w-3.5" strokeWidth={2.5} />}
     </button>

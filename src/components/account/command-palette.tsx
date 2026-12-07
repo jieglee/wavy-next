@@ -100,7 +100,7 @@ export function CommandPalette({ open, onClose }: { open: boolean; onClose: () =
           exit={{ opacity: 0 }}
           transition={{ duration: 0.15 }}
         >
-          <button type="button" aria-label={t("close")} onClick={onClose} className="absolute inset-0 bg-foreground/25 backdrop-blur-[2px]" />
+          <button type="button" aria-label={t("close")} onClick={onClose} className="absolute inset-0 bg-black/25 backdrop-blur-[2px]" />
           <motion.div
             role="dialog"
             aria-modal="true"

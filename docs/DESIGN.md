@@ -175,6 +175,31 @@ Gradient placeholder hex lama (`#7DD3E8`, `#8B0000`, `#211F2B`, `#C084FC`, dst.)
 
 Komponen vendor Bklit (`src/components/charts/gradients.tsx`) berisi preset gradient hex dari registry. Preset ini tidak dipakai dan sengaja dibiarkan.
 
+### 2.6 Dasbor akun pelanggan (gaya macOS)
+
+Shell `src/components/account/account-shell.tsx` untuk `/home`, `/tickets`, `/orders`, `/me`, `/settings`.
+Tema terang/gelap/sistem dipasang sebagai class `.dark` di akar shell saja (halaman publik tidak berubah).
+
+- **Token** (`globals.css`, nilai terang & gelap): `--wine` (maroon kaca sidebar), `--glass` + `--glass-border` (kartu
+  kaca), `--scrim` (penutup wallpaper), `--wallpaper-from/to` (gradient cadangan). Tanpa hex di komponen.
+- **Wallpaper**: poster konser terdekat milik user, `blur-[90px]` + `saturate-150`, ditutup `bg-scrim` (gelap di dark,
+  terang di light). Tanpa tiket mendatang / gambar gagal → gradient `wallpaper-from → wallpaper-to`.
+- **Sidebar** (≥ `lg`): panel kaca melayang 12px dari tepi, radius 22px, `bg-wine/75` + `backdrop-blur-2xl` +
+  `backdrop-saturate-150`, border `white/15`. Dua mode dengan spring: rail 56px (ikon, badge di pojok ikon, separator
+  antar grup, tooltip saat hover/fokus) dan panel 260px (judul grup kapital kecil, badge pil). Ikon tetap di x yang sama
+  di kedua mode. Toggle bulat ‹/› di tengah tepi kanan; pilihan disimpan (`wavy_sidebar_collapsed`).
+  Item aktif = kapsul `white/18` + ring tipis, hover = `white/10`. Badge pesanan `primary`, notifikasi `starburst`.
+- **< `lg`**: bottom bar kaca 5 item (Beranda, Tiket, Pesanan, Konser, Lainnya); Lainnya membuka drawer berisi panel lengkap.
+- **Kartu konten**: radius 18px, `bg-glass` + `backdrop-blur-xl`, border hairline `glass-border`, shadow sangat tipis.
+  Muncul bertahap (stagger 50 ms); halaman berganti dengan fade + geser 8px (`(account)/template.tsx`).
+- **Header halaman** (`AccountPageHeader`): judul 28px semibold (24px di HP) + subjudul abu; kanan search kapsul
+  (membuka command palette) dan tombol bulat notifikasi.
+- **Command palette**: ⌘K / Ctrl+K di seluruh dasbor; konser (GET `/concerts?q=`) + halaman, panah/Enter/Esc.
+- **Status pesanan**: Bklit `BarChart` horizontal stacked, warna `--chart-5` lunas, `--chart-1` menunggu,
+  `--chart-4` kedaluwarsa & batal, `--chart-3` refund; jumlah di legenda chip.
+- **Aksesibilitas**: `MotionConfig reducedMotion="user"`; `prefers-reduced-transparency` → varian
+  `reduce-transparency:` membuat panel & kartu solid tanpa blur.
+
 ## 3. Tipografi
 
 | Font | Dipakai untuk |

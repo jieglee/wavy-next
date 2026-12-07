@@ -2636,10 +2636,10 @@
                 "activeTickets": "Tiket aktif",
                 "activeTicketsHint": "{total, plural, other {dari # tiket}}",
                 "pending": "Menunggu bayar",
-                "pendingHint": "Selesaikan sebelum batas waktu",
+                "pendingHint": "Segera selesaikan",
                 "pendingNone": "Tidak ada tagihan",
                 "artists": "Artis diikuti",
-                "artistsHint": "Kabar konser baru dari mereka",
+                "artistsHint": "Kabar konser terbaru",
                 "orders": "Total pesanan",
                 "ordersHint": "{paid, plural, other {# lunas}}"
             },
@@ -2659,7 +2659,6 @@
                 "emptyTitle": "Belum ada pesanan",
                 "emptyDescription": "Pesanan tiket yang kamu buat akan tercatat di sini.",
                 "colEvent": "Event",
-                "colDate": "Tanggal pesan",
                 "colStatus": "Status",
                 "colTotal": "Total"
             },
