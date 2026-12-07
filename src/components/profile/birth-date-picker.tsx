@@ -29,6 +29,7 @@ export function BirthDatePicker({
   max,
   invalid,
   describedBy,
+  variant = "line",
 }: {
   id: string;
   value: string;
@@ -37,6 +38,8 @@ export function BirthDatePicker({
   max: string;
   invalid?: boolean;
   describedBy?: string;
+  /** line = garis bawah (form lama); box = kotak bulat + tanggal panjang (Profil dasbor akun) */
+  variant?: "line" | "box";
 }) {
   const t = useTranslations("Profile.personal.picker");
   const locale = useLocale();
@@ -162,12 +165,20 @@ export function BirthDatePicker({
         aria-expanded={open}
         aria-describedby={describedBy}
         className={cn(
-          "flex w-full items-center justify-between gap-2 border-0 border-b bg-transparent px-0 py-2 text-left font-mono text-sm outline-none transition-colors focus-visible:border-primary sm:text-base",
+          variant === "box"
+            ? "flex h-10 w-full items-center justify-between gap-2 rounded-[10px] border bg-background px-3 text-left text-[14px] outline-none transition-colors focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-primary/15"
+            : "flex w-full items-center justify-between gap-2 border-0 border-b bg-transparent px-0 py-2 text-left font-mono text-sm outline-none transition-colors focus-visible:border-primary sm:text-base",
           invalid ? "border-destructive" : open ? "border-primary" : "border-input",
           value ? "text-foreground" : "text-muted-foreground/70"
         )}
       >
-        <span>{value || t("placeholder")}</span>
+        <span>
+          {value && variant === "box" && selected
+            ? new Intl.DateTimeFormat(tag, { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(
+                new Date(Date.UTC(selected.y, selected.m, selected.d))
+              )
+            : value || t("placeholder")}
+        </span>
         <CalendarDays className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden />
       </button>
 

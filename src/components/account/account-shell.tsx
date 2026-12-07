@@ -1,13 +1,15 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState, type CSSProperties, type ReactNode } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { AnimatePresence, MotionConfig, motion } from "motion/react";
 import { ChevronRight, Compass, House, LogOut, Receipt, Ticket } from "lucide-react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import toast from "react-hot-toast";
 import { Link, usePathname, useRouter } from "@/i18n/navigation";
 import { clearAuthSession, getAuthToken } from "@/lib/api";
-import { useResolvedDark, useSidebarCollapsed } from "@/lib/account-prefs";
+import { useResolvedDark, useSidebarCollapsed, writeSidebarCollapsed, writeThemePref } from "@/lib/account-prefs";
+import { useErrorMessage } from "@/lib/error-message";
+import { updatePreferences } from "@/lib/preferences";
 import { cn } from "@/lib/utils";
 import { useAuthUser } from "@/hooks/use-auth-session";
 import { AccountDataProvider, useAccountData } from "./account-data";
@@ -43,7 +45,28 @@ function ShellFrame({ children }: { children: ReactNode }) {
   const [sheetOpen, setSheetOpen] = useState(false);
   // animasi lebar hanya saat user menekan toggle; nilai tersimpan saat halaman dimuat langsung dipakai
   const [userToggled, setUserToggled] = useState(false);
-  const { me, pendingCount } = useAccountData();
+  const { me, pendingCount, prefs } = useAccountData();
+  const locale = useLocale();
+  const errorMessage = useErrorMessage();
+
+  // Pengaturan tersimpan di akun -> salin ke perangkat sekali per muat (perangkat baru langsung ikut).
+  // Bahasa: pindah ke bahasa akun sekali per sesi tab; setelah itu pilihan di URL dihormati.
+  const synced = useRef(false);
+  useEffect(() => {
+    const p = prefs.data;
+    if (!p || synced.current) return;
+    synced.current = true;
+    writeThemePref(p.theme);
+    writeSidebarCollapsed(p.sidebar === "rail");
+    let first = true;
+    try {
+      first = sessionStorage.getItem("wavy_locale_synced") !== "1";
+      sessionStorage.setItem("wavy_locale_synced", "1");
+    } catch {
+      /* tanpa sessionStorage: tetap ikut bahasa akun */
+    }
+    if (first && p.locale && p.locale !== locale) router.replace(`${pathname}${window.location.search}`, { locale: p.locale });
+  }, [prefs.data, locale, pathname, router]);
 
   // profil terbaru dari GET /me; salinan localStorage diutamakan (diperbarui setelah form profil disimpan)
   const stored = useAuthUser<{ name?: string; email?: string; avatar_url?: string | null }>();
@@ -102,6 +125,11 @@ function ShellFrame({ children }: { children: ReactNode }) {
   const toggle = () => {
     setUserToggled(true);
     setCollapsed(!collapsed);
+    // sama dengan Pengaturan > Sidebar: tersimpan di akun
+    updatePreferences({ sidebar: collapsed ? "panel" : "rail" }).then(
+      (saved) => prefs.mutate(() => saved),
+      (e) => toast.error(errorMessage(e))
+    );
   };
   const width = collapsed ? RAIL_W : PANEL_W;
 

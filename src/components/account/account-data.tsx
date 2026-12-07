@@ -6,6 +6,7 @@ import type { CustomerProfile } from "@/lib/profile";
 import { useApiResource, type ApiResource } from "@/hooks/use-api-resource";
 import { useAuthToken } from "@/hooks/use-auth-session";
 import type { FavoritesResponse, Order, Ticket } from "@/types/type";
+import { getPreferences, type Preferences } from "@/lib/preferences";
 
 /** GET /notifications (wavy-backend notification.service) */
 export type CustomerNotification = { id: number; title: string; message: string; read: boolean; created_at: string };
@@ -16,6 +17,8 @@ type AccountData = {
   orders: ApiResource<Order[]>;
   notifications: ApiResource<CustomerNotification[]>;
   favorites: ApiResource<FavoritesResponse>;
+  /** Pengaturan akun (GET /me/preferences): disinkronkan ke perangkat oleh shell */
+  prefs: ApiResource<Preferences>;
   /** order menunggu bayar yang belum lewat batas waktu */
   pendingCount: number;
   unreadCount: number;
@@ -60,6 +63,7 @@ export function AccountDataProvider({ children }: { children: ReactNode }) {
     apiGet<CustomerNotification[]>("/notifications")
   );
   const favorites = useApiResource(authed ? "acct-favorites" : null, () => apiGet<FavoritesResponse>("/favorites"));
+  const prefs = useApiResource(authed ? "acct-prefs" : null, getPreferences);
   const now = useNowMinute();
 
   const derived = useMemo(() => {
@@ -76,8 +80,8 @@ export function AccountDataProvider({ children }: { children: ReactNode }) {
   }, [orders.data, notifications.data, tickets.data, now]);
 
   const value = useMemo(
-    () => ({ me, tickets, orders, notifications, favorites, ...derived }),
-    [me, tickets, orders, notifications, favorites, derived]
+    () => ({ me, tickets, orders, notifications, favorites, prefs, ...derived }),
+    [me, tickets, orders, notifications, favorites, prefs, derived]
   );
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }

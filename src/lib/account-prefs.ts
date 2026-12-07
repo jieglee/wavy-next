@@ -2,7 +2,7 @@
 
 import { useSyncExternalStore } from "react";
 
-// Preferensi tampilan dasbor akun yang disimpan di perangkat (localStorage, selalu dibungkus try/catch:
+// Preferensi tampilan dasbor akun yang disalin ke perangkat (localStorage, selalu dibungkus try/catch:
 // Safari private mode / storage penuh tidak boleh membuat dasbor crash).
 // Dibaca lewat useSyncExternalStore; snapshot server = nilai default supaya tidak ada hydration mismatch.
 
@@ -44,15 +44,19 @@ const readTheme = (): ThemePref => {
   return v === "light" || v === "dark" ? v : "system";
 };
 
+export const writeThemePref = (v: ThemePref) => write(THEME_KEY, v);
+export const writeSidebarCollapsed = (v: boolean) => write(SIDEBAR_KEY, v ? "1" : "0");
+
+// Salinan di perangkat; nilai di akun (GET/PATCH /me/preferences, lib/preferences) disalin ke sini oleh shell.
 export function useThemePref(): [ThemePref, (v: ThemePref) => void] {
   const value = useSyncExternalStore(subscribe, readTheme, () => "system" as const);
-  return [value, (v) => write(THEME_KEY, v)];
+  return [value, writeThemePref];
 }
 
 /** Sidebar desktop ciut (rail). Default: lebar. */
 export function useSidebarCollapsed(): [boolean, (v: boolean) => void] {
   const value = useSyncExternalStore(subscribe, () => read(SIDEBAR_KEY) === "1", () => false);
-  return [value, (v) => write(SIDEBAR_KEY, v ? "1" : "0")];
+  return [value, writeSidebarCollapsed];
 }
 
 const DARK_QUERY = "(prefers-color-scheme: dark)";
