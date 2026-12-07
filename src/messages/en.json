@@ -3054,5 +3054,44 @@
             "refunded": "This order has been refunded.",
             "again": "Order Again"
         }
+    },
+    "Protection": {
+        "title": "Wavy Plus Protection",
+        "description": "Extra protection so you can buy event/attraction tickets worry-free. Get coverage of up to Rp30 million for event cancellation, accidents, lost belongings, and more",
+        "demoNotice": "Simulation: Wavy does not yet partner with an insurance company, so these packages do not provide real coverage.",
+        "coverage": "Coverage:",
+        "otherBenefits": "See the T&C for other benefits",
+        "terms": "Terms & Conditions",
+        "choose": "Select",
+        "chosen": "Selected",
+        "choosePackage": "Select {name}",
+        "withoutInsurance": "Continue Without Insurance",
+        "close": "Close",
+        "packages": {
+            "pasti": {
+                "name": "Pasti Protection Package",
+                "items": [
+                    "Death benefit up to Rp5,000,000",
+                    "Accident medical expenses up to Rp500,000",
+                    "Event cancellation by the buyer up to Rp500,000"
+                ]
+            },
+            "aman": {
+                "name": "Aman Protection Package",
+                "items": [
+                    "Death benefit up to Rp15,000,000",
+                    "Accident medical expenses up to Rp1,500,000",
+                    "Event cancellation by the buyer up to Rp3,000,000"
+                ]
+            },
+            "tenang": {
+                "name": "Tenang Protection Package",
+                "items": [
+                    "Death benefit up to Rp30,000,000",
+                    "Accident medical expenses up to Rp3,000,000",
+                    "Event cancellation by the buyer up to Rp10,000,000"
+                ]
+            }
+        }
     }
 }

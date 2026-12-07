@@ -3054,5 +3054,44 @@
             "refunded": "Pesanan ini sudah di-refund.",
             "again": "Pesan Lagi"
         }
+    },
+    "Protection": {
+        "title": "Wavy Plus Protection",
+        "description": "Perlindungan ekstra untuk beli tiket event/wahana tanpa cemas. Dapatkan perlindungan hingga Rp30juta untuk pembatalan event, kecelakaan, kehilangan barang, dan lainnya",
+        "demoNotice": "Simulasi: Wavy belum bermitra dengan perusahaan asuransi, jadi paket ini belum memberikan pertanggungan nyata.",
+        "coverage": "Pertanggungan:",
+        "otherBenefits": "Benefit lainnya cek di S&K",
+        "terms": "Syarat Ketentuan",
+        "choose": "Pilih",
+        "chosen": "Dipilih",
+        "choosePackage": "Pilih {name}",
+        "withoutInsurance": "Lanjutkan Tanpa Asuransi",
+        "close": "Tutup",
+        "packages": {
+            "pasti": {
+                "name": "Paket Proteksi Pasti",
+                "items": [
+                    "Santunan meninggal dunia s.d. Rp5.000.000",
+                    "Biaya pengobatan akibat kecelakaan s.d. Rp500.000",
+                    "Pembatalan acara oleh pembeli s.d. Rp500.000"
+                ]
+            },
+            "aman": {
+                "name": "Paket Proteksi Aman",
+                "items": [
+                    "Santunan meninggal dunia s.d. Rp15.000.000",
+                    "Biaya pengobatan akibat kecelakaan s.d. Rp1.500.000",
+                    "Pembatalan acara oleh pembeli s.d. Rp3.000.000"
+                ]
+            },
+            "tenang": {
+                "name": "Paket Proteksi Tenang",
+                "items": [
+                    "Santunan meninggal dunia s.d. Rp30.000.000",
+                    "Biaya pengobatan akibat kecelakaan s.d. Rp3.000.000",
+                    "Pembatalan acara oleh pembeli s.d. Rp10.000.000"
+                ]
+            }
+        }
     }
 }

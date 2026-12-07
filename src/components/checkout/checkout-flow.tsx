@@ -7,6 +7,9 @@ import {
   availableChannels,
   isPaymentChannel,
   previewFees,
+  protectionPackages,
+  isProtectionPackage,
+  type ProtectionPackage,
   usePaymentConfig,
   type PaymentChannel,
 } from "@/lib/payment-config";
@@ -19,6 +22,7 @@ import { useFormatter, useTranslations } from "next-intl";
 import { OrderErrorAlert, type OrderSubmitError } from "@/components/checkout/order-error-alert";
 import { ErrorState, LoadingState } from "@/components/states/async-states";
 import { CheckoutTopBar, TimeUpModal } from "@/components/checkout/checkout-chrome";
+import { ProtectionModal } from "@/components/checkout/protection-modal";
 import { ApiError, api, apiGet, apiPost, getAuthToken, getAuthUser } from "@/lib/api";
 import { checkoutErrors, formFieldFromApi, messageKeyForApiField, type CheckoutInput } from "@/lib/checkout-schema";
 import { useErrorMessage } from "@/lib/error-message";
@@ -80,7 +84,8 @@ export default function CheckoutFlow({ concertId: id }: { concertId: string }) {
   const [waNotify, setWaNotify] = useState(true);
   const waConsent = waNotify ? ("Ya" as const) : ("Tidak" as const);
   // Paket Proteksi (opsional, biaya per tiket dari backend); tidak dicentang otomatis
-  const [protection, setProtection] = useState(false);
+  // paket proteksi pilihan (null = tanpa proteksi)
+  const [protection, setProtection] = useState<ProtectionPackage | null>(null);
   const [agreeTerms, setAgreeTerms] = useState(false);
   const [agreeData, setAgreeData] = useState(false);
   // pemegang tiket ke-n; tiket 1 = data pemesan (form pertama)
@@ -111,6 +116,7 @@ export default function CheckoutFlow({ concertId: id }: { concertId: string }) {
   const summaryRef = useRef<HTMLDivElement>(null);
   const t = useTranslations("Checkout");
   const tl = useTranslations("Checkout.layout");
+  const tp = useTranslations("Protection");
   const tv = useTranslations("Venue.seat");
   const format = useFormatter();
   const sales = useSalesText();
@@ -193,7 +199,9 @@ export default function CheckoutFlow({ concertId: id }: { concertId: string }) {
             }
             if (isPaymentChannel(s.payMethod)) setPayMethod(s.payMethod);
             if (s.origin === "venue" || s.origin === "list") setOrigin(s.origin);
-            if (typeof s.protection === "boolean") setProtection(s.protection);
+            // sesi lama menyimpan boolean (satu paket) -> Paket Proteksi Pasti
+            if (isProtectionPackage(s.protection)) setProtection(s.protection);
+            else if (s.protection === true) setProtection("pasti");
             if (typeof s.waNotify === "boolean") setWaNotify(s.waNotify);
             // NIK tidak pernah disimpan di sessionStorage (privasi), jadi diisi ulang setelah muat ulang
             const f = s.form ?? {};
@@ -298,9 +306,11 @@ export default function CheckoutFlow({ concertId: id }: { concertId: string }) {
   const channels = midtransLive || paymentMode === "simulation" ? availableChannels(paymentConfig) : [];
   const showPaymentMethods = channels.length > 0;
   // biaya pembeli: rumus sama dengan backend (orderFees); nominal final dihitung server saat POST /orders
-  const protectionPrice = paymentConfig?.fees?.protection_fee_per_ticket ?? 0;
-  const protectionAvailable = protectionPrice > 0;
-  const fees = previewFees(totalPrice, totalTickets, protectionAvailable && protection, paymentConfig?.fees);
+  const packages = protectionPackages(paymentConfig?.fees);
+  const protectionAvailable = packages.length > 0;
+  // paket yang tidak (lagi) ditawarkan backend tidak ditagih
+  const chosenProtection = protection && packages.some((p) => p.id === protection) ? protection : null;
+  const fees = previewFees(totalPrice, totalTickets, chosenProtection, paymentConfig?.fees);
 
   useEffect(() => {
     if (!summaryOpen) return;
@@ -511,7 +521,8 @@ export default function CheckoutFlow({ concertId: id }: { concertId: string }) {
         agree_terms: data.agreeTerms,
         agree_data: data.agreeData,
         save_to_profile: false,
-        protection: protectionAvailable && protection,
+        protection: !!chosenProtection,
+        ...(chosenProtection ? { protection_package: chosenProtection } : {}),
         ...(payMethod ? { payment_channel: payMethod } : {}),
         ...(seats ? { seats } : {}),
       });
@@ -788,7 +799,11 @@ export default function CheckoutFlow({ concertId: id }: { concertId: string }) {
                       <FeeRow label={tl("platformFee")} note={tl("nonRefundable")} value={formatIDR(fees.platformFee)} />
                     )}
                     {fees.protectionFee > 0 && (
-                      <FeeRow label={tl("protectionFee")} note={tl("nonRefundable")} value={formatIDR(fees.protectionFee)} />
+                      <FeeRow
+                        label={chosenProtection ? tp(`packages.${chosenProtection}.name`) : tl("protectionFee")}
+                        note={tl("nonRefundable")}
+                        value={formatIDR(fees.protectionFee)}
+                      />
                     )}
                   </dl>
                   <div className="mt-4 flex items-center justify-between gap-4 border-t border-border pt-4">
@@ -801,7 +816,7 @@ export default function CheckoutFlow({ concertId: id }: { concertId: string }) {
               <div className="mt-4 space-y-3">
                 <WhatsAppConsent checked={waNotify} onChange={setWaNotify} />
                 {protectionAvailable && (
-                  <ProtectionCard price={formatIDR(protectionPrice)} on={protection} onChange={setProtection} />
+                  <ProtectionCard packages={packages} selected={chosenProtection} onChange={setProtection} />
                 )}
                 <div className="space-y-2.5 px-1 pt-1">
                   <Agreement checked={agreeTerms} onChange={setAgreeTerms} error={formErrors.agreeTerms}>
@@ -1448,10 +1463,21 @@ function WhatsAppConsent({ checked, onChange }: { checked: boolean; onChange: (v
   );
 }
 
-/** Kartu biru muda Paket Proteksi: harga per orang, S&K, tombol Ubah; status hijau bila aktif. */
-function ProtectionCard({ price, on, onChange }: { price: string; on: boolean; onChange: (v: boolean) => void }) {
+/** Kartu biru muda Paket Proteksi: paket terpilih + harga per orang, S&K, tombol Ubah (modal pilih paket). */
+function ProtectionCard({
+  packages,
+  selected,
+  onChange,
+}: {
+  packages: { id: ProtectionPackage; price: number }[];
+  selected: ProtectionPackage | null;
+  onChange: (v: ProtectionPackage | null) => void;
+}) {
   const tl = useTranslations("Checkout.layout");
-  const [editing, setEditing] = useState(false);
+  const tp = useTranslations("Protection");
+  const [open, setOpen] = useState(false);
+  const current = packages.find((p) => p.id === selected) ?? null;
+  const shown = current ?? packages[0];
   return (
     <div className="overflow-hidden rounded-lg border border-info/20 bg-info-subtle">
       <div className="flex items-start gap-3 px-4 py-3.5">
@@ -1459,49 +1485,38 @@ function ProtectionCard({ price, on, onChange }: { price: string; on: boolean; o
           <ShieldCheck className="h-5 w-5" />
         </span>
         <div className="min-w-0 flex-1">
-          <p className="text-sm font-semibold text-foreground">{tl("protectionTitle")}</p>
-          <p className="mt-0.5 font-mono text-xs text-foreground/80">{tl("protectionPrice", { price })}</p>
+          <p className="text-sm font-semibold text-foreground">{tp(`packages.${shown.id}.name`)}</p>
+          <p className="mt-0.5 font-mono text-xs text-foreground/80">{tl("protectionPrice", { price: formatIDR(shown.price) })}</p>
           <Link href="/terms" target="_blank" className="mt-0.5 inline-block text-xs font-bold text-info hover:underline">
             {tl("protectionTerms")}
           </Link>
         </div>
         <button
           type="button"
-          onClick={() => setEditing((v) => !v)}
-          aria-expanded={editing}
+          onClick={() => setOpen(true)}
+          aria-haspopup="dialog"
           className="shrink-0 rounded-md border border-info bg-background px-3 py-1.5 text-xs font-semibold text-info transition hover:bg-info/5"
         >
           {tl("change")}
         </button>
       </div>
-      {editing && (
-        <div role="radiogroup" aria-label={tl("protectionTitle")} className="space-y-2 border-t border-info/15 px-4 py-3">
-          {[true, false].map((v) => (
-            <label key={String(v)} className="flex cursor-pointer items-center gap-2.5 text-xs text-foreground">
-              <input
-                type="radio"
-                name="co-protection"
-                checked={on === v}
-                onChange={() => {
-                  onChange(v);
-                  setEditing(false);
-                }}
-                className="h-4 w-4 accent-info"
-              />
-              {v ? tl("protectionOn", { price }) : tl("protectionOff")}
-            </label>
-          ))}
-        </div>
-      )}
       <p
         className={cn(
           "flex items-center gap-2 px-4 py-2.5 text-xs font-semibold",
-          on ? "bg-success/15 text-foreground" : "bg-background/60 text-muted-foreground"
+          current ? "bg-success/15 text-foreground" : "bg-background/60 text-muted-foreground"
         )}
       >
-        {on && <CircleCheck aria-hidden className="h-4 w-4 shrink-0 text-success" />}
-        {on ? tl("protectedYes") : tl("protectedNo")}
+        {current && <CircleCheck aria-hidden className="h-4 w-4 shrink-0 text-success" />}
+        {current ? tl("protectedYes") : tl("protectedNo")}
       </p>
+      {open && (
+        <ProtectionModal
+          packages={packages}
+          selected={selected}
+          onSelect={onChange}
+          onClose={() => setOpen(false)}
+        />
+      )}
     </div>
   );
 }

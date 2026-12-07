@@ -7,7 +7,23 @@ import { useApiResource } from "@/hooks/use-api-resource";
 //   simulation — halaman bayar demo Wavy (/orders/:id/pay) + POST /payments/:orderId/simulate
 //   midtrans   — Snap (butuh juga NEXT_PUBLIC_MIDTRANS_CLIENT_KEY, lihat lib/midtrans.ts)
 export type PaymentMode = "midtrans" | "simulation";
-export type FeeConfig = { platform_fee_percent: number; protection_fee_per_ticket: number };
+export const PROTECTION_PACKAGES = ["pasti", "aman", "tenang"] as const;
+export type ProtectionPackage = (typeof PROTECTION_PACKAGES)[number];
+export const isProtectionPackage = (v: unknown): v is ProtectionPackage =>
+  typeof v === "string" && (PROTECTION_PACKAGES as readonly string[]).includes(v);
+export type FeeConfig = {
+  platform_fee_percent: number;
+  protection_fee_per_ticket: number;
+  /** paket proteksi + harga per tiket (backend migration 018); backend lama tanpa field ini = hanya paket Pasti */
+  protection_packages?: { id: ProtectionPackage; price_per_ticket: number }[];
+};
+
+/** Paket proteksi yang bisa dipilih beserta harga per tiket dari backend; kosong = proteksi mati. */
+export function protectionPackages(fees: FeeConfig | undefined): { id: ProtectionPackage; price: number }[] {
+  if (!fees) return [];
+  if (fees.protection_packages) return fees.protection_packages.filter((p) => isProtectionPackage(p.id) && p.price_per_ticket > 0).map((p) => ({ id: p.id, price: p.price_per_ticket }));
+  return fees.protection_fee_per_ticket > 0 ? [{ id: "pasti", price: fees.protection_fee_per_ticket }] : [];
+}
 export type PaymentConfig = {
   mode: PaymentMode;
   order_expiry_minutes: number;
@@ -91,9 +107,10 @@ export const isPaymentChannel = (v: unknown): v is PaymentChannel =>
   typeof v === "string" && (ALL_PAYMENT_CHANNELS as readonly string[]).includes(v);
 
 /** Pratinjau biaya — rumus sama dengan orderFees() backend (nominal final dihitung server saat POST /orders). */
-export function previewFees(subtotal: number, quantity: number, protection: boolean, fees: FeeConfig | undefined) {
+export function previewFees(subtotal: number, quantity: number, protection: ProtectionPackage | null, fees: FeeConfig | undefined) {
   const platformFee = fees ? Math.round((subtotal * fees.platform_fee_percent) / 100) : 0;
-  const protectionFee = fees && protection ? fees.protection_fee_per_ticket * quantity : 0;
+  const price = protection ? protectionPackages(fees).find((p) => p.id === protection)?.price ?? 0 : 0;
+  const protectionFee = price * quantity;
   return { platformFee, protectionFee, grandTotal: Math.round(subtotal) + platformFee + protectionFee };
 }
 
