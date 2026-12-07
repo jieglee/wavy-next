@@ -534,7 +534,26 @@
         "venueMap": "Pilih di peta venue",
         "seatHoldLabel": "Kursi ditahan untukmu",
         "seatCount": "{count} kursi",
-        "pickSeats": "Pilih kursi di peta"
+        "pickSeats": "Pilih kursi di peta",
+        "layout": {
+            "stepOfLong": "Langkah {step} <muted>dari {total}</muted>",
+            "organizedBy": "Diselenggarakan oleh",
+            "refresh": "Muat ulang ketersediaan tiket",
+            "refreshing": "Memuat ulang...",
+            "pick": "Pilih",
+            "removeTicket": "Hapus tiket {name}",
+            "salesEnd": "Batas akhir pembelian: {date} • {time}",
+            "paymentMethods": "Metode pembayaran tersedia",
+            "poweredBy": "Powered by",
+            "timeLeft": "Waktu pemesanan tersisa",
+            "subtotal": "Subtotal ({count} tiket)",
+            "total": "Total",
+            "seeMore": "Lihat selengkapnya",
+            "seeLess": "Tutup ringkasan",
+            "summaryTitle": "Ringkasan pesanan",
+            "lineQty": "{price} x {qty}",
+            "noTicketPicked": "Belum ada tiket dipilih"
+        }
     },
     "ConcertDetail": {
         "loading": "Memuat informasi konser...",

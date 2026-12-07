@@ -534,7 +534,26 @@
         "venueMap": "Pick on the venue map",
         "seatHoldLabel": "Seats held for you",
         "seatCount": "{count, plural, one {# seat} other {# seats}}",
-        "pickSeats": "Choose seats on the map"
+        "pickSeats": "Choose seats on the map",
+        "layout": {
+            "stepOfLong": "Step {step} <muted>of {total}</muted>",
+            "organizedBy": "Organized by",
+            "refresh": "Reload ticket availability",
+            "refreshing": "Reloading...",
+            "pick": "Select",
+            "removeTicket": "Remove {name} tickets",
+            "salesEnd": "Sales end: {date} • {time}",
+            "paymentMethods": "Available payment methods",
+            "poweredBy": "Powered by",
+            "timeLeft": "Time left to order",
+            "subtotal": "Subtotal ({count, plural, one {# ticket} other {# tickets}})",
+            "total": "Total",
+            "seeMore": "See details",
+            "seeLess": "Hide summary",
+            "summaryTitle": "Order summary",
+            "lineQty": "{price} x {qty}",
+            "noTicketPicked": "No tickets selected yet"
+        }
     },
     "ConcertDetail": {
         "loading": "Loading concert info...",
