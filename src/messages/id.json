@@ -2959,5 +2959,100 @@
             "section": "Section {section}",
             "seat": "Baris {row}, Kursi {seat}"
         }
+    },
+    "PaymentFlow": {
+        "loading": "Memuat pembayaran…",
+        "stepConfirm": "Konfirmasi Pembayaran",
+        "stepInstructions": "Instruksi Pembayaran",
+        "timeLeft": "Waktu pemesanan tersisa",
+        "units": {
+            "hours": "Jam",
+            "minutes": "Menit",
+            "seconds": "Detik"
+        },
+        "deadline": "Bayar sebelum {date} WIB",
+        "method": "Metode Pembayaran",
+        "statusLabel": "Status Pembayaran",
+        "status": {
+            "pending_payment": "PENDING",
+            "paid": "PAID",
+            "expired": "EXPIRED",
+            "cancelled": "CANCELLED",
+            "rejected": "FAILED",
+            "refunded": "REFUNDED"
+        },
+        "orderCode": "Kode Pemesanan",
+        "totalTicket": "Total Harga Tiket",
+        "orderDetails": "Detail Pesanan",
+        "paymentLink": "Payment Link",
+        "checkStatus": "Cek Status Pembayaran",
+        "checking": "Memeriksa status…",
+        "stillPending": "Pembayaran belum diterima. Selesaikan pembayaran, lalu cek lagi.",
+        "autoCheck": "Status diperbarui otomatis selama menunggu pembayaran.",
+        "preparing": "Menyiapkan transaksi pembayaran…",
+        "createFailed": "Transaksi pembayaran belum bisa dibuat.",
+        "retry": "Coba lagi",
+        "midtransPage": "Pembayaran diselesaikan di halaman aman Midtrans, lalu kamu kembali ke halaman ini.",
+        "summary": "Ringkasan Pesanan",
+        "invoice": "Nomor Pesanan",
+        "totalPayment": "Total Pembayaran",
+        "ticketCount": "{count} tiket",
+        "ticketPrice": "Harga tiket",
+        "platformFee": "Biaya Platform",
+        "protectionFee": "Proteksi Pembeli Tiket",
+        "subtotal": "Subtotal",
+        "grandTotal": "Grand Total",
+        "buyer": "Data Pemesan",
+        "backToConfirm": "Kembali ke Konfirmasi Pembayaran",
+        "transactionId": "ID Transaksi",
+        "howTo": "Cara Pembayaran",
+        "qris": {
+            "title": "Scan QR Code untuk Bayar",
+            "alt": "QR Code QRIS pesanan {id}",
+            "download": "Download QR Code",
+            "steps": [
+                "Scan QR Code di atas atau download terlebih dahulu.",
+                "Buka aplikasi bank atau e-wallet yang mendukung QRIS, lalu scan atau unggah QR Code.",
+                "Pastikan nominal yang harus dibayar sudah benar, lalu selesaikan pembayaran.",
+                "Setelah membayar, tekan Cek Status Pembayaran."
+            ]
+        },
+        "va": {
+            "title": "Transfer ke BCA Virtual Account",
+            "number": "Nomor Virtual Account",
+            "copy": "Salin",
+            "copied": "Tersalin",
+            "steps": [
+                "Buka BCA mobile, KlikBCA, atau ATM BCA.",
+                "Pilih m-Transfer / Transfer, lalu BCA Virtual Account.",
+                "Masukkan nomor Virtual Account di atas.",
+                "Pastikan nama dan nominal tagihan sudah benar, lalu selesaikan pembayaran.",
+                "Setelah membayar, tekan Cek Status Pembayaran."
+            ]
+        },
+        "gopay": {
+            "title": "Bayar dengan GoPay",
+            "open": "Buka Aplikasi GoPay",
+            "scan": "Atau scan QR Code ini dengan aplikasi Gojek / GoPay.",
+            "alt": "QR Code GoPay pesanan {id}",
+            "steps": [
+                "Tekan Buka Aplikasi GoPay, atau scan QR Code dengan aplikasi Gojek.",
+                "Pastikan nominal yang harus dibayar sudah benar.",
+                "Masukkan PIN GoPay untuk menyelesaikan pembayaran.",
+                "Setelah membayar, tekan Cek Status Pembayaran."
+            ]
+        },
+        "paid": {
+            "title": "Pembayaran berhasil",
+            "body": "Pesanan #{id} sudah lunas dan e-ticket sudah terbit.",
+            "tickets": "Lihat Tiket Saya",
+            "order": "Detail Pesanan"
+        },
+        "closed": {
+            "cancelled": "Pesanan ini sudah dibatalkan.",
+            "rejected": "Pembayaran gagal atau ditolak.",
+            "refunded": "Pesanan ini sudah di-refund.",
+            "again": "Pesan Lagi"
+        }
     }
 }

@@ -6,6 +6,8 @@ import { QRCodeSVG } from "qrcode.react";
 import { useFormatter, useTranslations } from "next-intl";
 import { AlertCircle, Check, CircleCheck, Copy, FlaskConical, Landmark, Loader2, QrCode, Ticket, Wallet } from "lucide-react";
 import { Link, useRouter } from "@/i18n/navigation";
+import { PaymentConfirmation } from "@/components/payment/payment-confirmation";
+import { PaymentLoading } from "@/components/payment/payment-parts";
 import Footer from "@/components/landing/footer";
 import { CheckoutHeader } from "@/components/checkout/checkout-header";
 import { ErrorState, LoadingState } from "@/components/states/async-states";
@@ -20,13 +22,28 @@ import { formatCountdown, useNow } from "@/hooks/use-now";
 import type { Order } from "@/types/type";
 
 /**
- * Halaman bayar mode simulasi (PAYMENT_MODE=simulation): pilihan metode & nomor VA hanya tampilan,
- * "Bayar sekarang" memanggil POST /payments/:orderId/simulate yang melunasi order lewat jalur yang sama
- * dengan Midtrans & verifikasi manual. Mode midtrans: halaman ini mengarahkan ke detail pesanan (Snap).
+ * Halaman bayar setelah "Bayar Sekarang" di Detail Pesanan.
+ *  - PAYMENT_MODE=midtrans: Konfirmasi Pembayaran (transaksi Midtrans asli, status dari backend)
+ *  - PAYMENT_MODE=simulation: halaman demo di bawah
  */
-export default function SimulatedPaymentPage({ params }: { params: Promise<{ id: string }> }) {
+export default function PaymentPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params);
   const router = useRouter();
+  const config = usePaymentConfig();
+  useEffect(() => {
+    if (!getAuthToken()) router.push("/auth/login");
+  }, [router]);
+  if (config.data?.mode === "midtrans") return <PaymentConfirmation id={id} />;
+  if (config.data?.mode === "simulation") return <SimulatedPaymentPage id={id} />;
+  return <PaymentLoading error={config.loading ? null : config.error} onRetry={config.reload} />;
+}
+
+/**
+ * Halaman bayar mode simulasi (PAYMENT_MODE=simulation): pilihan metode & nomor VA hanya tampilan,
+ * "Bayar sekarang" memanggil POST /payments/:orderId/simulate yang melunasi order lewat jalur yang sama
+ * dengan Midtrans & verifikasi manual.
+ */
+function SimulatedPaymentPage({ id }: { id: string }) {
   const t = useTranslations("Payment");
   const format = useFormatter();
   const errorMessage = useErrorMessage();
@@ -43,14 +60,7 @@ export default function SimulatedPaymentPage({ params }: { params: Promise<{ id:
   const [payError, setPayError] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
 
-  useEffect(() => {
-    if (!getAuthToken()) router.push("/auth/login");
-  }, [router]);
-
   const mode = config.data?.mode;
-  useEffect(() => {
-    if (mode === "midtrans") router.replace(`/orders/${id}`);
-  }, [mode, id, router]);
 
   const expiresAtMs = order?.expires_at ? Date.parse(order.expires_at) : NaN;
   const ticking = order?.status === "pending_payment" && Number.isFinite(expiresAtMs);

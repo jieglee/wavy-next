@@ -333,7 +333,7 @@ export default function OrderDetailPage({ params }: { params: Promise<{ id: stri
                     {tOrder("pay.cta")}
                   </Link>
                 )}
-                {snapEnabled && <PayNowButton orderId={order.id} onSettled={orderRes.reload} />}
+                {snapEnabled && <PayNowButton orderId={order.id} />}
 
                 <button
                   type="button"
