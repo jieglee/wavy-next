@@ -580,7 +580,7 @@
             "agreeTermsShort": "I agree to the <link>Terms & Conditions</link> that apply on Wavy.",
             "agreeDataShort": "I agree to Wavy's <link>Privacy & Data Processing Policy</link>.",
             "expiredTitle": "Your booking time has run out",
-            "expiredDesc": "Don't worry, you can try booking tickets again.",
+            "expiredDesc": "Don't worry, you can try booking tickets again",
             "expiredCta": "Back to Ticket Selection",
             "paymentInfo": "Payment Information",
             "qrisInfo": "Quick Response Code Indonesian Standard, or QRIS (pronounced \"KRIS\"), unifies the QR codes of many Payment System Service Providers (PJSP) into a single QR code. QRIS was developed by the payment system industry together with Bank Indonesia to make QR code transactions easier, faster, and secure.",

@@ -11,6 +11,10 @@ import {
   type PaymentChannel,
 } from "@/lib/payment-config";
 import { useEffect, useRef, useState, type ReactNode } from "react";
+import { createPortal } from "react-dom";
+import Image from "next/image";
+import { motion } from "motion/react";
+import { useReducedMotionSafe } from "@/hooks/use-reduced-motion-safe";
 import { useSelectedLayoutSegment } from "next/navigation";
 import { Link, useRouter } from "@/i18n/navigation";
 import { ChevronDown, ChevronLeft, ChevronUp, AlertTriangle, Info, RefreshCw, Trash2, Clock, Check, CircleCheck, MessageCircle, ShieldCheck } from "lucide-react";
@@ -853,7 +857,7 @@ export default function CheckoutFlow({ concertId: id }: { concertId: string }) {
             </button>
           </div>
         </div>
-        {timeUp && <TimeUpModal onRestart={restartAfterTimeUp} />}
+        {timeUp && !submitting && <TimeUpModal onRestart={restartAfterTimeUp} />}
       </div>
     );
   }
@@ -1106,7 +1110,7 @@ export default function CheckoutFlow({ concertId: id }: { concertId: string }) {
           )}
         </div>
       </div>
-      {timeUp && <TimeUpModal onRestart={restartAfterTimeUp} />}
+      {timeUp && !submitting && <TimeUpModal onRestart={restartAfterTimeUp} />}
     </div>
   );
 }
@@ -1518,37 +1522,91 @@ function ProtectionCard({ price, on, onChange }: { price: string; on: boolean; o
   );
 }
 
-/** Modal waktu pemesanan habis: di tengah layar, latar gelap, satu tombol kembali ke pemilihan tiket. */
+/**
+ * Modal waktu pemesanan habis (gaya Loket): ilustrasi di atas, judul, deskripsi, satu tombol biru.
+ * Tidak bisa ditutup lewat overlay / Escape; halaman di belakang `inert` (klik, Tab, screen reader) selama modal terbuka.
+ * Dirender lewat portal langsung di <body> supaya semua elemen lain bisa ditandai inert. Tombol hanya bisa ditekan sekali.
+ */
 function TimeUpModal({ onRestart }: { onRestart: () => void }) {
   const tl = useTranslations("Checkout.layout");
+  const reduce = useReducedMotionSafe();
   const btnRef = useRef<HTMLButtonElement>(null);
+  const overlayRef = useRef<HTMLDivElement>(null);
+  const [leaving, setLeaving] = useState(false);
+
   useEffect(() => {
+    const overlay = overlayRef.current;
+    // semua anak <body> selain modal: tidak bisa diklik/difokus; scroll halaman dikunci
+    const others = [...document.body.children].filter((c): c is HTMLElement => c !== overlay && c instanceof HTMLElement && !c.inert);
+    others.forEach((c) => (c.inert = true));
+    const overflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
     btnRef.current?.focus();
+    return () => {
+      others.forEach((c) => (c.inert = false));
+      document.body.style.overflow = overflow;
+    };
   }, []);
-  return (
-    <div className="fixed inset-0 z-[70] flex items-center justify-center bg-foreground/50 px-4 backdrop-blur-[2px]">
-      <div
+
+  // hanya tampil di klien (waktu habis dihitung dari sessionStorage/server setelah mount)
+  if (typeof document === "undefined") return null;
+  const fade = reduce ? { duration: 0 } : { duration: 0.25, ease: "easeOut" as const };
+  return createPortal(
+    <motion.div
+      ref={overlayRef}
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      transition={fade}
+      className="fixed inset-0 z-[70] flex items-center justify-center overflow-y-auto bg-foreground/55 px-5 py-6 backdrop-blur-[2px]"
+    >
+      <motion.div
         role="alertdialog"
         aria-modal="true"
         aria-labelledby="co-timeup-title"
         aria-describedby="co-timeup-desc"
-        className="w-full max-w-sm rounded-xl bg-background px-6 pb-6 pt-7 text-center shadow-2xl"
+        initial={{ opacity: 0, scale: reduce ? 1 : 0.96 }}
+        animate={{ opacity: 1, scale: 1 }}
+        transition={fade}
+        className="w-full max-w-[540px] rounded-2xl bg-background px-5 pb-6 pt-5 text-center shadow-2xl shadow-foreground/20 sm:px-10 sm:pb-9 sm:pt-8"
       >
-        <span aria-hidden className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-highlight text-highlight-foreground">
-          <Clock className="h-7 w-7" />
-        </span>
-        <h2 id="co-timeup-title" className="mt-4 font-display text-lg font-bold text-foreground">{tl("expiredTitle")}</h2>
-        <p id="co-timeup-desc" className="mt-2 text-sm leading-relaxed text-muted-foreground">{tl("expiredDesc")}</p>
+        <motion.div
+          initial={{ opacity: 0, y: reduce ? 0 : 8 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={reduce ? { duration: 0 } : { duration: 0.3, delay: 0.08, ease: "easeOut" }}
+          className="mx-auto w-full max-w-[400px]"
+        >
+          <Image
+            src="/images/banner/waktu-habis-1.png"
+            alt=""
+            width={1536}
+            height={1024}
+            sizes="(min-width: 640px) 400px, 85vw"
+            preload
+            className="h-auto w-full object-contain"
+          />
+        </motion.div>
+        <h2 id="co-timeup-title" className="mt-4 font-display text-[22px] font-bold leading-tight text-foreground sm:mt-5 sm:text-[26px]">
+          {tl("expiredTitle")}
+        </h2>
+        <p id="co-timeup-desc" className="mt-2.5 text-[15px] leading-relaxed text-muted-foreground sm:text-base">
+          {tl("expiredDesc")}
+        </p>
         <button
           ref={btnRef}
           type="button"
-          onClick={onRestart}
-          className="mt-6 h-11 w-full rounded-lg bg-info text-sm font-semibold text-info-foreground transition hover:brightness-110"
+          disabled={leaving}
+          onClick={() => {
+            if (leaving) return;
+            setLeaving(true);
+            onRestart();
+          }}
+          className="mt-6 h-[54px] w-full rounded-xl bg-info px-6 text-[15px] font-semibold text-info-foreground transition hover:brightness-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-info/40 focus-visible:ring-offset-2 disabled:opacity-70 sm:mt-7 sm:w-auto sm:min-w-[320px]"
         >
           {tl("expiredCta")}
         </button>
-      </div>
-    </div>
+      </motion.div>
+    </motion.div>,
+    document.body,
   );
 }
 
