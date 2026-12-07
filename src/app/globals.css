@@ -3,6 +3,8 @@
 @import "shadcn/tailwind.css";
 
 @custom-variant dark (&:is(.dark *));
+/* macOS "Kurangi transparansi": panel kaca jadi solid (dasbor akun). */
+@custom-variant reduce-transparency (@media (prefers-reduced-transparency: reduce));
 
 @theme inline {
   --font-display: var(--font-poppins), "Poppins", sans-serif;
@@ -43,6 +45,15 @@
   --color-destructive: var(--destructive);
   --color-border: var(--border);
   --color-input: var(--input);
+  /* Dasbor akun (DESIGN.md §2.6): sidebar netral hangat, kartu kaca, wallpaper. */
+  --color-shell: var(--shell);
+  --color-shell-border: var(--shell-border);
+  --color-shell-hover: var(--shell-hover);
+  --color-glass: var(--glass);
+  --color-glass-border: var(--glass-border);
+  --color-scrim: var(--scrim);
+  --color-wallpaper-from: var(--wallpaper-from);
+  --color-wallpaper-to: var(--wallpaper-to);
   --color-ring: var(--ring);
   --color-chart-1: var(--chart-1);
   --color-chart-2: var(--chart-2);
@@ -307,6 +318,16 @@ body {
   --starburst: #FF8A3D;
 
   --chart-3: #FF9AAE;
+
+  /* Dasbor akun (DESIGN.md §2.6) */
+  --shell: rgb(246 244 240 / 0.9);
+  --shell-border: rgb(41 37 36 / 0.08);
+  --shell-hover: rgb(41 37 36 / 0.05);
+  --glass: rgb(255 255 255 / 0.8);
+  --glass-border: rgb(41 37 36 / 0.07);
+  --scrim: rgb(248 246 243 / 0.9);
+  --wallpaper-from: #F8F6F3;
+  --wallpaper-to: #EEEBE6;
 }
 
 .dark {
@@ -338,6 +359,15 @@ body {
   --starburst: #FF9A57;
 
   --chart-3: #FFB3C1;
+
+  --shell: rgb(30 30 32 / 0.92);
+  --shell-border: rgb(255 255 255 / 0.07);
+  --shell-hover: rgb(255 255 255 / 0.06);
+  --glass: rgb(38 38 41 / 0.78);
+  --glass-border: rgb(255 255 255 / 0.07);
+  --scrim: rgb(23 23 25 / 0.9);
+  --wallpaper-from: #1E1E20;
+  --wallpaper-to: #161617;
 }
 
 /* Turunan: dideklarasikan ulang di .dark agar ikut nilai gelap. */

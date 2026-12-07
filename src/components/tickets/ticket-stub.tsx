@@ -24,11 +24,12 @@ export function TicketStatusBadge({ used, className }: { used: boolean; classNam
 }
 
 /** Garis perforasi horizontal dengan dua takik — memisahkan badan tiket dan sobekan. */
-export function Perforation({ notchClass = "bg-surface" }: { notchClass?: string }) {
+// lubang sobekan = warna latar dasbor akun (wallpaper), supaya terlihat bolong
+export function Perforation({ notchClass = "bg-wallpaper-from" }: { notchClass?: string }) {
   return (
-    <div className="relative h-0 border-t-2 border-dashed border-border" aria-hidden>
-      <span className={cn("absolute -left-3 -top-3 h-6 w-6 rounded-full border border-border", notchClass)} />
-      <span className={cn("absolute -right-3 -top-3 h-6 w-6 rounded-full border border-border", notchClass)} />
+    <div className="relative h-0 border-t-2 border-dashed border-glass-border" aria-hidden>
+      <span className={cn("absolute -left-3 -top-3 h-6 w-6 rounded-full border border-glass-border", notchClass)} />
+      <span className={cn("absolute -right-3 -top-3 h-6 w-6 rounded-full border border-glass-border", notchClass)} />
     </div>
   );
 }
@@ -47,7 +48,7 @@ export function TicketStub({ ticket, onTransfer }: { ticket: Ticket; onTransfer:
   });
 
   return (
-    <article className="flex flex-col overflow-hidden rounded-xl border border-border bg-background transition-shadow duration-200 hover:shadow-[0_0_0_1px_var(--primary-glow)]">
+    <article className="flex flex-col overflow-hidden rounded-[18px] border border-glass-border bg-card shadow-sm shadow-foreground/[0.03] transition-shadow duration-200 hover:shadow-md hover:shadow-foreground/[0.06]">
       <div className="flex-1 space-y-3 p-5">
         <div className="flex items-start justify-between gap-2">
           <span className="min-w-0 truncate font-mono text-[11px] font-medium uppercase tracking-widest text-muted-foreground">
@@ -82,7 +83,7 @@ export function TicketStub({ ticket, onTransfer }: { ticket: Ticket; onTransfer:
 
       <Perforation />
 
-      <div className="flex items-center justify-between gap-2 bg-surface px-5 py-4">
+      <div className="flex items-center justify-between gap-2 bg-foreground/[0.02] px-5 py-4">
         <span className="font-mono text-xs font-bold text-foreground">{t("code", { id: ticket.id })}</span>
         <div className="flex items-center gap-2">
           {!ticket.is_scanned && (

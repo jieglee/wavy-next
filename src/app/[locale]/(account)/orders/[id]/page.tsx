@@ -115,7 +115,7 @@ export default function OrderDetailPage({ params }: { params: Promise<{ id: stri
         </Link>
         <div className="space-y-6">
           {/* Header Card */}
-          <div className="rounded-xl border border-border bg-background p-5 sm:p-8">
+          <div className="rounded-[18px] border border-glass-border bg-card p-5 shadow-sm shadow-foreground/[0.03] sm:p-8">
             <div className="flex flex-wrap items-center justify-between gap-4 border-b border-border pb-6">
               <div>
                 <span className="font-mono text-[11px] font-medium uppercase tracking-widest text-muted-foreground">{tOrder("number")}</span>
