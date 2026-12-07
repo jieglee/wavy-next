@@ -1,15 +1,16 @@
-import { Compass, Heart, House, Receipt, Settings, Ticket, UserRound, type LucideIcon } from "lucide-react";
+import { Compass, House, Receipt, Settings, Ticket, UserRound, type LucideIcon } from "lucide-react";
 
 export type AccountNavItem = {
   href: string;
-  key: "home" | "tickets" | "orders" | "concerts" | "favorites" | "profile" | "settings";
+  key: "home" | "tickets" | "orders" | "concerts" | "profile" | "settings";
   icon: LucideIcon;
   /** badge angka dari data akun */
   badge?: "pending";
 };
 
 // Menu dasbor customer (DESIGN.md §2.6). Waiting list belum ada di backend (notify-me tanpa daftar), jadi tidak tampil.
-// Konser keluar ke halaman publik; Favorit = bagian "Artis yang kamu ikuti" di Beranda.
+// Konser keluar ke halaman publik. Tiap tujuan muncul sekali: search & notifikasi hanya di header halaman,
+// Profil & Pengaturan hanya di grup Akun.
 export const ACCOUNT_NAV: { key: "main" | "explore" | "account"; items: AccountNavItem[] }[] = [
   {
     key: "main",
@@ -23,7 +24,6 @@ export const ACCOUNT_NAV: { key: "main" | "explore" | "account"; items: AccountN
     key: "explore",
     items: [
       { href: "/concerts", key: "concerts", icon: Compass },
-      { href: "/home#favorites", key: "favorites", icon: Heart },
     ],
   },
   {
@@ -37,6 +37,5 @@ export const ACCOUNT_NAV: { key: "main" | "explore" | "account"; items: AccountN
 
 export const ACCOUNT_NAV_ITEMS = ACCOUNT_NAV.flatMap((g) => g.items);
 
-/** Aktif: path sama atau turunannya. Link dengan hash (Favorit) tidak pernah menandai aktif. */
-export const isNavActive = (pathname: string, href: string) =>
-  !href.includes("#") && (pathname === href || pathname.startsWith(`${href}/`));
+/** Aktif: path sama atau turunannya. */
+export const isNavActive = (pathname: string, href: string) => pathname === href || pathname.startsWith(`${href}/`);

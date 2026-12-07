@@ -5,9 +5,8 @@ import { AnimatePresence, motion } from "motion/react";
 import { useAccountData } from "./account-data";
 
 /**
- * Wallpaper dasbor (DESIGN.md §2.6): poster konser terdekat milik user, di-blur besar lalu ditutup scrim
- * (gelap di dark mode, terang di light mode) supaya kaca sidebar & kartu terasa macOS.
- * Tanpa tiket mendatang / gambar gagal -> gradient maroon kalem (token wallpaper-from/to).
+ * Wallpaper dasbor (DESIGN.md §2.6): latar netral hangat (terang) / abu gelap (gelap). Poster konser terdekat milik
+ * user hanya jejak samar: blur besar, desaturasi, opacity rendah, lalu ditutup scrim tebal supaya UI tetap netral.
  */
 export function AccountWallpaper() {
   const { nextTicket } = useAccountData();
@@ -25,10 +24,10 @@ export function AccountWallpaper() {
             alt=""
             onError={() => setFailed(show)}
             initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
+            animate={{ opacity: 0.45 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.8 }}
-            className="absolute inset-0 h-full w-full scale-125 object-cover blur-[90px] saturate-150"
+            className="absolute inset-0 h-full w-full scale-125 object-cover blur-[120px] saturate-50"
           />
         )}
       </AnimatePresence>

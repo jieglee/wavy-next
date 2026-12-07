@@ -9,7 +9,7 @@ import { cn } from "@/lib/utils";
 
 /**
  * Header halaman dasbor akun (DESIGN.md §2.6): judul 28px semibold + subjudul abu kecil;
- * kanan: search kapsul (membuka command palette) dan tombol bulat notifikasi.
+ * kanan: satu-satunya pintu search (kapsul + ⌘K, membuka command palette) dan notifikasi (lonceng).
  */
 export function AccountPageHeader({ title, subtitle, children }: { title: string; subtitle?: ReactNode; children?: ReactNode }) {
   const t = useTranslations("Account.shell");
@@ -30,13 +30,12 @@ export function AccountPageHeader({ title, subtitle, children }: { title: string
           aria-label={t("search")}
           className={cn(
             glassCard,
-            "group flex h-10 items-center gap-3 rounded-full p-1 text-sm text-muted-foreground transition-colors hover:text-foreground sm:w-60 sm:pl-4"
+            "flex h-10 w-10 items-center justify-center gap-2.5 rounded-full text-sm text-muted-foreground transition-colors hover:text-foreground sm:w-64 sm:justify-start sm:pl-3.5 sm:pr-2"
           )}
         >
+          <Search className="h-4 w-4 shrink-0" strokeWidth={2} />
           <span className="hidden flex-1 truncate text-left sm:block">{t("searchPlaceholder")}</span>
-          <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-foreground text-background">
-            <Search className="h-4 w-4" strokeWidth={2.2} />
-          </span>
+          <kbd className="hidden rounded-md border border-glass-border bg-muted px-1.5 py-px font-sans text-[10.5px] text-muted-foreground sm:block">⌘K</kbd>
         </button>
         <button
           type="button"
@@ -46,7 +45,7 @@ export function AccountPageHeader({ title, subtitle, children }: { title: string
         >
           <Bell className="h-[18px] w-[18px]" />
           {unreadCount > 0 && (
-            <span className="absolute -right-0.5 -top-0.5 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-starburst px-1 text-[10px] font-semibold tabular-nums text-primary-foreground">
+            <span className="absolute -right-0.5 -top-0.5 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-primary px-1 text-[10px] font-semibold tabular-nums text-primary-foreground">
               {unreadCount > 9 ? "9+" : unreadCount}
             </span>
           )}

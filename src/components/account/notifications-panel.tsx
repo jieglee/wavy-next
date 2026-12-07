@@ -98,7 +98,7 @@ export function NotificationsPanel({ open, onClose }: { open: boolean; onClose: 
                           n.read ? "cursor-default" : "hover:bg-foreground/[0.05]"
                         )}
                       >
-                        <span className={cn("mt-1.5 size-2 shrink-0 rounded-full", n.read ? "bg-transparent" : "bg-starburst")} aria-hidden />
+                        <span className={cn("mt-1.5 size-2 shrink-0 rounded-full", n.read ? "bg-transparent" : "bg-primary")} aria-hidden />
                         <span className="min-w-0 flex-1">
                           <span className={cn("block text-sm text-foreground", !n.read && "font-semibold")}>{n.title}</span>
                           <span className="mt-0.5 block text-[13px] leading-snug text-muted-foreground">{n.message}</span>
