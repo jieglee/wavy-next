@@ -5,7 +5,7 @@ import { EWALLETS, SUPPORTED_METHODS, VA_BANKS, usePaymentConfig, type Simulated
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { useSelectedLayoutSegment } from "next/navigation";
 import { Link, useRouter } from "@/i18n/navigation";
-import { Ticket, ChevronDown, ChevronLeft, ChevronUp, AlertTriangle, Info, RefreshCw, Trash2, Clock, Check } from "lucide-react";
+import { ChevronDown, ChevronLeft, ChevronUp, AlertTriangle, Info, RefreshCw, Trash2, Clock, Check } from "lucide-react";
 import toast from "react-hot-toast";
 import { useFormatter, useTranslations } from "next-intl";
 import { OrderErrorAlert, type OrderSubmitError } from "@/components/checkout/order-error-alert";
@@ -63,13 +63,12 @@ export default function CheckoutFlow({ concertId: id }: { concertId: string }) {
   const [dobMonth, setDobMonth] = useState("");
   const [dobYear, setDobYear] = useState("");
   const [gender, setGender] = useState<"" | "L" | "P">("");
-  const [waConsent, setWaConsent] = useState<"Ya" | "Tidak">("Ya");
+  // pilihan WhatsApp tidak lagi ditampilkan di Detail Pesanan: notifikasi pesanan lewat WhatsApp = "Ya" (default sebelumnya)
+  const waConsent = "Ya" as const;
   const [agreeTerms, setAgreeTerms] = useState(false);
   const [agreeData, setAgreeData] = useState(false);
-  // pemegang tiket ke-n; tiket 1 bisa memakai data pemesan
+  // pemegang tiket ke-n; tiket 1 = data pemesan (form pertama)
   const [holders, setHolders] = useState<Holder[]>([]);
-  const [sameAsBuyer, setSameAsBuyer] = useState(true);
-  const [saveProfile, setSaveProfile] = useState(false);
   const [prefillError, setPrefillError] = useState<string | null>(null);
   const [prefilled, setPrefilled] = useState(false);
   const [formErrors, setFormErrors] = useState<Record<string, string>>({});
@@ -178,12 +177,10 @@ export default function CheckoutFlow({ concertId: id }: { concertId: string }) {
             if (f.email) setEmail(f.email);
             if (f.phone) setPhone(localPhone(f.phone));
             if (Array.isArray(s.holderNames)) setHolders(s.holderNames.map((n) => ({ fullName: String(n ?? ""), idNumber: "" })));
-            if (typeof s.sameAsBuyer === "boolean") setSameAsBuyer(s.sameAsBuyer);
             if (f.dobDay) setDobDay(f.dobDay);
             if (f.dobMonth) setDobMonth(f.dobMonth);
             if (f.dobYear) setDobYear(f.dobYear);
             if (f.gender === "L" || f.gender === "P") setGender(f.gender);
-            if (f.waConsent === "Ya" || f.waConsent === "Tidak") setWaConsent(f.waConsent);
           }
         }
       } catch { /* abaikan storage rusak */ }
@@ -239,12 +236,12 @@ export default function CheckoutFlow({ concertId: id }: { concertId: string }) {
     if (loading) return;
     try {
       sessionStorage.setItem(`wavy-checkout-${id}`, JSON.stringify({
-        qtyMap, step, sameAsBuyer, section, seats, holdExpiresAt, bookingExpiresAt, payMethod,
-        form: { fullName, email, phone, dobDay, dobMonth, dobYear, gender, waConsent },
+        qtyMap, step, section, seats, holdExpiresAt, bookingExpiresAt, payMethod,
+        form: { fullName, email, phone, dobDay, dobMonth, dobYear, gender },
         holderNames: holders.map((h) => h.fullName),
       }));
     } catch { /* abaikan storage penuh */ }
-  }, [loading, id, qtyMap, step, section, seats, holdExpiresAt, bookingExpiresAt, payMethod, fullName, email, phone, dobDay, dobMonth, dobYear, gender, waConsent, holders, sameAsBuyer]);
+  }, [loading, id, qtyMap, step, section, seats, holdExpiresAt, bookingExpiresAt, payMethod, fullName, email, phone, dobDay, dobMonth, dobYear, gender, holders]);
 
   function dropStored() {
     try { sessionStorage.removeItem(`wavy-checkout-${id}`); } catch { /* abaikan */ }
@@ -258,9 +255,9 @@ export default function CheckoutFlow({ concertId: id }: { concertId: string }) {
 
   const totalTickets = entries.reduce((s, e) => s + e.qty, 0);
   const totalPrice = entries.reduce((s, e) => s + Number(e.cat.price) * e.qty, 0);
-  // satu entri per tiket; tiket 1 = data pemesan bila "sama dengan pemesan" dicentang
+  // satu entri per tiket; tiket 1 = data pemesan (form pertama)
   const holderValues: Holder[] = Array.from({ length: totalTickets }, (_, i) =>
-    i === 0 && sameAsBuyer ? { fullName, idNumber } : (holders[i] ?? emptyHolder)
+    i === 0 ? { fullName, idNumber } : (holders[i] ?? emptyHolder)
   );
   const setHolder = (i: number, patch: Partial<Holder>) =>
     setHolders((prev) => {
@@ -483,7 +480,7 @@ export default function CheckoutFlow({ concertId: id }: { concertId: string }) {
         holders: data.holders.map((h) => ({ full_name: h.fullName, id_number: h.idNumber })),
         agree_terms: data.agreeTerms,
         agree_data: data.agreeData,
-        save_to_profile: saveProfile,
+        save_to_profile: false,
         ...(seats ? { seats } : {}),
       });
       dropStored();
@@ -572,8 +569,7 @@ export default function CheckoutFlow({ concertId: id }: { concertId: string }) {
     );
   const labelCls = "mb-1.5 block text-xs font-medium text-foreground/85";
   const errCls = "mt-1 text-xs text-destructive";
-  const hintCls = "mt-1 text-[11px] text-muted-foreground";
-  const req = <span className="text-destructive" aria-hidden> *</span>;
+  const req = <span className="text-destructive" aria-hidden>*</span>;
   const months = Array.from({ length: 12 }, (_, i) => format.dateTime(new Date(2000, i, 1), { month: "long" }));
   const timer = mmss(timeLeft);
   const stepLine = (label: string) => (
@@ -591,6 +587,8 @@ export default function CheckoutFlow({ concertId: id }: { concertId: string }) {
   if (view === "details") {
     const payDisabled = salesBlocked || submitting || !agreeTerms || !agreeData || totalTickets === 0;
     const payLabel = submitting ? t("cta.processing") : tl("payNow");
+    const sessionDate = format.dateTime(eventDate, { day: "numeric", month: "long", timeZone: "Asia/Jakarta" });
+    const visitorTitle = tl("visitorHeading", { name: entries[0]?.cat.name ?? "", date: sessionDate });
     return (
       <div className="min-h-dvh bg-background">
         <CheckoutTopBar />
@@ -620,121 +618,93 @@ export default function CheckoutFlow({ concertId: id }: { concertId: string }) {
             </div>
           )}
 
-          <div className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_360px] lg:items-start">
+          <div className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_368px] lg:items-start lg:gap-8">
             <div className="min-w-0 space-y-6">
-              {/* ---------- Pengunjung ---------- */}
-              <section className="rounded-lg border border-border bg-background">
-                <div className="border-b border-border px-4 py-4 sm:px-6">
-                  <h2 className="font-display text-lg font-bold text-foreground">{tl("visitors")}</h2>
-                  <p className="mt-1 text-xs leading-relaxed text-muted-foreground">{tl("visitorsHint")}</p>
+              {/* ---------- Pengunjung: satu form per tiket, judul = kategori (tanggal sesi) ---------- */}
+              <section className="rounded-lg border border-border bg-background" aria-labelledby="co-visitors">
+                <div className="border-b border-border px-5 py-4">
+                  <h2 id="co-visitors" className="text-lg font-semibold text-foreground">{tl("visitors")}</h2>
                   {prefillError && (
-                    <p role="alert" className="mt-2 text-xs font-semibold text-destructive">
+                    <p role="alert" className="mt-1 text-xs font-semibold text-destructive">
                       {t("form.prefillFailed", { reason: prefillError })}
                     </p>
                   )}
                 </div>
-
-                <fieldset className="px-4 py-5 sm:px-6">
-                  <legend className="sr-only">{tl("visitor", { n: 1 })}</legend>
-                  <VisitorHeading n={1} badge={tl("buyerBadge")} category={entries[0]?.cat.name} seat={seats?.[0] ? tv("label", seats[0]) : null} />
-                  <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
-                    <div>
-                      <label htmlFor="co-name" className={labelCls}>{t("form.fullName")}{req}</label>
-                      <input id="co-name" value={fullName} onChange={(e) => setFullName(e.target.value)} className={inputCls(formErrors.fullName)} placeholder={t("form.fullNamePlaceholder")} autoComplete="name" aria-invalid={!!formErrors.fullName} aria-describedby={formErrors.fullName ? "co-name-err" : undefined} />
-                      {formErrors.fullName && <p id="co-name-err" className={errCls}>{formErrors.fullName}</p>}
-                    </div>
-                    <div>
-                      <label htmlFor="co-email" className={labelCls}>{t("form.email")}{req}</label>
-                      <input id="co-email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} className={inputCls(formErrors.email)} placeholder={t("form.emailPlaceholder")} autoComplete="email" aria-invalid={!!formErrors.email} aria-describedby={formErrors.email ? "co-email-err" : undefined} />
-                      {formErrors.email && <p id="co-email-err" className={errCls}>{formErrors.email}</p>}
-                    </div>
-                    <div>
-                      <label htmlFor="co-phone" className={labelCls}>{t("form.phone")}{req}</label>
-                      <div className={cn("flex overflow-hidden rounded-lg border bg-background focus-within:border-info focus-within:ring-2 focus-within:ring-info/20", formErrors.phone ? "border-destructive" : "border-input")}>
-                        <span aria-label={tl("countryCode")} className="flex shrink-0 items-center border-r border-input bg-surface px-3 font-mono text-sm text-foreground/85">
-                          +62
-                        </span>
-                        <input id="co-phone" type="tel" inputMode="tel" value={phone} onChange={(e) => setPhone(localPhone(e.target.value))} className="min-w-0 flex-1 bg-transparent px-3 py-2.5 font-mono text-sm text-foreground outline-none placeholder:text-muted-foreground/60" placeholder="812 3456 7890" autoComplete="tel-national" aria-invalid={!!formErrors.phone} aria-describedby="co-phone-hint" />
-                      </div>
-                      {formErrors.phone ? <p id="co-phone-hint" className={errCls}>{formErrors.phone}</p> : <p id="co-phone-hint" className={hintCls}>{t("form.phoneHint")}</p>}
-                    </div>
-                    <div>
-                      <label htmlFor="co-id" className={labelCls}>{t("form.idNumber")}{req}</label>
-                      <input id="co-id" inputMode="numeric" maxLength={20} value={idNumber} onChange={(e) => setIdNumber(e.target.value.replace(/[^\d\s]/g, ""))} className={cn(inputCls(formErrors.idNumber), "font-mono")} placeholder={t("form.idNumberPlaceholder")} autoComplete="off" aria-invalid={!!formErrors.idNumber} aria-describedby="co-id-hint" />
-                      {formErrors.idNumber ? <p id="co-id-hint" className={errCls}>{formErrors.idNumber}</p> : <p id="co-id-hint" className={hintCls}>{t("form.idNumberHint")}</p>}
-                    </div>
-                    <fieldset>
-                      <legend className={labelCls}>{t("form.dob")}{req}</legend>
-                      <div className="flex gap-2">
-                        <input inputMode="numeric" maxLength={2} aria-label={t("form.dobDay")} value={dobDay} onChange={(e) => setDobDay(e.target.value.replace(/\D/g, ""))} className={cn(inputCls(formErrors.dob), "w-14 min-w-0 shrink-0 text-center font-mono")} placeholder={t("form.dobDayPlaceholder")} />
-                        <div className="relative min-w-0 flex-1">
-                          <select
-                            value={dobMonth}
-                            aria-label={t("form.dobMonth")}
-                            onChange={(e) => setDobMonth(e.target.value)}
-                            className={cn(inputCls(formErrors.dob), "appearance-none pr-8", !dobMonth && "text-muted-foreground/70")}
-                          >
-                            <option value="" disabled>{t("form.dobMonthPlaceholder")}</option>
-                            {months.map((m, i) => (
-                              <option key={i} value={i + 1}>{m}</option>
-                            ))}
-                          </select>
-                          <ChevronDown className="pointer-events-none absolute right-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground/70" />
+                {holderValues.map((h, i) => (
+                  <fieldset key={i} className={cn("px-5 py-5", i > 0 && "border-t border-border")}>
+                    <legend className="sr-only">{`${visitorTitle} · ${tl("ticketN", { n: i + 1 })}`}</legend>
+                    <VisitorHeading
+                      title={visitorTitle}
+                      ticket={totalTickets > 1 ? tl("ticketN", { n: i + 1 }) : null}
+                      seat={seats?.[i] ? tv("label", seats[i]) : null}
+                    />
+                    {i === 0 ? (
+                      <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
+                        <div>
+                          <label htmlFor="co-name" className={labelCls}>{t("form.fullName")}{req}</label>
+                          <input id="co-name" value={fullName} onChange={(e) => setFullName(e.target.value)} className={inputCls(formErrors.fullName)} placeholder={t("form.fullNamePlaceholder")} autoComplete="name" aria-invalid={!!formErrors.fullName} aria-describedby={formErrors.fullName ? "co-name-err" : undefined} />
+                          {formErrors.fullName && <p id="co-name-err" className={errCls}>{formErrors.fullName}</p>}
                         </div>
-                        <input inputMode="numeric" maxLength={4} aria-label={t("form.dobYear")} value={dobYear} onChange={(e) => setDobYear(e.target.value.replace(/\D/g, ""))} className={cn(inputCls(formErrors.dob), "w-[72px] min-w-0 shrink-0 text-center font-mono")} placeholder={t("form.dobYearPlaceholder")} />
+                        <div>
+                          <label htmlFor="co-email" className={labelCls}>{t("form.email")}{req}</label>
+                          <input id="co-email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} className={inputCls(formErrors.email)} placeholder={t("form.emailPlaceholder")} autoComplete="email" aria-invalid={!!formErrors.email} aria-describedby={formErrors.email ? "co-email-err" : undefined} />
+                          {formErrors.email && <p id="co-email-err" className={errCls}>{formErrors.email}</p>}
+                        </div>
+                        <div>
+                          <label htmlFor="co-phone" className={labelCls}>{t("form.phone")}{req}</label>
+                          <div className={cn("flex overflow-hidden rounded-lg border bg-background focus-within:border-info focus-within:ring-2 focus-within:ring-info/20", formErrors.phone ? "border-destructive" : "border-input")}>
+                            <span aria-label={tl("countryCode")} className="flex shrink-0 items-center border-r border-input bg-surface px-3 font-mono text-sm text-foreground/85">
+                              +62
+                            </span>
+                            <input id="co-phone" type="tel" inputMode="tel" value={phone} onChange={(e) => setPhone(localPhone(e.target.value))} className="min-w-0 flex-1 bg-transparent px-3 py-2.5 font-mono text-sm text-foreground outline-none placeholder:text-muted-foreground/60" placeholder="812 3456 7890" autoComplete="tel-national" aria-invalid={!!formErrors.phone} aria-describedby={formErrors.phone ? "co-phone-err" : undefined} />
+                          </div>
+                          {formErrors.phone && <p id="co-phone-err" className={errCls}>{formErrors.phone}</p>}
+                        </div>
+                        <div>
+                          <label htmlFor="co-id" className={labelCls}>{tl("idNumberLabel")}{req}</label>
+                          <input id="co-id" inputMode="numeric" maxLength={20} value={idNumber} onChange={(e) => setIdNumber(e.target.value.replace(/[^\d\s]/g, ""))} className={cn(inputCls(formErrors.idNumber), "font-mono")} placeholder={t("form.idNumberPlaceholder")} autoComplete="off" aria-invalid={!!formErrors.idNumber} aria-describedby={formErrors.idNumber ? "co-id-err" : undefined} />
+                          {formErrors.idNumber && <p id="co-id-err" className={errCls}>{formErrors.idNumber}</p>}
+                        </div>
+                        <fieldset>
+                          <legend className={labelCls}>{t("form.dob")}{req}</legend>
+                          <div className="flex gap-2">
+                            <input inputMode="numeric" maxLength={2} aria-label={t("form.dobDay")} value={dobDay} onChange={(e) => setDobDay(e.target.value.replace(/\D/g, ""))} className={cn(inputCls(formErrors.dob), "w-14 min-w-0 shrink-0 text-center font-mono")} placeholder={t("form.dobDayPlaceholder")} />
+                            <div className="relative min-w-0 flex-1">
+                              <select
+                                value={dobMonth}
+                                aria-label={t("form.dobMonth")}
+                                onChange={(e) => setDobMonth(e.target.value)}
+                                className={cn(inputCls(formErrors.dob), "appearance-none pr-8", !dobMonth && "text-muted-foreground/70")}
+                              >
+                                <option value="" disabled>{t("form.dobMonthPlaceholder")}</option>
+                                {months.map((m, k) => (
+                                  <option key={k} value={k + 1}>{m}</option>
+                                ))}
+                              </select>
+                              <ChevronDown className="pointer-events-none absolute right-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground/70" />
+                            </div>
+                            <input inputMode="numeric" maxLength={4} aria-label={t("form.dobYear")} value={dobYear} onChange={(e) => setDobYear(e.target.value.replace(/\D/g, ""))} className={cn(inputCls(formErrors.dob), "w-[72px] min-w-0 shrink-0 text-center font-mono")} placeholder={t("form.dobYearPlaceholder")} />
+                          </div>
+                          {formErrors.dob && <p className={errCls}>{formErrors.dob}</p>}
+                        </fieldset>
+                        <fieldset>
+                          <legend className={labelCls}>{t("form.gender")}{req}</legend>
+                          <div className="flex flex-wrap gap-x-5 gap-y-2 pt-2">
+                            {(["L", "P"] as const).map((g) => (
+                              <label key={g} className="flex cursor-pointer items-center gap-2 text-sm text-foreground/85">
+                                <input type="radio" name="gender" checked={gender === g} onChange={() => setGender(g)} className="h-4 w-4 accent-info" />
+                                {g === "L" ? t("form.male") : t("form.female")}
+                              </label>
+                            ))}
+                          </div>
+                          {formErrors.gender && <p className={errCls}>{formErrors.gender}</p>}
+                        </fieldset>
                       </div>
-                      {formErrors.dob && <p className={errCls}>{formErrors.dob}</p>}
-                    </fieldset>
-                    <fieldset>
-                      <legend className={labelCls}>{t("form.gender")}{req}</legend>
-                      <div className="flex flex-wrap gap-x-5 gap-y-2 pt-2">
-                        {(["L", "P"] as const).map((g) => (
-                          <label key={g} className="flex cursor-pointer items-center gap-2 text-sm text-foreground/85">
-                            <input type="radio" name="gender" checked={gender === g} onChange={() => setGender(g)} className="h-4 w-4 accent-info" />
-                            {g === "L" ? t("form.male") : t("form.female")}
-                          </label>
-                        ))}
-                      </div>
-                      {formErrors.gender && <p className={errCls}>{formErrors.gender}</p>}
-                    </fieldset>
-                    <fieldset className="sm:col-span-2">
-                      <legend className="text-xs font-medium leading-relaxed text-foreground/85">{t("form.waConsent")}</legend>
-                      <div className="mt-2 flex flex-wrap gap-x-5 gap-y-2">
-                        {(["Ya", "Tidak"] as const).map((v) => (
-                          <label key={v} className="flex cursor-pointer items-center gap-2 text-sm text-foreground/85">
-                            <input type="radio" name="wa" checked={waConsent === v} onChange={() => setWaConsent(v)} className="h-4 w-4 accent-info" />
-                            {v === "Ya" ? t("form.yes") : t("form.no")}
-                          </label>
-                        ))}
-                      </div>
-                    </fieldset>
-                    <label className="flex cursor-pointer items-start gap-2 text-xs leading-relaxed text-foreground/85 sm:col-span-2">
-                      <input type="checkbox" checked={saveProfile} onChange={(e) => setSaveProfile(e.target.checked)} className="mt-0.5 h-4 w-4 shrink-0 accent-info" />
-                      <span>{t("form.saveProfile")}</span>
-                    </label>
-                    <label className="flex cursor-pointer items-start gap-2 text-xs font-semibold leading-relaxed text-foreground sm:col-span-2">
-                      <input type="checkbox" checked={sameAsBuyer} onChange={(e) => setSameAsBuyer(e.target.checked)} className="mt-0.5 h-4 w-4 shrink-0 accent-info" />
-                      <span>{tl("buyerIsHolder")}</span>
-                    </label>
-                  </div>
-                  {!sameAsBuyer && (
-                    <div className="mt-4 rounded-lg border border-border bg-surface p-4">
-                      <p className="text-sm font-semibold text-foreground">{tl("holderOne")}</p>
-                      <HolderFields i={0} holder={holderValues[0] ?? emptyHolder} errors={formErrors} onChange={setHolder} labelCls={labelCls} errCls={errCls} inputCls={inputCls} req={req} />
-                    </div>
-                  )}
-                </fieldset>
-
-                {holderValues.slice(1).map((h, k) => {
-                  const i = k + 1;
-                  return (
-                    <fieldset key={i} className="border-t border-border px-4 py-5 sm:px-6">
-                      <legend className="sr-only">{tl("visitor", { n: i + 1 })}</legend>
-                      <VisitorHeading n={i + 1} category={entries[0]?.cat.name} seat={seats?.[i] ? tv("label", seats[i]) : null} />
+                    ) : (
                       <HolderFields i={i} holder={h} errors={formErrors} onChange={setHolder} labelCls={labelCls} errCls={errCls} inputCls={inputCls} req={req} />
-                    </fieldset>
-                  );
-                })}
+                    )}
+                  </fieldset>
+                ))}
               </section>
 
               {/* ---------- Metode pembayaran ---------- */}
@@ -760,20 +730,18 @@ export default function CheckoutFlow({ concertId: id }: { concertId: string }) {
                 </div>
               )}
 
-              {/* ---------- Persetujuan ---------- */}
-              <section className="space-y-3 rounded-lg border border-border bg-background px-4 py-5 sm:px-6">
-                <h2 className="font-display text-base font-bold text-foreground">{t("form.agreementsTitle")}</h2>
+              {/* ---------- Persetujuan: dua checkbox ringkas ---------- */}
+              <div className="space-y-3">
                 <Agreement checked={agreeTerms} onChange={setAgreeTerms} error={formErrors.agreeTerms}>
                   {t.rich("form.agreeTerms", {
-                    link: (c) => <Link href="/terms" target="_blank" className="font-semibold text-info hover:underline">{c}</Link>,
-                    privacy: (c) => <Link href="/privacy" target="_blank" className="font-semibold text-info hover:underline">{c}</Link>,
+                    link: (c) => <Link href="/terms" target="_blank" className="font-bold text-info hover:underline">{c}</Link>,
+                    privacy: (c) => <Link href="/privacy" target="_blank" className="font-bold text-info hover:underline">{c}</Link>,
                   })}
                 </Agreement>
                 <Agreement checked={agreeData} onChange={setAgreeData} error={formErrors.agreeData}>
-                  {t.rich("form.agreeData", { link: (c) => <Link href="/privacy" target="_blank" className="font-semibold text-info hover:underline">{c}</Link> })}
+                  {t.rich("form.agreeData", { link: (c) => <Link href="/privacy" target="_blank" className="font-bold text-info hover:underline">{c}</Link> })}
                 </Agreement>
-                {(!agreeTerms || !agreeData) && <p className={hintCls}>{t("form.agreeRequired")}</p>}
-              </section>
+              </div>
 
               {orderError && (
                 <OrderErrorAlert value={orderError} concertId={id} onRetry={handlePesan} onReselect={handleReselect} />
@@ -784,32 +752,28 @@ export default function CheckoutFlow({ concertId: id }: { concertId: string }) {
             <aside className="hidden lg:sticky lg:top-24 lg:block">
               <div className="overflow-hidden rounded-lg border border-border bg-background">
                 {bookingActive && <BookingTimer timer={timer} urgent={timeLeft < 60} label={tl("timeLeft")} />}
-                <div className="p-5">
-                  <h2 className="font-display text-lg font-bold text-foreground">{tl("summaryTitle")}</h2>
-                  <OrderLines entries={entries} section={section} seats={seats} lineTotal />
+                <div className="px-5 py-5">
+                  <h2 className="text-lg font-semibold text-foreground">{tl("summaryTitle")}</h2>
+                  <OrderLines entries={entries} section={section} seats={seats} lineTotal when={sessionDate} />
                   <div className="my-4 h-px bg-border" />
                   <div className="flex items-center justify-between gap-4 text-sm">
                     <span className="text-muted-foreground">{tl("subtotal", { count: totalTickets })}</span>
-                    <span className="font-mono font-semibold text-foreground">{formatIDR(totalPrice)}</span>
+                    <span className="font-mono text-foreground">{formatIDR(totalPrice)}</span>
                   </div>
-                  <div className="mt-4 flex items-center justify-between gap-4 border-t border-dashed border-border pt-4">
-                    <span className="text-sm font-semibold text-foreground">{tl("grandTotal")}</span>
+                  <div className="mt-4 flex items-center justify-between gap-4 border-t border-border pt-4">
+                    <span className="text-base font-bold text-foreground">{tl("grandTotal")}</span>
                     <span className="font-mono text-lg font-bold text-foreground">{formatIDR(totalPrice)}</span>
                   </div>
-                  <button
-                    type="button"
-                    onClick={handlePesan}
-                    disabled={payDisabled}
-                    className="mt-5 h-12 w-full rounded-lg bg-info text-base font-semibold text-info-foreground transition hover:brightness-110 disabled:cursor-not-allowed disabled:bg-muted-foreground/70 disabled:hover:brightness-100"
-                  >
-                    {payLabel}
-                  </button>
-                  {(!agreeTerms || !agreeData) && <p className="mt-2 text-center text-[11px] text-muted-foreground">{t("form.agreeRequired")}</p>}
-                  <p className="mt-3 text-[11px] leading-relaxed text-muted-foreground">
-                    {paymentMode === "simulation" ? t("paymentNoticeDemo") : MIDTRANS_ENABLED ? t("paymentNotice") : t("paymentNoticeManual")}
-                  </p>
                 </div>
               </div>
+              <button
+                type="button"
+                onClick={handlePesan}
+                disabled={payDisabled}
+                className="mt-4 h-12 w-full rounded-lg bg-info text-base font-semibold text-info-foreground transition hover:brightness-110 disabled:cursor-not-allowed disabled:bg-muted disabled:text-muted-foreground disabled:hover:brightness-100"
+              >
+                {payLabel}
+              </button>
             </aside>
           </div>
         </main>
@@ -837,7 +801,7 @@ export default function CheckoutFlow({ concertId: id }: { concertId: string }) {
               type="button"
               onClick={handlePesan}
               disabled={payDisabled}
-              className="h-12 shrink-0 rounded-lg bg-info px-5 text-sm font-semibold text-info-foreground transition hover:brightness-110 disabled:cursor-not-allowed disabled:bg-muted-foreground/70"
+              className="h-12 shrink-0 rounded-lg bg-info px-5 text-sm font-semibold text-info-foreground transition hover:brightness-110 disabled:cursor-not-allowed disabled:bg-muted disabled:text-muted-foreground"
             >
               {payLabel}
             </button>
@@ -1147,15 +1111,18 @@ function BookingTimer({ timer, urgent, label, bar, compact }: { timer: string; u
   );
 }
 
-function VisitorHeading({ n, badge, category, seat }: { n: number; badge?: string; category?: string; seat?: string | null }) {
-  const tl = useTranslations("Checkout.layout");
+/** Judul form pengunjung ala Loket: kategori (tanggal sesi), nomor tiket bila lebih dari satu, kursi dari peta. */
+function VisitorHeading({ title, ticket, seat }: { title: string; ticket?: string | null; seat?: string | null }) {
   return (
-    <div className="flex flex-wrap items-center gap-2">
-      <Ticket className="h-4 w-4 text-primary" aria-hidden />
-      <h3 className="text-sm font-bold text-foreground">{tl("visitor", { n })}</h3>
-      {badge && <span className="rounded-full bg-primary/10 px-2 py-0.5 text-[11px] font-semibold text-primary">{badge}</span>}
-      {category && <span className="font-mono text-[11px] text-muted-foreground">· {category}</span>}
-      {seat && <span className="font-mono text-[11px] font-medium text-info">· {seat}</span>}
+    <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
+      <h3 className="text-base font-semibold uppercase text-foreground">{title}</h3>
+      {(ticket || seat) && (
+        <span className="font-mono text-xs text-muted-foreground">
+          {ticket}
+          {ticket && seat && " · "}
+          {seat && <span className="font-medium text-info">{seat}</span>}
+        </span>
+      )}
     </div>
   );
 }
@@ -1180,6 +1147,7 @@ function HolderFields({
   req: ReactNode;
 }) {
   const t = useTranslations("Checkout");
+  const tl = useTranslations("Checkout.layout");
   const nameErr = errors[`holders.${i}.fullName`];
   const nikErr = errors[`holders.${i}.idNumber`];
   return (
@@ -1190,7 +1158,7 @@ function HolderFields({
         {nameErr && <p className={errCls}>{nameErr}</p>}
       </div>
       <div>
-        <label htmlFor={`co-h${i}-id`} className={labelCls}>{t("form.idNumber")}{req}</label>
+        <label htmlFor={`co-h${i}-id`} className={labelCls}>{tl("idNumberLabel")}{req}</label>
         <input id={`co-h${i}-id`} inputMode="numeric" maxLength={20} value={holder.idNumber} onChange={(e) => onChange(i, { idNumber: e.target.value.replace(/[^\d\s]/g, "") })} className={cn(inputCls(nikErr), "font-mono")} placeholder={t("form.idNumberPlaceholder")} autoComplete="off" aria-invalid={!!nikErr} />
         {nikErr && <p className={errCls}>{nikErr}</p>}
       </div>
@@ -1404,7 +1372,7 @@ function Agreement({
   return (
     <div>
       <label className="flex cursor-pointer items-start gap-2 text-xs leading-relaxed text-foreground/85">
-        <input type="checkbox" checked={checked} onChange={(e) => onChange(e.target.checked)} className="mt-0.5 h-4 w-4 shrink-0 accent-info" />
+        <input type="checkbox" checked={checked} onChange={(e) => onChange(e.target.checked)} className="mt-px h-4 w-4 shrink-0 cursor-pointer accent-info" />
         <span>{children}</span>
       </label>
       {error && <p className="mt-1 text-xs text-destructive">{error}</p>}
@@ -1418,12 +1386,15 @@ function OrderLines({
   section,
   seats,
   lineTotal = false,
+  when,
 }: {
   entries: { cat: TicketCategory; qty: number }[];
   section: string | null;
   seats: SeatRef[] | null;
   /** true = kanan menampilkan total baris (sidebar); false = harga satuan (ringkasan melayang ala Loket) */
   lineTotal?: boolean;
+  /** tanggal sesi di bawah nama kategori (sidebar Detail Pesanan) */
+  when?: string;
 }) {
   const tl = useTranslations("Checkout.layout");
   const ts = useTranslations("Checkout.summary");
@@ -1438,6 +1409,7 @@ function OrderLines({
             <span className="min-w-0 font-medium">{cat.name}</span>
             <span className="shrink-0 font-mono">{formatIDR(Number(cat.price) * (lineTotal ? qty : 1))}</span>
           </div>
+          {when && <p className="mt-0.5 text-xs text-muted-foreground">{when}</p>}
           <p className="mt-1 font-mono text-xs text-muted-foreground">{tl("lineQty", { price: formatIDR(Number(cat.price)), qty })}</p>
           {seats?.length ? (
             <ul className="mt-1 text-xs text-muted-foreground">
