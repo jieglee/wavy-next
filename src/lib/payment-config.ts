@@ -106,6 +106,22 @@ export function availableChannels(cfg: PaymentConfig | null | undefined): readon
   return ALL_PAYMENT_CHANNELS.filter((c) => fromApi.has(c));
 }
 
+/**
+ * Pilihan di Detail Pesanan (gaya Loket): satu kartu radio per opsi. Visa & Mastercard tidak punya kanal Midtrans
+ * terpisah — keduanya membuka form kartu Snap yang sama (credit_card), jadi dua opsi tampilan, satu kanal.
+ * Opsi hanya muncul bila kanalnya tersedia di mode aktif (availableChannels).
+ */
+export const CHECKOUT_PAY_OPTIONS = [
+  { key: "qris", channel: "qris" },
+  { key: "bca", channel: "bca_va" },
+  { key: "gopay", channel: "gopay" },
+  { key: "visa", channel: "credit_card" },
+  { key: "mastercard", channel: "credit_card" },
+] as const satisfies readonly { key: string; channel: PaymentChannel }[];
+export type CheckoutPayOption = (typeof CHECKOUT_PAY_OPTIONS)[number]["key"];
+/** Kanal yang ditawarkan di checkout = kanal milik CHECKOUT_PAY_OPTIONS. */
+export const CHECKOUT_CHANNELS: ReadonlySet<PaymentChannel> = new Set(CHECKOUT_PAY_OPTIONS.map((o) => o.channel));
+
 export const isPaymentChannel = (v: unknown): v is PaymentChannel =>
   typeof v === "string" && (ALL_PAYMENT_CHANNELS as readonly string[]).includes(v);
 

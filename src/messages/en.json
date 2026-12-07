@@ -583,14 +583,6 @@
             "expiredDesc": "Don't worry, you can try booking tickets again",
             "expiredCta": "Back to Ticket Selection",
             "paymentInfo": "Payment Information",
-            "qrisInfo": "Quick Response Code Indonesian Standard, or QRIS (pronounced \"KRIS\"), unifies the QR codes of many Payment System Service Providers (PJSP) into a single QR code. QRIS was developed by the payment system industry together with Bank Indonesia to make QR code transactions easier, faster, and secure.",
-            "payGroups": {
-                "card": "Credit Card",
-                "va": "Virtual Account",
-                "wallet": "Wallet",
-                "paylater": "PayLater",
-                "qr": "QR"
-            },
             "channels": {
                 "credit_card": "Credit/Debit Card",
                 "bca_va": "BCA Virtual Account",
@@ -624,6 +616,28 @@
                 "akulaku": "Akulaku",
                 "kredivo": "Kredivo",
                 "qris": "QRIS"
+            },
+            "payOptions": {
+                "qris": {
+                    "name": "QRIS",
+                    "info": "Pay by scanning a QR code with any mobile banking or e-wallet app that supports QRIS. Follow the payment instructions shown after your order is created."
+                },
+                "bca": {
+                    "name": "BCA Virtual Account",
+                    "info": "Use BCA Virtual Account to complete your payment through any available BCA channel. Your Virtual Account number and payment instructions will appear once the transaction is created."
+                },
+                "gopay": {
+                    "name": "GoPay",
+                    "info": "Use GoPay to complete your payment quickly. Follow the payment instructions or confirm in the app shown after the transaction is created."
+                },
+                "visa": {
+                    "name": "Visa",
+                    "info": "Use a supported Visa debit or credit card to complete the transaction. Follow the payment process available after your order is created."
+                },
+                "mastercard": {
+                    "name": "Mastercard",
+                    "info": "Use a supported Mastercard debit or credit card to complete the transaction. Follow the payment process available after your order is created."
+                }
             }
         }
     },

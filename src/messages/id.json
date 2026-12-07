@@ -583,14 +583,6 @@
             "expiredDesc": "Jangan khawatir, kamu bisa mencoba lagi untuk memesan tiket",
             "expiredCta": "Kembali ke Pemilihan Tiket",
             "paymentInfo": "Informasi Pembayaran",
-            "qrisInfo": "Quick Response Code Indonesian Standard atau biasa disingkat QRIS (dibaca KRIS) adalah penyatuan berbagai macam QR dari berbagai Penyelenggara Jasa Sistem Pembayaran (PJSP) menggunakan QR Code. QRIS dikembangkan oleh industri sistem pembayaran bersama dengan Bank Indonesia agar proses transaksi dengan QR Code dapat lebih mudah, cepat, dan terjaga.",
-            "payGroups": {
-                "card": "Credit Card",
-                "va": "Virtual Account",
-                "wallet": "Wallet",
-                "paylater": "PayLater",
-                "qr": "QR"
-            },
             "channels": {
                 "credit_card": "Kartu Kredit/Debit",
                 "bca_va": "BCA Virtual Account",
@@ -624,6 +616,28 @@
                 "akulaku": "Akulaku",
                 "kredivo": "Kredivo",
                 "qris": "QRIS"
+            },
+            "payOptions": {
+                "qris": {
+                    "name": "QRIS",
+                    "info": "Bayar dengan memindai kode QR menggunakan aplikasi mobile banking atau e-wallet yang mendukung QRIS. Ikuti instruksi pembayaran yang ditampilkan setelah pesanan dibuat."
+                },
+                "bca": {
+                    "name": "BCA Virtual Account",
+                    "info": "Gunakan layanan BCA Virtual Account untuk menyelesaikan pembayaran melalui kanal BCA yang tersedia. Nomor Virtual Account dan instruksi pembayaran akan ditampilkan setelah transaksi berhasil dibuat."
+                },
+                "gopay": {
+                    "name": "GoPay",
+                    "info": "Gunakan GoPay untuk menyelesaikan pembayaran secara praktis. Ikuti instruksi pembayaran atau konfirmasi melalui aplikasi yang ditampilkan setelah transaksi dibuat."
+                },
+                "visa": {
+                    "name": "Visa",
+                    "info": "Gunakan kartu debit atau kredit Visa yang didukung untuk menyelesaikan transaksi. Ikuti proses pembayaran yang tersedia setelah pesanan dibuat."
+                },
+                "mastercard": {
+                    "name": "Mastercard",
+                    "info": "Gunakan kartu debit atau kredit Mastercard yang didukung untuk menyelesaikan transaksi. Ikuti proses pembayaran yang tersedia setelah pesanan dibuat."
+                }
             }
         }
     },
