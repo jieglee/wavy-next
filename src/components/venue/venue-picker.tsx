@@ -90,6 +90,7 @@ export const checkoutStorageKey = (concertId: string) =>
 
 /**
  * Bawa pilihan dari peta ke checkout yang sudah ada: qtyMap satu kategori + langsung step 2 (data pemesan).
+ * origin "venue": Kembali / pilih ulang di Detail Pesanan kembali ke peta ini, bukan ke Pilih Tiket.
  * Data form yang sudah diisi sebelumnya dipertahankan.
  */
 export function handOffToCheckout(
@@ -108,7 +109,8 @@ export function handOffToCheckout(
   try {
     sessionStorage.setItem(
       key,
-      JSON.stringify({ ...prev, qtyMap: { [categoryId]: qty }, step: 2, ...extra }),
+      // pilihan baru = sesi pemesanan baru: batas waktu lama (bisa sudah lewat) tidak dibawa; Detail Pesanan membuatnya
+      JSON.stringify({ ...prev, qtyMap: { [categoryId]: qty }, step: 2, origin: "venue", bookingExpiresAt: null, ...extra }),
     );
   } catch {
     /* storage penuh: checkout mulai dari step 1 */
@@ -214,6 +216,8 @@ export default function VenuePicker({ concertId }: { concertId: string }) {
   );
   const areas = useAreaLabels(layout);
   const listHref = `/concerts/${concertId}/checkout`;
+  // pilihan dari peta langsung ke Detail Pesanan (tanpa singgah Pilih Tiket); tampilan daftar tetap lewat listHref
+  const detailsHref = `/concerts/${concertId}/checkout/details`;
 
   // Event tanpa denah venue tidak boleh berakhir di error/404: langsung ke tampilan daftar (checkout step 1).
   // Tanpa denah = /venue membalas template null, detail konser menyebut venue_template null, atau
@@ -271,7 +275,7 @@ export default function VenuePicker({ concertId }: { concertId: string }) {
       seats: null,
       holdExpiresAt: null,
     });
-    router.push(listHref);
+    router.push(detailsHref);
   };
 
   // ---------- kursi bernomor (kategori selection_mode = seat) ----------
@@ -447,7 +451,7 @@ export default function VenuePicker({ concertId }: { concertId: string }) {
       seats: mySeats,
       holdExpiresAt: hold.expires_at,
     });
-    router.push(listHref);
+    router.push(detailsHref);
   };
   const seatCategory = venue.data?.categories.find((c) => c.id === hold?.category_id);
 

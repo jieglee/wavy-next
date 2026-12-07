@@ -580,7 +580,7 @@
             "agreeTermsShort": "I agree to the <link>Terms & Conditions</link> that apply on Wavy.",
             "agreeDataShort": "I agree to Wavy's <link>Privacy & Data Processing Policy</link>.",
             "expiredTitle": "Your booking time has run out",
-            "expiredDesc": "Don't worry, you can try booking tickets again.",
+            "expiredDesc": "Don't worry, you can try booking tickets again",
             "expiredCta": "Back to Ticket Selection",
             "paymentInfo": "Payment Information",
             "qrisInfo": "Quick Response Code Indonesian Standard, or QRIS (pronounced \"KRIS\"), unifies the QR codes of many Payment System Service Providers (PJSP) into a single QR code. QRIS was developed by the payment system industry together with Bank Indonesia to make QR code transactions easier, faster, and secure.",
@@ -2988,6 +2988,139 @@
             "all": "All sections",
             "section": "Section {section}",
             "seat": "Row {row}, Seat {seat}"
+        }
+    },
+    "PaymentFlow": {
+        "loading": "Loading payment…",
+        "stepConfirm": "Payment Confirmation",
+        "stepInstructions": "Payment Instructions",
+        "timeLeft": "Booking time remaining",
+        "units": {
+            "hours": "Hours",
+            "minutes": "Minutes",
+            "seconds": "Seconds"
+        },
+        "deadline": "Pay before {date} WIB",
+        "method": "Payment Method",
+        "statusLabel": "Payment Status",
+        "status": {
+            "pending_payment": "PENDING",
+            "paid": "PAID",
+            "expired": "EXPIRED",
+            "cancelled": "CANCELLED",
+            "rejected": "FAILED",
+            "refunded": "REFUNDED"
+        },
+        "orderCode": "Booking Code",
+        "totalTicket": "Total Ticket Price",
+        "orderDetails": "Order Details",
+        "paymentLink": "Payment Link",
+        "checkStatus": "Check Payment Status",
+        "checking": "Checking status…",
+        "stillPending": "Payment not received yet. Complete the payment, then check again.",
+        "autoCheck": "Status updates automatically while waiting for payment.",
+        "preparing": "Preparing the payment transaction…",
+        "createFailed": "The payment transaction could not be created yet.",
+        "retry": "Try again",
+        "midtransPage": "Payment is completed on Midtrans's secure page, then you return to this page.",
+        "summary": "Order Summary",
+        "invoice": "Order Number",
+        "totalPayment": "Total Payment",
+        "ticketCount": "{count, plural, one {# ticket} other {# tickets}}",
+        "ticketPrice": "Ticket price",
+        "platformFee": "Platform Fee",
+        "protectionFee": "Ticket Buyer Protection",
+        "subtotal": "Subtotal",
+        "grandTotal": "Grand Total",
+        "buyer": "Buyer Details",
+        "backToConfirm": "Back to Payment Confirmation",
+        "transactionId": "Transaction ID",
+        "howTo": "How to Pay",
+        "qris": {
+            "title": "Scan QR Code to Pay",
+            "alt": "QRIS QR code for order {id}",
+            "download": "Download QR Code",
+            "steps": [
+                "Scan the QR code above or download it first.",
+                "Open a bank or e-wallet app that supports QRIS, then scan or upload the QR code.",
+                "Make sure the amount to pay is correct, then complete the payment.",
+                "After paying, tap Check Payment Status."
+            ]
+        },
+        "va": {
+            "title": "Transfer to BCA Virtual Account",
+            "number": "Virtual Account Number",
+            "copy": "Copy",
+            "copied": "Copied",
+            "steps": [
+                "Open BCA mobile, KlikBCA, or a BCA ATM.",
+                "Choose m-Transfer / Transfer, then BCA Virtual Account.",
+                "Enter the Virtual Account number above.",
+                "Make sure the name and amount are correct, then complete the payment.",
+                "After paying, tap Check Payment Status."
+            ]
+        },
+        "gopay": {
+            "title": "Pay with GoPay",
+            "open": "Open GoPay App",
+            "scan": "Or scan this QR code with the Gojek / GoPay app.",
+            "alt": "GoPay QR code for order {id}",
+            "steps": [
+                "Tap Open GoPay App, or scan the QR code with the Gojek app.",
+                "Make sure the amount to pay is correct.",
+                "Enter your GoPay PIN to complete the payment.",
+                "After paying, tap Check Payment Status."
+            ]
+        },
+        "paid": {
+            "title": "Payment successful",
+            "body": "Order #{id} is paid and your e-tickets have been issued.",
+            "tickets": "View My Tickets",
+            "order": "Order Details"
+        },
+        "closed": {
+            "cancelled": "This order has been cancelled.",
+            "rejected": "The payment failed or was declined.",
+            "refunded": "This order has been refunded.",
+            "again": "Order Again"
+        }
+    },
+    "Protection": {
+        "title": "Wavy Plus Protection",
+        "description": "Extra protection so you can buy event/attraction tickets worry-free. Get coverage of up to Rp30 million for event cancellation, accidents, lost belongings, and more",
+        "coverage": "Coverage:",
+        "otherBenefits": "See the T&C for other benefits",
+        "terms": "Terms & Conditions",
+        "choose": "Select",
+        "chosen": "Selected",
+        "choosePackage": "Select {name}",
+        "withoutInsurance": "Continue Without Insurance",
+        "close": "Close",
+        "packages": {
+            "pasti": {
+                "name": "Pasti Protection Package",
+                "items": [
+                    "Death benefit up to Rp5,000,000",
+                    "Accident medical expenses up to Rp500,000",
+                    "Event cancellation by the buyer up to Rp500,000"
+                ]
+            },
+            "aman": {
+                "name": "Aman Protection Package",
+                "items": [
+                    "Death benefit up to Rp15,000,000",
+                    "Accident medical expenses up to Rp1,500,000",
+                    "Event cancellation by the buyer up to Rp3,000,000"
+                ]
+            },
+            "tenang": {
+                "name": "Tenang Protection Package",
+                "items": [
+                    "Death benefit up to Rp30,000,000",
+                    "Accident medical expenses up to Rp3,000,000",
+                    "Event cancellation by the buyer up to Rp10,000,000"
+                ]
+            }
         }
     }
 }

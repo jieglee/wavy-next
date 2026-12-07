@@ -7,6 +7,9 @@ import {
   availableChannels,
   isPaymentChannel,
   previewFees,
+  protectionPackages,
+  isProtectionPackage,
+  type ProtectionPackage,
   usePaymentConfig,
   type PaymentChannel,
 } from "@/lib/payment-config";
@@ -18,8 +21,8 @@ import toast from "react-hot-toast";
 import { useFormatter, useTranslations } from "next-intl";
 import { OrderErrorAlert, type OrderSubmitError } from "@/components/checkout/order-error-alert";
 import { ErrorState, LoadingState } from "@/components/states/async-states";
-import { WavyIcon } from "@/components/landing/wavy-icon";
-import { LocaleToggle } from "@/components/i18n/locale-switcher";
+import { CheckoutTopBar, TimeUpModal } from "@/components/checkout/checkout-chrome";
+import { ProtectionModal } from "@/components/checkout/protection-modal";
 import { ApiError, api, apiGet, apiPost, getAuthToken, getAuthUser } from "@/lib/api";
 import { checkoutErrors, formFieldFromApi, messageKeyForApiField, type CheckoutInput } from "@/lib/checkout-schema";
 import { useErrorMessage } from "@/lib/error-message";
@@ -64,6 +67,7 @@ export default function CheckoutFlow({ concertId: id }: { concertId: string }) {
   const step = view === "details" ? 2 : 1;
   const pickHref = `/concerts/${id}/checkout`;
   const detailsHref = `/concerts/${id}/checkout/details`;
+  const venueHref = `/concerts/${id}/venue`;
   const [concert, setConcert] = useState<ConcertDetail | null>(null);
   const [loading, setLoading] = useState(true);
   const [qtyMap, setQtyMap] = useState<Record<number, number>>({});
@@ -80,7 +84,8 @@ export default function CheckoutFlow({ concertId: id }: { concertId: string }) {
   const [waNotify, setWaNotify] = useState(true);
   const waConsent = waNotify ? ("Ya" as const) : ("Tidak" as const);
   // Paket Proteksi (opsional, biaya per tiket dari backend); tidak dicentang otomatis
-  const [protection, setProtection] = useState(false);
+  // paket proteksi pilihan (null = tanpa proteksi)
+  const [protection, setProtection] = useState<ProtectionPackage | null>(null);
   const [agreeTerms, setAgreeTerms] = useState(false);
   const [agreeData, setAgreeData] = useState(false);
   // pemegang tiket ke-n; tiket 1 = data pemesan (form pertama)
@@ -100,6 +105,9 @@ export default function CheckoutFlow({ concertId: id }: { concertId: string }) {
   // batas waktu pemesanan kategori section, dibuat sekali saat "Pesan sekarang" (ISO, ikut sessionStorage)
   const [bookingExpiresAt, setBookingExpiresAt] = useState<string | null>(null);
   const [payMethod, setPayMethod] = useState<PaymentChannel | null>(null);
+  // tempat tiket dipilih: peta venue (event berdenah, langsung ke Detail Pesanan) atau Pilih Tiket (/checkout).
+  // Kembali / pilih ulang dari Detail Pesanan menuju tempat yang sama.
+  const [origin, setOrigin] = useState<"venue" | "list" | null>(null);
   const [now, setNow] = useState(() => Date.now());
   const [refreshing, setRefreshing] = useState(false);
   const [refreshLeft, setRefreshLeft] = useState(REFRESH_SECONDS);
@@ -108,6 +116,7 @@ export default function CheckoutFlow({ concertId: id }: { concertId: string }) {
   const summaryRef = useRef<HTMLDivElement>(null);
   const t = useTranslations("Checkout");
   const tl = useTranslations("Checkout.layout");
+  const tp = useTranslations("Protection");
   const tv = useTranslations("Venue.seat");
   const format = useFormatter();
   const sales = useSalesText();
@@ -149,6 +158,7 @@ export default function CheckoutFlow({ concertId: id }: { concertId: string }) {
             holdExpiresAt?: unknown;
             bookingExpiresAt?: unknown;
             payMethod?: unknown;
+            origin?: unknown;
             protection?: unknown;
             waNotify?: unknown;
           };
@@ -188,7 +198,10 @@ export default function CheckoutFlow({ concertId: id }: { concertId: string }) {
               setBookingExpiresAt(new Date(Date.now() + BOOKING_SECONDS * 1000).toISOString());
             }
             if (isPaymentChannel(s.payMethod)) setPayMethod(s.payMethod);
-            if (typeof s.protection === "boolean") setProtection(s.protection);
+            if (s.origin === "venue" || s.origin === "list") setOrigin(s.origin);
+            // sesi lama menyimpan boolean (satu paket) -> Paket Proteksi Pasti
+            if (isProtectionPackage(s.protection)) setProtection(s.protection);
+            else if (s.protection === true) setProtection("pasti");
             if (typeof s.waNotify === "boolean") setWaNotify(s.waNotify);
             // NIK tidak pernah disimpan di sessionStorage (privasi), jadi diisi ulang setelah muat ulang
             const f = s.form ?? {};
@@ -205,13 +218,17 @@ export default function CheckoutFlow({ concertId: id }: { concertId: string }) {
       } catch { /* abaikan storage rusak */ }
       setNow(Date.now());
       setLoading(false);
-      // Detail Pesanan tanpa tiket terpilih -> kembali ke Pilih Tiket; dari peta venue (step 2) -> Detail Pesanan
-      if (view === "details" && !restored) router.replace(pickHref);
+      // Detail Pesanan tanpa tiket terpilih -> tempat memilih tiket (event berdenah: peta venue, selain itu Pilih Tiket);
+      // sesi lama dari peta venue yang masih mendarat di /checkout (step 2) -> Detail Pesanan
+      if (view === "details" && !restored) router.replace(data.venue_template ? venueHref : pickHref);
       else if (view === "pick" && restored && wantDetails) router.replace(detailsHref);
     })();
     // t stabil per locale; view hanya dibaca saat pertama dimuat (berpindah halaman tidak memuat ulang)
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [id, router, loadNonce]);
+
+  // tempat memilih tiket untuk tombol Kembali / pilih ulang di Detail Pesanan (lihat `origin`)
+  const selectHref = origin === "venue" && concert?.venue_template ? venueHref : pickHref;
 
   // ===== Satu sumber hitung mundur: hold kursi dari server, atau sesi pemesanan kategori section =====
   const deadline = seats ? holdExpiresAt : bookingExpiresAt;
@@ -242,8 +259,8 @@ export default function CheckoutFlow({ concertId: id }: { concertId: string }) {
     setSection(null);
     setOrderError(null);
     // kategori kursi bernomor: pemilihan tiket = peta venue; selain itu halaman Pilih Tiket event yang sama
-    if (fromSeats) router.replace(`/concerts/${id}/venue`);
-    else if (view === "details") router.replace(pickHref);
+    if (fromSeats) router.replace(venueHref);
+    else if (view === "details") router.replace(selectHref);
     else scrollTop();
   }
 
@@ -251,12 +268,12 @@ export default function CheckoutFlow({ concertId: id }: { concertId: string }) {
     if (loading) return;
     try {
       sessionStorage.setItem(`wavy-checkout-${id}`, JSON.stringify({
-        qtyMap, step, section, seats, holdExpiresAt, bookingExpiresAt, payMethod, protection, waNotify,
+        qtyMap, step, section, seats, holdExpiresAt, bookingExpiresAt, payMethod, origin, protection, waNotify,
         form: { fullName, email, phone, dobDay, dobMonth, dobYear, gender },
         holderNames: holders.map((h) => h.fullName),
       }));
     } catch { /* abaikan storage penuh */ }
-  }, [loading, id, qtyMap, step, section, seats, holdExpiresAt, bookingExpiresAt, payMethod, protection, waNotify, fullName, email, phone, dobDay, dobMonth, dobYear, gender, holders]);
+  }, [loading, id, qtyMap, step, section, seats, holdExpiresAt, bookingExpiresAt, payMethod, origin, protection, waNotify, fullName, email, phone, dobDay, dobMonth, dobYear, gender, holders]);
 
   function dropStored() {
     try { sessionStorage.removeItem(`wavy-checkout-${id}`); } catch { /* abaikan */ }
@@ -289,9 +306,11 @@ export default function CheckoutFlow({ concertId: id }: { concertId: string }) {
   const channels = midtransLive || paymentMode === "simulation" ? availableChannels(paymentConfig) : [];
   const showPaymentMethods = channels.length > 0;
   // biaya pembeli: rumus sama dengan backend (orderFees); nominal final dihitung server saat POST /orders
-  const protectionPrice = paymentConfig?.fees?.protection_fee_per_ticket ?? 0;
-  const protectionAvailable = protectionPrice > 0;
-  const fees = previewFees(totalPrice, totalTickets, protectionAvailable && protection, paymentConfig?.fees);
+  const packages = protectionPackages(paymentConfig?.fees);
+  const protectionAvailable = packages.length > 0;
+  // paket yang tidak (lagi) ditawarkan backend tidak ditagih
+  const chosenProtection = protection && packages.some((p) => p.id === protection) ? protection : null;
+  const fees = previewFees(totalPrice, totalTickets, chosenProtection, paymentConfig?.fees);
 
   useEffect(() => {
     if (!summaryOpen) return;
@@ -414,13 +433,14 @@ export default function CheckoutFlow({ concertId: id }: { concertId: string }) {
       setNow(start);
     }
     setSummaryOpen(false);
+    setOrigin("list");
     router.push(detailsHref);
     scrollTop();
   }
 
   function goBack() {
     setSummaryOpen(false);
-    router.push(pickHref);
+    router.push(selectHref);
     scrollTop();
   }
 
@@ -501,17 +521,21 @@ export default function CheckoutFlow({ concertId: id }: { concertId: string }) {
         agree_terms: data.agreeTerms,
         agree_data: data.agreeData,
         save_to_profile: false,
-        protection: protectionAvailable && protection,
+        protection: !!chosenProtection,
+        ...(chosenProtection ? { protection_package: chosenProtection } : {}),
         ...(payMethod ? { payment_channel: payMethod } : {}),
         ...(seats ? { seats } : {}),
       });
       dropStored();
+      // mode midtrans: transaksi Midtrans untuk kanal pilihan langsung dibuat (idempoten di server). Gagal di sini tidak
+      // menghentikan alur: halaman Konfirmasi Pembayaran membuatnya lagi / menampilkan galat + coba lagi.
+      if (paymentMode !== "simulation") await apiPost(`/orders/${order.id}/pay`).catch(() => {});
       toast.success(t("created", { count: 1 }));
-      // mode simulasi: halaman bayar demo dengan metode pilihan; mode midtrans: detail pesanan (tombol Snap)
+      // tetap di alur bayar: Konfirmasi Pembayaran (midtrans) / halaman bayar demo dengan metode pilihan (simulasi)
       router.push(
         paymentMode === "simulation"
           ? `/orders/${order.id}/pay${payMethod && CHANNEL_TO_SIMULATED[payMethod] ? `?method=${CHANNEL_TO_SIMULATED[payMethod]}` : ""}`
-          : `/orders/${order.id}`
+          : `/orders/${order.id}/pay`
       );
     } catch (err: unknown) {
       // server menolak field tertentu (aturan sama dengan klien): error inline di field itu
@@ -551,7 +575,7 @@ export default function CheckoutFlow({ concertId: id }: { concertId: string }) {
       setOrderError({ error: err });
       return;
     }
-    router.push(pickHref);
+    router.push(selectHref);
     scrollTop();
   }
 
@@ -775,7 +799,11 @@ export default function CheckoutFlow({ concertId: id }: { concertId: string }) {
                       <FeeRow label={tl("platformFee")} note={tl("nonRefundable")} value={formatIDR(fees.platformFee)} />
                     )}
                     {fees.protectionFee > 0 && (
-                      <FeeRow label={tl("protectionFee")} note={tl("nonRefundable")} value={formatIDR(fees.protectionFee)} />
+                      <FeeRow
+                        label={chosenProtection ? tp(`packages.${chosenProtection}.name`) : tl("protectionFee")}
+                        note={tl("nonRefundable")}
+                        value={formatIDR(fees.protectionFee)}
+                      />
                     )}
                   </dl>
                   <div className="mt-4 flex items-center justify-between gap-4 border-t border-border pt-4">
@@ -788,7 +816,7 @@ export default function CheckoutFlow({ concertId: id }: { concertId: string }) {
               <div className="mt-4 space-y-3">
                 <WhatsAppConsent checked={waNotify} onChange={setWaNotify} />
                 {protectionAvailable && (
-                  <ProtectionCard price={formatIDR(protectionPrice)} on={protection} onChange={setProtection} />
+                  <ProtectionCard packages={packages} selected={chosenProtection} onChange={setProtection} />
                 )}
                 <div className="space-y-2.5 px-1 pt-1">
                   <Agreement checked={agreeTerms} onChange={setAgreeTerms} error={formErrors.agreeTerms}>
@@ -842,7 +870,7 @@ export default function CheckoutFlow({ concertId: id }: { concertId: string }) {
             </button>
           </div>
         </div>
-        {timeUp && <TimeUpModal onRestart={restartAfterTimeUp} />}
+        {timeUp && !submitting && <TimeUpModal onRestart={restartAfterTimeUp} />}
       </div>
     );
   }
@@ -1095,26 +1123,12 @@ export default function CheckoutFlow({ concertId: id }: { concertId: string }) {
           )}
         </div>
       </div>
-      {timeUp && <TimeUpModal onRestart={restartAfterTimeUp} />}
+      {timeUp && !submitting && <TimeUpModal onRestart={restartAfterTimeUp} />}
     </div>
   );
 }
 
 /** Header putih tipis ala Loket: logo Wavy + pilihan bahasa. */
-function CheckoutTopBar() {
-  return (
-    <header className="sticky top-0 z-50 h-16 shrink-0 border-b border-border bg-background">
-      <div className="flex h-full items-center justify-between gap-4 px-4 sm:px-6 lg:px-16">
-        <Link href="/" className="flex shrink-0 items-center gap-2">
-          <WavyIcon size={28} />
-          <span className="font-display text-2xl font-bold tracking-tight text-foreground">Wavy</span>
-        </Link>
-        <LocaleToggle />
-      </div>
-    </header>
-  );
-}
-
 /**
  * Sisa waktu pemesanan dengan latar kuning. `bar` = bar Loket di bawah kolom kiri Pilih Tiket
  * (68px desktop: MM:SS | garis | label); `compact` = bar bawah mobile Detail Pesanan; default = kepala ringkasan.
@@ -1449,10 +1463,21 @@ function WhatsAppConsent({ checked, onChange }: { checked: boolean; onChange: (v
   );
 }
 
-/** Kartu biru muda Paket Proteksi: harga per orang, S&K, tombol Ubah; status hijau bila aktif. */
-function ProtectionCard({ price, on, onChange }: { price: string; on: boolean; onChange: (v: boolean) => void }) {
+/** Kartu biru muda Paket Proteksi: paket terpilih + harga per orang, S&K, tombol Ubah (modal pilih paket). */
+function ProtectionCard({
+  packages,
+  selected,
+  onChange,
+}: {
+  packages: { id: ProtectionPackage; price: number }[];
+  selected: ProtectionPackage | null;
+  onChange: (v: ProtectionPackage | null) => void;
+}) {
   const tl = useTranslations("Checkout.layout");
-  const [editing, setEditing] = useState(false);
+  const tp = useTranslations("Protection");
+  const [open, setOpen] = useState(false);
+  const current = packages.find((p) => p.id === selected) ?? null;
+  const shown = current ?? packages[0];
   return (
     <div className="overflow-hidden rounded-lg border border-info/20 bg-info-subtle">
       <div className="flex items-start gap-3 px-4 py-3.5">
@@ -1460,83 +1485,38 @@ function ProtectionCard({ price, on, onChange }: { price: string; on: boolean; o
           <ShieldCheck className="h-5 w-5" />
         </span>
         <div className="min-w-0 flex-1">
-          <p className="text-sm font-semibold text-foreground">{tl("protectionTitle")}</p>
-          <p className="mt-0.5 font-mono text-xs text-foreground/80">{tl("protectionPrice", { price })}</p>
+          <p className="text-sm font-semibold text-foreground">{tp(`packages.${shown.id}.name`)}</p>
+          <p className="mt-0.5 font-mono text-xs text-foreground/80">{tl("protectionPrice", { price: formatIDR(shown.price) })}</p>
           <Link href="/terms" target="_blank" className="mt-0.5 inline-block text-xs font-bold text-info hover:underline">
             {tl("protectionTerms")}
           </Link>
         </div>
         <button
           type="button"
-          onClick={() => setEditing((v) => !v)}
-          aria-expanded={editing}
+          onClick={() => setOpen(true)}
+          aria-haspopup="dialog"
           className="shrink-0 rounded-md border border-info bg-background px-3 py-1.5 text-xs font-semibold text-info transition hover:bg-info/5"
         >
           {tl("change")}
         </button>
       </div>
-      {editing && (
-        <div role="radiogroup" aria-label={tl("protectionTitle")} className="space-y-2 border-t border-info/15 px-4 py-3">
-          {[true, false].map((v) => (
-            <label key={String(v)} className="flex cursor-pointer items-center gap-2.5 text-xs text-foreground">
-              <input
-                type="radio"
-                name="co-protection"
-                checked={on === v}
-                onChange={() => {
-                  onChange(v);
-                  setEditing(false);
-                }}
-                className="h-4 w-4 accent-info"
-              />
-              {v ? tl("protectionOn", { price }) : tl("protectionOff")}
-            </label>
-          ))}
-        </div>
-      )}
       <p
         className={cn(
           "flex items-center gap-2 px-4 py-2.5 text-xs font-semibold",
-          on ? "bg-success/15 text-foreground" : "bg-background/60 text-muted-foreground"
+          current ? "bg-success/15 text-foreground" : "bg-background/60 text-muted-foreground"
         )}
       >
-        {on && <CircleCheck aria-hidden className="h-4 w-4 shrink-0 text-success" />}
-        {on ? tl("protectedYes") : tl("protectedNo")}
+        {current && <CircleCheck aria-hidden className="h-4 w-4 shrink-0 text-success" />}
+        {current ? tl("protectedYes") : tl("protectedNo")}
       </p>
-    </div>
-  );
-}
-
-/** Modal waktu pemesanan habis: di tengah layar, latar gelap, satu tombol kembali ke pemilihan tiket. */
-function TimeUpModal({ onRestart }: { onRestart: () => void }) {
-  const tl = useTranslations("Checkout.layout");
-  const btnRef = useRef<HTMLButtonElement>(null);
-  useEffect(() => {
-    btnRef.current?.focus();
-  }, []);
-  return (
-    <div className="fixed inset-0 z-[70] flex items-center justify-center bg-foreground/50 px-4 backdrop-blur-[2px]">
-      <div
-        role="alertdialog"
-        aria-modal="true"
-        aria-labelledby="co-timeup-title"
-        aria-describedby="co-timeup-desc"
-        className="w-full max-w-sm rounded-xl bg-background px-6 pb-6 pt-7 text-center shadow-2xl"
-      >
-        <span aria-hidden className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-highlight text-highlight-foreground">
-          <Clock className="h-7 w-7" />
-        </span>
-        <h2 id="co-timeup-title" className="mt-4 font-display text-lg font-bold text-foreground">{tl("expiredTitle")}</h2>
-        <p id="co-timeup-desc" className="mt-2 text-sm leading-relaxed text-muted-foreground">{tl("expiredDesc")}</p>
-        <button
-          ref={btnRef}
-          type="button"
-          onClick={onRestart}
-          className="mt-6 h-11 w-full rounded-lg bg-info text-sm font-semibold text-info-foreground transition hover:brightness-110"
-        >
-          {tl("expiredCta")}
-        </button>
-      </div>
+      {open && (
+        <ProtectionModal
+          packages={packages}
+          selected={selected}
+          onSelect={onChange}
+          onClose={() => setOpen(false)}
+        />
+      )}
     </div>
   );
 }

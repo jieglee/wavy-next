@@ -580,7 +580,7 @@
             "agreeTermsShort": "Saya setuju dengan <link>Syarat & Ketentuan</link> yang berlaku di Wavy.",
             "agreeDataShort": "Saya menyetujui <link>Kebijakan Privasi & Pemrosesan Data</link> Wavy.",
             "expiredTitle": "Waktu pemesanan kamu telah habis",
-            "expiredDesc": "Jangan khawatir, kamu bisa mencoba lagi untuk memesan tiket.",
+            "expiredDesc": "Jangan khawatir, kamu bisa mencoba lagi untuk memesan tiket",
             "expiredCta": "Kembali ke Pemilihan Tiket",
             "paymentInfo": "Informasi Pembayaran",
             "qrisInfo": "Quick Response Code Indonesian Standard atau biasa disingkat QRIS (dibaca KRIS) adalah penyatuan berbagai macam QR dari berbagai Penyelenggara Jasa Sistem Pembayaran (PJSP) menggunakan QR Code. QRIS dikembangkan oleh industri sistem pembayaran bersama dengan Bank Indonesia agar proses transaksi dengan QR Code dapat lebih mudah, cepat, dan terjaga.",
@@ -2988,6 +2988,139 @@
             "all": "Semua section",
             "section": "Section {section}",
             "seat": "Baris {row}, Kursi {seat}"
+        }
+    },
+    "PaymentFlow": {
+        "loading": "Memuat pembayaran…",
+        "stepConfirm": "Konfirmasi Pembayaran",
+        "stepInstructions": "Instruksi Pembayaran",
+        "timeLeft": "Waktu pemesanan tersisa",
+        "units": {
+            "hours": "Jam",
+            "minutes": "Menit",
+            "seconds": "Detik"
+        },
+        "deadline": "Bayar sebelum {date} WIB",
+        "method": "Metode Pembayaran",
+        "statusLabel": "Status Pembayaran",
+        "status": {
+            "pending_payment": "PENDING",
+            "paid": "PAID",
+            "expired": "EXPIRED",
+            "cancelled": "CANCELLED",
+            "rejected": "FAILED",
+            "refunded": "REFUNDED"
+        },
+        "orderCode": "Kode Pemesanan",
+        "totalTicket": "Total Harga Tiket",
+        "orderDetails": "Detail Pesanan",
+        "paymentLink": "Payment Link",
+        "checkStatus": "Cek Status Pembayaran",
+        "checking": "Memeriksa status…",
+        "stillPending": "Pembayaran belum diterima. Selesaikan pembayaran, lalu cek lagi.",
+        "autoCheck": "Status diperbarui otomatis selama menunggu pembayaran.",
+        "preparing": "Menyiapkan transaksi pembayaran…",
+        "createFailed": "Transaksi pembayaran belum bisa dibuat.",
+        "retry": "Coba lagi",
+        "midtransPage": "Pembayaran diselesaikan di halaman aman Midtrans, lalu kamu kembali ke halaman ini.",
+        "summary": "Ringkasan Pesanan",
+        "invoice": "Nomor Pesanan",
+        "totalPayment": "Total Pembayaran",
+        "ticketCount": "{count} tiket",
+        "ticketPrice": "Harga tiket",
+        "platformFee": "Biaya Platform",
+        "protectionFee": "Proteksi Pembeli Tiket",
+        "subtotal": "Subtotal",
+        "grandTotal": "Grand Total",
+        "buyer": "Data Pemesan",
+        "backToConfirm": "Kembali ke Konfirmasi Pembayaran",
+        "transactionId": "ID Transaksi",
+        "howTo": "Cara Pembayaran",
+        "qris": {
+            "title": "Scan QR Code untuk Bayar",
+            "alt": "QR Code QRIS pesanan {id}",
+            "download": "Download QR Code",
+            "steps": [
+                "Scan QR Code di atas atau download terlebih dahulu.",
+                "Buka aplikasi bank atau e-wallet yang mendukung QRIS, lalu scan atau unggah QR Code.",
+                "Pastikan nominal yang harus dibayar sudah benar, lalu selesaikan pembayaran.",
+                "Setelah membayar, tekan Cek Status Pembayaran."
+            ]
+        },
+        "va": {
+            "title": "Transfer ke BCA Virtual Account",
+            "number": "Nomor Virtual Account",
+            "copy": "Salin",
+            "copied": "Tersalin",
+            "steps": [
+                "Buka BCA mobile, KlikBCA, atau ATM BCA.",
+                "Pilih m-Transfer / Transfer, lalu BCA Virtual Account.",
+                "Masukkan nomor Virtual Account di atas.",
+                "Pastikan nama dan nominal tagihan sudah benar, lalu selesaikan pembayaran.",
+                "Setelah membayar, tekan Cek Status Pembayaran."
+            ]
+        },
+        "gopay": {
+            "title": "Bayar dengan GoPay",
+            "open": "Buka Aplikasi GoPay",
+            "scan": "Atau scan QR Code ini dengan aplikasi Gojek / GoPay.",
+            "alt": "QR Code GoPay pesanan {id}",
+            "steps": [
+                "Tekan Buka Aplikasi GoPay, atau scan QR Code dengan aplikasi Gojek.",
+                "Pastikan nominal yang harus dibayar sudah benar.",
+                "Masukkan PIN GoPay untuk menyelesaikan pembayaran.",
+                "Setelah membayar, tekan Cek Status Pembayaran."
+            ]
+        },
+        "paid": {
+            "title": "Pembayaran berhasil",
+            "body": "Pesanan #{id} sudah lunas dan e-ticket sudah terbit.",
+            "tickets": "Lihat Tiket Saya",
+            "order": "Detail Pesanan"
+        },
+        "closed": {
+            "cancelled": "Pesanan ini sudah dibatalkan.",
+            "rejected": "Pembayaran gagal atau ditolak.",
+            "refunded": "Pesanan ini sudah di-refund.",
+            "again": "Pesan Lagi"
+        }
+    },
+    "Protection": {
+        "title": "Wavy Plus Protection",
+        "description": "Perlindungan ekstra untuk beli tiket event/wahana tanpa cemas. Dapatkan perlindungan hingga Rp30juta untuk pembatalan event, kecelakaan, kehilangan barang, dan lainnya",
+        "coverage": "Pertanggungan:",
+        "otherBenefits": "Benefit lainnya cek di S&K",
+        "terms": "Syarat Ketentuan",
+        "choose": "Pilih",
+        "chosen": "Dipilih",
+        "choosePackage": "Pilih {name}",
+        "withoutInsurance": "Lanjutkan Tanpa Asuransi",
+        "close": "Tutup",
+        "packages": {
+            "pasti": {
+                "name": "Paket Proteksi Pasti",
+                "items": [
+                    "Santunan meninggal dunia s.d. Rp5.000.000",
+                    "Biaya pengobatan akibat kecelakaan s.d. Rp500.000",
+                    "Pembatalan acara oleh pembeli s.d. Rp500.000"
+                ]
+            },
+            "aman": {
+                "name": "Paket Proteksi Aman",
+                "items": [
+                    "Santunan meninggal dunia s.d. Rp15.000.000",
+                    "Biaya pengobatan akibat kecelakaan s.d. Rp1.500.000",
+                    "Pembatalan acara oleh pembeli s.d. Rp3.000.000"
+                ]
+            },
+            "tenang": {
+                "name": "Paket Proteksi Tenang",
+                "items": [
+                    "Santunan meninggal dunia s.d. Rp30.000.000",
+                    "Biaya pengobatan akibat kecelakaan s.d. Rp3.000.000",
+                    "Pembatalan acara oleh pembeli s.d. Rp10.000.000"
+                ]
+            }
         }
     }
 }
