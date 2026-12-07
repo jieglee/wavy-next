@@ -1,137 +1,223 @@
 "use client";
 
-import { motion } from "motion/react";
-import { useReducedMotionSafe } from "@/hooks/use-reduced-motion-safe";
+import Image from "next/image";
+import { motion, type Transition } from "motion/react";
+import { ArrowRight, Music2, Sparkle } from "lucide-react";
 import { useTranslations } from "next-intl";
+import { useReducedMotionSafe } from "@/hooks/use-reduced-motion-safe";
 import { Link } from "@/i18n/navigation";
 import { cn } from "@/lib/utils";
 
-type Step = { title: string; body: string[] };
+type Item = { label: string; title?: string; body: string };
+
+/** Ilustrasi per langkah (public/images/banner, PNG 1536×1024 berlatar transparan). Urutan = urutan items. */
+const ART = ["venue", "ticket", "buyer", "kartu", "qr-payment"] as const;
+const W = 1536;
+const H = 1024;
+
+/** Nomor langkah: pink & biru bergantian (01 pink, 02 biru, …). */
+const tone = (i: number) => (i % 2 === 0 ? "bg-primary/10 text-primary" : "bg-info-subtle text-info");
+/** Legend CAT 1–3: biru, pink, ungu (warna blok kursi di ilustrasi venue). */
+const CAT_DOT = ["bg-info", "bg-primary", "bg-primary-glow"] as const;
+const num = (i: number) => String(i + 1).padStart(2, "0");
+const EASE = [0.22, 1, 0.36, 1] as const;
 
 /**
- * Cara beli sebagai kolase tiket asimetris (12 kolom di desktop):
- * 01 besar di kiri (2 baris), 02 & 03 bertumpuk di kanan, 04 & 05 berdampingan di bawah.
- * Tiap kartu punya satu stub terintegrasi; saat masuk viewport stub tersobek tipis dari badan tiket.
+ * Semua gerak lewat satu hook supaya reduced motion konsisten: reveal jadi instan, gerak terus-menerus
+ * (melayang, kelip) mati. Props awal sama di server & client (hydration aman).
  */
-const LAYOUT = [
-  "sm:col-span-2 lg:col-span-7 lg:row-span-2",
-  "lg:col-span-5",
-  "lg:col-span-5",
-  "lg:col-span-6",
-  "lg:col-span-6",
-] as const;
-
-function TicketCard({ step, index }: { step: Step; index: number }) {
+function useMotion() {
   const reduce = useReducedMotionSafe();
-  const big = index === 0;
-  // Pink dan biru bergantian sebagai aksen nomor & garis kecil.
-  const pink = index % 2 === 0;
-  const num = String(index + 1).padStart(2, "0");
-
-  // Props animasi selalu sama di server & client (hydration aman); reduced-motion hanya
-  // membuat transisi instan, jadi kartu langsung di posisi akhir tanpa gerak.
-  const tear = {
-    initial: { x: 0, y: 0, rotate: 0 },
-    whileInView: { x: 3, y: 1, rotate: 2 },
-    viewport: { once: true, amount: 0.6 },
-    transition: reduce ? { duration: 0 } : { duration: 0.5, delay: 0.15 + index * 0.08, ease: [0.22, 1, 0.36, 1] as const },
-  };
-  const enter = {
-    initial: { opacity: 0, y: 16 },
+  const reveal = (delay: number, duration = 0.6, y = 16) => ({
+    initial: { opacity: 0, y },
     whileInView: { opacity: 1, y: 0 },
-    viewport: { once: true, amount: 0.3 },
-    transition: reduce ? { duration: 0 } : { duration: 0.4, delay: index * 0.06 },
-  };
+    viewport: { once: true, amount: 0.25 },
+    transition: reduce ? { duration: 0 } : { duration, delay, ease: EASE },
+  });
+  const loop = (keyframes: Record<string, number[]>, duration: number, delay = 0) =>
+    reduce
+      ? {}
+      : {
+          animate: keyframes,
+          transition: { duration, delay, repeat: Infinity, ease: "easeInOut" } satisfies Transition,
+        };
+  return { reveal, loop };
+}
 
-  const edge = "border-border";
-
+/** Tiga garis aksen kecil (gaya "!!" di ilustrasi). */
+function AccentStrokes({ className }: { className?: string }) {
   return (
-    <motion.li {...enter} className={cn("flex min-w-0", LAYOUT[index])}>
-      <div className="group flex min-w-0 flex-1 transition-transform duration-200 hover:-translate-y-0.5">
-        {/* badan tiket */}
-        <div
-          className={cn(
-            "flex min-w-0 flex-1 flex-col justify-between gap-4 rounded-l-2xl border-y border-l bg-surface shadow-xs shadow-foreground/5 transition-colors duration-200",
-            edge,
-            "group-hover:border-foreground/15",
-            big ? "p-5 sm:p-6" : "p-4 sm:p-5",
-          )}
-        >
+    <svg viewBox="0 0 28 24" fill="none" aria-hidden className={className}>
+      <path d="M4 16 1 22M11 13l-1 9M19 15l4 5" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" />
+    </svg>
+  );
+}
+
+function Twinkle({ className, delay = 0, size = "size-3" }: { className?: string; delay?: number; size?: string }) {
+  const { loop } = useMotion();
+  return (
+    <motion.span
+      aria-hidden
+      className={cn("absolute inline-flex", className)}
+      {...loop({ scale: [1, 1.25, 1], rotate: [0, 12, 0], opacity: [0.7, 1, 0.7] }, 3.2, delay)}
+    >
+      <Sparkle className={cn(size, "fill-current")} />
+    </motion.span>
+  );
+}
+
+/** 01 — kartu besar: teks ±38% di kiri, venue dominan di kanan, legend kategori kiri bawah. */
+function HeroCard({ item, categories, legend }: { item: Item; categories: string[]; legend: string }) {
+  const { reveal, loop } = useMotion();
+  return (
+    <motion.li
+      {...reveal(0.15, 0.8, 24)}
+      className="relative isolate flex min-w-0 flex-col overflow-hidden rounded-[28px] border border-primary/15 bg-gradient-to-br from-primary-glow/[0.09] via-background to-primary/[0.08] p-5 shadow-[0_18px_50px_-24px] shadow-primary-glow/25 sm:p-8"
+    >
+      {/* partikel halus di sekitar kartu (dekorasi saja) */}
+      <div aria-hidden className="pointer-events-none absolute inset-0 -z-10">
+        <span className="absolute left-[46%] top-8 size-1.5 rounded-full bg-primary/30" />
+        <span className="absolute bottom-16 right-10 size-2 rounded-full bg-primary-glow/25" />
+        <span className="absolute right-[38%] top-[18%] size-1 rounded-full bg-info/40" />
+        <span className="absolute -right-10 -top-10 size-40 rounded-full bg-primary/[0.06] blur-2xl" />
+        <span className="absolute -bottom-16 -left-10 size-48 rounded-full bg-primary-glow/[0.08] blur-2xl" />
+      </div>
+
+      <div className="grid flex-1 items-center gap-3 sm:grid-cols-[minmax(0,38fr)_minmax(0,62fr)] sm:gap-4">
+        <div className="relative min-w-0">
           <div className="flex items-center gap-2.5">
-            <span
-              className={cn(
-                "inline-flex h-6 min-w-8 items-center justify-center rounded-full px-2 font-mono text-[11px] font-semibold",
-                pink ? "bg-primary/10 text-primary" : "bg-info-subtle text-info",
-              )}
-            >
-              {num}
+            <span className={cn("inline-flex size-8 items-center justify-center rounded-full text-xs font-bold", tone(0))}>
+              {num(0)}
             </span>
-            <span aria-hidden className={cn("h-px w-6 rounded-full", pink ? "bg-primary/40" : "bg-info/40")} />
+            <span className="text-xs font-bold uppercase tracking-[0.14em] text-primary">{item.label}</span>
           </div>
-          <div>
-            <h3
-              className={cn(
-                "font-display font-bold tracking-tight text-foreground",
-                big ? "text-xl sm:text-2xl" : "text-base sm:text-[17px]",
-              )}
-            >
-              {step.title}
-            </h3>
-            <p
-              className={cn(
-                "mt-1.5 text-muted-foreground",
-                big ? "max-w-md text-sm leading-6" : "text-[13px] leading-5",
-              )}
-            >
-              {step.body[0]}
-            </p>
-          </div>
+          <h3 className="relative mt-4 font-display text-[22px] font-bold leading-[1.2] tracking-tight text-foreground sm:text-[26px] lg:text-[30px]">
+            {item.title}
+            <Twinkle className="-top-3 right-0 text-primary-glow/70 sm:-right-3" delay={0.4} />
+          </h3>
+          <p className="mt-3 max-w-[260px] text-sm leading-6 text-muted-foreground sm:text-[15px]">{item.body}</p>
         </div>
 
-        {/* perforasi + notch sobekan atas/bawah */}
-        <div aria-hidden className="relative w-0">
-          <span className={cn("absolute -top-px left-1/2 z-10 h-[7px] w-3.5 -translate-x-1/2 rounded-b-full border border-t-0 bg-background", edge)} />
-          <span className="absolute inset-y-3 left-1/2 -translate-x-1/2 border-l border-dashed border-foreground/15" />
-          <span className={cn("absolute -bottom-px left-1/2 z-10 h-[7px] w-3.5 -translate-x-1/2 rounded-t-full border border-b-0 bg-background", edge)} />
+        {/* venue: margin negatif mengimbangi glow transparan di PNG, jadi isi ilustrasi tetap utuh tapi lebih besar */}
+        <div className="relative -mx-2 sm:-my-4 sm:-ml-2 sm:-mr-6 lg:-my-8 lg:-mr-10">
+          <motion.div {...loop({ y: [0, -7, 0], rotate: [0, -0.6, 0] }, 4.6)}>
+            <Image
+              src={`/images/banner/${ART[0]}.png`}
+              alt=""
+              width={W}
+              height={H}
+              sizes="(min-width: 1024px) 560px, (min-width: 640px) 60vw, 100vw"
+              className="h-auto w-full object-contain"
+            />
+          </motion.div>
+          <motion.span
+            aria-hidden
+            className="absolute right-[9%] top-[10%] inline-flex text-primary"
+            {...loop({ opacity: [0.65, 1, 0.65], scale: [1, 1.1, 1] }, 2.8, 0.6)}
+          >
+            <AccentStrokes className="w-6 sm:w-8" />
+          </motion.span>
+          <Twinkle className="left-[6%] top-[16%] text-primary-glow/60" size="size-2.5" delay={1.2} />
+          <Twinkle className="bottom-[14%] right-[4%] text-primary/50" size="size-2" delay={2} />
         </div>
+      </div>
 
-        {/* stub */}
+      <ul aria-label={legend} className="mt-4 flex flex-wrap items-center gap-2 sm:mt-2">
+        {categories.map((c, i) => (
+          <li
+            key={c}
+            className="inline-flex items-center gap-1.5 rounded-full border border-border bg-background/85 px-3 py-1.5 text-xs font-semibold text-foreground shadow-sm shadow-foreground/5"
+          >
+            <span aria-hidden className={cn("size-2.5 rounded-full", CAT_DOT[i])} />
+            {c}
+          </li>
+        ))}
+      </ul>
+    </motion.li>
+  );
+}
+
+/** 02–05 — kartu kecil: nomor kiri, judul + deskripsi, ilustrasi melayang pelan di kanan. */
+function StepCard({ item, index }: { item: Item; index: number }) {
+  const { reveal, loop } = useMotion();
+  return (
+    <motion.li {...reveal(0.35 + index * 0.12, 0.55)} className="flex min-w-0">
+      <div className="group flex min-w-0 flex-1 items-center gap-3 rounded-[20px] border border-border bg-surface-raised py-3 pl-4 pr-3 shadow-sm shadow-foreground/5 transition-[transform,box-shadow,border-color] duration-300 ease-out hover:-translate-y-1 hover:border-primary-glow/30 hover:shadow-md hover:shadow-primary-glow/10 sm:gap-4">
+        <span className={cn("inline-flex size-9 shrink-0 items-center justify-center rounded-full text-xs font-bold", tone(index))}>
+          {num(index)}
+        </span>
+        <div className="min-w-0 flex-1">
+          <h3 className="text-[15px] font-semibold leading-snug text-foreground sm:text-base">{item.label}</h3>
+          <p className="mt-0.5 text-[13px] leading-5 text-muted-foreground">{item.body}</p>
+        </div>
         <motion.div
-          {...tear}
-          aria-hidden
-          className={cn(
-            "flex w-10 shrink-0 origin-bottom-left items-center justify-center rounded-r-2xl border-y border-r bg-surface shadow-xs shadow-foreground/5 sm:w-11",
-            edge,
-          )}
+          className="w-[84px] shrink-0 sm:w-[100px]"
+          {...loop({ y: [0, -4, 0], rotate: [0, index % 2 ? 1.2 : -1.2, 0] }, 3.6 + index * 0.45, index * 0.35)}
         >
-          <span className="rotate-90 whitespace-nowrap font-mono text-[9px] uppercase tracking-[0.28em] text-muted-foreground/80">
-            Wavy · {num}
-          </span>
+          <Image
+            src={`/images/banner/${ART[index]}.png`}
+            alt=""
+            width={W}
+            height={H}
+            sizes="100px"
+            className="h-auto w-full object-contain transition-transform duration-300 ease-out group-hover:scale-[1.04]"
+          />
         </motion.div>
       </div>
     </motion.li>
   );
 }
 
+/**
+ * Landing "Dari pilih kursi sampai gate" (DESIGN.md §4: modular, satu modul besar untuk poin utama).
+ * Desktop: kartu 01 ±65% di kiri, 02–05 bertumpuk di kanan. Tablet: 01 penuh, 02–05 grid 2×2. HP: satu kolom.
+ */
 export function TornTicketSteps() {
   const t = useTranslations("Landing.steps");
-  const steps = (useTranslations("InfoPages.howToBuy").raw("sections") as Step[]).slice(0, 5);
+  const { reveal, loop } = useMotion();
+  const items = t.raw("items") as Item[];
+  const categories = t.raw("categories") as string[];
+  const [hero, ...rest] = items;
 
   return (
-    <section aria-labelledby="steps-title" className="bg-background px-4 py-12 sm:px-6 sm:py-14 lg:px-8">
+    <section aria-labelledby="steps-title" className="overflow-hidden bg-background px-4 py-12 sm:px-6 sm:py-16 lg:px-8">
       <div className="mx-auto max-w-6xl">
-        <div className="flex flex-wrap items-end justify-between gap-4">
-          <h2 id="steps-title" className="font-display text-2xl font-bold tracking-tight text-foreground sm:text-4xl">
-            {t("title")}
-          </h2>
-          <Link href="/how-to-buy" className="text-sm font-semibold text-primary hover:underline">
+        <motion.div {...reveal(0, 0.6)} className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
+          <div className="min-w-0">
+            <h2
+              id="steps-title"
+              className="font-display text-xl font-bold text-foreground sm:text-2xl"
+            >
+              <AccentStrokes className="mr-1.5 inline-block w-4 -translate-y-1.5 -scale-x-100 align-top text-primary sm:w-5" />
+              {t("title")}
+              <motion.span
+                aria-hidden
+                className="ml-2 inline-flex align-top text-primary-glow/70"
+                {...loop({ y: [0, -4, 0], rotate: [0, 8, 0] }, 3.4)}
+              >
+                <Music2 className="size-4 sm:size-5" />
+              </motion.span>
+            </h2>
+            <p className="relative mt-1.5 inline-block pr-5 text-sm text-muted-foreground">
+              {t("subtitle")}
+              <Twinkle className="-top-1 right-0 text-primary-glow/70" delay={0.8} />
+            </p>
+          </div>
+          <Link href="/how-to-buy" className="inline-flex items-center gap-1 text-sm font-semibold text-primary hover:underline">
             {t("more")}
+            <ArrowRight aria-hidden className="size-4" />
           </Link>
-        </div>
-        <ol className="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-12">
-          {steps.map((s, i) => (
-            <TicketCard key={s.title} step={s} index={i} />
-          ))}
+        </motion.div>
+
+        <ol className="mt-6 grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,65fr)_minmax(0,35fr)] lg:gap-5">
+          <HeroCard item={hero} categories={categories} legend={t("legend")} />
+          <li className="min-w-0">
+            <ol start={2} className="grid h-full grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-1 lg:grid-rows-4">
+              {rest.map((item, i) => (
+                <StepCard key={item.label} item={item} index={i + 1} />
+              ))}
+            </ol>
+          </li>
         </ol>
       </div>
     </section>

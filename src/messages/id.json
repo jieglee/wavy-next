@@ -1371,7 +1371,37 @@
         },
         "steps": {
             "title": "Dari pilih kursi sampai gate",
-            "more": "Panduan lengkap"
+            "subtitle": "Gampang! Ikuti langkah-langkah ini untuk dapat tiket konsermu.",
+            "more": "Panduan lengkap",
+            "legend": "Kategori kursi",
+            "categories": [
+                "CAT 1",
+                "CAT 2",
+                "CAT 3"
+            ],
+            "items": [
+                {
+                    "label": "Pilih kursimu",
+                    "title": "Pilih posisi terbaik di venue",
+                    "body": "Pilih section favoritmu, lalu tentukan kursimu."
+                },
+                {
+                    "label": "Pilih konser",
+                    "body": "Pilih konser dan kategori tiketmu."
+                },
+                {
+                    "label": "Isi data pemesan",
+                    "body": "Masukkan data dirimu."
+                },
+                {
+                    "label": "Selesaikan pembayaran",
+                    "body": "Bayar dengan aman lewat metode pilihanmu."
+                },
+                {
+                    "label": "Masuk venue",
+                    "body": "Tunjukkan QR tiketmu di gate."
+                }
+            ]
         }
     },
     "Locale": {

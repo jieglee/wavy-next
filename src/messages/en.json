@@ -1371,7 +1371,37 @@
         },
         "steps": {
             "title": "From picking a seat to the gate",
-            "more": "Full guide"
+            "subtitle": "It’s easy! Just follow these simple steps to get your concert ticket.",
+            "more": "Full guide",
+            "legend": "Seat categories",
+            "categories": [
+                "CAT 1",
+                "CAT 2",
+                "CAT 3"
+            ],
+            "items": [
+                {
+                    "label": "Choose your seat",
+                    "title": "Pick the perfect spot in the venue",
+                    "body": "Select your preferred section, then choose your seat."
+                },
+                {
+                    "label": "Pick a Concert",
+                    "body": "Choose your concert and ticket category."
+                },
+                {
+                    "label": "Fill Buyer Details",
+                    "body": "Enter your personal information."
+                },
+                {
+                    "label": "Complete Payment",
+                    "body": "Pay securely with your preferred method."
+                },
+                {
+                    "label": "Enter the Venue",
+                    "body": "Show your QR ticket at the gate."
+                }
+            ]
         }
     },
     "Locale": {
