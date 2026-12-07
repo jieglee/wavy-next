@@ -47,6 +47,8 @@
   --color-info-subtle: var(--info-subtle);
   --color-pastel-blue: var(--pastel-blue);
   --color-pastel-yellow: var(--pastel-yellow);
+  --color-highlight: var(--highlight);
+  --color-highlight-foreground: var(--highlight-foreground);
   --color-pastel-green: var(--pastel-green);
   --color-pastel-peach: var(--pastel-peach);
   --color-starburst: var(--starburst);
@@ -332,6 +334,9 @@ body {
   /* Latar kartu fitur /creator (pastel) + aksen starburst banner guidebook. */
   --pastel-blue: #EAF2FF;
   --pastel-yellow: #FFF6DA;
+  /* bar kuning sisa waktu pemesanan di checkout (latar terang, teks gelap) */
+  --highlight: #FFE27A;
+  --highlight-foreground: #1B1A3A;
   --pastel-green: #E6F6EC;
   --pastel-peach: #FFEDE4;
   --starburst: #FF8A3D;
@@ -373,6 +378,8 @@ body {
 
   --pastel-blue: rgb(96 165 250 / 0.12);
   --pastel-yellow: rgb(251 191 36 / 0.12);
+  --highlight: #FFD95A;
+  --highlight-foreground: #14131C;
   --pastel-green: rgb(52 211 153 / 0.12);
   --pastel-peach: rgb(255 138 61 / 0.12);
   --starburst: #FF9A57;

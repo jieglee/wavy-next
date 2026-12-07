@@ -79,7 +79,15 @@ export interface Order {
   event_id: number;
   ticket_category_id: number;
   quantity: number;
+  /** harga tiket x jumlah (pendapatan tiket EO) */
   total_price: string | number;
+  /** biaya pembeli (migration 013); order lama 0 */
+  platform_fee?: string | number;
+  protection_fee?: string | number;
+  /** total_price + platform_fee + protection_fee = yang ditagih ke customer */
+  grand_total?: string | number;
+  /** kanal Midtrans Snap pilihan customer (lihat PAYMENT_CHANNEL_GROUPS) */
+  payment_channel?: string | null;
   status: OrderStatus;
   expires_at: string | null;
   created_at: string;

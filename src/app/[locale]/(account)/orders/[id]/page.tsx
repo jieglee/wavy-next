@@ -13,7 +13,7 @@ import {
 import { Link } from "@/i18n/navigation";
 import { apiGet, getAuthToken } from "@/lib/api";
 import { MIDTRANS_ENABLED } from "@/lib/midtrans";
-import { usePaymentConfig } from "@/lib/payment-config";
+import { orderGrandTotal, usePaymentConfig } from "@/lib/payment-config";
 import { PayNowButton } from "@/components/orders/pay-now-button";
 import { CancelOrderButton } from "@/components/orders/cancel-order-button";
 import { ResendWhatsAppButton } from "@/components/orders/resend-whatsapp-button";
@@ -239,13 +239,27 @@ export default function OrderDetailPage({ params }: { params: Promise<{ id: stri
                   <span className="font-mono font-bold text-foreground">{tOrder("tickets", { count: order.quantity })}</span>
                 </div>
                 <div className="flex justify-between text-xs text-muted-foreground">
-                  <span>{tOrder("serviceFee")}</span>
-                  <span className="font-mono font-bold uppercase text-success">{tOrder("free")}</span>
+                  <span>{tOrder("subtotal")}</span>
+                  <span className="font-mono text-foreground">{formatIDR(Number(order.total_price))}</span>
                 </div>
+                <div className="flex justify-between text-xs text-muted-foreground">
+                  <span>{tOrder("serviceFee")}</span>
+                  {Number(order.platform_fee ?? 0) > 0 ? (
+                    <span className="font-mono text-foreground">{formatIDR(Number(order.platform_fee))}</span>
+                  ) : (
+                    <span className="font-mono font-bold uppercase text-success">{tOrder("free")}</span>
+                  )}
+                </div>
+                {Number(order.protection_fee ?? 0) > 0 && (
+                  <div className="flex justify-between text-xs text-muted-foreground">
+                    <span>{tOrder("protection")}</span>
+                    <span className="font-mono text-foreground">{formatIDR(Number(order.protection_fee))}</span>
+                  </div>
+                )}
                 <div className="border-t border-border pt-2 flex justify-between text-base font-extrabold text-foreground">
                   <span>{tOrder("total")}</span>
                   <span className="font-mono text-lg text-primary">
-                    {formatIDR(Number(order.total_price))}
+                    {formatIDR(orderGrandTotal(order))}
                   </span>
                 </div>
               </div>

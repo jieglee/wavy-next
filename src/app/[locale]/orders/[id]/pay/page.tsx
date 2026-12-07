@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState, use, type ReactNode } from "react";
+import { useSearchParams } from "next/navigation";
 import { QRCodeSVG } from "qrcode.react";
 import { useFormatter, useTranslations } from "next-intl";
 import { AlertCircle, Check, CircleCheck, Copy, FlaskConical, Landmark, Loader2, QrCode, Ticket, Wallet } from "lucide-react";
@@ -11,7 +12,7 @@ import { ErrorState, LoadingState } from "@/components/states/async-states";
 import { EventArtwork } from "@/components/concerts/event-poster";
 import { ApiError, apiGet, apiPost, getAuthToken } from "@/lib/api";
 import { useErrorMessage } from "@/lib/error-message";
-import { EWALLETS, VA_BANKS, dummyVaNumber, usePaymentConfig, type SimulatedMethod } from "@/lib/payment-config";
+import { EWALLETS, SUPPORTED_METHODS, VA_BANKS, dummyVaNumber, orderGrandTotal, usePaymentConfig, type SimulatedMethod } from "@/lib/payment-config";
 import { formatIDR } from "@/lib/price";
 import { cn } from "@/lib/utils";
 import { useApiResource } from "@/hooks/use-api-resource";
@@ -33,7 +34,11 @@ export default function SimulatedPaymentPage({ params }: { params: Promise<{ id:
   const orderRes = useApiResource(`order-${id}`, () => apiGet<Order>(`/orders/${id}`));
   const order = orderRes.data ?? null;
 
-  const [method, setMethod] = useState<SimulatedMethod>("va_bca");
+  // metode yang dipilih di Detail Pesanan checkout (?method=), default VA BCA
+  const preselected = useSearchParams().get("method");
+  const [method, setMethod] = useState<SimulatedMethod>(() =>
+    SUPPORTED_METHODS.find((m) => m === preselected) ?? "va_bca"
+  );
   const [paying, setPaying] = useState(false);
   const [payError, setPayError] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
@@ -100,7 +105,7 @@ export default function SimulatedPaymentPage({ params }: { params: Promise<{ id:
     );
   }
 
-  const total = formatIDR(Number(order.total_price));
+  const total = formatIDR(orderGrandTotal(order));
   const when = order.event_date
     ? format.dateTime(new Date(order.event_date), { dateStyle: "medium", timeStyle: "short", timeZone: "Asia/Jakarta" })
     : null;
