@@ -155,8 +155,21 @@ Semua poster/banner event yang kosong (atau gagal dimuat) memakai satu komponen:
 `ratio` bingkai: rasio asli gambar diukur di browser, gambar yang paling cocok dipakai, dan `object-cover` hanya kalau
 potongannya kecil (±15%). Selain itu gambar tampil utuh (`object-contain`) di atas latar blur gambar yang sama —
 tidak ada poster/banner yang terpotong. Rasio yang dipakai: kartu konser 4:5, kartu daftar konser 2.26:1, detail konser
-di HP 16:9 (desktop: bingkai tetap 520×252 di tengah hero, jarak atas = bawah untuk rasio apa pun; hero `min-h` 300px sehingga judul panjang tidak mendorong poster keluar), strip checkout 4:1, thumbnail pencarian 5:3, featured picks 2:1,
+di HP 16:9, detail konser desktop 520×252, strip checkout 4:1, thumbnail pencarian 5:3, featured picks 2:1,
 daftar event admin 16:7, detail order 3:4.
+
+**Poster di hero detail konser** (`concert-hero.tsx`; dipakai `/[locale]/concerts/[id]` dan pratinjau Backstage):
+
+- Desktop (`lg`): bingkai tetap 520×252 di kolom kanan, **menempel ke tepi bawah hero** (`self-end`, jarak 0, tanpa
+  latar hero di bawahnya) sehingga poster langsung bertemu baris tab/Beli Tiket di bawah hero. Sudut atas membulat
+  (`rounded-t-xl`), sudut bawah siku karena menyatu dengan tepi hero.
+- Hero hanya punya padding atas (24px); tinggi minimum 300px, jadi untuk judul pendek ada ruang 48px di atas poster.
+  Kolom teks di tengah secara vertikal dengan padding atas/bawah sendiri (24px).
+- Judul panjang memanjangkan hero; poster tetap di tepi bawah (ruang ekstra jatuh di atas poster), untuk rasio gambar
+  apa pun (portrait, landscape, persegi, lebar, tanpa gambar).
+- HP & tablet (< `lg`): satu kolom — gambar 16:9 di atas (sudut membulat semua), info event di bawahnya, hero
+  ber-padding atas & bawah. Gambar sengaja tidak ditempel ke bawah di sini: di satu kolom ia akan terpisah dari judul
+  dan terdorong ke bawah lipatan layar; gambar pertama lalu judul tetap urutan baca yang paling jelas.
 
 Gradient placeholder hex lama (`#7DD3E8`, `#8B0000`, `#211F2B`, `#C084FC`, dst.) sudah dihapus. Keputusan `--stage` maroon atau tidak (catatan §2.1) masih terbuka.
 
