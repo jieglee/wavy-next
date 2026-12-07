@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ApiError, apiGet, apiPost, getAuthToken } from "@/lib/api";
-import type { SeatHold, SeatRef, SeatStatusResponse } from "@/lib/venue/api";
+import type { SeatHold, SeatRef, SeatStatusAllResponse, SeatStatusResponse } from "@/lib/venue/api";
 import { seatId } from "@/lib/venue/seat-pick";
 
 /** Status kursi diperbarui berkala selama section terbuka, dan saat tab kembali aktif. */
@@ -57,6 +57,48 @@ export function useSeatStatus(concertId: string, section: string | null) {
     [current],
   );
   return { sold, held, loaded: !!current, error, refresh };
+}
+
+/** Kursi tidak tersedia per section: "row-seat" -> sold/held. */
+export type SeatBook = Map<string, { sold: Set<string>; held: Set<string> }>;
+
+/**
+ * Status kursi SEMUA section kursi bernomor (satu request, dipoll seperti status per section) untuk tampilan stadion.
+ * `enabled` false (event tanpa kategori kursi) = tidak ada request.
+ */
+export function useAllSeatStatus(concertId: string, enabled: boolean) {
+  const [data, setData] = useState<SeatStatusAllResponse | null>(null);
+  const [nonce, setNonce] = useState(0);
+  const refresh = useCallback(() => setNonce((n) => n + 1), []);
+  useEffect(() => {
+    if (!enabled) return;
+    let alive = true;
+    const load = () =>
+      apiGet<SeatStatusAllResponse>(`/concerts/${concertId}/seats/status`).then(
+        (r) => alive && setData(r),
+        () => undefined, // peta tetap jalan; status per section (saat section dibuka) menampilkan error-nya
+      );
+    void load();
+    const timer = setInterval(() => {
+      if (document.visibilityState === "visible") void load();
+    }, POLL_MS);
+    return () => {
+      alive = false;
+      clearInterval(timer);
+    };
+  }, [concertId, enabled, nonce]);
+  const book = useMemo<SeatBook>(() => {
+    const out: SeatBook = new Map();
+    const at = (k: string) => {
+      let v = out.get(k);
+      if (!v) out.set(k, (v = { sold: new Set(), held: new Set() }));
+      return v;
+    };
+    for (const [k, r, s] of data?.sold ?? []) at(k).sold.add(seatId(r, s));
+    for (const [k, r, s] of data?.held ?? []) at(k).held.add(seatId(r, s));
+    return out;
+  }, [data]);
+  return { book, refresh };
 }
 
 /**

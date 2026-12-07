@@ -2820,10 +2820,8 @@
             "viewFrom": "View from Section {section} · Row {row} · Seat {seat}",
             "viewFromSection": "View from the middle of Section {section}",
             "fullscreen": "View full screen",
-            "pickThis": "Choose this seat",
-            "picked": "Seat chosen",
             "backToMap": "Back to map",
-            "hint": "Click a seat on the map to choose or release it. Seats are held for you for 10 minutes.",
+            "hint": "Click a section to zoom in, then click seats to select them (several is fine). Press \"Hold seat\" to hold them all at once for 10 minutes.",
             "best": "Pick the best {n} seats",
             "noAdjacent": "No {n} adjacent seats are available in this section.",
             "max": "At most {max} seats per order.",
@@ -2833,15 +2831,40 @@
             "holdTimer": "Held {time}",
             "holdExpired": "Your seat hold ran out. The seats were released, please choose again.",
             "holdExpiredReturn": "Your seat hold ran out before payment. Choose your seats again on the map.",
-            "selectedTitle": "Your seats",
-            "selectedEmpty": "No seats chosen yet.",
+            "selectedTitle": "Held seats",
+            "selectedEmpty": "No seats held yet.",
             "state": {
                 "legend": "Seat status",
                 "available": "Available",
                 "held": "Being held",
                 "sold": "Sold",
-                "selected": "Yours"
-            }
+                "selected": "Held by you",
+                "picked": "Selected"
+            },
+            "infoSection": "Section",
+            "infoRow": "Row",
+            "infoSeat": "Seat",
+            "infoCategory": "Category",
+            "infoPrice": "Price",
+            "infoDistance": "Distance to stage",
+            "meters": "± {n} m",
+            "viewHere": "View from here",
+            "hold": "Hold seat",
+            "release": "Release seat",
+            "youAreHere": "You are here",
+            "seatTitle": "Section {section} · Row {row} · Seat {seat}",
+            "jump": "Pick a seat by number",
+            "unpick": "Unselect",
+            "holdMany": "Hold {n} seats",
+            "pickedTitle": "Selected seats"
+        },
+        "priceLegend": "Price by category",
+        "concertMode": "Concert mode",
+        "crumb": {
+            "label": "Location on the map",
+            "all": "All sections",
+            "section": "Section {section}",
+            "seat": "Row {row}, Seat {seat}"
         }
     }
 }

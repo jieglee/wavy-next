@@ -32,6 +32,15 @@
   --color-accent: var(--accent);
   --color-accent-foreground: var(--accent-foreground);
   --color-stage: var(--stage);
+  /* Venue 3D (DESIGN.md §2.7): warna kategori cerah, lampu konser */
+  --color-venue-1: var(--venue-1);
+  --color-venue-2: var(--venue-2);
+  --color-venue-3: var(--venue-3);
+  --color-venue-4: var(--venue-4);
+  --color-venue-5: var(--venue-5);
+  --color-venue-6: var(--venue-6);
+  --color-venue-sky: var(--venue-sky);
+  --color-venue-haze: var(--venue-haze);
   --color-success: var(--success);
   --color-info: var(--info);
   --color-info-foreground: var(--info-foreground);
@@ -302,6 +311,16 @@ body {
   --primary-foreground: #FFFFFF;
   --primary-glow: #7C3AED;
   --stage: #10191D;
+  /* Venue 3D (DESIGN.md §2.7): kategori pink, merah, oranye, kuning, toska, ungu; langit malam & kabut panggung.
+     Halaman venue selalu gelap, jadi nilainya sama di terang & gelap. */
+  --venue-1: #FF4FA3;
+  --venue-2: #FF3B4E;
+  --venue-3: #FF8A26;
+  --venue-4: #FFD43B;
+  --venue-5: #22D3C5;
+  --venue-6: #A66BFF;
+  --venue-sky: #1A1636;
+  --venue-haze: #8E86C9;
 
   --success: #047857;
   --warning: #B45309;

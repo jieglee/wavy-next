@@ -3,13 +3,13 @@
 import dynamic from "next/dynamic";
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { useTranslations } from "next-intl";
-import { ArrowLeft, ArrowRight, Check, Eye, List, Maximize2, Sparkles, Undo2 } from "lucide-react";
+import { ArrowLeft, ArrowRight, Eye, List, Lock, Maximize2, Sparkles, Undo2 } from "lucide-react";
 import toast from "react-hot-toast";
 import { useSearchParams } from "next/navigation";
 import { Link, useRouter } from "@/i18n/navigation";
 import { ApiError, apiGet, getAuthToken } from "@/lib/api";
 import { useErrorMessage } from "@/lib/error-message";
-import { seatEyePose, seatViewpoint, type SeatPose } from "@/lib/venue/layout";
+import { seatEyePose, seatViewpoint, stageDistance, type SeatPose } from "@/lib/venue/layout";
 import { sectionSeats, type SeatSpot } from "@/lib/venue/seats";
 import {
   bestAdjacentSeats,
@@ -18,8 +18,8 @@ import {
   type SeatState,
 } from "@/lib/venue/seat-pick";
 import type { SeatRef } from "@/lib/venue/api";
-import { isSeatTaken, useSeatHold, useSeatStatus } from "./use-seats";
-import { SeatLegend, SeatPreview, SeatTooltip, SelectedSeats } from "./seat-panels";
+import { isSeatTaken, useAllSeatStatus, useSeatHold, useSeatStatus } from "./use-seats";
+import { SeatInfoBar, SeatJump, SeatLegend, SeatPreview, SeatTooltip, SelectedSeats, VenueBreadcrumb } from "./seat-panels";
 import { useApiResource } from "@/hooks/use-api-resource";
 import { ErrorState, LoadingState } from "@/components/states/async-states";
 import { buildSections, type VenueLayout } from "@/lib/venue/layout";
@@ -33,15 +33,20 @@ import type { ConcertDetail } from "@/types/type";
 import type { VenueResponse } from "@/lib/venue/api";
 import {
   CategoryList,
+  ConcertToggle,
+  PriceLegend,
   QuantityPicker,
   SectionDetail,
   SectionTooltip,
   StatusLegend,
   sectionPaint,
+  tokenVar,
 } from "./venue-panels";
 import { VenueMap2D } from "./venue-map-2d";
 import { formatIDR } from "@/lib/price";
-import type { SeatDetail, VenueView } from "./stadium-scene";
+import { cn } from "@/lib/utils";
+import type { SceneQuality, SeatDetail, VenueView } from "./stadium-scene";
+import type { SeatBoard } from "./seat-models";
 
 /** Batas tiket per checkout (sama dengan checkout & backend). */
 const MAX_PER_ORDER = 4;
@@ -147,6 +152,37 @@ function useDebounced<T>(value: T, ms: number) {
   return out;
 }
 
+/** Mode konser disimpan per perangkat (default menyala). */
+const CONCERT_KEY = "wavy_venue_concert";
+function useConcertMode() {
+  const [on, setOn] = useState(() => {
+    try {
+      return typeof window === "undefined" || localStorage.getItem(CONCERT_KEY) !== "0";
+    } catch {
+      return true;
+    }
+  });
+  const set = useCallback((v: boolean) => {
+    setOn(v);
+    try {
+      localStorage.setItem(CONCERT_KEY, v ? "1" : "0");
+    } catch {
+      /* penyimpanan diblokir: pilihan berlaku sampai halaman ditutup */
+    }
+  }, []);
+  return [on, set] as const;
+}
+
+const reduceQuery = "(prefers-reduced-motion: reduce)";
+const subscribeReduce = (cb: () => void) => {
+  const m = window.matchMedia(reduceQuery);
+  m.addEventListener("change", cb);
+  return () => m.removeEventListener("change", cb);
+};
+function usePrefersReducedMotion() {
+  return useSyncExternalStore(subscribeReduce, () => window.matchMedia(reduceQuery).matches, () => false);
+}
+
 const sameSeat = (a: SeatRef, b: SeatRef) =>
   a.section === b.section && a.row === b.row && a.seat === b.seat;
 
@@ -196,6 +232,13 @@ export default function VenuePicker({ concertId }: { concertId: string }) {
   const [selected, setSelected] = useState<string | null>(null);
   const [view, setView] = useState<VenueView>({ mode: "home" });
   const [qty, setQty] = useState(1);
+  const [concertMode, setConcertMode] = useConcertMode();
+  const reducedMotion = usePrefersReducedMotion();
+  // FPS rendah (PerformanceMonitor) -> efek berat dimatikan sampai halaman dimuat ulang
+  const [quality, setQuality] = useState<SceneQuality>("high");
+  const dropQuality = useCallback(() => setQuality("low"), []);
+  const showFps = search.get("fps") === "1";
+  const [fps, setFps] = useState<number | null>(null);
 
   const select = useCallback((key: string) => {
     setSelected(key);
@@ -255,16 +298,52 @@ export default function VenuePicker({ concertId }: { concertId: string }) {
     () => new Set(mySeats.filter((s) => s.section === selected).map((s) => seatId(s.row, s.seat))),
     [mySeats, selected],
   );
+  // kursi yang dipilih tapi belum ditahan; berlaku untuk section yang sedang dibuka saja
+  const [draftAt, setDraftAt] = useState<{ key: string; seats: SeatSpot[] }>({ key: "", seats: [] });
+  const draft = useMemo(() => (draftAt.key === selected ? draftAt.seats : []), [draftAt, selected]);
+  const picked = useMemo(() => new Set(draft.map((s) => seatId(s.row, s.seat))), [draft]);
+  const setDraft = useCallback(
+    (seats: SeatSpot[]) => setDraftAt({ key: selected ?? "", seats }),
+    [selected],
+  );
   const seatState = useCallback(
     (row: number, seat: number): SeatState => {
       const id = seatId(row, seat);
       if (mine.has(id)) return "selected";
       if (status.sold.has(id)) return "sold";
       if (status.held.has(id)) return "held";
+      if (picked.has(id)) return "picked";
       return "available";
     },
-    [mine, status.sold, status.held],
+    [mine, picked, status.sold, status.held],
   );
+  // ---------- status kursi semua section (peta stadion) ----------
+  const seatSections = useMemo(() => {
+    const seatCats = new Set(
+      (venue.data?.categories ?? []).filter((c) => c.selection_mode === "seat").map((c) => c.id),
+    );
+    return new Set((venue.data?.sections ?? []).filter((s) => seatCats.has(s.category_id)).map((s) => s.key));
+  }, [venue.data]);
+  const all = useAllSeatStatus(concertId, seatSections.size > 0);
+  const mineAll = useMemo(() => new Set(mySeats.map((s) => `${s.section}|${s.row}-${s.seat}`)), [mySeats]);
+  const board = useMemo<SeatBoard>(() => {
+    const state = (section: string, row: number, seat: number): SeatState => {
+      const id = seatId(row, seat);
+      if (mineAll.has(`${section}|${id}`)) return "selected";
+      // section yang sedang dibuka memakai status per section (lebih baru), lainnya status massal
+      const book = section === selected && status.loaded ? status : all.book.get(section);
+      if (book?.sold.has(id)) return "sold";
+      if (book?.held.has(id)) return "held";
+      if (section === selected && picked.has(id)) return "picked";
+      return "available";
+    };
+    return {
+      seatSections,
+      state,
+      version: `${all.book.size}:${[...all.book.values()].map((b) => b.sold.size + b.held.size).join(",")}|${[...mineAll].join(",")}|${selected}:${status.sold.size}:${status.held.size}|${[...picked].join(",")}`,
+    };
+  }, [seatSections, all.book, mineAll, selected, status, picked]);
+
   // kursi disimpan bersama key section-nya: ganti section = otomatis tidak berlaku lagi
   const [hoverAt, setHoverAt] = useState<{ key: string; spot: SeatSpot } | null>(null);
   const [focusAt, setFocusAt] = useState<{ key: string; spot: SeatSpot } | null>(null);
@@ -276,49 +355,90 @@ export default function VenuePicker({ concertId }: { concertId: string }) {
   );
   const seatTipRef = useRef<HTMLDivElement>(null);
 
-  const commitSeats = async (next: SeatRef[]) => {
+  const commitSeats = async (next: SeatRef[]): Promise<boolean> => {
     if (!getAuthToken()) {
       toast.error(ts("loginFirst"));
       router.push("/auth/login");
-      return;
+      return false;
     }
     try {
       await setSeats(next);
+      return true;
     } catch (e) {
       toast.error(isSeatTaken(e) ? ts("taken") : errorMessage(e));
+      return false;
     } finally {
       status.refresh();
+      all.refresh();
     }
   };
-  const toggleSeat = (spot: SeatSpot) => {
-    if (!selected || pending) return;
+  /** Lompat ke kursi yang sedang ditahan (bisa di section lain). */
+  const focusHeld = (r: SeatRef) => {
+    if (!layout) return;
+    const spot = sectionSeats(layout, r.section).find((x) => x.row === r.row && x.seat === r.seat);
+    if (!spot) return;
+    if (r.section !== selected) select(r.section);
+    setFocusAt({ key: r.section, spot });
+    setView({ mode: "focus", key: r.section });
+  };
+  /** Kursi yang sudah kamu tahan di kategori section ini (ganti kategori = hold lama diganti). */
+  const keptSeats = () => (hold?.category_id === selectedInfo?.category?.id ? mySeats : []);
+  /** Klik kursi di peta: fokus + masukkan ke daftar dipilih (kalau tersedia). Belum ditahan. */
+  const pickSeat = (spot: SeatSpot) => {
+    if (!selected) return;
     setFocusSeat(spot);
-    const ref: SeatRef = { section: selected, row: spot.row, seat: spot.seat };
-    const state = seatState(spot.row, spot.seat);
-    if (state === "selected")
-      return void commitSeats(mySeats.filter((s) => !sameSeat(s, ref)));
-    // terjual/ditahan orang lain: tetap bisa dipratinjau, tidak bisa dipilih
-    if (state !== "available") return;
-    const catId = selectedInfo?.category?.id;
-    const keep = hold?.category_id === catId ? mySeats : [];
-    if (keep.length >= MAX_PER_ORDER) {
+    if (seatState(spot.row, spot.seat) !== "available" || !isBuyable(selectedInfo)) return;
+    if (keptSeats().length + draft.length >= MAX_PER_ORDER) {
       toast.error(ts("max", { max: MAX_PER_ORDER }));
       return;
     }
-    void commitSeats([...keep, ref]);
+    setDraft([...draft, spot]);
   };
+  const unpickSeat = (r: { row: number; seat: number }) =>
+    setDraft(draft.filter((s) => s.row !== r.row || s.seat !== r.seat));
+  /** Kursi yang akan ditahan oleh tombol "Tahan": semua yang dipilih + kursi fokus kalau masih tersedia. */
+  const toHold = (extra: SeatSpot | null) => {
+    const list = draft.filter((s) => seatState(s.row, s.seat) === "picked");
+    if (extra && seatState(extra.row, extra.seat) === "available") list.push(extra);
+    return list;
+  };
+  /** Tahan semua kursi yang dipilih sekaligus (satu permintaan hold). */
+  const holdPicked = async (extra: SeatSpot | null = null) => {
+    if (!selected || pending) return;
+    const list = toHold(extra);
+    if (!list.length) return;
+    const keep = keptSeats();
+    if (keep.length + list.length > MAX_PER_ORDER) {
+      toast.error(ts("max", { max: MAX_PER_ORDER }));
+      return;
+    }
+    const ok = await commitSeats([...keep, ...list.map((s) => ({ section: selected, row: s.row, seat: s.seat }))]);
+    if (ok) setDraftAt({ key: "", seats: [] });
+  };
+  /** Tombol di bar info: lepas kursi yang kamu tahan, atau tahan semua yang dipilih. */
+  const toggleSeat = (spot: SeatSpot) => {
+    if (!selected || pending) return;
+    if (seatState(spot.row, spot.seat) === "selected") {
+      const ref: SeatRef = { section: selected, row: spot.row, seat: spot.seat };
+      return void commitSeats(mySeats.filter((s) => !sameSeat(s, ref)));
+    }
+    void holdPicked(spot);
+  };
+  /** "Pilihkan kursi terbaik": isi daftar dipilih dengan kursi bersebelahan terbaik, lalu tekan Tahan. */
   const pickBest = () => {
     if (!selected) return;
-    const blocked = new Set(
-      [...status.sold, ...status.held].filter((id) => !mine.has(id)),
-    );
+    if (keptSeats().length + qty > MAX_PER_ORDER) {
+      toast.error(ts("max", { max: MAX_PER_ORDER }));
+      return;
+    }
+    const blocked = new Set([...status.sold, ...status.held, ...mine]);
     const best = bestAdjacentSeats(spots, blocked, qty);
     if (!best) {
       toast.error(ts("noAdjacent", { n: qty }));
       return;
     }
+    setDraft(best);
     setFocusSeat(best[0]);
-    void commitSeats(best.map((s) => ({ section: selected, row: s.row, seat: s.seat })));
   };
   const proceedSeats = () => {
     if (!hold?.category_id || !mySeats.length || holdLost) return;
@@ -365,14 +485,14 @@ export default function VenuePicker({ concertId }: { concertId: string }) {
             state: seatState,
             hovered: hoverId,
             onHover: onSeatHover,
-            onPick: (s) => toggleSeatRef.current(s),
+            onPick: (s) => pickSeatRef.current(s),
           }
         : null,
     [seatMode, selected, spots, seatState, hoverId, onSeatHover, view.mode],
   );
-  const toggleSeatRef = useRef(toggleSeat);
+  const pickSeatRef = useRef(pickSeat);
   useEffect(() => {
-    toggleSeatRef.current = toggleSeat;
+    pickSeatRef.current = pickSeat;
   });
 
   // ---------- pratinjau pandangan (kamera kedua) ----------
@@ -398,9 +518,11 @@ export default function VenuePicker({ concertId }: { concertId: string }) {
     } else setView({ mode: "seat", key: selected });
   };
   const fullscreenSeat = view.mode === "seat" && view.eye ? focusSeat : null;
-  const fullscreenState = fullscreenSeat
-    ? seatState(fullscreenSeat.row, fullscreenSeat.seat)
-    : undefined;
+  // penanda "Kamu di sini" di kursi yang sedang dipilih
+  const marker = useMemo(
+    () => (focusSeat ? { spot: { x: focusSeat.x, y: focusSeat.y, z: focusSeat.z }, label: ts("youAreHere") } : null),
+    [focusSeat, ts],
+  );
 
   // posisi tooltip diubah langsung lewat ref (tanpa re-render tiap gerakan pointer)
   const stageRef = useRef<HTMLDivElement>(null);
@@ -488,6 +610,13 @@ export default function VenuePicker({ concertId }: { concertId: string }) {
                   onMove={placeTip}
                   onSelect={select}
                   seatDetail={seatDetail}
+                  board={board}
+                  concert={concertMode}
+                  reducedMotion={reducedMotion}
+                  quality={quality}
+                  onQualityDrop={dropQuality}
+                  onFps={showFps ? setFps : undefined}
+                  marker={marker}
                   preview={previewPose}
                   previewCanvas={previewCanvas}
                 />
@@ -519,6 +648,40 @@ export default function VenuePicker({ concertId }: { concertId: string }) {
                 state={hoverSeat ? seatState(hoverSeat.row, hoverSeat.seat) : undefined}
                 price={selectedInfo?.category?.price}
               />
+              {/* atas: breadcrumb (kiri), Mode konser + tampilan penuh (kanan) */}
+              <div className="pointer-events-none absolute inset-x-3 top-3 z-10 flex flex-wrap items-start justify-between gap-2 sm:flex-nowrap">
+                <div className="pointer-events-auto w-full min-w-0 sm:w-auto">
+                  <VenueBreadcrumb
+                    section={selected}
+                    seat={focusSeat}
+                    onAll={clear}
+                    onSection={() => {
+                      setFocusAt(null);
+                      if (selected) setView({ mode: "focus", key: selected });
+                    }}
+                  />
+                </div>
+                {webgl && (
+                  <div className="pointer-events-auto ml-auto flex shrink-0 items-start gap-2">
+                    {showFps && fps !== null && (
+                      <p className="rounded-md bg-black/60 px-2 py-1.5 font-mono text-[11px] text-white">
+                        {`${fps} fps / ${quality}`}
+                      </p>
+                    )}
+                    <ConcertToggle on={concertMode} onChange={setConcertMode} />
+                    {view.mode !== "home" && (
+                      <button
+                        type="button"
+                        onClick={clear}
+                        className="inline-flex items-center gap-1.5 rounded-lg bg-stage/80 px-3 py-2 text-xs font-medium text-white backdrop-blur hover:bg-stage"
+                      >
+                        <Maximize2 className="h-3.5 w-3.5" />
+                        <span className="sr-only sm:not-sr-only">{t("overview")}</span>
+                      </button>
+                    )}
+                  </div>
+                )}
+              </div>
               {holdRanOut && (
                 <p
                   role="alert"
@@ -528,47 +691,52 @@ export default function VenuePicker({ concertId }: { concertId: string }) {
                 </p>
               )}
               {view.mode === "seat" && (
-                <div className="absolute inset-x-3 bottom-3 z-10 mx-auto flex max-w-lg flex-col gap-2 rounded-xl bg-stage/90 p-3 backdrop-blur sm:flex-row sm:items-center">
-                  <p className="min-w-0 flex-1 text-xs text-white/85">
-                    {fullscreenSeat
-                      ? ts("viewFrom", { section: view.key, row: fullscreenSeat.row, seat: fullscreenSeat.seat })
-                      : ts("viewFromSection", { section: view.key })}
-                  </p>
-                  {fullscreenSeat && (
-                    <button
-                      type="button"
-                      disabled={fullscreenState !== "available" || pending}
-                      onClick={() => toggleSeat(fullscreenSeat)}
-                      className="inline-flex items-center justify-center gap-1.5 rounded-lg bg-primary px-3 py-2 text-xs font-bold text-primary-foreground hover:brightness-110 disabled:opacity-40"
-                    >
-                      <Check className="h-3.5 w-3.5" />
-                      {fullscreenState === "selected" ? ts("picked") : ts("pickThis")}
-                    </button>
-                  )}
+                <p className="pointer-events-none absolute left-1/2 top-24 z-10 -translate-x-1/2 whitespace-nowrap sm:top-16 rounded-full bg-stage/85 px-4 py-1.5 text-sm font-semibold text-white backdrop-blur">
+                  {fullscreenSeat
+                    ? ts("seatTitle", { section: view.key, row: fullscreenSeat.row, seat: fullscreenSeat.seat })
+                    : ts("viewFromSection", { section: view.key })}
+                </p>
+              )}
+              {/* bawah: bar info kursi, atau tombol kembali dari pandangan section */}
+              {focusSeat && selected ? (
+                <div className="absolute inset-x-3 bottom-3 z-10 mx-auto max-w-3xl lg:right-48">
+                  <SeatInfoBar
+                    seat={{ section: selected, row: focusSeat.row, seat: focusSeat.seat }}
+                    category={selectedInfo?.category?.name}
+                    colorVar={tokenVar(selectedInfo?.token ?? null)}
+                    price={selectedInfo?.category?.price}
+                    distance={layout ? stageDistance(layout, focusSeat) : 0}
+                    state={seatState(focusSeat.row, focusSeat.seat)}
+                    pending={pending}
+                    inSeatView={view.mode === "seat"}
+                    onView={() => setView({ mode: "seat", key: selected, eye: focusSeat })}
+                    onBack={() => setView({ mode: "focus", key: selected })}
+                    onHold={() => toggleSeat(focusSeat)}
+                    holdCount={toHold(focusSeat).length}
+                    onUnpick={() => unpickSeat(focusSeat)}
+                  />
+                </div>
+              ) : view.mode === "seat" ? (
+                <div className="absolute inset-x-3 bottom-3 z-10 mx-auto flex max-w-md justify-center">
                   <button
                     type="button"
                     onClick={() => setView({ mode: "focus", key: view.key })}
-                    className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-white/20 px-3 py-2 text-xs font-medium hover:bg-white/10"
+                    className="inline-flex items-center justify-center gap-1.5 rounded-lg bg-stage/90 px-3 py-2 text-xs font-medium backdrop-blur hover:bg-stage"
                   >
                     <Undo2 className="h-3.5 w-3.5" />
                     {ts("backToMap")}
                   </button>
                 </div>
-              )}
-              <StatusLegend className="absolute bottom-3 left-3 max-w-[calc(100%-8.5rem)] sm:bottom-auto sm:top-3 sm:max-w-[calc(100%-12rem)]" />
-              {webgl && view.mode !== "home" && (
-                <button
-                  type="button"
-                  onClick={clear}
-                  className="absolute right-3 top-3 inline-flex items-center gap-1.5 rounded-lg bg-stage/80 px-3 py-2 text-xs font-medium text-white backdrop-blur hover:bg-stage"
-                >
-                  <Maximize2 className="h-3.5 w-3.5" />
-                  {t("overview")}
-                </button>
+              ) : (
+                <StatusLegend className="absolute bottom-3 left-3 max-w-[calc(100%-8.5rem)] sm:max-w-[calc(100%-12rem)]" />
               )}
               <div
-                data-hidden={!webgl}
-                className="absolute bottom-3 right-3 w-24 rounded-xl data-[hidden=true]:hidden bg-stage/80 p-1.5 backdrop-blur sm:w-40">
+                className={cn(
+                  "absolute bottom-3 right-3 w-24 rounded-xl bg-stage/80 p-1.5 backdrop-blur sm:w-40",
+                  focusSeat && "hidden lg:block",
+                  (!webgl || view.mode === "seat") && "hidden lg:hidden",
+                )}
+              >
                 <VenueMap2D
                   layout={layout}
                   paint={(k) => sectionPaint(info.get(k))}
@@ -598,6 +766,14 @@ export default function VenuePicker({ concertId }: { concertId: string }) {
                     {isBuyable(selectedInfo) && (
                       <>
                         <p className="text-xs text-white/70">{ts("hint")}</p>
+                        <SeatJump
+                          seats={spots}
+                          value={focusSeat}
+                          onChange={(row, seat) => {
+                            const spot = spots.find((x) => x.row === row && x.seat === seat);
+                            if (spot) setFocusSeat(spot);
+                          }}
+                        />
                         <QuantityPicker value={qty} max={MAX_PER_ORDER} onChange={setQty} />
                         <button
                           type="button"
@@ -617,10 +793,32 @@ export default function VenuePicker({ concertId }: { concertId: string }) {
                         onFullscreen={openFullscreen}
                       />
                     )}
+                    {draft.length > 0 && selected && (
+                      <SelectedSeats
+                        seats={draft.map((d) => ({ section: selected, row: d.row, seat: d.seat }))}
+                        title={ts("pickedTitle")}
+                        onRemove={unpickSeat}
+                        onFocus={(r) => {
+                          const spot = spots.find((x) => x.row === r.row && x.seat === r.seat);
+                          if (spot) setFocusSeat(spot);
+                        }}
+                      >
+                        <button
+                          type="button"
+                          onClick={() => void holdPicked()}
+                          disabled={pending}
+                          className="mt-3 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-primary px-4 py-2.5 text-sm font-bold text-primary-foreground hover:brightness-110 disabled:opacity-40"
+                        >
+                          <Lock className="h-4 w-4" />
+                          {draft.length > 1 ? ts("holdMany", { n: draft.length }) : ts("hold")}
+                        </button>
+                      </SelectedSeats>
+                    )}
                     <SelectedSeats
                       seats={mySeats}
                       seconds={left}
                       onRemove={(r) => void commitSeats(mySeats.filter((s) => !sameSeat(s, r)))}
+                      onFocus={focusHeld}
                     >
                       {mySeats.length > 0 && (
                         <button
@@ -689,6 +887,7 @@ export default function VenuePicker({ concertId }: { concertId: string }) {
                   )}
                 </div>
                 )}
+                <PriceLegend items={categories} className="mt-4 hidden lg:block" />
               </SectionDetail>
             ) : (
               <CategoryList

@@ -159,7 +159,7 @@ export function SectionDetail({
   return (
     <aside
       aria-label={t("detailTitle", { key: info.key })}
-      className="max-h-[48dvh] shrink-0 overflow-y-auto border-t border-white/10 bg-stage p-4 lg:max-h-none lg:w-[360px] lg:border-l lg:border-t-0 lg:p-5"
+      className="max-h-[42dvh] shrink-0 overflow-y-auto border-t border-white/10 bg-stage p-4 lg:max-h-none lg:w-[360px] lg:border-l lg:border-t-0 lg:p-5"
     >
       <div className="mb-3 flex items-start justify-between gap-3">
         <div>
@@ -293,5 +293,58 @@ export function CategoryList({
         </ul>
       )}
     </aside>
+  );
+}
+
+/** Legenda harga per kategori (warna + harga), ringkas; dipakai di panel kanan saat section terbuka. */
+export function PriceLegend({
+  items,
+  className,
+}: {
+  items: { category: VenueCategory; token: VenueToken }[];
+  className?: string;
+}) {
+  const t = useTranslations("Venue");
+  if (!items.length) return null;
+  return (
+    <section aria-label={t("priceLegend")} className={cn("rounded-xl border border-white/10 p-3", className)}>
+      <h3 className="mb-2 text-xs font-semibold uppercase tracking-wide text-white/60">{t("priceLegend")}</h3>
+      <ul className="space-y-1.5">
+        {items.map(({ category: c, token }) => (
+          <li key={c.id} className="flex items-center gap-2 text-xs">
+            <span aria-hidden className="h-2.5 w-2.5 shrink-0 rounded-full" style={{ background: tokenVar(token) }} />
+            <span className="min-w-0 flex-1 truncate text-white/85">{c.name}</span>
+            <span className="shrink-0 font-semibold">{formatIDR(Number(c.price))}</span>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+/** Saklar "Mode konser" (lightstick, LED, lampu sorot). */
+export function ConcertToggle({ on, onChange }: { on: boolean; onChange: (v: boolean) => void }) {
+  const t = useTranslations("Venue");
+  return (
+    <button
+      type="button"
+      role="switch"
+      aria-checked={on}
+      onClick={() => onChange(!on)}
+      className="inline-flex items-center gap-2 rounded-lg bg-stage/80 px-3 py-2 text-xs font-medium text-white backdrop-blur hover:bg-stage"
+    >
+      <span
+        aria-hidden
+        className={cn("relative inline-block h-4 w-7 shrink-0 rounded-full transition-colors", on ? "bg-primary" : "bg-white/25")}
+      >
+        <span
+          className={cn(
+            "absolute left-0 top-0.5 h-3 w-3 rounded-full bg-white transition-transform",
+            on ? "translate-x-3.5" : "translate-x-0.5",
+          )}
+        />
+      </span>
+      {t("concertMode")}
+    </button>
   );
 }

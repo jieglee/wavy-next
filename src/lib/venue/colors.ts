@@ -14,6 +14,14 @@ const TOKENS = [
   "muted-foreground",
   "foreground",
   "background",
+  "venue-1",
+  "venue-2",
+  "venue-3",
+  "venue-4",
+  "venue-5",
+  "venue-6",
+  "venue-sky",
+  "venue-haze",
 ] as const;
 
 export type VenueToken = (typeof TOKENS)[number];
@@ -28,14 +36,14 @@ export function readVenuePalette(
   ) as VenuePalette;
 }
 
-/** Warna per kategori (urutan tetap mengikuti urutan kategori dari API). */
+/** Warna per kategori (urutan tetap mengikuti urutan kategori dari API): pink, merah, oranye, kuning, toska, ungu. */
 export const CATEGORY_TOKENS: VenueToken[] = [
-  "primary",
-  "info",
-  "primary-glow",
-  "success",
-  "chart-3",
-  "warning",
+  "venue-1",
+  "venue-2",
+  "venue-3",
+  "venue-4",
+  "venue-5",
+  "venue-6",
 ];
 
 export const categoryToken = (index: number): VenueToken =>

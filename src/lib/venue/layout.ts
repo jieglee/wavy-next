@@ -178,7 +178,6 @@ export function outerRadii(layout: VenueLayout) {
   return { rx: layout.rx + off, rz: layout.rz + off, off };
 }
 
-/** Titik pandang "duduk di section ini": baris tengah-belakang, setinggi mata, ke arah layar panggung. */
 /** Titik tengah layar LED panggung (arah pandang dari kursi). */
 export function screenTarget(layout: VenueLayout) {
   const st = stagePlacement(layout);
@@ -215,3 +214,15 @@ export function seatViewpoint(layout: VenueLayout, section: VenueSection): SeatP
 /** Semua key section (sama dengan sectionKeys di backend). */
 export const sectionKeys = (layout: VenueLayout) =>
   buildSections(layout).map((s) => s.key);
+
+/** Titik tengah tepi depan panggung (lantai deck), dipakai untuk perkiraan jarak kursi ke panggung. */
+export function stageFront(layout: VenueLayout): Point3 {
+  const st = stagePlacement(layout);
+  return { x: st.x + st.dir.x * (layout.stage.depth / 2), y: 1.6, z: st.z + st.dir.z * (layout.stage.depth / 2) };
+}
+
+/** Perkiraan jarak (meter, dibulatkan) dari kursi ke tepi depan panggung. */
+export function stageDistance(layout: VenueLayout, spot: Point3) {
+  const f = stageFront(layout);
+  return Math.round(Math.hypot(spot.x - f.x, spot.y - f.y, spot.z - f.z));
+}

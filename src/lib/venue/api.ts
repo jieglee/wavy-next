@@ -23,6 +23,12 @@ export type SeatStatusResponse = {
   held: [number, number][];
 };
 
+/** GET /concerts/:id/seats/status — kursi tidak tersedia di semua section kursi, [section, baris, kursi]. */
+export type SeatStatusAllResponse = {
+  sold: [string, number, number][];
+  held: [string, number, number][];
+};
+
 export type SeatRef = { section: string; row: number; seat: number };
 
 /** GET/POST /concerts/:id/seats/hold — hold kursi milik pelanggan (10 menit). */
