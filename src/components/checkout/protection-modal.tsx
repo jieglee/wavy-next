@@ -4,7 +4,7 @@ import { useEffect, useEffectEvent, useRef } from "react";
 import { createPortal } from "react-dom";
 import { motion } from "motion/react";
 import { useTranslations } from "next-intl";
-import { Check, Info, ShieldCheck, X } from "lucide-react";
+import { Check, ShieldCheck, X } from "lucide-react";
 import { Link } from "@/i18n/navigation";
 import { useReducedMotionSafe } from "@/hooks/use-reduced-motion-safe";
 import type { ProtectionPackage } from "@/lib/payment-config";
@@ -21,7 +21,7 @@ const TONE: Record<ProtectionPackage, string> = {
 const rupiah = (n: number) => `Rp. ${n.toLocaleString("id-ID")}`;
 
 /**
- * Modal pilih paket proteksi (Wavy Plus Protection). Pilihan langsung dipakai checkout (ringkasan & Grand Total
+ * Modal pilih paket proteksi (Loket Plus Protection, teks sesuai referensi). Pilihan langsung dipakai checkout (ringkasan & Grand Total
  * dihitung ulang lewat previewFees); menutup modal tidak mengubah pilihan. "Lanjutkan Tanpa Asuransi" = tanpa paket.
  * Ditutup lewat X, Escape, atau klik di luar; halaman di belakang inert dan tidak bisa di-scroll selama terbuka.
  */
@@ -108,10 +108,6 @@ export function ProtectionModal({
         </div>
 
         <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 py-5 sm:px-7 sm:py-6">
-          <p className="mb-4 flex items-start gap-2 rounded-lg border border-primary-glow/25 bg-primary-glow/5 px-3.5 py-2.5 text-xs leading-relaxed text-foreground/85">
-            <Info aria-hidden className="mt-px h-4 w-4 shrink-0 text-primary-glow" />
-            {t("demoNotice")}
-          </p>
 
           <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
             {packages.map((p) => {

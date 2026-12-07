@@ -3056,9 +3056,8 @@
         }
     },
     "Protection": {
-        "title": "Wavy Plus Protection",
+        "title": "Loket Plus Protection",
         "description": "Perlindungan ekstra untuk beli tiket event/wahana tanpa cemas. Dapatkan perlindungan hingga Rp30juta untuk pembatalan event, kecelakaan, kehilangan barang, dan lainnya",
-        "demoNotice": "Simulasi: Wavy belum bermitra dengan perusahaan asuransi, jadi paket ini belum memberikan pertanggungan nyata.",
         "coverage": "Pertanggungan:",
         "otherBenefits": "Benefit lainnya cek di S&K",
         "terms": "Syarat Ketentuan",
