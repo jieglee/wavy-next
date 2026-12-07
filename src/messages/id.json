@@ -440,7 +440,7 @@
         },
         "stepOf": "Langkah {step}/{total}",
         "loginFirst": "Silakan masuk terlebih dahulu",
-        "timeUp": "Waktu pemesanan habis, silakan pilih kategori lagi",
+        "timeUp": "Waktu pemesanan habis, silakan pilih tiket lagi",
         "pickAtLeastOne": "Pilih minimal 1 tiket",
         "maxTickets": "Maksimal {max} tiket per pesanan",
         "eventTime": "{date} • {time} WIB",
@@ -552,7 +552,10 @@
             "seeLess": "Tutup ringkasan",
             "summaryTitle": "Ringkasan pesanan",
             "lineQty": "{price} x {qty}",
-            "noTicketPicked": "Belum ada tiket dipilih"
+            "noTicketPicked": "Belum ada tiket dipilih",
+            "pickTicket": "Pilih Tiket",
+            "platform": "wavy Platform",
+            "refreshCountdown": "Memeriksa ketersediaan tiket terbaru"
         }
     },
     "ConcertDetail": {

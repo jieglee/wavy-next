@@ -1,10 +1,10 @@
 "use client";
 
 import { MIDTRANS_ENABLED } from "@/lib/midtrans";
-import { EWALLETS, VA_BANKS, usePaymentConfig, type SimulatedMethod } from "@/lib/payment-config";
+import { SUPPORTED_METHODS, usePaymentConfig, type SimulatedMethod } from "@/lib/payment-config";
 import { useEffect, useRef, useState, use, type ReactNode } from "react";
 import { Link, useRouter } from "@/i18n/navigation";
-import { Ticket, ChevronDown, ChevronLeft, ChevronUp, AlertTriangle, Info, RefreshCw, Trash2 } from "lucide-react";
+import { Ticket, ChevronDown, ChevronLeft, ChevronUp, AlertTriangle, Info, RefreshCw, Trash2, Clock } from "lucide-react";
 import toast from "react-hot-toast";
 import { useFormatter, useTranslations } from "next-intl";
 import { OrderErrorAlert, type OrderSubmitError } from "@/components/checkout/order-error-alert";
@@ -25,6 +25,8 @@ import type { SeatRef } from "@/lib/venue/api";
 import { secondsLeft } from "@/lib/venue/seat-pick";
 
 const MAX_TICKETS = 4;
+// "Muat ulang ketersediaan tiket": hitung mundur tetap 5 detik, hasil terbaru tampil setelahnya
+const REFRESH_SECONDS = 5;
 
 type Holder = { fullName: string; idNumber: string };
 type CheckoutProfile = { name: string; email: string; phone: string; id_number: string; birth_date: string | null; gender: string };
@@ -68,6 +70,7 @@ export default function ConcertCheckoutPage({ params }: { params: Promise<{ id: 
   const [holdExpiresAt, setHoldExpiresAt] = useState<string | null>(null);
   const [now, setNow] = useState(() => Date.now());
   const [refreshing, setRefreshing] = useState(false);
+  const [refreshLeft, setRefreshLeft] = useState(REFRESH_SECONDS);
   // kolom kiri punya scroll sendiri di desktop; ringkasan melayang ditutup saat klik di luar / Escape
   const scrollRef = useRef<HTMLDivElement>(null);
   const summaryRef = useRef<HTMLDivElement>(null);
@@ -252,9 +255,17 @@ export default function ConcertCheckoutPage({ params }: { params: Promise<{ id: 
   // "Muat ulang ketersediaan tiket": ambil sisa kuota terbaru. Jumlah kategori section dipangkas ke sisa kuota;
   // kategori kursi bernomor tidak disentuh (kursinya sudah ditahan di peta).
   async function refreshAvailability() {
+    if (refreshing) return;
     setRefreshing(true);
+    setRefreshLeft(REFRESH_SECONDS);
+    const started = Date.now();
+    const tick = setInterval(() => {
+      setRefreshLeft(Math.max(0, REFRESH_SECONDS - Math.floor((Date.now() - started) / 1000)));
+    }, 250);
+    const countdown = new Promise<void>((resolve) => setTimeout(resolve, REFRESH_SECONDS * 1000));
     try {
-      const fresh = await apiGet<ConcertDetail>(`/concerts/${id}`);
+      // request jalan bersamaan dengan hitung mundur; hasil diterapkan setelah 5 detik
+      const [fresh] = await Promise.all([apiGet<ConcertDetail>(`/concerts/${id}`), countdown]);
       setConcert(fresh);
       setQtyMap((prev) => {
         const next: Record<number, number> = {};
@@ -267,8 +278,10 @@ export default function ConcertCheckoutPage({ params }: { params: Promise<{ id: 
         return next;
       });
     } catch (err: unknown) {
+      await countdown;
       toast.error(errorMessage(err));
     } finally {
+      clearInterval(tick);
       setRefreshing(false);
     }
   }
@@ -513,7 +526,7 @@ export default function ConcertCheckoutPage({ params }: { params: Promise<{ id: 
   // logo hanya untuk metode yang memang bisa dipakai: mode simulasi, atau Midtrans Snap yang aktif
   const midtransLive = paymentMode === "midtrans" && MIDTRANS_ENABLED;
   const showPaymentMethods = paymentMode === "simulation" || midtransLive;
-  const stepKey = (["category", "personal", "confirm"] as const)[step - 1];
+  const stepLabel = step === 1 ? tl("pickTicket") : t(step === 2 ? "steps.personal" : "steps.confirm");
 
   return (
     <div className="flex min-h-dvh flex-col bg-background lg:h-dvh lg:overflow-hidden">
@@ -532,7 +545,7 @@ export default function ConcertCheckoutPage({ params }: { params: Promise<{ id: 
             <p className="flex flex-wrap items-center gap-x-1.5 text-sm text-foreground">
               <span>{tl.rich("stepOfLong", { step, total: 4, muted: (c) => <span className="text-muted-foreground">{c}</span> })}</span>
               <span aria-hidden className="h-1 w-1 rounded-full bg-primary" />
-              <span className="font-semibold">{t(`steps.${stepKey}`)}</span>
+              <span className="font-semibold">{stepLabel}</span>
             </p>
             <h1 className="mt-4 font-display text-2xl font-bold leading-tight tracking-tight text-foreground lg:text-[32px] lg:leading-10">
               {concert.title}
@@ -548,8 +561,7 @@ export default function ConcertCheckoutPage({ params }: { params: Promise<{ id: 
                 </div>
               </div>
             )}
-            <p className="mt-4 text-base font-semibold text-foreground">{concert.venue}</p>
-            <p className="mt-0.5 font-mono text-xs text-muted-foreground">{eventWhen}</p>
+            <p className="mt-4 text-lg font-semibold text-foreground">{tl("platform")}</p>
 
             {salesBlocked && concert.sales_status !== "open" && (
               <div role="alert" className="mt-4 flex items-start gap-2.5 rounded-lg border border-destructive/30 bg-destructive/5 px-3.5 py-3">
@@ -592,7 +604,19 @@ export default function ConcertCheckoutPage({ params }: { params: Promise<{ id: 
                   </div>
                 ) : null}
 
-                {categories.length === 0 ? (
+                {refreshing ? (
+                  <div
+                    role="status"
+                    aria-live="polite"
+                    className="mt-4 flex flex-col items-center justify-center gap-2 rounded-lg bg-muted/50 px-4 py-12"
+                  >
+                    <Clock className="h-8 w-8 text-muted-foreground" aria-hidden />
+                    <span className="font-mono text-2xl font-bold tabular-nums text-foreground">
+                      00:{String(refreshLeft).padStart(2, "0")}
+                    </span>
+                    <span className="text-xs text-muted-foreground">{tl("refreshCountdown")}</span>
+                  </div>
+                ) : categories.length === 0 ? (
                   <p className="mt-4 rounded-lg border border-dashed border-border px-4 py-8 text-center text-sm text-muted-foreground">
                     {t("noCategories")}
                   </p>
@@ -1024,7 +1048,7 @@ function EventVisual({ poster, banner, title }: { poster?: string | null; banner
   );
 }
 
-// Logo hanya untuk metode yang didukung halaman bayar Wavy (sama dengan SIMULATED_METHODS backend).
+// Logo per metode. Yang ditampilkan hanya SUPPORTED_METHODS (= SIMULATED_METHODS backend), tidak ada logo lain.
 const PAYMENT_LOGOS: Record<SimulatedMethod, string> = {
   qris: "/images/footer/Logo_QRIS.svg.webp",
   va_bca: "/images/footer/Bank_Central_Asia.svg.webp",
@@ -1036,7 +1060,6 @@ const PAYMENT_LOGOS: Record<SimulatedMethod, string> = {
   dana: "/images/footer/Dana_logo.png",
   shopeepay: "/images/footer/shopeepay.png",
 };
-const PAYMENT_ORDER: SimulatedMethod[] = ["qris", ...VA_BANKS, ...EWALLETS];
 
 function PaymentMethods({ poweredByMidtrans }: { poweredByMidtrans: boolean }) {
   const tl = useTranslations("Checkout.layout");
@@ -1044,9 +1067,9 @@ function PaymentMethods({ poweredByMidtrans }: { poweredByMidtrans: boolean }) {
   return (
     <section className="mt-8 border-t border-border pt-6 text-center">
       <h2 className="text-xs font-semibold text-foreground">{tl("paymentMethods")}</h2>
-      <ul className="mt-4 flex flex-wrap items-center justify-center gap-x-4 gap-y-3">
-        {PAYMENT_ORDER.map((m) => (
-          <li key={m} className="flex h-8 w-11 items-center justify-center">
+      <ul className="mx-auto mt-4 grid max-w-md grid-cols-5 place-items-center gap-x-3 gap-y-3 sm:max-w-none sm:grid-cols-9">
+        {SUPPORTED_METHODS.map((m) => (
+          <li key={m} className="flex h-8 w-full max-w-12 items-center justify-center">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={PAYMENT_LOGOS[m]} alt={tp(m)} title={tp(m)} loading="lazy" className="max-h-full max-w-full object-contain" />
           </li>

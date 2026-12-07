@@ -28,6 +28,8 @@ export function usePaymentConfig() {
 export const VA_BANKS = ["va_bca", "va_bni", "va_bri", "va_mandiri"] as const;
 export const EWALLETS = ["gopay", "ovo", "dana", "shopeepay"] as const;
 export type SimulatedMethod = (typeof VA_BANKS)[number] | "qris" | (typeof EWALLETS)[number];
+/** Semua metode yang didukung, urutan sama dengan SIMULATED_METHODS backend (src/utils/payment-mode.ts). */
+export const SUPPORTED_METHODS: readonly SimulatedMethod[] = [...VA_BANKS, "qris", ...EWALLETS];
 
 const VA_PREFIX: Record<(typeof VA_BANKS)[number], string> = {
   va_bca: "39088",

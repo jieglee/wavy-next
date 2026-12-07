@@ -440,7 +440,7 @@
         },
         "stepOf": "Step {step}/{total}",
         "loginFirst": "Please sign in first",
-        "timeUp": "Your booking time ran out, please choose a category again",
+        "timeUp": "Your booking time ran out, please choose your tickets again",
         "pickAtLeastOne": "Choose at least 1 ticket",
         "maxTickets": "Up to {max} tickets per order",
         "eventTime": "{date} • {time} WIB",
@@ -552,7 +552,10 @@
             "seeLess": "Hide summary",
             "summaryTitle": "Order summary",
             "lineQty": "{price} x {qty}",
-            "noTicketPicked": "No tickets selected yet"
+            "noTicketPicked": "No tickets selected yet",
+            "pickTicket": "Select Tickets",
+            "platform": "wavy Platform",
+            "refreshCountdown": "Checking the latest ticket availability"
         }
     },
     "ConcertDetail": {
