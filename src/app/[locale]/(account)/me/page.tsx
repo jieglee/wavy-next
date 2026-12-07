@@ -1,75 +1,56 @@
 "use client";
 
+import { motion } from "motion/react";
 import { useTranslations } from "next-intl";
 import { ErrorState, LoadingState } from "@/components/states/async-states";
-import { useApiResource } from "@/hooks/use-api-resource";
-import { useAuthToken } from "@/hooks/use-auth-session";
-import { PersonalInfoForm } from "@/components/profile/personal-info-form";
-import type { CustomerProfile } from "@/lib/profile";
-import { apiGet } from "@/lib/api";
-import type { FavoritesResponse } from "@/types/type";
+import { useAccountData } from "@/components/account/account-data";
+import { glassCard, staggerParent } from "@/components/account/account-ui";
+import { AccountPageHeader } from "@/components/account/page-header";
+import {
+  ContactGroup,
+  IdentityGroup,
+  NameGroup,
+  PersonalGroup,
+  ProfileHero,
+  type AccountProfile,
+} from "@/components/account/profile-sections";
+import { cn } from "@/lib/utils";
 
+// Profil gaya Apple ID (DESIGN.md §2.6): foto + nama + email di kiri, grup isian di kanan (tiap grup disimpan sendiri).
+// Profil diambil dari data akun bersama (GET /me) supaya nama & foto di sidebar ikut berubah setelah disimpan.
 export default function CustomerProfilePage() {
-  const t = useTranslations("Profile");
-
-  // token null (server / render hidrasi pertama) -> semua resource dianggap loading
-  const authed = !!useAuthToken();
-  // profil dari GET /me (sumber utama), bukan salinan di localStorage
-  const me = useApiResource(authed ? "me-profile" : null, () => apiGet<CustomerProfile>("/me"));
-  const favorites = useApiResource(authed ? "favorites" : null, () => apiGet<FavoritesResponse>("/favorites"));
+  const t = useTranslations("Account.profile");
+  const { me } = useAccountData();
+  const onSaved = (p: AccountProfile) => me.mutate(() => p);
 
   return (
-    <div className="mx-auto max-w-5xl space-y-6 sm:space-y-8">
-      {/* Informasi Personal (adaptasi halaman profil LOKET): form utama halaman ini */}
+    <>
+      <AccountPageHeader title={t("title")} subtitle={t("subtitle")} />
       {me.loading ? (
-        <div className="rounded-xl border border-border bg-background p-4 sm:p-8">
-          <LoadingState rows={4} />
+        <div className={cn(glassCard, "p-5")}>
+          <LoadingState rows={5} />
         </div>
       ) : me.error !== undefined || !me.data ? (
         <ErrorState error={me.error} onRetry={me.reload} />
       ) : (
-        <PersonalInfoForm profile={me.data} onSaved={(p) => me.mutate(() => p)} />
+        <motion.div
+          variants={staggerParent}
+          initial="hidden"
+          animate="show"
+          className="grid grid-cols-1 gap-6 xl:grid-cols-[300px_1fr] xl:items-start xl:gap-8"
+        >
+          <div className="xl:sticky xl:top-8">
+            <ProfileHero profile={me.data} onSaved={onSaved} />
+          </div>
+          {/* key = id: form tiap grup memulai ulang nilainya kalau akun berganti */}
+          <div key={me.data.id} className="min-w-0 space-y-7">
+            <NameGroup profile={me.data} onSaved={onSaved} />
+            <PersonalGroup profile={me.data} onSaved={onSaved} />
+            <ContactGroup profile={me.data} onSaved={onSaved} />
+            <IdentityGroup profile={me.data} onSaved={onSaved} />
+          </div>
+        </motion.div>
       )}
-
-      {favorites.loading ? (
-        <LoadingState rows={2} />
-      ) : favorites.error || !favorites.data ? (
-        <ErrorState error={favorites.error} onRetry={favorites.reload} />
-      ) : (
-        <FavoriteList
-          title={t("favorites.artists")}
-          empty={t("favorites.artistsEmpty")}
-          items={favorites.data.artists.map((a) => ({ id: a.id, name: a.name, meta: a.genre }))}
-        />
-      )}
-    </div>
-  );
-}
-
-function FavoriteList({
-  title,
-  empty,
-  items,
-}: {
-  title: string;
-  empty: string;
-  items: { id: number; name: string; meta?: string }[];
-}) {
-  return (
-    <section className="space-y-3 rounded-xl border border-border bg-background p-4 sm:p-6">
-      <h3 className="font-display text-base font-bold text-foreground">{title}</h3>
-      {items.length === 0 ? (
-        <p className="text-xs text-muted-foreground">{empty}</p>
-      ) : (
-        <ul className="space-y-2">
-          {items.map((it) => (
-            <li key={it.id} className="flex items-center justify-between gap-2 rounded-xl border border-border bg-muted p-3">
-              <span className="truncate text-xs font-bold text-foreground">{it.name}</span>
-              {it.meta && <span className="shrink-0 text-[10px] text-muted-foreground">{it.meta}</span>}
-            </li>
-          ))}
-        </ul>
-      )}
-    </section>
+    </>
   );
 }

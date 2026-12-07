@@ -13,6 +13,8 @@ export interface CustomerProfile {
   /** L = laki-laki, P = perempuan */
   gender: "L" | "P" | null;
   avatar_url: string | null;
+  /** NIK tersamar (3201********0001) atau ""; NIK utuh hanya di GET /me/checkout-profile */
+  id_number_masked?: string;
   needs_name: boolean;
 }
 

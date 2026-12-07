@@ -163,6 +163,7 @@ Kolom lengkap ada di §3. Diagram hanya menampilkan kolom utama.
 |---|---|---|
 | `admins` | `id`, `name`, `email`, `password` (bcrypt cost 10), `created_at` | `email` UNIQUE + harus berisi `@`; `name` tidak boleh kosong. Dibuat lewat `scripts/create-admin.ts` |
 | `customers` | `id`, `email`, `name`, `phone`, `created_at` | `email` UNIQUE; `name` NULL atau ≤ 80 karakter (NULL = akun baru, `needs_name`); `phone` ≤ 30 |
+| `customers` — preferensi (014) | `notify_wa_orders`, `notify_wa_reminders`, `notify_email_orders`, `notify_email_reminders` (boolean, default `true`); `pref_theme` (`light`/`dark`/`system`, default `system`); `pref_locale` (`id`/`en`, NULL = belum memilih); `pref_sidebar` (`panel`/`rail`, default `panel`) | Halaman Pengaturan lewat `GET/PATCH /me/preferences`. WA otomatis pesanan butuh `orders.wa_consent = 'Ya'` **dan** `notify_wa_orders`. Email pesanan (dibuat, lunas, refund) butuh `notify_email_orders`. Pengingat H-1 (015) memakai `notify_wa_reminders` / `notify_email_reminders` |
 | `otp_codes` | `id`, `email`, `code`, `expires_at`, `used`, `created_at` | `code` 6 digit; index `(email, code)`; maks 3 permintaan per email per 5 menit (service) |
 
 ### Katalog (milik platform)
@@ -182,6 +183,16 @@ Kolom lengkap ada di §3. Diagram hanya menampilkan kolom utama.
 
 Status `cancelled` diisi saat customer membatalkan order pending miliknya (`POST /orders/:id/cancel`).
 
+### Notifikasi keluar (006, 015)
+
+| Tabel | Kolom | Constraint |
+|---|---|---|
+| `whatsapp_logs` | `id`, `order_id`, `customer_id`, `event_id` (015), `to_number`, `template`, `message`, `provider`, `status`, `error`, `provider_ref`, `created_at` | `template IN ('order_created','order_paid','ticket_resend','event_reminder')`; `status IN ('sent','failed')`, failed wajib punya `error`; pengingat: `order_id` NULL, `event_id` terisi |
+| `email_logs` (015) | `id`, `order_id`, `customer_id`, `event_id`, `to_email`, `template`, `subject`, `status`, `error`, `created_at` | `template IN ('order_created','order_paid','refund_processed','event_reminder')`; `status IN ('sent','failed','log')` (`log` = SMTP belum di-set, isi dicetak ke console karena `DEV_EMAIL_LOG=true`); failed wajib punya `error`; FK `SET NULL` |
+| `event_reminders` (015) | `id`, `event_id`, `customer_id`, `channel`, `status`, `attempts`, `error`, `updated_at` | `UNIQUE (event_id, customer_id, channel)` = kunci idempotensi pengingat H-1; `channel IN ('whatsapp','email')`; `status IN ('sending','sent','failed')`; `attempts BETWEEN 1 AND 3`; FK `CASCADE` |
+
+Gagal kirim WA/email tidak pernah menggagalkan order, pembayaran, atau refund: hasilnya hanya dicatat di log.
+
 ### Interaksi customer
 
 | Tabel | Constraint |
@@ -199,6 +210,7 @@ Status `cancelled` diisi saat customer membatalkan order pending miliknya (`POST
 - **Refund:** `paid → refunded`, `sold -= quantity`.
 - **Batal oleh customer:** `pending_payment → cancelled` dalam transaksi (lock order lalu kategori); kuota langsung lepas karena hanya `pending_payment` yang dihitung. Bila order sudah membuka Midtrans: status dicek dulu (lunas → batal ditolak), transaksi pending di-expire.
 - **Scan:** `is_scanned = true`, `scanned_at`, `scanned_by`; scan kedua ditolak `ALREADY_SCANNED`.
+- **Pengingat H-1:** job di proses API (tiap `REMINDER_INTERVAL_MINUTES`, default 60; `REMINDER_JOB=off` untuk mematikan, manual: `bun scripts/run-reminders.ts`) mencari pemilik tiket aktif (order paid, tiket belum dipindai, event bukan draft, mulai dalam 24 jam). Per saluran yang menyala, baris `event_reminders` diklaim dulu lewat `INSERT ... ON CONFLICT`; yang sudah `sent` tidak pernah dikirim lagi, yang `failed` dicoba lagi maks 3x.
 
 ## 5. Migrasi, reset, dan data demo
 
@@ -208,6 +220,7 @@ Status `cancelled` diisi saat customer membatalkan order pending miliknya (`POST
 | `db-reset.ts` | Dry-run tanpa argumen. `--confirm=<nama-db>`: simpan admin (+ `backup/admins-*.json`) → `DROP SCHEMA public CASCADE` → jalankan migration → kembalikan admin, semua dalam satu transaksi |
 | `seed-demo-v2.ts` | Data demo **fiktif** (artis, konser, kategori, order). Dry-run tanpa argumen, tulis dengan `--confirm=<nama-db>`; tidak pernah otomatis |
 | `create-admin.ts` | Buat admin atau ganti password admin |
+| `run-reminders.ts` | Satu putaran pengingat event H-1 (WA / email), aman diulang |
 
 Test (`bun test`) dan e2e memakai migration yang sama di Postgres lokal bernama `*_test`; tidak pernah ke Neon.
 
