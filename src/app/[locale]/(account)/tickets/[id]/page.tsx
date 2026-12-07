@@ -45,7 +45,7 @@ export default function TicketDetailPage({ params }: { params: Promise<{ id: str
             const date = new Date(tk.date);
             return (
               <>
-                <article className="overflow-hidden rounded-2xl border border-border bg-background text-center">
+                <article className="overflow-hidden rounded-[22px] border border-glass-border bg-card text-center shadow-sm shadow-foreground/[0.04]">
                   <div className="space-y-2 px-6 pb-6 pt-7">
                     <p className="font-mono text-[11px] font-medium uppercase tracking-widest text-primary">{t("gatePass")}</p>
                     <h1 className="font-display text-2xl font-bold leading-tight tracking-tight text-foreground">{tk.title}</h1>

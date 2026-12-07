@@ -115,7 +115,8 @@ export function MacSwitch({
       <span
         aria-hidden
         className={cn(
-          "size-[22px] rounded-full bg-background shadow-sm shadow-foreground/20 transition-transform duration-200 motion-reduce:transition-none",
+          // kenop selalu terang seperti macOS (di tema gelap foreground = terang)
+          "size-[22px] rounded-full bg-background shadow-sm shadow-foreground/25 transition-transform duration-200 motion-reduce:transition-none dark:bg-foreground dark:shadow-background/60",
           checked ? "translate-x-[18px]" : "translate-x-0"
         )}
       />

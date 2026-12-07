@@ -10,9 +10,12 @@ import { useAuthToken } from "@/hooks/use-auth-session";
 import { AsyncContent, EmptyState } from "@/components/states/async-states";
 import { TicketStub } from "@/components/tickets/ticket-stub";
 import { TransferDialog } from "@/components/tickets/transfer-dialog";
+import { AccountPageHeader } from "@/components/account/page-header";
+import { staggerChild, staggerParent } from "@/components/account/account-ui";
+import { motion } from "motion/react";
 import type { Ticket } from "@/types/type";
 
-// Tiket saya (DESIGN §4 Modular): kartu tiket fisik, 3 -> 2 -> 1 kolom.
+// Tiket saya (DESIGN §4 Modular, shell dasbor §2.6): kartu tiket fisik, 3 -> 2 -> 1 kolom. Logika tidak berubah.
 export default function TicketsPage() {
   const router = useRouter();
   const t = useTranslations("Tickets");
@@ -27,11 +30,7 @@ export default function TicketsPage() {
   return (
     <div>
       <section>
-        <header className="mb-6 flex flex-col gap-1 sm:mb-8">
-          <p className="font-mono text-[11px] font-medium uppercase tracking-widest text-muted-foreground">{t("eyebrow")}</p>
-          <h1 className="font-display text-2xl font-bold tracking-tight text-foreground sm:text-3xl">{t("title")}</h1>
-          <p className="text-sm text-muted-foreground">{t("subtitle")}</p>
-        </header>
+        <AccountPageHeader title={t("title")} subtitle={t("subtitle")} />
 
         <AsyncContent
           resource={tickets}
@@ -50,11 +49,18 @@ export default function TicketsPage() {
           }
         >
           {(list) => (
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-6 lg:grid-cols-3">
+            <motion.div
+              variants={staggerParent}
+              initial="hidden"
+              animate="show"
+              className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-5 xl:grid-cols-3"
+            >
               {list.map((ticket) => (
-                <TicketStub key={ticket.id} ticket={ticket} onTransfer={setTransfer} />
+                <motion.div key={ticket.id} variants={staggerChild}>
+                  <TicketStub ticket={ticket} onTransfer={setTransfer} />
+                </motion.div>
               ))}
-            </div>
+            </motion.div>
           )}
         </AsyncContent>
       </section>

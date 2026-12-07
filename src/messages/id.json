@@ -669,7 +669,7 @@
             "copyFailed": "Gagal menyalin kode tiket"
         },
         "eyebrow": "Dompet tiket",
-        "title": "Tiket saya",
+        "title": "Tiket Saya",
         "subtitle": "Semua e-tiket resmi kamu, lengkap dengan QR untuk masuk gate.",
         "emptyTitle": "Belum ada tiket",
         "emptyDescription": "Tiket muncul di sini setelah pesanan kamu lunas.",
@@ -996,7 +996,7 @@
     },
     "Orders": {
         "eyebrow": "Riwayat pemesanan",
-        "title": "Reservasi saya",
+        "title": "Pesanan",
         "code": "#{id}",
         "eventUnavailable": "Event tidak tersedia",
         "quantity": "{count} tiket",

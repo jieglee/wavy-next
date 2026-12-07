@@ -669,7 +669,7 @@
             "copyFailed": "Couldn't copy the ticket code"
         },
         "eyebrow": "Ticket wallet",
-        "title": "My tickets",
+        "title": "My Tickets",
         "subtitle": "All your official e-tickets, each with a QR code for gate entry.",
         "emptyTitle": "No tickets yet",
         "emptyDescription": "Tickets appear here once your order is paid.",
@@ -996,7 +996,7 @@
     },
     "Orders": {
         "eyebrow": "Booking history",
-        "title": "My reservations",
+        "title": "Orders",
         "code": "#{id}",
         "eventUnavailable": "Event unavailable",
         "quantity": "{count, plural, one {# ticket} other {# tickets}}",
