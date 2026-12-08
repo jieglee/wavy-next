@@ -2544,7 +2544,7 @@
                 "deed_number": "Enter the document number here"
             },
             "notice": "Please make sure the identity on your KTP and NPWP match. If they differ, tax invoices will be issued according to the identity on the NPWP. If no NPWP document is uploaded, you are considered not to have an NPWP.",
-            "declaration": "I hereby truthfully declare that all information provided, including all attachments, is correct. Should any error/fraud/forgery in the information I provided be found and/or proven, PT. Global Loket Sejahtera (LOKET) is released from any consequences of the use of such data/documents.",
+            "declaration": "I hereby truthfully declare that all information provided, including all attachments, is correct. Should any error/fraud/forgery in the information I provided be found and/or proven, PT. Global Loket Sejahtera (WAVY) is released from any consequences of the use of such data/documents.",
             "lockedInfo": "Uploaded documents can only be changed by contacting our team.",
             "contact": "Contact us",
             "contactSubject": "Legal information document change",
