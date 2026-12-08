@@ -6,37 +6,34 @@ import { BadgeCheck, Clock3, ShieldAlert, ShieldQuestion } from "lucide-react";
 import { cn } from "@/lib/utils";
 import type { LegalStatus } from "@/lib/backstage-finance";
 
-/** Kartu putih bergaya Wavy (radius xl, shadow halus) untuk halaman Rekening & Informasi Legal. */
-export function FinanceCard({ className, children }: { className?: string; children: ReactNode }) {
-  return <section className={cn("rounded-2xl border border-border bg-background p-4 shadow-sm sm:p-6", className)}>{children}</section>;
-}
+/* Gaya halaman Rekening & Informasi Legal (mengikuti referensi Loket): judul + garis tipis, input bergaris bawah, tombol biru. */
 
-/** Ikon bulat bergradasi pink → ungu (aksen Wavy). */
-export function GradientIcon({ children, className }: { children: ReactNode; className?: string }) {
+/** Judul halaman abu-abu gelap dengan garis pembatas tipis di bawahnya. */
+export function FinanceTitle({ children }: { children: ReactNode }) {
   return (
-    <span
-      aria-hidden
-      className={cn(
-        "flex size-11 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-primary to-primary-glow text-primary-foreground shadow-md shadow-primary/20",
-        className
-      )}
-    >
-      {children}
-    </span>
+    <h1 className="border-b border-border pb-3 font-display text-xl font-semibold text-foreground/80 sm:pb-4 sm:text-2xl">{children}</h1>
   );
 }
 
-export const fieldInput =
-  "w-full rounded-xl border bg-background px-3.5 py-2.5 text-sm text-foreground outline-none transition placeholder:text-muted-foreground/60 focus:border-info focus:ring-2 focus:ring-info/20 disabled:cursor-not-allowed disabled:bg-muted disabled:text-muted-foreground";
+/** Tombol utama biru, teks putih, sudut sedikit membulat. */
+export const blueButton =
+  "inline-flex items-center justify-center gap-2 rounded-md bg-info px-6 py-2.5 text-sm font-semibold text-info-foreground transition hover:bg-info/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-info/40 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50";
 
-/** Label + input + helper/error. `htmlFor` wajib sama dengan id input di dalamnya. */
-export function Field({
+/** Input model underline (bukan kotak). Tambahkan `border-destructive` saat error. */
+export const lineInput =
+  "w-full rounded-none border-0 border-b bg-transparent px-0 py-2 text-sm text-foreground outline-none transition-colors placeholder:text-muted-foreground/70 focus:border-info disabled:cursor-not-allowed disabled:text-muted-foreground";
+
+export const lineBorder = (error?: string) => (error ? "border-destructive" : "border-input");
+
+/** Label di atas input + helper/error + counter. `id` wajib sama dengan id input di dalamnya. */
+export function LineField({
   id,
   label,
   required,
   helper,
   error,
   counter,
+  labelAside,
   className,
   children,
 }: {
@@ -46,22 +43,26 @@ export function Field({
   helper?: string;
   error?: string;
   counter?: string;
+  labelAside?: ReactNode;
   className?: string;
   children: ReactNode;
 }) {
   return (
     <div className={className}>
-      <label htmlFor={id} className="mb-1.5 block text-sm font-semibold text-foreground">
-        {label}
-        {required && (
-          <span className="ml-0.5 text-primary" aria-hidden>
-            *
-          </span>
-        )}
-      </label>
+      <div className="flex items-center justify-between gap-3">
+        <label htmlFor={id} className="block text-sm font-medium text-foreground/80">
+          {label}
+          {required && (
+            <span className="ml-0.5 text-destructive" aria-hidden>
+              *
+            </span>
+          )}
+        </label>
+        {labelAside}
+      </div>
       {children}
       {(error || helper || counter) && (
-        <div className="mt-1.5 flex items-start justify-between gap-3 text-xs leading-5">
+        <div className="mt-1 flex items-start justify-between gap-3 text-xs leading-5">
           {error ? (
             <p id={`${id}-error`} className="text-destructive">
               {error}
@@ -71,7 +72,7 @@ export function Field({
               {helper}
             </p>
           )}
-          {counter && <span className="shrink-0 font-mono text-muted-foreground">{counter}</span>}
+          {counter && <span className="shrink-0 text-muted-foreground">{counter}</span>}
         </div>
       )}
     </div>

@@ -2466,36 +2466,23 @@
             "emptyText": "Data appears once tickets are sold."
         },
         "bank": {
-            "title": "Bank account",
-            "subtitle": "The account that receives your ticket sales payouts.",
-            "emptyTitle": "Bank account",
+            "title": "Your Bank Account",
             "emptyBody": "Please add your bank account first to be able to process sales withdrawals.",
             "add": "Add Bank Account",
-            "formTitle": "Add Bank Account",
-            "editTitle": "Edit Bank Account",
-            "formHint": "Make sure the details match your bank book so payouts aren't delayed.",
             "bank": "Bank",
-            "bankPlaceholder": "Choose a bank",
+            "bankPlaceholder": "Choose Bank",
             "holder": "Account Holder Name",
-            "holderPlaceholder": "As shown in your bank book",
             "number": "Account Number",
-            "numberPlaceholder": "Enter your account number",
-            "numberHelp": "Digits only, 5–20 digits.",
             "numberKeep": "Leave empty to keep it (number ending in {last4}).",
             "branch": "Branch Office",
-            "branchPlaceholder": "e.g. Kaliurang Branch",
             "branchHelp": "The branch where you opened the account. Example: Kaliurang Branch.",
             "city": "City",
-            "cityPlaceholder": "e.g. Yogyakarta",
             "cityHelp": "The city of the branch where you opened the account. Example: Yogyakarta.",
             "save": "Save Bank Account",
             "saving": "Saving...",
             "cancel": "Cancel",
             "saved": "Bank account saved.",
-            "savedTitle": "Payout account",
-            "updated": "Updated {date}",
             "edit": "Edit",
-            "privacy": "For security, only the last 4 digits of the account number are shown.",
             "errBank": "Choose a bank from the list.",
             "errHolder": "Enter the account holder name (min. 2 characters).",
             "errHolderChars": "The name may only contain letters.",
@@ -2504,25 +2491,19 @@
         },
         "legal": {
             "title": "Legal information",
-            "subtitle": "Manage your identity and legal documents as an Event Creator.",
             "status": {
                 "unverified": "Not Verified",
                 "pending": "Awaiting Verification",
                 "verified": "Verified",
                 "needs_revision": "Needs Revision"
             },
-            "chooseType": "Choose the document type that matches you as an organizer.",
             "individual": {
-                "title": "Individual",
-                "hint": "For individual organizers: KTP required, NPWP optional."
+                "title": "Individual"
             },
             "company": {
-                "title": "Legal Entity",
-                "hint": "For PT/CV/foundations: NPWP, Articles of Association, and NIB."
+                "title": "Legal Entity"
             },
             "upload": {
-                "ktp": "Upload KTP",
-                "npwp": "Upload NPWP",
                 "formats": "PDF, JPG, or PNG · max. 2 MB",
                 "drop": {
                     "ktp": "Upload your KTP document here",
@@ -2532,37 +2513,36 @@
                 }
             },
             "ktp": {
-                "section": "KTP",
                 "number": "KTP",
-                "help": "Ignore the punctuation printed on the KTP.",
+                "help": "Ignore the punctuation printed on the KTP",
                 "name": "Full Name (as on KTP)",
                 "address": "Address (as on KTP)"
             },
             "npwp": {
                 "section": "NPWP",
                 "number": "NPWP Number",
-                "help": "Ignore the punctuation printed on the NPWP.",
+                "help": "Ignore the punctuation printed on the NPWP",
                 "name": "Full Name (as on NPWP)",
                 "address": "Address (as on NPWP)"
             },
             "deed": {
                 "section": "Articles of Association",
                 "number": "Articles of Association Number",
-                "help": "As stated in the Articles of Association.",
+                "help": "As stated in the Articles of Association",
                 "name": "Full Name (as in the Articles of Association)",
                 "address": "Address (as in the Articles of Association)"
             },
             "nib": {
-                "section": "Business Identification Number (NIB)",
                 "number": "Business Identification Number",
-                "help": "13 digits as shown on the NIB document."
+                "add": "Add Business Identification Number",
+                "hide": "Hide Business Identification Number"
             },
             "placeholder": {
                 "ktp_number": "Enter the 16-digit KTP number here",
                 "npwp_number": "Enter the 15-digit NPWP number here",
-                "nib_number": "Enter the 13-digit NIB here"
+                "nib_number": "Enter the 13-digit NIB here",
+                "deed_number": "Enter the document number here"
             },
-            "optional": "Optional",
             "notice": "Please make sure the identity on your KTP and NPWP match. If they differ, tax invoices will be issued according to the identity on the NPWP. If no NPWP document is uploaded, you are considered not to have an NPWP.",
             "declaration": "I hereby truthfully declare that all information provided, including all attachments, is correct. Should any error/fraud/forgery in the information I provided be found and/or proven, PT. Global Loket Sejahtera (LOKET) is released from any consequences of the use of such data/documents.",
             "lockedInfo": "Uploaded documents can only be changed by contacting our team.",
@@ -2571,12 +2551,7 @@
             "submit": "Submit Documents",
             "sending": "Submitting...",
             "sent": "Documents submitted. Status: Awaiting Verification.",
-            "pendingBody": "Your documents are being reviewed by the Wavy team. We'll let you know once verification is done.",
-            "verifiedBody": "Your legal documents are verified.",
             "revisionTitle": "Documents need revision",
-            "submittedAt": "Submitted {date}",
-            "reviewedAt": "Reviewed {date}",
-            "documents": "Uploaded documents",
             "docLabel": {
                 "ktp": "KTP",
                 "npwp": "NPWP",
@@ -2607,7 +2582,10 @@
                 "notePlaceholder": "Explain what needs to be fixed",
                 "noteRequired": "Write a revision note (min. 5 characters).",
                 "done": "Legal information status updated."
-            }
+            },
+            "docType": "Document Type",
+            "expand": "Expand {name}",
+            "collapse": "Collapse {name}"
         },
         "venue": {
             "title": "Venue & sections",

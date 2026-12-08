@@ -1,9 +1,9 @@
 "use client";
 
 import { useId, useRef, useState, type FormEvent, type ReactNode } from "react";
-import { useLocale, useTranslations } from "next-intl";
+import { useTranslations } from "next-intl";
 import toast from "react-hot-toast";
-import { Building2, ChevronDown, Download, FileText, Info, Loader2, Lock, Send, ShieldAlert, Upload, UserRound, X } from "lucide-react";
+import { ChevronDown, Download, FileText, Loader2, Plus, X } from "lucide-react";
 import { ApiError } from "@/lib/api";
 import { Link } from "@/i18n/navigation";
 import { bsDownload, bsGet, bsUpload } from "@/lib/backstage-session";
@@ -20,21 +20,28 @@ import {
   type EntityType,
   type LegalDocument,
   type LegalInfo,
+  type LegalStatus,
 } from "@/lib/backstage-finance";
-import { formatWib } from "@/lib/backoffice";
 import { useApiResource } from "@/hooks/use-api-resource";
 import { useBackstageSession, useBackstageUnauthorized } from "@/hooks/use-backstage-session";
 import { useAdminError } from "@/hooks/use-admin-error";
 import { AsyncContent } from "@/components/states/async-states";
-import { AdminPageHeader, btn } from "@/components/admin/admin-ui";
-import { Field, FinanceCard, GradientIcon, LegalStatusBadge, fieldInput } from "@/components/backstage/finance-ui";
+import { btn } from "@/components/admin/admin-ui";
+import { FinanceTitle, LineField, blueButton, lineBorder, lineInput } from "@/components/backstage/finance-ui";
 import { cn } from "@/lib/utils";
 
 const SUPPORT_EMAIL = process.env.NEXT_PUBLIC_SUPPORT_EMAIL;
 
+const STATUS_TEXT: Record<LegalStatus, string> = {
+  unverified: "text-destructive",
+  pending: "text-info",
+  verified: "text-success",
+  needs_revision: "text-warning",
+};
+
 /**
- * Informasi Legal EO. Status dari backend: unverified / pending / verified / needs_revision.
- * Form (Individu / Badan Hukum, accordion) hanya bisa diisi saat belum pernah dikirim atau "Perlu Perbaikan";
+ * Informasi Legal EO (gaya Loket). Status dari backend: unverified / pending / verified / needs_revision.
+ * Form (accordion Individu / Badan Hukum) hanya bisa diisi saat belum pernah dikirim atau "Perlu Perbaikan";
  * setelah dikirim status = Menunggu Verifikasi dan data terkunci (perubahan lewat tim Wavy).
  */
 export default function LegalPage() {
@@ -44,36 +51,61 @@ export default function LegalPage() {
   useBackstageUnauthorized(legal.error);
 
   return (
-    <>
-      <AdminPageHeader
-        title={t("title")}
-        description={t("subtitle")}
-        actions={legal.data && <LegalStatusBadge status={legal.data.status} className="px-3.5 py-1.5 text-sm" />}
-      />
-      <AsyncContent resource={legal} isEmpty={() => false}>
-        {(info) =>
-          info.status === "pending" || info.status === "verified" ? (
-            <LockedView info={info} />
-          ) : (
-            <LegalForm info={info} onSubmitted={(next) => legal.mutate(() => next)} />
-          )
-        }
-      </AsyncContent>
-    </>
+    <div className="rounded-lg border border-border bg-background px-4 py-5 sm:px-8 sm:py-7">
+      <FinanceTitle>{t("title")}</FinanceTitle>
+      <div className="pt-6">
+        <AsyncContent resource={legal} isEmpty={() => false}>
+          {(info) => (
+            <>
+              <p className="flex flex-wrap items-center gap-x-10 gap-y-1 text-sm font-semibold">
+                <span className="text-foreground/80">{t("docType")}</span>
+                <span className={STATUS_TEXT[info.status]}>{t(`status.${info.status}`)}</span>
+              </p>
+              {info.status === "pending" || info.status === "verified" ? (
+                <LockedView info={info} />
+              ) : (
+                <LegalForm info={info} onSubmitted={(next) => legal.mutate(() => next)} />
+              )}
+            </>
+          )}
+        </AsyncContent>
+      </div>
+    </div>
   );
 }
 
-function ContactLink() {
+function LockedInfo() {
   const t = useTranslations("Backstage.legal");
-  const cls = "font-semibold text-info underline-offset-2 hover:underline";
-  return SUPPORT_EMAIL ? (
-    <a href={`mailto:${SUPPORT_EMAIL}?subject=${encodeURIComponent(t("contactSubject"))}`} className={cls}>
-      {t("contact")}
-    </a>
-  ) : (
-    <Link href="/about" className={cls}>
-      {t("contact")}
-    </Link>
+  const cls = "font-semibold text-warning underline-offset-2 hover:underline";
+  const label = `${t("contact")}.`;
+  return (
+    <p className="text-sm leading-6 text-foreground/70">
+      {t("lockedInfo")}{" "}
+      {SUPPORT_EMAIL ? (
+        <a href={`mailto:${SUPPORT_EMAIL}?subject=${encodeURIComponent(t("contactSubject"))}`} className={cls}>
+          {label}
+        </a>
+      ) : (
+        <Link href="/about" className={cls}>
+          {label}
+        </Link>
+      )}
+    </p>
+  );
+}
+
+/** Ikon radio bulat; oranye saat dipilih. */
+function RadioDot({ checked }: { checked: boolean }) {
+  return (
+    <span
+      aria-hidden
+      className={cn(
+        "flex size-[18px] shrink-0 items-center justify-center rounded-full border-2 transition-colors",
+        checked ? "border-warning" : "border-input"
+      )}
+    >
+      {checked && <span className="size-2 rounded-full bg-warning" />}
+    </span>
   );
 }
 
@@ -81,7 +113,6 @@ function ContactLink() {
 
 function LockedView({ info }: { info: LegalInfo }) {
   const t = useTranslations("Backstage.legal");
-  const locale = useLocale();
   const f = info.fields!;
   const individual = info.entity_type === "individual";
   const rows: [string, string][] = individual
@@ -100,49 +131,35 @@ function LockedView({ info }: { info: LegalInfo }) {
       ];
 
   return (
-    <div className="grid max-w-4xl gap-4">
-      <FinanceCard>
-        <div className="flex items-center gap-4">
-          <GradientIcon>{individual ? <UserRound className="size-5" /> : <Building2 className="size-5" />}</GradientIcon>
-          <div className="min-w-0 flex-1">
-            <h2 className="font-display text-lg font-bold tracking-tight text-foreground">
-              {individual ? t("individual.title") : t("company.title")}
-            </h2>
-            <p className="text-xs text-muted-foreground">
-              {t("submittedAt", { date: formatWib(info.submitted_at, locale) })}
-              {info.reviewed_at && ` · ${t("reviewedAt", { date: formatWib(info.reviewed_at, locale) })}`}
-            </p>
-          </div>
+    <div className="mt-6">
+      <div className="rounded-md border border-border">
+        <div className="flex items-center gap-3 border-b border-border px-4 py-3.5">
+          <RadioDot checked />
+          <span className="text-sm font-semibold text-foreground/80">{individual ? t("individual.title") : t("company.title")}</span>
         </div>
-        <p className="mt-4 rounded-xl bg-info-subtle px-3 py-2.5 text-sm leading-6 text-foreground/80">
-          {info.status === "pending" ? t("pendingBody") : t("verifiedBody")}
-        </p>
-        <dl className="mt-5 grid gap-3 sm:grid-cols-2">
-          {rows.map(([label, value]) => (
-            <div key={label} className="rounded-xl border border-border bg-surface px-4 py-3">
-              <dt className="text-xs font-medium text-muted-foreground">{label}</dt>
-              <dd className="mt-0.5 break-words font-mono text-sm font-semibold text-foreground">{value}</dd>
-            </div>
-          ))}
-        </dl>
-        <h3 className="mt-6 text-sm font-semibold text-foreground">{t("documents")}</h3>
-        <ul className="mt-2 grid gap-2 sm:grid-cols-2">
-          {info.documents.map((d) => (
-            <StoredDocRow key={d.kind} doc={d} />
-          ))}
-        </ul>
-      </FinanceCard>
-      <p className="flex items-start gap-2 text-sm text-muted-foreground">
-        <Lock className="mt-0.5 size-4 shrink-0" aria-hidden />
-        <span>
-          {t("lockedInfo")} <ContactLink />.
-        </span>
-      </p>
+        <div className="px-4 py-5 sm:px-6">
+          <dl className="grid gap-x-10 gap-y-5 md:grid-cols-2">
+            {rows.map(([label, value]) => (
+              <div key={label} className="border-b border-border pb-2">
+                <dt className="text-sm font-medium text-foreground/80">{label}</dt>
+                <dd className="mt-1 break-words text-sm text-foreground">{value}</dd>
+              </div>
+            ))}
+          </dl>
+          <ul className="mt-6 grid gap-2 md:grid-cols-2 md:gap-x-10">
+            {info.documents.map((d) => (
+              <StoredDocRow key={d.kind} doc={d} />
+            ))}
+          </ul>
+        </div>
+      </div>
+      <hr className="my-5 border-border" />
+      <LockedInfo />
     </div>
   );
 }
 
-function StoredDocRow({ doc, action }: { doc: LegalDocument; action?: ReactNode }) {
+function StoredDocRow({ doc }: { doc: LegalDocument }) {
   const t = useTranslations("Backstage.legal");
   const backstageError = useAdminError();
   const [busy, setBusy] = useState(false);
@@ -157,14 +174,13 @@ function StoredDocRow({ doc, action }: { doc: LegalDocument; action?: ReactNode 
     }
   }
   return (
-    <li className="flex items-center gap-3 rounded-xl border border-border bg-background px-3 py-2.5">
-      <FileText className="size-5 shrink-0 text-info" aria-hidden />
+    <li className="flex items-center gap-3 rounded-md border border-border px-3 py-2.5">
+      <FileText className="size-5 shrink-0 text-muted-foreground" strokeWidth={1.5} aria-hidden />
       <span className="min-w-0 flex-1">
         <span className="block text-xs font-semibold text-muted-foreground">{t(`docLabel.${doc.kind}`)}</span>
         <span className="block truncate text-sm text-foreground">{doc.file_name}</span>
       </span>
-      <span className="shrink-0 font-mono text-xs text-muted-foreground">{formatBytes(doc.size_bytes)}</span>
-      {action}
+      <span className="shrink-0 text-xs text-muted-foreground">{formatBytes(doc.size_bytes)}</span>
       <button type="button" onClick={download} disabled={busy} aria-label={t("download", { name: doc.file_name })} className={btn.ghost}>
         {busy ? <Loader2 className="size-4 animate-spin" aria-hidden /> : <Download className="size-4" aria-hidden />}
       </button>
@@ -200,7 +216,9 @@ function LegalForm({ info, onSubmitted }: { info: LegalInfo; onSubmitted: (next:
   const uid = useId();
   const formRef = useRef<HTMLFormElement>(null);
   const f = info.fields;
-  const [entity, setEntity] = useState<EntityType>(info.entity_type ?? "individual");
+  const initialEntity = info.entity_type ?? "individual";
+  const [entity, setEntity] = useState<EntityType>(initialEntity);
+  const [open, setOpen] = useState<Record<EntityType, boolean>>({ individual: initialEntity === "individual", company: initialEntity === "company" });
   const [values, setValues] = useState<Values>({
     ktp_number: f?.ktp_number ?? "",
     ktp_name: f?.ktp_name ?? "",
@@ -214,15 +232,22 @@ function LegalForm({ info, onSubmitted }: { info: LegalInfo; onSubmitted: (next:
     nib_number: f?.nib_number ?? "",
   });
   const [files, setFiles] = useState<Partial<Record<DocKind, File>>>({});
+  const [showNib, setShowNib] = useState(!!f?.nib_number || info.documents.some((d) => d.kind === "nib"));
   const [declared, setDeclared] = useState(false);
   const [errors, setErrors] = useState<Errors>({});
   const [formError, setFormError] = useState<string | null>(null);
   const [sending, setSending] = useState(false);
 
   // dokumen tersimpan dari pengajuan sebelumnya hanya berlaku untuk jenis entitas yang sama
-  const stored = (kind: DocKind) => (info.entity_type === entity ? info.documents.find((d) => d.kind === kind) : undefined);
-  const has = (kind: DocKind) => !!files[kind] || !!stored(kind);
+  const stored = (kind: DocKind, scope: EntityType) => (info.entity_type === scope ? info.documents.find((d) => d.kind === kind) : undefined);
+  const has = (kind: DocKind) => !!files[kind] || !!stored(kind, entity);
   const set = (k: keyof Values) => (v: string) => setValues((s) => ({ ...s, [k]: v }));
+
+  function choose(next: EntityType) {
+    setEntity(next);
+    setOpen((s) => ({ ...s, [next]: true }));
+    if (next !== entity) setErrors((s) => ({ declaration: s.declaration }));
+  }
 
   function validate(): Errors {
     const e: Errors = {};
@@ -256,14 +281,20 @@ function LegalForm({ info, onSubmitted }: { info: LegalInfo; onSubmitted: (next:
     return e;
   }
 
+  function focusFirstError() {
+    requestAnimationFrame(() => formRef.current?.querySelector<HTMLElement>("[aria-invalid='true']")?.focus());
+  }
+
   async function submit(ev: FormEvent) {
     ev.preventDefault();
     const e = validate();
     setErrors(e);
     setFormError(null);
     if (Object.keys(e).length) {
-      // fokus ke field pertama yang salah
-      requestAnimationFrame(() => formRef.current?.querySelector<HTMLElement>("[aria-invalid='true']")?.focus());
+      // pastikan field yang salah terlihat sebelum difokuskan
+      setOpen((s) => ({ ...s, [entity]: true }));
+      if (e.nib_number || e.nib_file) setShowNib(true);
+      focusFirstError();
       return;
     }
     const form = new FormData();
@@ -287,244 +318,247 @@ function LegalForm({ info, onSubmitted }: { info: LegalInfo; onSubmitted: (next:
       if (err instanceof ApiError && err.code === "INVALID_FILE" && field) setErrors({ [field]: t("errFileInvalid") });
       else if (field && err instanceof ApiError && err.code === "VALIDATION_ERROR") setErrors({ [field]: backstageError(err) });
       else setFormError(backstageError(err));
+      if (field) {
+        setOpen((s) => ({ ...s, [entity]: true }));
+        if (field.startsWith("nib")) setShowNib(true);
+        focusFirstError();
+      }
     } finally {
       setSending(false);
     }
   }
 
-  const id = (k: string) => `${uid}-${k}`;
-  const text = (k: keyof Values, opts: { label: string; required?: boolean; helper?: string; max: number; numeric?: boolean; area?: boolean; className?: string }) => (
-    <Field id={id(k)} label={opts.label} required={opts.required} helper={opts.helper} error={errors[k]} className={opts.className}>
-      {opts.area ? (
-        <textarea
-          id={id(k)}
-          rows={2}
-          value={values[k]}
-          maxLength={opts.max}
-          onChange={(e) => set(k)(e.target.value)}
-          aria-invalid={!!errors[k]}
-          aria-describedby={errors[k] ? `${id(k)}-error` : opts.helper ? `${id(k)}-help` : undefined}
-          className={cn(fieldInput, "resize-y", errors[k] ? "border-destructive" : "border-input")}
-        />
-      ) : (
+  // Field NPWP dipakai di kedua accordion: id dibedakan per accordion, error hanya tampil di jenis yang dipilih.
+  const id = (scope: EntityType, k: string) => `${uid}-${scope}-${k}`;
+  const err = (scope: EntityType, k: FieldKey) => (scope === entity ? errors[k] : undefined);
+  const text = (scope: EntityType, k: keyof Values, opts: { label: string; required?: boolean; helper?: string; placeholder?: string; max: number; numeric?: boolean; labelAside?: ReactNode }) => {
+    const fid = id(scope, k);
+    const e = err(scope, k);
+    return (
+      <LineField id={fid} label={opts.label} required={opts.required} helper={opts.helper} error={e} labelAside={opts.labelAside}>
         <input
-          id={id(k)}
+          id={fid}
           value={values[k]}
           maxLength={opts.max}
           inputMode={opts.numeric ? "numeric" : undefined}
-          placeholder={opts.numeric ? t(`placeholder.${k}`) : undefined}
-          onChange={(e) => set(k)(opts.numeric ? e.target.value.replace(/[^\d\s.\-/]/g, "") : e.target.value)}
-          aria-invalid={!!errors[k]}
-          aria-describedby={errors[k] ? `${id(k)}-error` : opts.helper ? `${id(k)}-help` : undefined}
-          className={cn(fieldInput, opts.numeric && "font-mono tracking-wide", errors[k] ? "border-destructive" : "border-input")}
+          placeholder={opts.placeholder}
+          onChange={(ev) => set(k)(opts.numeric ? ev.target.value.replace(/[^\d\s.\-/]/g, "") : ev.target.value)}
+          aria-invalid={!!e}
+          aria-describedby={e ? `${fid}-error` : opts.helper ? `${fid}-help` : undefined}
+          className={cn(lineInput, opts.numeric && "tracking-wide", lineBorder(e))}
         />
-      )}
-    </Field>
-  );
-  const drop = (kind: DocKind) => (
+      </LineField>
+    );
+  };
+  const drop = (scope: EntityType, kind: DocKind) => (
     <DocDrop
-      id={id(`${kind}-file`)}
+      id={id(scope, `${kind}-file`)}
       kind={kind}
-      file={files[kind]}
-      stored={stored(kind)}
-      error={errors[`${kind}_file`]}
+      file={scope === entity ? files[kind] : undefined}
+      stored={stored(kind, scope)}
+      error={err(scope, `${kind}_file`)}
       onPick={(file) => {
+        choose(scope);
         setFiles((s) => ({ ...s, [kind]: file ?? undefined }));
         setErrors((s) => ({ ...s, [`${kind}_file`]: undefined }));
       }}
-      onInvalid={(reason) => setErrors((s) => ({ ...s, [`${kind}_file`]: t(`fileErrors.${reason}`) }))}
+      onInvalid={(reason) => {
+        choose(scope);
+        setErrors((s) => ({ ...s, [`${kind}_file`]: t(`fileErrors.${reason}`) }));
+      }}
     />
   );
+  const colLabel = (children: string) => <p className="text-sm font-semibold text-foreground/80">{children}</p>;
 
   return (
-    <form ref={formRef} onSubmit={submit} noValidate className="grid max-w-5xl gap-4">
-      {info.status === "needs_revision" && (
-        <div role="alert" className="flex items-start gap-3 rounded-2xl border border-warning/30 bg-warning/10 p-4">
-          <ShieldAlert className="mt-0.5 size-5 shrink-0 text-warning" aria-hidden />
-          <div className="min-w-0 text-sm">
-            <p className="font-semibold text-foreground">{t("revisionTitle")}</p>
-            <p className="mt-0.5 break-words text-foreground/80">{info.review_note}</p>
-          </div>
+    <form ref={formRef} onSubmit={submit} noValidate className="mt-6">
+      {info.status === "needs_revision" && info.review_note && (
+        <div role="alert" className="mb-5 rounded-md border border-warning/30 bg-warning/10 px-4 py-3 text-sm">
+          <p className="font-semibold text-foreground">{t("revisionTitle")}</p>
+          <p className="mt-0.5 break-words text-foreground/80">{info.review_note}</p>
         </div>
       )}
 
-      <p className="text-sm text-muted-foreground">{t("chooseType")}</p>
-
-      <Accordion
-        open={entity === "individual"}
-        onOpen={() => setEntity("individual")}
-        icon={<UserRound className="size-5" />}
-        title={t("individual.title")}
-        hint={t("individual.hint")}
-      >
-        <div className="grid gap-4 sm:grid-cols-2">
-          <div>
-            <p className="mb-1.5 text-sm font-semibold text-foreground">{t("upload.ktp")}</p>
-            {drop("ktp")}
+      <div role="radiogroup" aria-label={t("docType")} className="grid gap-4">
+        <Accordion
+          kind="individual"
+          selected={entity === "individual"}
+          open={open.individual}
+          onSelect={() => choose("individual")}
+          onToggle={() => setOpen((s) => ({ ...s, individual: !s.individual }))}
+          title={t("individual.title")}
+        >
+          <div className="grid gap-7 md:grid-cols-2 md:gap-x-10">
+            <div className="grid content-start gap-7">
+              {drop("individual", "ktp")}
+              {text("individual", "ktp_number", { label: t("ktp.number"), required: true, helper: t("ktp.help"), placeholder: t("placeholder.ktp_number"), max: 24, numeric: true })}
+              {text("individual", "ktp_name", { label: t("ktp.name"), required: true, max: 120 })}
+              {text("individual", "ktp_address", { label: t("ktp.address"), required: true, max: 300 })}
+            </div>
+            <div className="grid content-start gap-7">
+              {drop("individual", "npwp")}
+              {text("individual", "npwp_number", { label: t("npwp.number"), helper: t("npwp.help"), placeholder: t("placeholder.npwp_number"), max: 24, numeric: true })}
+              {text("individual", "npwp_name", { label: t("npwp.name"), max: 120 })}
+              {text("individual", "npwp_address", { label: t("npwp.address"), max: 300 })}
+            </div>
           </div>
-          <div>
-            <p className="mb-1.5 text-sm font-semibold text-foreground">{t("upload.npwp")}</p>
-            {drop("npwp")}
+        </Accordion>
+
+        <Accordion
+          kind="company"
+          selected={entity === "company"}
+          open={open.company}
+          onSelect={() => choose("company")}
+          onToggle={() => setOpen((s) => ({ ...s, company: !s.company }))}
+          title={t("company.title")}
+        >
+          <div className="grid gap-7 md:grid-cols-2 md:gap-x-10">
+            <div className="grid content-start gap-7">
+              <div className="grid gap-3">
+                {colLabel(t("npwp.section"))}
+                {drop("company", "npwp")}
+              </div>
+              {text("company", "npwp_number", { label: t("npwp.number"), helper: t("npwp.help"), placeholder: t("placeholder.npwp_number"), max: 24, numeric: true })}
+              {text("company", "npwp_name", { label: t("npwp.name"), max: 120 })}
+              {text("company", "npwp_address", { label: t("npwp.address"), max: 300 })}
+              <div className="grid gap-4">
+                <div className="flex items-center justify-between gap-3">
+                  {colLabel(t("nib.number"))}
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setShowNib((v) => !v);
+                      choose("company");
+                    }}
+                    aria-expanded={showNib}
+                    aria-controls={id("company", "nib")}
+                    aria-label={showNib ? t("nib.hide") : t("nib.add")}
+                    className="flex size-7 items-center justify-center rounded-full text-warning transition hover:bg-warning/10"
+                  >
+                    <Plus className={cn("size-5 transition-transform", showNib && "rotate-45")} aria-hidden />
+                  </button>
+                </div>
+                {showNib && (
+                  <div id={id("company", "nib")} className="grid gap-7">
+                    {drop("company", "nib")}
+                    <div>
+                      <input
+                        id={id("company", "nib_number")}
+                        value={values.nib_number}
+                        maxLength={20}
+                        inputMode="numeric"
+                        placeholder={t("placeholder.nib_number")}
+                        aria-label={t("nib.number")}
+                        onChange={(ev) => set("nib_number")(ev.target.value.replace(/[^\d\s.\-/]/g, ""))}
+                        aria-invalid={!!err("company", "nib_number")}
+                        aria-describedby={err("company", "nib_number") ? `${id("company", "nib_number")}-error` : undefined}
+                        className={cn(lineInput, "tracking-wide", lineBorder(err("company", "nib_number")))}
+                      />
+                      {err("company", "nib_number") && (
+                        <p id={`${id("company", "nib_number")}-error`} className="mt-1 text-xs text-destructive">
+                          {err("company", "nib_number")}
+                        </p>
+                      )}
+                    </div>
+                  </div>
+                )}
+                {!showNib && (err("company", "nib_number") || err("company", "nib_file")) && (
+                  <p className="text-xs text-destructive">{err("company", "nib_number") ?? err("company", "nib_file")}</p>
+                )}
+              </div>
+            </div>
+            <div className="grid content-start gap-7">
+              <div className="grid gap-3">
+                {colLabel(t("deed.section"))}
+                {drop("company", "deed")}
+              </div>
+              {text("company", "deed_number", { label: t("deed.number"), helper: t("deed.help"), placeholder: t("placeholder.deed_number"), max: 60 })}
+              {text("company", "deed_name", { label: t("deed.name"), max: 120 })}
+              {text("company", "deed_address", { label: t("deed.address"), max: 300 })}
+            </div>
           </div>
-        </div>
-        <SubHeading>{t("ktp.section")}</SubHeading>
-        <div className="grid gap-x-4 gap-y-5 sm:grid-cols-2">
-          {text("ktp_number", { label: t("ktp.number"), required: true, helper: t("ktp.help"), max: 24, numeric: true })}
-          {text("ktp_name", { label: t("ktp.name"), required: true, max: 120 })}
-          {text("ktp_address", { label: t("ktp.address"), required: true, max: 300, area: true, className: "sm:col-span-2" })}
-        </div>
-        <SubHeading optional={t("optional")}>{t("npwp.section")}</SubHeading>
-        <div className="grid gap-x-4 gap-y-5 sm:grid-cols-2">
-          {text("npwp_number", { label: t("npwp.number"), helper: t("npwp.help"), max: 24, numeric: true })}
-          {text("npwp_name", { label: t("npwp.name"), max: 120 })}
-          {text("npwp_address", { label: t("npwp.address"), max: 300, area: true, className: "sm:col-span-2" })}
-        </div>
-      </Accordion>
+        </Accordion>
+      </div>
 
-      <Accordion
-        open={entity === "company"}
-        onOpen={() => setEntity("company")}
-        icon={<Building2 className="size-5" />}
-        title={t("company.title")}
-        hint={t("company.hint")}
-      >
-        <CompanyBlock n={1} title={t("npwp.section")} upload={drop("npwp")}>
-          {text("npwp_number", { label: t("npwp.number"), required: true, helper: t("npwp.help"), max: 24, numeric: true })}
-          {text("npwp_name", { label: t("npwp.name"), required: true, max: 120 })}
-          {text("npwp_address", { label: t("npwp.address"), required: true, max: 300, area: true, className: "sm:col-span-2" })}
-        </CompanyBlock>
-        <CompanyBlock n={2} title={t("deed.section")} upload={drop("deed")}>
-          {text("deed_number", { label: t("deed.number"), required: true, helper: t("deed.help"), max: 60 })}
-          {text("deed_name", { label: t("deed.name"), required: true, max: 120 })}
-          {text("deed_address", { label: t("deed.address"), required: true, max: 300, area: true, className: "sm:col-span-2" })}
-        </CompanyBlock>
-        <CompanyBlock n={3} title={t("nib.section")} upload={drop("nib")}>
-          {text("nib_number", { label: t("nib.number"), required: true, helper: t("nib.help"), max: 20, numeric: true })}
-        </CompanyBlock>
-      </Accordion>
+      <p className="mt-6 text-sm leading-6 text-foreground/70">{t("notice")}</p>
 
-      <FinanceCard className="space-y-4">
-        <p className="flex items-start gap-2 rounded-xl bg-info-subtle px-3 py-3 text-sm leading-6 text-foreground/80">
-          <Info className="mt-1 size-4 shrink-0 text-info" aria-hidden />
-          {t("notice")}
+      <div className="mt-4">
+        <label className="flex cursor-pointer items-start gap-3">
+          <input
+            type="checkbox"
+            checked={declared}
+            onChange={(e) => {
+              setDeclared(e.target.checked);
+              if (e.target.checked) setErrors((s) => ({ ...s, declaration: undefined }));
+            }}
+            aria-invalid={!!errors.declaration}
+            className="mt-1 size-4 shrink-0 cursor-pointer accent-[var(--warning)]"
+          />
+          <span className="text-sm leading-6 text-foreground/80">{t("declaration")}</span>
+        </label>
+        {errors.declaration && <p className="mt-1.5 text-xs text-destructive">{errors.declaration}</p>}
+      </div>
+
+      <hr className="my-5 border-border" />
+
+      <LockedInfo />
+
+      {formError && (
+        <p role="alert" className="mt-4 rounded-md bg-destructive/10 px-3 py-2 text-sm text-destructive">
+          {formError}
         </p>
-        <div>
-          <label className="flex cursor-pointer items-start gap-3 rounded-xl border border-border p-3 transition-colors hover:border-primary/40">
-            <input
-              type="checkbox"
-              checked={declared}
-              onChange={(e) => {
-                setDeclared(e.target.checked);
-                if (e.target.checked) setErrors((s) => ({ ...s, declaration: undefined }));
-              }}
-              aria-invalid={!!errors.declaration}
-              className="mt-1 size-4 shrink-0 accent-[var(--primary)]"
-            />
-            <span className="text-sm leading-6 text-foreground">
-              {t("declaration")}
-              <span className="ml-0.5 text-primary" aria-hidden>
-                *
-              </span>
-            </span>
-          </label>
-          {errors.declaration && <p className="mt-1.5 text-xs text-destructive">{errors.declaration}</p>}
-        </div>
-        <p className="flex items-start gap-2 text-sm text-muted-foreground">
-          <Lock className="mt-0.5 size-4 shrink-0" aria-hidden />
-          <span>
-            {t("lockedInfo")} <ContactLink />.
-          </span>
-        </p>
-        {formError && (
-          <p role="alert" className="rounded-xl bg-destructive/10 px-3 py-2 text-sm text-destructive">
-            {formError}
-          </p>
-        )}
-        <div className="flex justify-end">
-          <button type="submit" disabled={sending || !declared} className={cn(btn.primary, "w-full rounded-xl px-6 py-2.5 sm:w-auto")}>
-            {sending ? <Loader2 className="size-4 animate-spin" aria-hidden /> : <Send className="size-4" aria-hidden />}
-            {sending ? t("sending") : t("submit")}
-          </button>
-        </div>
-      </FinanceCard>
+      )}
+
+      <div className="mt-6 flex justify-end">
+        <button type="submit" disabled={sending || !declared} className={cn(blueButton, "w-full sm:w-auto")}>
+          {sending && <Loader2 className="size-4 animate-spin" aria-hidden />}
+          {sending ? t("sending") : t("submit")}
+        </button>
+      </div>
     </form>
   );
 }
 
-function SubHeading({ children, optional }: { children: ReactNode; optional?: string }) {
-  return (
-    <h3 className="mb-3 mt-6 flex items-center gap-2 border-t border-border pt-5 text-sm font-bold text-foreground">
-      {children}
-      {optional && <span className="rounded-full bg-muted px-2 py-0.5 text-[11px] font-medium text-muted-foreground">{optional}</span>}
-    </h3>
-  );
-}
-
-function CompanyBlock({ n, title, upload, children }: { n: number; title: string; upload: ReactNode; children: ReactNode }) {
-  return (
-    <div className="border-border py-5 first:pt-0 [&:not(:first-child)]:border-t">
-      <h3 className="mb-3 flex items-center gap-2 text-sm font-bold text-foreground">
-        <span className="flex size-6 items-center justify-center rounded-full bg-info-subtle text-xs font-bold text-info">{n}</span>
-        {title}
-      </h3>
-      <div className="grid gap-4 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
-        <div>{upload}</div>
-        <div className="grid content-start gap-x-4 gap-y-5 sm:grid-cols-2">{children}</div>
-      </div>
-    </div>
-  );
-}
-
 function Accordion({
+  kind,
+  selected,
   open,
-  onOpen,
-  icon,
+  onSelect,
+  onToggle,
   title,
-  hint,
   children,
 }: {
+  kind: EntityType;
+  selected: boolean;
   open: boolean;
-  onOpen: () => void;
-  icon: ReactNode;
+  onSelect: () => void;
+  onToggle: () => void;
   title: string;
-  hint: string;
   children: ReactNode;
 }) {
   const id = useId();
+  const t = useTranslations("Backstage.legal");
   return (
-    <section className={cn("overflow-hidden rounded-2xl border bg-background shadow-sm transition-colors", open ? "border-primary/40" : "border-border")}>
-      <h2>
+    <section className="rounded-md border border-border">
+      <div className="flex items-center gap-2 pr-2">
+        <label className="flex min-w-0 flex-1 cursor-pointer items-center gap-3 px-4 py-3.5">
+          <input type="radio" name="entity_type" value={kind} checked={selected} onChange={onSelect} className="peer sr-only" />
+          <RadioDot checked={selected} />
+          <span className="text-sm font-semibold text-foreground/80 peer-focus-visible:underline">{title}</span>
+        </label>
         <button
           type="button"
-          onClick={onOpen}
+          onClick={onToggle}
           aria-expanded={open}
           aria-controls={id}
-          className={cn("flex w-full items-center gap-3 p-4 text-left transition-colors sm:p-5", open ? "bg-primary/[0.04]" : "hover:bg-surface")}
+          aria-label={t(open ? "collapse" : "expand", { name: title })}
+          className="flex size-9 items-center justify-center rounded-full text-muted-foreground transition hover:bg-muted"
         >
-          <span
-            className={cn(
-              "flex size-10 shrink-0 items-center justify-center rounded-xl transition-colors",
-              open ? "bg-gradient-to-br from-primary to-primary-glow text-primary-foreground" : "bg-muted text-muted-foreground"
-            )}
-            aria-hidden
-          >
-            {icon}
-          </span>
-          <span className="min-w-0 flex-1">
-            <span className="block font-display text-base font-bold text-foreground">{title}</span>
-            <span className="block text-xs leading-5 text-muted-foreground">{hint}</span>
-          </span>
-          <span
-            aria-hidden
-            className={cn("flex size-5 shrink-0 items-center justify-center rounded-full border-2", open ? "border-primary" : "border-input")}
-          >
-            {open && <span className="size-2.5 rounded-full bg-primary" />}
-          </span>
-          <ChevronDown className={cn("size-4 shrink-0 text-muted-foreground transition-transform", open && "rotate-180")} aria-hidden />
+          <ChevronDown className={cn("size-5 transition-transform", open && "rotate-180")} aria-hidden />
         </button>
-      </h2>
+      </div>
       {open && (
-        <div id={id} className="border-t border-border p-4 sm:p-6">
+        <div id={id} onFocusCapture={selected ? undefined : onSelect} className="border-t border-border px-4 py-5 sm:px-6 sm:py-6">
           {children}
         </div>
       )}
@@ -550,7 +584,6 @@ function DocDrop({
   onInvalid: (reason: "type" | "size") => void;
 }) {
   const t = useTranslations("Backstage.legal");
-  const inputRef = useRef<HTMLInputElement>(null);
   const [over, setOver] = useState(false);
 
   function take(list: FileList | null) {
@@ -564,7 +597,6 @@ function DocDrop({
   return (
     <div>
       <input
-        ref={inputRef}
         id={id}
         type="file"
         accept={DOC_ACCEPT}
@@ -577,11 +609,11 @@ function DocDrop({
         }}
       />
       {file ? (
-        <div className="flex items-center gap-3 rounded-xl border border-success/30 bg-success/5 px-3 py-3">
-          <FileText className="size-6 shrink-0 text-success" aria-hidden />
+        <div className="flex min-h-36 items-center gap-3 rounded-md border border-border px-4 py-4">
+          <FileText className="size-9 shrink-0 text-muted-foreground" strokeWidth={1.25} aria-hidden />
           <span className="min-w-0 flex-1">
-            <span className="block truncate text-sm font-semibold text-foreground">{file.name}</span>
-            <span className="font-mono text-xs text-muted-foreground">{formatBytes(file.size)}</span>
+            <span className="block truncate text-sm font-medium text-foreground">{file.name}</span>
+            <span className="text-xs text-muted-foreground">{formatBytes(file.size)}</span>
           </span>
           <button type="button" onClick={() => onPick(null)} aria-label={t("removeFile", { name: file.name })} className={btn.ghost}>
             <X className="size-4" aria-hidden />
@@ -601,20 +633,15 @@ function DocDrop({
             take(e.dataTransfer.files);
           }}
           className={cn(
-            "flex min-h-32 cursor-pointer flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed px-4 py-5 text-center transition-colors",
-            error ? "border-destructive/60 bg-destructive/5" : over ? "border-info bg-info-subtle" : "border-input bg-surface hover:border-info/60 hover:bg-info-subtle/60"
+            "flex min-h-36 cursor-pointer flex-col items-center justify-center gap-3 rounded-md border px-4 py-6 text-center transition-colors",
+            error ? "border-destructive" : over ? "border-info bg-info-subtle" : "border-border hover:border-input hover:bg-surface"
           )}
         >
-          <span className="flex size-10 items-center justify-center rounded-full bg-background text-info shadow-sm" aria-hidden>
-            {stored ? <FileText className="size-5" /> : <Upload className="size-5" />}
-          </span>
-          <span className="text-sm font-semibold text-foreground">{stored ? t("replace") : t(`upload.drop.${kind}`)}</span>
-          <span className="text-xs text-muted-foreground">{t("upload.formats")}</span>
+          <FileText className="size-10 text-muted-foreground" strokeWidth={1.25} aria-hidden />
+          <span className="text-sm text-muted-foreground">{stored ? t("replace") : t(`upload.drop.${kind}`)}</span>
         </label>
       )}
-      {stored && !file && (
-        <p className="mt-1.5 truncate text-xs text-muted-foreground">{t("storedFile", { name: stored.file_name })}</p>
-      )}
+      {stored && !file && <p className="mt-1.5 truncate text-xs text-muted-foreground">{t("storedFile", { name: stored.file_name })}</p>}
       {error ? (
         <p id={`${id}-error`} className="mt-1.5 text-xs text-destructive">
           {error}

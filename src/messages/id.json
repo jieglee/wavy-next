@@ -2466,36 +2466,23 @@
             "emptyText": "Data akan muncul setelah ada tiket yang terjual."
         },
         "bank": {
-            "title": "Rekening",
-            "subtitle": "Rekening tujuan pencairan hasil penjualan tiket.",
-            "emptyTitle": "Rekening",
+            "title": "Rekening Kamu",
             "emptyBody": "Silakan masukkan rekening kamu terlebih dahulu untuk dapat memproses penarikan penjualan.",
             "add": "Masukkan Rekening",
-            "formTitle": "Masukkan Rekening",
-            "editTitle": "Ubah Rekening",
-            "formHint": "Pastikan data sesuai dengan buku tabungan agar pencairan tidak tertunda.",
             "bank": "Bank",
-            "bankPlaceholder": "Pilih bank",
+            "bankPlaceholder": "Pilih Bank",
             "holder": "Nama Pemilik Rekening",
-            "holderPlaceholder": "Sesuai buku tabungan",
             "number": "Nomor Rekening",
-            "numberPlaceholder": "Masukkan nomor rekening",
-            "numberHelp": "Hanya angka, 5–20 digit.",
             "numberKeep": "Kosongkan jika tidak berubah (nomor berakhiran {last4}).",
             "branch": "Kantor Cabang",
-            "branchPlaceholder": "Contoh: Kantor Cabang Kaliurang",
             "branchHelp": "Kantor cabang saat kamu membuka rekening. Contoh: Kantor Cabang Kaliurang.",
             "city": "Kota",
-            "cityPlaceholder": "Contoh: Yogyakarta",
             "cityHelp": "Kota tempat kantor cabang saat kamu membuka rekening. Contoh: Yogyakarta.",
             "save": "Simpan Rekening",
             "saving": "Menyimpan...",
             "cancel": "Batal",
             "saved": "Rekening tersimpan.",
-            "savedTitle": "Rekening pencairan",
-            "updated": "Diperbarui {date}",
             "edit": "Ubah",
-            "privacy": "Demi keamanan, nomor rekening hanya ditampilkan 4 digit terakhir.",
             "errBank": "Pilih bank dari daftar.",
             "errHolder": "Isi nama pemilik rekening (min. 2 karakter).",
             "errHolderChars": "Nama hanya boleh berisi huruf.",
@@ -2504,25 +2491,19 @@
         },
         "legal": {
             "title": "Informasi Legal",
-            "subtitle": "Kelola dokumen identitas dan legalitas sebagai Event Creator.",
             "status": {
                 "unverified": "Belum Terverifikasi",
                 "pending": "Menunggu Verifikasi",
                 "verified": "Terverifikasi",
                 "needs_revision": "Perlu Perbaikan"
             },
-            "chooseType": "Pilih jenis dokumen sesuai status kamu sebagai penyelenggara.",
             "individual": {
-                "title": "Individu",
-                "hint": "Untuk penyelenggara perorangan: KTP wajib, NPWP opsional."
+                "title": "Individu"
             },
             "company": {
-                "title": "Badan Hukum",
-                "hint": "Untuk PT/CV/yayasan: NPWP, Anggaran Dasar, dan NIB."
+                "title": "Badan Hukum"
             },
             "upload": {
-                "ktp": "Upload KTP",
-                "npwp": "Upload NPWP",
                 "formats": "PDF, JPG, atau PNG · maks. 2 MB",
                 "drop": {
                     "ktp": "Unggah dokumen KTP di sini",
@@ -2532,51 +2513,45 @@
                 }
             },
             "ktp": {
-                "section": "KTP",
                 "number": "KTP",
-                "help": "Abaikan tanda baca yang tertera di KTP.",
+                "help": "Abaikan tanda baca yang tertera di KTP",
                 "name": "Nama Lengkap (sesuai KTP)",
                 "address": "Alamat (sesuai KTP)"
             },
             "npwp": {
                 "section": "NPWP",
                 "number": "Nomor NPWP",
-                "help": "Abaikan tanda baca yang tertera di NPWP.",
+                "help": "Abaikan tanda baca yang tertera di NPWP",
                 "name": "Nama Lengkap (sesuai NPWP)",
                 "address": "Alamat (sesuai NPWP)"
             },
             "deed": {
                 "section": "Anggaran Dasar",
                 "number": "Nomor Anggaran Dasar",
-                "help": "Sesuai Anggaran Dasar.",
+                "help": "Sesuai Anggaran dasar",
                 "name": "Nama Lengkap (sesuai Anggaran Dasar)",
                 "address": "Alamat (sesuai Anggaran Dasar)"
             },
             "nib": {
-                "section": "Nomor Induk Berusaha (NIB)",
                 "number": "Nomor Induk Berusaha",
-                "help": "13 digit sesuai dokumen NIB."
+                "add": "Tambah Nomor Induk Berusaha",
+                "hide": "Sembunyikan Nomor Induk Berusaha"
             },
             "placeholder": {
                 "ktp_number": "Masukkan 16 digit nomor KTP di sini",
                 "npwp_number": "Masukkan 15 digit nomor NPWP di sini",
-                "nib_number": "Masukkan 13 digit NIB di sini"
+                "nib_number": "Masukkan 13 digit NIB di sini",
+                "deed_number": "Masukkan nomor dokumen disini"
             },
-            "optional": "Opsional",
             "notice": "Harap perhatikan kesesuaian antara identitas pada KTP dan NPWP. Dalam hal terdapat ketidaksesuaian antara KTP dan NPWP, faktur pajak akan diterbitkan sesuai dengan identitas pada NPWP. Dalam hal dokumen NPWP tidak diunggah, kamu dianggap tidak memiliki NPWP.",
-            "declaration": "Dengan ini saya menyatakan dengan sesungguhnya bahwa semua informasi yang disampaikan dalam seluruh lampiran-lampirannya ini adalah benar adanya. Apabila diketemukan dan/atau dibuktikan adanya kesalahan/penipuan/pemalsuan atas informasi yang saya sampaikan PT. Global Loket Sejahtera (LOKET) dibebaskan dari setiap akibat dari penggunaan data/dokumen tersebut.",
+            "declaration": "Dengan ini saya menyatakan dengan sesungguhnya bahwa semua informasi yang disampaikan dalam seluruh lampiran-lampirannya ini adalah benar adanya. Apabila ditemukan dan/atau dibuktikan adanya kesalahan/penipuan/pemalsuan atas informasi yang saya sampaikan PT. Global Loket Sejahtera (LOKET) dibebaskan dari setiap akibat dari penggunaan data/dokumen tersebut.",
             "lockedInfo": "Dokumen yang sudah diunggah hanya dapat diubah dengan cara menghubungi tim kami.",
             "contact": "Hubungi kami",
             "contactSubject": "Perubahan dokumen Informasi Legal",
             "submit": "Kirim Dokumen",
             "sending": "Mengirim...",
             "sent": "Dokumen terkirim. Status: Menunggu Verifikasi.",
-            "pendingBody": "Dokumen kamu sedang diperiksa tim Wavy. Kami akan memberi tahu hasilnya setelah verifikasi selesai.",
-            "verifiedBody": "Dokumen legal kamu sudah terverifikasi.",
             "revisionTitle": "Dokumen perlu diperbaiki",
-            "submittedAt": "Dikirim {date}",
-            "reviewedAt": "Ditinjau {date}",
-            "documents": "Dokumen terunggah",
             "docLabel": {
                 "ktp": "KTP",
                 "npwp": "NPWP",
@@ -2607,7 +2582,10 @@
                 "notePlaceholder": "Jelaskan bagian yang perlu diperbaiki",
                 "noteRequired": "Tulis catatan perbaikan (min. 5 karakter).",
                 "done": "Status informasi legal diperbarui."
-            }
+            },
+            "docType": "Jenis Dokumen",
+            "expand": "Buka {name}",
+            "collapse": "Tutup {name}"
         },
         "venue": {
             "title": "Venue & section",
