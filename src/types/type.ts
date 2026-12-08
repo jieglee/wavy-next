@@ -15,6 +15,9 @@ export interface Concert {
   /** penyelenggara (EO) — dikirim GET /concerts */
   organizer_id?: number | string;
   organizer_name?: string;
+  /** tautan singkat & foto profil publik EO (GET /concerts) */
+  organizer_slug?: string | null;
+  organizer_avatar?: string;
 }
 
 export interface TicketCategory {

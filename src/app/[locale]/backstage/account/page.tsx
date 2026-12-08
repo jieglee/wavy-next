@@ -11,13 +11,37 @@ import { useBackstageSession, useBackstageUnauthorized } from "@/hooks/use-backs
 import { useAdminError } from "@/hooks/use-admin-error";
 import { AsyncContent } from "@/components/states/async-states";
 import { AdminPageHeader, btn, inputCls, labelCls } from "@/components/admin/admin-ui";
+import { OrganizerProfileForm } from "@/components/backstage/organizer-profile-form";
+import type { OrganizerProfile } from "@/lib/organizer-profile";
 
-/** Pengaturan akun (EO & admin): profil + ubah password. DESIGN §4 Column: dua kartu bertumpuk 8 kolom. */
+/**
+ * Pengaturan akun. EO: profil publik (gaya Loket, data sama dengan /organizer/:slug) + ubah password.
+ * Admin: profil + ubah password seperti sebelumnya. DESIGN §4 Column.
+ */
 export default function BackstageAccountPage() {
   const t = useTranslations("Backstage.account");
-  const ready = useBackstageSession().ready;
-  const me = useApiResource(ready ? "bs-account" : null, () => bsGet<BackstageAccount>("/backstage/me"));
-  useBackstageUnauthorized(me.error);
+  const session = useBackstageSession();
+  const ready = session.ready;
+  const isOrganizer = session.role === "organizer";
+  const me = useApiResource(ready && !isOrganizer ? "bs-account" : null, () => bsGet<BackstageAccount>("/backstage/me"));
+  const profile = useApiResource(ready && isOrganizer ? "bs-profile" : null, () => bsGet<OrganizerProfile>("/backstage/profile"));
+  useBackstageUnauthorized(me.error ?? profile.error);
+
+  if (ready && isOrganizer) {
+    return (
+      <AsyncContent resource={profile} isEmpty={() => false}>
+        {(p) => (
+          <div className="grid gap-6">
+            <OrganizerProfileForm profile={p} onChange={(next) => profile.mutate(() => next)} />
+            <div className="max-w-3xl">
+              <PasswordCard />
+            </div>
+          </div>
+        )}
+      </AsyncContent>
+    );
+  }
+
   return (
     <>
       <AdminPageHeader title={t("title")} description={t("subtitle")} />

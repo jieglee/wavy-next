@@ -4,7 +4,7 @@
 import { ApiError, apiPost } from "@/lib/api";
 import { bsPost } from "@/lib/backstage-session";
 
-export type UploadKind = "banner" | "poster" | "gallery" | "artist";
+export type UploadKind = "banner" | "poster" | "gallery" | "artist" | "organizer";
 type Signature = {
   cloud_name: string;
   api_key: string;

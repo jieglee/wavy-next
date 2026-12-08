@@ -1778,7 +1778,8 @@
                 "orders": "Pesanan",
                 "analytics": "Analitik",
                 "bankAccount": "Rekening",
-                "legal": "Informasi Legal"
+                "legal": "Informasi Legal",
+                "tier": "Tier Saya"
             }
         },
         "filter": {
@@ -1867,7 +1868,50 @@
             "passwordSaved": "Kata sandi diubah",
             "errPassword": "Kata sandi baru minimal 8 karakter.",
             "errConfirm": "Kata sandi baru tidak sama.",
-            "errCurrent": "Kata sandi saat ini salah."
+            "errCurrent": "Kata sandi saat ini salah.",
+            "eo": {
+                "shortLink": "Tautan singkat profil",
+                "saveSlug": "Simpan",
+                "copy": "Salin",
+                "viewProfile": "Lihat Profil",
+                "copied": "Tautan disalin.",
+                "copyFailed": "Tautan gagal disalin.",
+                "slugOnce": "Tautan singkat hanya dapat diganti satu kali.",
+                "slugLocked": "Tautan singkat sudah pernah diganti dan tidak dapat diubah lagi.",
+                "slugSaved": "Tautan singkat disimpan.",
+                "errSlug": "Gunakan 3-40 karakter: huruf kecil, angka, dan tanda strip (minimal satu huruf).",
+                "errSlugTaken": "Tautan singkat ini sudah dipakai.",
+                "name": "Nama Organizer",
+                "nameHelp": "Nama kamu akan ditampilkan sebagai Nama Penyelenggara di halaman event kamu.",
+                "email": "Email",
+                "verified": "Terverifikasi",
+                "phone": "Nomor Ponsel",
+                "add": "Tambah",
+                "address": "Alamat",
+                "about": "Tentang Kami",
+                "featured": "Featured Event",
+                "featuredPlaceholder": "Pilih Event",
+                "twitter": "Username Twitter",
+                "instagram": "Username Instagram",
+                "facebook": "Facebook URL",
+                "footer": "Data yang kamu buat akan tampil di halaman profil kamu.",
+                "save": "Simpan",
+                "saving": "Menyimpan...",
+                "saved": "Data profil disimpan.",
+                "avatarSaved": "Foto profil disimpan.",
+                "bannerSaved": "Banner disimpan.",
+                "changeAvatar": "Ganti foto profil",
+                "changeBanner": "Ganti banner",
+                "avatarAlt": "Foto profil",
+                "bannerAlt": "Banner profil",
+                "errName": "Nama minimal 2 karakter.",
+                "errPhone": "Nomor ponsel tidak valid.",
+                "errAbout": "Maksimal {max} karakter.",
+                "errTwitter": "Username Twitter hanya huruf, angka, dan garis bawah (maks. 15).",
+                "errInstagram": "Username Instagram hanya huruf, angka, titik, dan garis bawah (maks. 30).",
+                "errFacebook": "Gunakan tautan https://facebook.com/...",
+                "facebookPlaceholder": "https://facebook.com/"
+            }
         },
         "image": {
             "modeLabel": "Cara menambah gambar",
@@ -2614,6 +2658,60 @@
             "saved": "Venue disimpan.",
             "seatCount": "{count} kursi",
             "seatCategory": "kursi bernomor"
+        },
+        "tier": {
+            "title": "Tier Saya",
+            "tierLabel": "Tier",
+            "period": "Periode Tier",
+            "serviceFee": "Biaya Layanan",
+            "marketing": "Marketing Support",
+            "partnership": "Kemitraan Wavy",
+            "available": "Tersedia",
+            "names": {
+                "business": "Business",
+                "pro": "Pro",
+                "elite": "Elite"
+            },
+            "upgradeTitle": "Yuk, Upgrade ke {tier}!",
+            "upgradeBody": "Selesaikan salah satu target untuk naik tier & nikmati benefit lebih!",
+            "updatedAt": "Terakhir diperbarui {date}",
+            "stats": {
+                "events": "Total Event Selesai",
+                "gmv": "Total GMV",
+                "tickets": "Total Tiket Terjual"
+            },
+            "eventsUnit": "{count} event",
+            "ticketsUnit": "{count} tiket",
+            "remaining": "{value} lagi menuju {tier}",
+            "reached": "Target tercapai",
+            "tiersTitle": "Tier Event Creator",
+            "tiersBody": "Tingkatkan tier-mu untuk potongan biaya layanan lebih rendah & benefit eksklusif!",
+            "youAreHere": "Kamu di sini!",
+            "desc": {
+                "business": "Event Creator pemula yang baru mulai bikin event!",
+                "pro": "Event Creator yang aktif membuat event dengan penjualan yang konsisten!",
+                "elite": "Event Creator top yang sukses mengelola event berskala besar!"
+            },
+            "footer": {
+                "business": "Mulai perjalananmu bareng Wavy!",
+                "pro": "Terus naik level, benefit makin ekstra!",
+                "elite": "Tier tertinggi, benefit maksimal!"
+            },
+            "benefitTitle": "Benefit {tier}",
+            "benefit": {
+                "fee": {
+                    "title": "Biaya Layanan",
+                    "body": "Biaya layanan sebesar {fee} dari total GMV"
+                },
+                "marketing": {
+                    "title": "Dukungan Marketing",
+                    "body": "1x Repost IG Feed & 1x Repost Instagram Story dengan Template"
+                },
+                "partnership": {
+                    "title": "Kemitraan Wavy",
+                    "body": "Kesempatan kolaborasi dengan mitra eksklusif untuk kembangkan event-mu"
+                }
+            }
         }
     },
     "Payment": {
@@ -3114,5 +3212,28 @@
                 ]
             }
         }
+    },
+    "OrganizerProfile": {
+        "memberSince": "Member sejak {date}",
+        "about": "Tentang Kami",
+        "featured": "Featured Event",
+        "tabActive": "Event Aktif",
+        "tabPast": "Event Lalu",
+        "tabsLabel": "Event organizer",
+        "showing": "Tampil {from}-{to} Dari Total {total} events",
+        "sortLabel": "Urutkan:",
+        "sort": {
+            "start_asc": "Waktu Mulai (Terdekat)",
+            "start_desc": "Waktu Mulai (Terjauh)",
+            "name_asc": "Nama Event (A-Z)",
+            "name_desc": "Nama Event (Z-A)"
+        },
+        "empty": "Belum ada event.",
+        "free": "Gratis",
+        "pagination": "Halaman event",
+        "prev": "Halaman sebelumnya",
+        "next": "Halaman berikutnya",
+        "bannerAlt": "Banner {name}",
+        "avatarAlt": "Foto profil {name}"
     }
 }

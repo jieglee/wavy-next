@@ -294,7 +294,7 @@ function ConcertsPageInner() {
             ) : creators.length === 0 ? (
               <EmptyState icon={Users} title={t("creators.emptyTitle")} body={t("creators.emptyBody")} />
             ) : (
-              <CreatorGrid creators={creators} onOpen={(id) => update({ tab: null, creator: String(id) })} />
+              <CreatorGrid creators={creators} />
             )}
           </div>
         )}

@@ -11,6 +11,7 @@ import {
   LayoutDashboard,
   LineChart,
   LogOut,
+  Medal,
   Menu,
   Mic2,
   ReceiptText,
@@ -67,6 +68,7 @@ export const NAV_GROUPS: NavGroup[] = [
     items: [
       { href: "/backstage/bank-account", key: "bankAccount", icon: Landmark },
       { href: "/backstage/legal", key: "legal", icon: ScrollText },
+      { href: "/backstage/tier", key: "tier", icon: Medal },
     ],
   },
   {
