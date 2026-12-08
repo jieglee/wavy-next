@@ -1778,7 +1778,8 @@
                 "orders": "Orders",
                 "analytics": "Analytics",
                 "bankAccount": "Bank account",
-                "legal": "Legal information"
+                "legal": "Legal information",
+                "tier": "My Tier"
             }
         },
         "filter": {
@@ -1867,7 +1868,50 @@
             "passwordSaved": "Password changed",
             "errPassword": "The new password must be at least 8 characters.",
             "errConfirm": "The new passwords do not match.",
-            "errCurrent": "The current password is wrong."
+            "errCurrent": "The current password is wrong.",
+            "eo": {
+                "shortLink": "Profile short link",
+                "saveSlug": "Save",
+                "copy": "Copy",
+                "viewProfile": "View Profile",
+                "copied": "Link copied.",
+                "copyFailed": "Couldn't copy the link.",
+                "slugOnce": "The short link can only be changed once.",
+                "slugLocked": "The short link has already been changed and can't be changed again.",
+                "slugSaved": "Short link saved.",
+                "errSlug": "Use 3-40 characters: lowercase letters, numbers and dashes (at least one letter).",
+                "errSlugTaken": "This short link is already taken.",
+                "name": "Organizer Name",
+                "nameHelp": "Your name will be shown as the Organizer Name on your event pages.",
+                "email": "Email",
+                "verified": "Verified",
+                "phone": "Phone Number",
+                "add": "Add",
+                "address": "Address",
+                "about": "About Us",
+                "featured": "Featured Event",
+                "featuredPlaceholder": "Choose Event",
+                "twitter": "Twitter Username",
+                "instagram": "Instagram Username",
+                "facebook": "Facebook URL",
+                "footer": "The data you enter will appear on your profile page.",
+                "save": "Save",
+                "saving": "Saving...",
+                "saved": "Profile saved.",
+                "avatarSaved": "Profile photo saved.",
+                "bannerSaved": "Banner saved.",
+                "changeAvatar": "Change profile photo",
+                "changeBanner": "Change banner",
+                "avatarAlt": "Profile photo",
+                "bannerAlt": "Profile banner",
+                "errName": "Name must be at least 2 characters.",
+                "errPhone": "Invalid phone number.",
+                "errAbout": "At most {max} characters.",
+                "errTwitter": "Twitter username: letters, numbers and underscores only (max. 15).",
+                "errInstagram": "Instagram username: letters, numbers, dots and underscores only (max. 30).",
+                "errFacebook": "Use a https://facebook.com/... link",
+                "facebookPlaceholder": "https://facebook.com/"
+            }
         },
         "image": {
             "modeLabel": "How to add the image",
@@ -2614,6 +2658,60 @@
             "saved": "Venue saved.",
             "seatCount": "{count, plural, one {# seat} other {# seats}}",
             "seatCategory": "numbered seats"
+        },
+        "tier": {
+            "title": "My Tier",
+            "tierLabel": "Tier",
+            "period": "Tier Period",
+            "serviceFee": "Service Fee",
+            "marketing": "Marketing Support",
+            "partnership": "Wavy Partnership",
+            "available": "Available",
+            "names": {
+                "business": "Business",
+                "pro": "Pro",
+                "elite": "Elite"
+            },
+            "upgradeTitle": "Let's upgrade to {tier}!",
+            "upgradeBody": "Complete any one target to move up a tier & enjoy more benefits!",
+            "updatedAt": "Last updated {date}",
+            "stats": {
+                "events": "Total Completed Events",
+                "gmv": "Total GMV",
+                "tickets": "Total Tickets Sold"
+            },
+            "eventsUnit": "{count} events",
+            "ticketsUnit": "{count} tickets",
+            "remaining": "{value} more to {tier}",
+            "reached": "Target reached",
+            "tiersTitle": "Event Creator Tiers",
+            "tiersBody": "Raise your tier for lower service fees & exclusive benefits!",
+            "youAreHere": "You're here!",
+            "desc": {
+                "business": "New Event Creators just starting to make events!",
+                "pro": "Active Event Creators with consistent sales!",
+                "elite": "Top Event Creators successfully running large-scale events!"
+            },
+            "footer": {
+                "business": "Start your journey with Wavy!",
+                "pro": "Keep leveling up, more extra benefits!",
+                "elite": "Highest tier, maximum benefits!"
+            },
+            "benefitTitle": "{tier} Benefits",
+            "benefit": {
+                "fee": {
+                    "title": "Service Fee",
+                    "body": "Service fee of {fee} of total GMV"
+                },
+                "marketing": {
+                    "title": "Marketing Support",
+                    "body": "1x IG Feed Repost & 1x Instagram Story Repost with Template"
+                },
+                "partnership": {
+                    "title": "Wavy Partnership",
+                    "body": "Chances to collaborate with exclusive partners to grow your event"
+                }
+            }
         }
     },
     "Payment": {
@@ -3114,5 +3212,28 @@
                 ]
             }
         }
+    },
+    "OrganizerProfile": {
+        "memberSince": "Member since {date}",
+        "about": "About Us",
+        "featured": "Featured Event",
+        "tabActive": "Active Events",
+        "tabPast": "Past Events",
+        "tabsLabel": "Organizer events",
+        "showing": "Showing {from}-{to} of {total} events",
+        "sortLabel": "Sort by:",
+        "sort": {
+            "start_asc": "Start Time (Nearest)",
+            "start_desc": "Start Time (Farthest)",
+            "name_asc": "Event Name (A-Z)",
+            "name_desc": "Event Name (Z-A)"
+        },
+        "empty": "No events yet.",
+        "free": "Free",
+        "pagination": "Event pages",
+        "prev": "Previous page",
+        "next": "Next page",
+        "bannerAlt": "{name} banner",
+        "avatarAlt": "{name} profile photo"
     }
 }

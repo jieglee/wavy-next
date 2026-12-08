@@ -138,7 +138,7 @@ export function applyFilters(list: Concert[], f: SearchFilters, now = new Date()
   });
 }
 
-export type Creator = { id: number; name: string; events: number; categories: string[]; cities: string[] };
+export type Creator = { id: number; slug: string | null; avatar: string; name: string; events: number; categories: string[]; cities: string[] };
 
 /** daftar EO dari event yang tampil di GET /concerts (hanya EO aktif yang punya event publik) */
 export function creatorsOf(list: Concert[], categoriesOf: (c: Concert) => string[]): Creator[] {
@@ -148,7 +148,7 @@ export function creatorsOf(list: Concert[], categoriesOf: (c: Concert) => string
     if (!id || !c.organizer_name) continue;
     let e = map.get(id);
     if (!e) {
-      e = { id, name: c.organizer_name, events: 0, categories: [], cities: [], catCount: new Map() };
+      e = { id, slug: c.organizer_slug ?? null, avatar: c.organizer_avatar ?? "", name: c.organizer_name, events: 0, categories: [], cities: [], catCount: new Map() };
       map.set(id, e);
     }
     e.events++;
