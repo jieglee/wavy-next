@@ -337,6 +337,9 @@ Satu alur, tiga langkah di kartu yang sama: email → OTP 6 kotak (muat di 360px
 - Badge status order/tiket: pending (`bg-warning/10 text-warning`), paid (`bg-success/10 text-success`), expired & cancelled (`bg-muted text-muted-foreground`), ditolak & refund (`bg-destructive/10 text-destructive`). Teks mono uppercase.
 - Tabel → card list di bawah breakpoint `md`.
 - Ikon: satu set saja (yang sudah dipakai di project).
+- Aset gambar/video situs (banner, ilustrasi, logo pembayaran, negara, video) tidak di `public/`, tapi di Cloudinary
+  `wavy/site/<folder>/<nama>`; pakai `siteImage("banner/lulu")` / `siteVideo("event4u")` dari `src/lib/site-assets.ts`.
+  Banner landing (`discover-highlights.tsx`, rasio 3:1): Tiket on sale, BTS, Tampilkan eventmu (→ `/creator`).
 
 ## 7. Motion
 
