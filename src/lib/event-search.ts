@@ -1,4 +1,5 @@
 import type { Concert } from "@/types/type";
+import { EVENT_TYPE_SLUGS, type EventType } from "@/lib/event-types";
 
 /**
  * Filter & urutan halaman pencarian event (/concerts), ala halaman cari LOKET.
@@ -8,6 +9,7 @@ import type { Concert } from "@/types/type";
  * - lokasi: kota = bagian terakhir venue setelah koma ("Hall Cempaka, Surabaya" → "Surabaya").
  * - tanggal: dibandingkan per hari kalender lokal.
  * - harga: min_price 0 = gratis, > 0 = berbayar.
+ * - tipe: kolom event_type (migration 020); lokasi "online" = event online.
  */
 
 export type Mode = "all" | "offline" | "online";
@@ -23,8 +25,14 @@ export const SORTS: SortKey[] = ["soonest", "price_asc", "price_desc"];
 const pick = <T extends string>(list: readonly T[], v: string | null, fallback: T): T =>
   v && (list as readonly string[]).includes(v) ? (v as T) : fallback;
 
+/** "all" atau slug tipe event (kolom events.event_type, migration 020) */
+export type TypeFilter = "all" | EventType;
+export const TYPES: TypeFilter[] = ["all", ...EVENT_TYPE_SLUGS];
+/** nilai khusus filter lokasi untuk event online (seperti "Event Online" di LOKET) */
+export const ONLINE_LOC = "online";
+
 export type SearchFilters = {
-  type: Mode;
+  type: TypeFilter;
   format: Mode;
   loc: string;
   date: DatePreset;
@@ -41,7 +49,7 @@ export function readFilters(p: URLSearchParams): SearchFilters {
   const date = pick(DATE_PRESETS, p.get("date"), "all");
   const creator = Number(p.get("creator"));
   return {
-    type: pick(MODES, p.get("type"), "all"),
+    type: pick(TYPES, p.get("type"), "all"),
     format: pick(MODES, p.get("format"), "all"),
     loc: (p.get("loc") || "").trim(),
     date: date === "pick" && !validDay ? "all" : date,
@@ -113,8 +121,9 @@ const modeOk = (c: Concert, m: Mode) => m === "all" || (m === "online") === isOn
 export function applyFilters(list: Concert[], f: SearchFilters, now = new Date()): Concert[] {
   const range = dateRange(f.date, f.day, now);
   const out = list.filter((c) => {
-    if (!modeOk(c, f.type) || !modeOk(c, f.format)) return false;
-    if (f.loc && cityOf(c).toLowerCase() !== f.loc.toLowerCase()) return false;
+    if (f.type !== "all" && c.event_type !== f.type) return false;
+    if (!modeOk(c, f.format)) return false;
+    if (f.loc === ONLINE_LOC ? !isOnline(c) : f.loc && cityOf(c).toLowerCase() !== f.loc.toLowerCase()) return false;
     if (f.creator && Number(c.organizer_id) !== f.creator) return false;
     if (range) {
       const d = new Date(c.date);

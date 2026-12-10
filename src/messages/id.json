@@ -57,9 +57,7 @@
         "emptyBody": "Coba ubah kata kunci, kategori, atau filter kamu.",
         "filters": {
             "type": {
-                "all": "Semua Tipe",
-                "offline": "Event Offline",
-                "online": "Event Online"
+                "all": "Semua Tipe"
             },
             "format": {
                 "all": "Semua Format",
@@ -68,7 +66,10 @@
             },
             "location": {
                 "all": "Semua Lokasi",
-                "empty": "Belum ada lokasi."
+                "empty": "Belum ada lokasi.",
+                "search": "Cari kota",
+                "online": "Event Online",
+                "noMatch": "Kota tidak ditemukan."
             },
             "date": {
                 "all": "Semua Tanggal",
@@ -3235,5 +3236,21 @@
         "next": "Halaman berikutnya",
         "bannerAlt": "Banner {name}",
         "avatarAlt": "Foto profil {name}"
+    },
+    "EventTypes": {
+        "label": "Tipe event",
+        "names": {
+            "balapan": "Balapan & Ketahanan",
+            "festival": "Festival & Pameran",
+            "komunitas": "Komunitas & Perkumpulan",
+            "konferensi": "Konferensi & Seminar",
+            "konser": "Konser",
+            "lainnya": "Lainnya",
+            "pertunjukan": "Pertunjukan & Penampilan",
+            "sesi-olahraga": "Sesi Olahraga",
+            "tur": "Tur & Perjalanan",
+            "turnamen": "Turnamen & Kompetisi",
+            "workshop": "Workshop & Pelatihan"
+        }
     }
 }

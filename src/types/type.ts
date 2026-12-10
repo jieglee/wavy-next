@@ -2,6 +2,8 @@ export interface Concert {
   id: number;
   title: string;
   category: string;
+  /** tipe event (migration 020): konser, festival, workshop, ... (lib/event-types.ts) */
+  event_type?: string;
   venue: string;
   date: string;
   poster_url: string;

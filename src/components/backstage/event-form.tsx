@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useTranslations } from "next-intl";
+import { EVENT_TYPES, isEventType } from "@/lib/event-types";
 import toast from "react-hot-toast";
 import { CalendarClock, Info, Ticket } from "lucide-react";
 import { Link, useRouter } from "@/i18n/navigation";
@@ -25,6 +26,7 @@ type FormState = {
   title: string;
   artist_id: string;
   category: string;
+  event_type: string;
   venue: string;
   date: string;
   poster_url: string;
@@ -36,7 +38,7 @@ type FieldKey = keyof FormState;
 
 // field -> tab tempat field itu berada (untuk pindah ke tab yang berisi error)
 const FIELDS_BY_TAB: Record<Tab, FieldKey[]> = {
-  general: ["organizer_id", "title", "artist_id", "category", "poster_url", "banner_url"],
+  general: ["organizer_id", "title", "artist_id", "category", "event_type", "poster_url", "banner_url"],
   schedule: ["venue", "date"],
   sales: ["sales_start_at", "sales_end_at"],
 };
@@ -49,6 +51,7 @@ const fromEvent = (ev: StudioEvent | undefined, organizerId?: number): FormState
   title: ev?.title ?? "",
   artist_id: ev?.artist_id ? String(ev.artist_id) : "",
   category: ev?.category ?? "",
+  event_type: ev?.event_type && isEventType(ev.event_type) ? ev.event_type : "lainnya",
   venue: ev?.venue ?? "",
   date: toWibInput(ev?.date),
   poster_url: ev?.poster_url ?? "",
@@ -66,6 +69,7 @@ const CATEGORY_SUGGESTIONS = ["Musik", "Festival", "Konser", "Jazz", "K-Pop", "R
  */
 export function EventForm({ event, onSaved }: { event?: StudioEvent & { description?: string }; onSaved?: () => void }) {
   const t = useTranslations("Backstage.eventForm");
+  const tt = useTranslations("EventTypes");
   const router = useRouter();
   const backstageError = useAdminError();
   const { ready, isAdmin } = useBackstageSession();
@@ -120,6 +124,7 @@ export function EventForm({ event, onSaved }: { event?: StudioEvent & { descript
       title: form.title.trim(),
       artist_id: Number(form.artist_id),
       category: form.category.trim(),
+      event_type: form.event_type,
       venue: form.venue.trim(),
       date: fromWibInput(form.date),
       poster_url: form.poster_url.trim(),
@@ -245,6 +250,15 @@ export function EventForm({ event, onSaved }: { event?: StudioEvent & { descript
                   ))}
                 </datalist>
               </Field>
+              <Field label={tt("label")} htmlFor="ev-type" error={errors.event_type}>
+                <select id="ev-type" className={inputCls} value={form.event_type} onChange={onInput("event_type")}>
+                  {EVENT_TYPES.map((ty) => (
+                    <option key={ty.slug} value={ty.slug}>
+                      {tt(`names.${ty.slug}`)}
+                    </option>
+                  ))}
+                </select>
+              </Field>
               <ImageField
                 label={t("banner")}
                 hint={t("bannerHint")}
@@ -340,6 +354,7 @@ export function EventForm({ event, onSaved }: { event?: StudioEvent & { descript
                 id: event?.id ?? 0,
                 title: form.title || t("previewTitle"),
                 category: form.category,
+                event_type: form.event_type,
                 venue: form.venue || t("previewVenue"),
                 date: form.date ? (fromWibInput(form.date) ?? "") : "",
                 poster_url: form.poster_url.trim(),

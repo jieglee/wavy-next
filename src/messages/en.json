@@ -57,9 +57,7 @@
         "emptyBody": "Try a different keyword, category, or filter.",
         "filters": {
             "type": {
-                "all": "All Types",
-                "offline": "Offline Event",
-                "online": "Online Event"
+                "all": "All Types"
             },
             "format": {
                 "all": "All Formats",
@@ -68,7 +66,10 @@
             },
             "location": {
                 "all": "All Locations",
-                "empty": "No locations yet."
+                "empty": "No locations yet.",
+                "search": "Search city",
+                "online": "Online Event",
+                "noMatch": "No city found."
             },
             "date": {
                 "all": "All Dates",
@@ -3235,5 +3236,21 @@
         "next": "Next page",
         "bannerAlt": "{name} banner",
         "avatarAlt": "{name} profile photo"
+    },
+    "EventTypes": {
+        "label": "Event type",
+        "names": {
+            "balapan": "Racing & Endurance",
+            "festival": "Festivals & Expos",
+            "komunitas": "Communities & Gatherings",
+            "konferensi": "Conferences & Seminars",
+            "konser": "Concerts",
+            "lainnya": "Others",
+            "pertunjukan": "Shows & Performances",
+            "sesi-olahraga": "Workout Sessions",
+            "tur": "Tours & Travel",
+            "turnamen": "Tournaments & Competitions",
+            "workshop": "Workshops & Training"
+        }
     }
 }

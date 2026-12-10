@@ -297,7 +297,7 @@ Kolom lengkap ada di §3. Diagram hanya menampilkan kolom utama.
 | Tabel | Kolom | Constraint |
 |---|---|---|
 | `artists` | `id`, `name`, `genre`, `photo_url`, `bio`, `created_at` | `name` tidak kosong. Tidak bisa dihapus selama dipakai event (`RESTRICT`) |
-| `events` | `id`, `artist_id`, `created_by`, `title`, `category`, `venue`, `date`, `poster_url`, `banner_url`, `description`, `terms_conditions`, `gallery`, `seatmap`, `status`, `sales_start_at`, `sales_end_at`, `created_at`, `updated_at` | `artist_id` FK `RESTRICT`; `created_by` FK admins `SET NULL`; `status IN ('draft','published','closed')`; `sales_end_at > sales_start_at`; `sales_end_at <= date`; `sales_start_at < date` |
+| `events` | `id`, `artist_id`, `created_by`, `title`, `category`, `event_type` (020), `venue`, `date`, `poster_url`, `banner_url`, `description`, `terms_conditions`, `gallery`, `seatmap`, `status`, `sales_start_at`, `sales_end_at`, `created_at`, `updated_at` | `artist_id` FK `RESTRICT`; `created_by` FK admins `SET NULL`; `status IN ('draft','published','closed')`; `sales_end_at > sales_start_at`; `sales_end_at <= date`; `sales_start_at < date`; `event_type IN ('balapan','festival','komunitas','konferensi','konser','lainnya','pertunjukan','sesi-olahraga','tur','turnamen','workshop')` default `lainnya` (filter "Semua Tipe"; `category` tetap topik bebas) |
 | `ticket_categories` | `id`, `event_id`, `name`, `price`, `quota`, `sold`, `benefits`, `created_at` | `event_id` FK `CASCADE`; `UNIQUE (event_id, name)`; `UNIQUE (id, event_id)` (target FK komposit); `price >= 0`, `quota > 0`, `sold >= 0` |
 
 ### Transaksi
@@ -345,6 +345,7 @@ Gagal kirim WA/email tidak pernah menggagalkan order, pembayaran, atau refund: h
 | `migrate.ts` | Terapkan migration yang belum tercatat di `schema_migrations` (`--status` untuk melihat saja) |
 | `db-reset.ts` | Dry-run tanpa argumen. `--confirm=<nama-db>`: simpan admin (+ `backup/admins-*.json`) → `DROP SCHEMA public CASCADE` → jalankan migration → kembalikan admin, semua dalam satu transaksi |
 | `seed-demo-v2.ts` | Data demo **fiktif** (artis, konser, kategori, order). Dry-run tanpa argumen, tulis dengan `--confirm=<nama-db>`; tidak pernah otomatis |
+| `refresh-events-loket.ts` | Hapus event tanpa foto (poster kosong / URL 404) beserta order, tiket & artis yatimnya, lalu tambah 15 event nyata dari LOKET (EO + logo, poster Cloudinary `wavy/events`, kategori tiket). Dry-run tanpa argumen, tulis dengan `--confirm=<nama-db>`; butuh migration 020 |
 | `create-admin.ts` | Buat admin atau ganti password admin |
 | `run-reminders.ts` | Satu putaran pengingat event H-1 (WA / email), aman diulang |
 
