@@ -209,31 +209,37 @@ Aturan:
   `--primary-glow`) dan warna kategori; tidak ada warna tambahan di luar tabel ini.
 - Teks di atas scene memakai `text-white` / `text-white/70` di atas panel `bg-stage/80–95` (kontras cukup di semua
   sudut kamera). Pink (`--primary`) hanya untuk aksi utama (Tahan kursi, Lanjut) dan status "dipilih".
-### 2.6 Dasbor akun pelanggan (gaya macOS)
+### 2.6 Dasbor akun pelanggan (kaca bening)
 
 Shell `src/components/account/account-shell.tsx` untuk `/home`, `/tickets`, `/orders`, `/me`, `/settings`.
 Tema terang/gelap/sistem dipasang sebagai class `.dark` di akar shell saja (halaman publik tidak berubah).
 
-- **Warna**: kalem dan netral. Terang = off-white/abu hangat, gelap = abu gelap netral. Aksen Wavy pink (`primary`)
-  hanya untuk item navigasi aktif, tombol utama, dan badge (pesanan menunggu, notifikasi belum dibaca).
+- **Warna**: identitas Wavy putih, pink, biru. Terang = putih dengan cahaya pink & biru lembut di sudut; gelap = navy
+  (`.account-theme.dark` mengganti `--background/--surface/--muted` ke navy) dengan cahaya pink & biru yang sama. Tidak
+  ada cream/abu hangat. Aksen `primary` untuk item navigasi aktif, tombol utama, dan badge.
 - **Token** (`globals.css`, nilai terang & gelap): `--shell` + `--shell-border` + `--shell-hover` (sidebar & bottom
-  bar), `--glass` + `--glass-border` (kartu kaca), `--scrim` (penutup wallpaper), `--wallpaper-from/to` (latar). Tanpa
-  hex di komponen.
-- **Wallpaper**: gradient netral `wallpaper-from → wallpaper-to`. Poster konser terdekat milik user hanya jejak samar
-  (`blur-[120px]`, `saturate-50`, opacity 0.45, ditutup `bg-scrim` 90%) supaya UI tidak ikut berwarna.
+  bar), `--glass` (isi kaca) + `--glass-edge` (tepi terang kaca) + `--glass-border` (hairline pemisah di dalam kartu),
+  `--wallpaper-from/to` + `--aura-pink/-blue/-lilac` (latar). Tanpa hex di komponen.
+- **Wallpaper** (`.account-wallpaper`): gradient `wallpaper-from → wallpaper-to` + radial pink di kiri atas & kanan
+  bawah, biru di kanan atas & kiri bawah, lilac tipis di tengah. Statis, tanpa poster.
+- **Kaca natural, sama rata**: semua permukaan (kartu, tiket, daftar pesanan, detail pesanan/tiket, header search &
+  lonceng, sidebar, bottom bar, sheet Akun) memakai `glassSurface`/`glassCard` dari `account-ui.tsx`: `bg-glass`
+  semi-transparan + `backdrop-blur-2xl` + tepi `glass-edge` + bayangan lembut. Tidak ada kartu solid `bg-card` di
+  dasbor. Overlay (command palette, notifikasi, popup kalender) lebih pekat (`bg-popover`) supaya teks tetap terbaca.
 - **Sidebar** (≥ `lg`): menempel di kiri, setinggi layar (`inset-y-0 left-0`), `bg-shell` + border kanan hairline.
   Logo di atas (toggle ‹/› di sampingnya; di mode rail di bawah logo), menu mulai dari atas, kartu user di bawah
   (avatar + nama/email + tombol Keluar). Dua mode dengan spring: rail 64px (ikon, badge di pojok ikon, separator antar
-  grup, tooltip) dan panel 256px (judul grup kapital kecil, badge pil). Pilihan disimpan (`wavy_sidebar_collapsed`).
+  grup, tooltip) dan panel 256px (judul grup kapital kecil, badge pil). Mode hanya diganti lewat tombol ‹/› di sidebar
+  (tidak ada pilihan Sidebar di Pengaturan); pilihan tetap disimpan (`wavy_sidebar_collapsed` + preferensi akun).
   Item aktif = `primary/10` + teks `primary`, hover = `shell-hover`.
-- **Satu pintu per fungsi**: search hanya kapsul ⌘K di header halaman, notifikasi hanya lonceng di header halaman,
+- **Satu pintu per fungsi**: search hanya kapsul di header halaman (tanpa chip ⌘K; pintasan ⌘K/Ctrl+K tetap jalan), notifikasi hanya lonceng di header halaman,
   Profil & Pengaturan hanya di grup Akun. Tidak ada menu "…" di kartu user.
 - **< `lg`**: bottom tab bar menempel di bawah (border atas, safe-area), 5 tab: Beranda, Tiket, Pesanan, Konser, Akun.
   Tab Akun (avatar) membuka sheet dari bawah: kartu user, Profil, Pengaturan, Keluar.
-- **Kartu konten**: radius 18px, `bg-glass` + `backdrop-blur-xl`, border hairline `glass-border`, shadow sangat tipis.
+- **Kartu konten**: radius 18px, `glassCard`.
   Muncul bertahap (stagger 50 ms); halaman berganti dengan fade + geser 8px (`(account)/template.tsx`).
-- **Header halaman** (`AccountPageHeader`): judul 28px semibold (24px di HP) + subjudul abu; kanan search kapsul
-  dengan ⌘K (di HP tombol ikon; membuka command palette) dan tombol bulat notifikasi.
+- **Header halaman** (`AccountPageHeader`): judul 28px semibold (24px di HP) + subjudul abu; kanan search kapsul kaca
+  (di HP tombol ikon; membuka command palette) dan tombol bulat notifikasi.
 - **Command palette**: ⌘K / Ctrl+K di seluruh dasbor; konser (GET `/concerts?q=`) + halaman, panah/Enter/Esc.
 - **Status pesanan**: Bklit `BarChart` horizontal stacked, warna `--chart-5` lunas, `--chart-1` menunggu,
   `--chart-4` kedaluwarsa & batal, `--chart-3` refund; jumlah di legenda chip.
@@ -244,11 +250,14 @@ Tema terang/gelap/sistem dipasang sebagai class `.dark` di akar shell saja (hala
   Tiap grup = `InsetGroup` dengan tombol Simpan sendiri (aktif hanya kalau ada perubahan) dan status "Tersimpan".
   Field: label 160px di kiri (≥ `sm`), kotak radius 10px. Validasi = aturan checkout (`lib/checkout-schema`).
 - **Pengaturan** (`/settings`, gaya System Settings): `InsetGroup` (judul 13px abu di luar kartu, baris dipisah
-  hairline `glass-border`), `Segmented` untuk tema/bahasa/sidebar, `MacSwitch` (track `success` saat menyala, kenop
+  hairline `glass-border`), `Segmented` untuk tema/bahasa, `MacSwitch` (track `success` saat menyala, kenop
   selalu terang) untuk notifikasi dalam matriks jenis × saluran (Pesanan/Pengingat × WhatsApp/Email). Perubahan
   langsung tersimpan ke akun; gagal = kembali ke nilai lama + pesan error, tanpa toast sukses.
-- **Tiket Saya & Pesanan**: header halaman yang sama; kartu tiket & daftar pesanan `bg-card` + `glass-border`
-  radius 18px (lubang sobekan tiket = `wallpaper-from`); filter pesanan = segmented control dengan jumlah.
+- **Tiket Saya & Pesanan**: header halaman yang sama; kartu tiket & daftar pesanan `glassCard` (lubang sobekan tiket = `wallpaper-from`); filter pesanan = segmented control dengan jumlah.
+- **Keluar**: tombol Keluar selalu merah (`text-destructive`, hover `destructive/10`) di sidebar, sheet, Pengaturan,
+  dropdown navbar, Backstage, dan app mobile.
+- **Tanggal lahir** (`BirthDatePicker`): popup dirender lewat portal `fixed` (tidak terpotong kartu, ikut tema
+  dasbor), membuka ke atas kalau ruang bawah sempit.
 - **Preferensi**: tema, bahasa, sidebar, dan notifikasi tersimpan di akun (`/me/preferences`). Tema & sidebar
   disalin ke localStorage supaya halaman langsung benar; bahasa akun dipakai sekali per sesi tab.
 
