@@ -6,8 +6,9 @@ import { motion, useScroll, useTransform } from "motion/react";
 import { useReducedMotionSafe } from "@/hooks/use-reduced-motion-safe";
 import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
+import { siteImage } from "@/lib/site-assets";
 
-const CROWD_SRC = "/images/banner/orang-konser.png"; // public/images/banner, 2172×724, latar transparan
+const CROWD_SRC = siteImage("banner/orang-konser"); // Cloudinary wavy/site/banner, 2172×724, latar transparan
 
 const mix = (color: string, pct: number) => `color-mix(in oklab, ${color} ${pct}%, transparent)`;
 const PINK = "var(--primary)";

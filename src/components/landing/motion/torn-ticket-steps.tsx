@@ -7,10 +7,11 @@ import { useTranslations } from "next-intl";
 import { useReducedMotionSafe } from "@/hooks/use-reduced-motion-safe";
 import { Link } from "@/i18n/navigation";
 import { cn } from "@/lib/utils";
+import { siteImage } from "@/lib/site-assets";
 
 type Item = { label: string; title?: string; body: string };
 
-/** Ilustrasi per langkah (public/images/banner, PNG 1536×1024 berlatar transparan). Urutan = urutan items. */
+/** Ilustrasi per langkah (Cloudinary wavy/site/banner, PNG 1536×1024 berlatar transparan). Urutan = urutan items. */
 const ART = ["venue", "ticket", "buyer", "kartu", "qr-payment"] as const;
 const W = 1536;
 const H = 1024;
@@ -102,7 +103,7 @@ function HeroCard({ item, categories, legend }: { item: Item; categories: string
         <div className="relative -mx-2 sm:-my-4 sm:-ml-2 sm:-mr-6 lg:-my-8 lg:-mr-10">
           <motion.div {...loop({ y: [0, -7, 0], rotate: [0, -0.6, 0] }, 4.6)}>
             <Image
-              src={`/images/banner/${ART[0]}.png`}
+              src={siteImage(`banner/${ART[0]}`)}
               alt=""
               width={W}
               height={H}
@@ -155,7 +156,7 @@ function StepCard({ item, index }: { item: Item; index: number }) {
           {...loop({ y: [0, -4, 0], rotate: [0, index % 2 ? 1.2 : -1.2, 0] }, 3.6 + index * 0.45, index * 0.35)}
         >
           <Image
-            src={`/images/banner/${ART[index]}.png`}
+            src={siteImage(`banner/${ART[index]}`)}
             alt=""
             width={W}
             height={H}

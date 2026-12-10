@@ -5,6 +5,7 @@ import { useTranslations } from "next-intl";
 import { motion, type Variants } from "motion/react";
 import { useReducedMotionSafe } from "@/hooks/use-reduced-motion-safe";
 import { TiltCard } from "@/components/landing/motion/tilt-card";
+import { siteImage } from "@/lib/site-assets";
 
 // kartu muncul berurutan saat grid masuk viewport
 const gridVariants: Variants = {
@@ -55,7 +56,7 @@ interface City {
 
 // Loket-style: white card, left text, right 3D landmark, bottom colored bar
 // Hanya 5 negara sesuai request: Indonesia, Singapore, Malaysia, Thailand, South Korea (Japan dihapus)
-// Ambil dari /images/negara/* - fallback ke emoji kalau file belum ada
+// Ambil dari Cloudinary wavy/site/negara/* - fallback ke emoji kalau file belum ada
 const cities: City[] = [
     {
         id: "indonesia",
@@ -64,7 +65,7 @@ const cities: City[] = [
         href: "/concerts?country=id",
         accent: "#FF8A65",
         active: true,
-        illustration: "/images/negara/indonesia.png",
+        illustration: siteImage("negara/indonesia"),
     },
     {
         id: "singapore",
@@ -72,7 +73,7 @@ const cities: City[] = [
         label2: "",
         href: "/concerts?country=sg",
         accent: "#FF3B30",
-        illustration: "/images/negara/singapore.png",
+        illustration: siteImage("negara/singapore"),
     },
     {
         id: "malaysia",
@@ -80,7 +81,7 @@ const cities: City[] = [
         label2: "",
         href: "/concerts?country=my",
         accent: "#FF7A7A",
-        illustration: "/images/negara/malaysia.png",
+        illustration: siteImage("negara/malaysia"),
     },
     {
         id: "thailand",
@@ -88,7 +89,7 @@ const cities: City[] = [
         label2: "",
         href: "/concerts?country=th",
         accent: "#7AA8FF",
-        illustration: "/images/negara/thailand.png",
+        illustration: siteImage("negara/thailand"),
     },
     {
         id: "south-korea",
@@ -96,7 +97,7 @@ const cities: City[] = [
         label2: "Korea",
         href: "/concerts?country=kr",
         accent: "#7FC4A0",
-        illustration: "/images/negara/korea.png",
+        illustration: siteImage("negara/korea"),
     },
 ];
 

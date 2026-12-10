@@ -37,6 +37,7 @@ import { useSalesText } from "@/hooks/use-sales-text";
 import { PosterFallback, useEventImage } from "@/components/concerts/event-poster";
 import type { SeatRef } from "@/lib/venue/api";
 import { secondsLeft } from "@/lib/venue/seat-pick";
+import { siteImage } from "@/lib/site-assets";
 
 const MAX_TICKETS = 4;
 // "Muat ulang ketersediaan tiket": hitung mundur tetap 5 detik, hasil terbaru tampil setelahnya
@@ -1261,21 +1262,21 @@ function EventVisual({ poster, banner, title }: { poster?: string | null; banner
 
 // Logo per kanal Snap. Kanal tanpa berkas logo di /public ditampilkan sebagai nama singkat (tanpa logo dari luar).
 const CHANNEL_LOGOS: Record<PaymentChannel, readonly string[]> = {
-  credit_card: ["/images/footer/Visa_Inc._logo_(2021–present).svg.webp", "/images/footer/Mastercard-logo.svg.webp"],
-  bca_va: ["/images/footer/Bank_Central_Asia.svg.webp"],
-  echannel: ["/images/footer/Bank_Mandiri_logo_2016.svg.webp"],
-  bni_va: ["/images/footer/Bank_Negara_Indonesia_logo.svg.webp"],
-  bri_va: ["/images/footer/bri.png"],
+  credit_card: [siteImage("footer/visa"), siteImage("footer/mastercard")],
+  bca_va: [siteImage("footer/bca")],
+  echannel: [siteImage("footer/mandiri")],
+  bni_va: [siteImage("footer/bni")],
+  bri_va: [siteImage("footer/bri")],
   permata_va: [],
   cimb_va: [],
-  bsi_va: ["/images/footer/Bank_Syariah_Indonesia.svg.webp"],
-  gopay: ["/images/footer/Gopay_logo.svg.webp"],
-  shopeepay: ["/images/footer/shopeepay.png"],
-  ovo: ["/images/footer/Logo_ovo_purple.svg.webp"],
-  dana: ["/images/footer/Dana_logo.png"],
+  bsi_va: [siteImage("footer/bsi")],
+  gopay: [siteImage("footer/gopay")],
+  shopeepay: [siteImage("footer/shopeepay")],
+  ovo: [siteImage("footer/ovo")],
+  dana: [siteImage("footer/dana")],
   akulaku: [],
   kredivo: [],
-  qris: ["/images/footer/Logo_QRIS.svg.webp"],
+  qris: [siteImage("footer/qris")],
 };
 
 function ChannelLogo({ channel, className }: { channel: PaymentChannel; className?: string }) {
@@ -1322,13 +1323,13 @@ function PaymentMethods({ channels, poweredByMidtrans }: { channels: readonly Pa
   );
 }
 
-/** Logo per opsi checkout (berkas di /public/images/footer, rasio asli dipertahankan). */
+/** Logo per opsi checkout (Cloudinary wavy/site/footer, rasio asli dipertahankan). */
 const OPTION_LOGOS: Record<CheckoutPayOption, readonly string[]> = {
-  qris: ["/images/footer/Logo_QRIS.svg.webp"],
-  bca: ["/images/footer/Bank_Central_Asia.svg.webp"],
-  gopay: ["/images/footer/Gopay_logo.svg.webp"],
-  visa: ["/images/footer/Visa_Inc._logo_(2021–present).svg.webp"],
-  mastercard: ["/images/footer/Mastercard-logo.svg.webp"],
+  qris: [siteImage("footer/qris")],
+  bca: [siteImage("footer/bca")],
+  gopay: [siteImage("footer/gopay")],
+  visa: [siteImage("footer/visa")],
+  mastercard: [siteImage("footer/mastercard")],
 };
 
 /**

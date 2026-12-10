@@ -8,6 +8,7 @@ import { CalendarDays, CheckCircle2, CreditCard, MapPin, Mic2, Music2, QrCode, S
 import { Link } from "@/i18n/navigation";
 import { useReducedMotionSafe } from "@/hooks/use-reduced-motion-safe";
 import { useLandingConcerts } from "@/components/landing/motion/landing-data";
+import { siteImage } from "@/lib/site-assets";
 
 const mix = (color: string, pct: number) => `color-mix(in oklab, ${color} ${pct}%, transparent)`;
 const PINK = "var(--primary)";
@@ -217,7 +218,7 @@ export function CreatorHero() {
         {/* logo Wavy Creator (kanvas 1:1, logo di pita tengah → dipotong ke ±2.2:1) */}
         <div className="relative aspect-[2.2/1] w-[180px] overflow-hidden sm:w-[240px]">
           <Image
-            src="/images/banner/wavy-creator.png"
+            src={siteImage("banner/wavy-creator")}
             alt={t("eyebrow")}
             fill
             priority

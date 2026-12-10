@@ -4,6 +4,7 @@ import { useTranslations } from "next-intl"
 import { WavyIcon } from "@/components/landing/wavy-icon"
 import { SHOW_PAYMENT_LOGOS, SHOW_SOCIAL_LINKS } from "@/lib/features"
 import { FooterColumn, FooterColumns } from "@/components/landing/footer-motion"
+import { siteImage } from "@/lib/site-assets";
 
 // Hanya metode yang dipakai di Midtrans Snap sandbox (docs/MIDTRANS.md §4):
 // BCA Virtual Account, QRIS, GoPay, kartu kredit (Visa/Mastercard).
@@ -11,20 +12,20 @@ import { FooterColumn, FooterColumns } from "@/components/landing/footer-motion"
 const paymentMethods = ["QRIS", "BCA", "GoPay", "Visa", "Mastercard"]
 
 const paymentLogos: Record<string, { src: string; width: number; height: number }> = {
-  QRIS: { src: "/images/footer/Logo_QRIS.svg.webp", width: 3840, height: 1456 },
-  BCA: { src: "/images/footer/Bank_Central_Asia.svg.webp", width: 3840, height: 1204 },
-  BRI: { src: "/images/footer/bri.png", width: 658, height: 370 },
-  BNI: { src: "/images/footer/Bank_Negara_Indonesia_logo.svg.webp", width: 3840, height: 1113 },
-  Mandiri: { src: "/images/footer/Bank_Mandiri_logo_2016.svg.webp", width: 3840, height: 1121 },
-  BSI: { src: "/images/footer/Bank_Syariah_Indonesia.svg.webp", width: 960, height: 268 },
-  GoPay: { src: "/images/footer/Gopay_logo.svg.webp", width: 3840, height: 976 },
-  OVO: { src: "/images/footer/Logo_ovo_purple.svg.webp", width: 960, height: 300 },
-  DANA: { src: "/images/footer/Dana_logo.png", width: 480, height: 141 },
-  ShopeePay: { src: "/images/footer/shopeepay.png", width: 842, height: 370 },
-  Visa: { src: "/images/footer/Visa_Inc._logo_(2021–present).svg.webp", width: 3840, height: 1247 },
-  Mastercard: { src: "/images/footer/Mastercard-logo.svg.webp", width: 3840, height: 2983 },
-  Alfamart: { src: "/images/footer/ALFAMART_LOGO_BARU.png", width: 998, height: 370 },
-  Indomaret: { src: "/images/footer/Logo_Indomaret.png", width: 1280, height: 448 },
+  QRIS: { src: siteImage("footer/qris"), width: 3840, height: 1456 },
+  BCA: { src: siteImage("footer/bca"), width: 3840, height: 1204 },
+  BRI: { src: siteImage("footer/bri"), width: 658, height: 370 },
+  BNI: { src: siteImage("footer/bni"), width: 3840, height: 1113 },
+  Mandiri: { src: siteImage("footer/mandiri"), width: 3840, height: 1121 },
+  BSI: { src: siteImage("footer/bsi"), width: 960, height: 268 },
+  GoPay: { src: siteImage("footer/gopay"), width: 3840, height: 976 },
+  OVO: { src: siteImage("footer/ovo"), width: 960, height: 300 },
+  DANA: { src: siteImage("footer/dana"), width: 480, height: 141 },
+  ShopeePay: { src: siteImage("footer/shopeepay"), width: 842, height: 370 },
+  Visa: { src: siteImage("footer/visa"), width: 3840, height: 1247 },
+  Mastercard: { src: siteImage("footer/mastercard"), width: 3840, height: 2983 },
+  Alfamart: { src: siteImage("footer/alfamart"), width: 998, height: 370 },
+  Indomaret: { src: siteImage("footer/indomaret"), width: 1280, height: 448 },
 }
 
 function InstagramIcon({ className }: { className?: string }) {

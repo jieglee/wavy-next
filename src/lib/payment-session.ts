@@ -5,6 +5,7 @@ import { ApiError, apiGet, apiPost } from "@/lib/api";
 import { useApiResource } from "@/hooks/use-api-resource";
 import { useNow } from "@/hooks/use-now";
 import type { ConcertDetail, Order, OrderStatus } from "@/types/type";
+import { siteImage } from "@/lib/site-assets";
 
 /**
  * Instruksi transaksi Midtrans terakhir (orders.payment_details, backend migration 017).
@@ -156,12 +157,12 @@ export function usePaymentSession(id: string) {
 
 /** Logo kanal pembayaran (aset footer yang sudah ada). Kartu = Visa + Mastercard (satu kanal Midtrans). */
 export const CHANNEL_LOGOS: Record<string, { src: string; alt: string }[]> = {
-  qris: [{ src: "/images/footer/Logo_QRIS.svg.webp", alt: "QRIS" }],
-  bca_va: [{ src: "/images/footer/Bank_Central_Asia.svg.webp", alt: "BCA" }],
-  gopay: [{ src: "/images/footer/Gopay_logo.svg.webp", alt: "GoPay" }],
+  qris: [{ src: siteImage("footer/qris"), alt: "QRIS" }],
+  bca_va: [{ src: siteImage("footer/bca"), alt: "BCA" }],
+  gopay: [{ src: siteImage("footer/gopay"), alt: "GoPay" }],
   credit_card: [
-    { src: "/images/footer/Visa_Inc._logo_(2021–present).svg.webp", alt: "Visa" },
-    { src: "/images/footer/Mastercard-logo.svg.webp", alt: "Mastercard" },
+    { src: siteImage("footer/visa"), alt: "Visa" },
+    { src: siteImage("footer/mastercard"), alt: "Mastercard" },
   ],
 };
 

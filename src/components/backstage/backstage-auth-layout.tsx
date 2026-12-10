@@ -8,6 +8,7 @@ import { Link } from "@/i18n/navigation";
 import { WavyIcon } from "@/components/landing/wavy-icon";
 import { WavyIconAnimated } from "@/components/landing/wavy-icon-animated";
 import { LocaleToggle } from "@/components/i18n/locale-switcher";
+import { siteImage } from "@/lib/site-assets";
 
 export const authInputCls =
   "w-full rounded-lg bg-muted px-4 py-3 text-sm text-foreground placeholder:text-muted-foreground/60 outline-none focus:ring-2 focus:ring-primary";
@@ -40,7 +41,7 @@ export function BackstageAuthLayout({
     <div className="flex min-h-dvh w-full">
       <div
         className="relative hidden w-[45%] items-center justify-center overflow-hidden md:flex lg:w-[50%]"
-        style={{ backgroundImage: "url(/images/login-otp.png)", backgroundSize: "cover", backgroundPosition: "center" }}
+        style={{ backgroundImage: `url(${siteImage("login-otp")})`, backgroundSize: "cover", backgroundPosition: "center" }}
       >
         <motion.div layout className="relative z-10 flex items-center gap-3">
           <WavyIconAnimated size={48} color="var(--primary-foreground)" drawDuration={1.1} onFirstDrawComplete={() => setShowBrand(true)} />

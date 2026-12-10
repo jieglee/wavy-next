@@ -9,6 +9,7 @@ import { SpotlightHero } from "@/components/landing/motion/spotlight-hero";
 import { LineupRail } from "@/components/landing/motion/lineup-rail";
 import { DiscoverHighlights } from "@/components/landing/discover-highlights";
 import { TornTicketSteps } from "@/components/landing/motion/torn-ticket-steps";
+import { siteImage } from "@/lib/site-assets";
 
 // Landing scroll-driven (DESIGN §7): hero di-pin dengan sorot lampu → lineup horizontal →
 // banner promo + kategori → cara beli sebagai tiket tersobek → pilihan konser → event per kota.
@@ -22,7 +23,7 @@ export default function Home() {
           <LineupRail />
           <DiscoverHighlights />
           <TornTicketSteps />
-          <section className="px-4 sm:px-6 lg:px-8" style={{ backgroundImage: "url(/images/banner/event4u2.png)", backgroundSize: "cover", backgroundPosition: "center", backgroundRepeat: "no-repeat" }}>
+          <section className="px-4 sm:px-6 lg:px-8" style={{ backgroundImage: `url(${siteImage("banner/event4u2")})`, backgroundSize: "cover", backgroundPosition: "center", backgroundRepeat: "no-repeat" }}>
             <div className="mx-auto max-w-7xl py-8">
               <FeaturedPicks viewAllHref="/concerts" />
             </div>
