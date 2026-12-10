@@ -22,9 +22,15 @@ export const staggerChild: Variants = {
   show: { opacity: 1, y: 0, transition: { duration: 0.32, ease: [0.22, 1, 0.36, 1] } },
 };
 
-/** Kartu kaca terang/gelap di atas wallpaper. Tanpa transparansi (preferensi sistem) -> solid. */
-export const glassCard =
-  "rounded-[18px] border border-glass-border bg-glass shadow-sm shadow-foreground/[0.03] backdrop-blur-xl backdrop-saturate-150 reduce-transparency:bg-card reduce-transparency:backdrop-blur-none";
+/**
+ * Kaca bening tipis (DESIGN.md §2.6): isi `glass` semi-transparan + blur, tepi terang `glass-edge`, bayangan lembut.
+ * Dipakai sama rata untuk semua kartu, header, panel, dan sheet dasbor. Tanpa transparansi (preferensi sistem) -> solid.
+ */
+export const glassSurface =
+  "border border-glass-edge bg-glass shadow-lg shadow-foreground/[0.04] backdrop-blur-2xl backdrop-saturate-150 reduce-transparency:bg-card reduce-transparency:backdrop-blur-none";
+
+/** Kartu kaca standar (radius 18px). */
+export const glassCard = `rounded-[18px] ${glassSurface}`;
 
 export function GlassCard({
   children,

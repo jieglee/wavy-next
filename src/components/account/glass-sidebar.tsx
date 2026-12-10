@@ -13,9 +13,9 @@ import { ACCOUNT_NAV, isNavActive, type AccountNavItem } from "./nav-config";
 export const RAIL_W = 64;
 export const PANEL_W = 256;
 
-/** Permukaan sidebar/bottom bar: netral hangat (terang) / abu gelap (gelap), DESIGN.md §2.6. */
+/** Permukaan sidebar/bottom bar: kaca bening di atas wallpaper pink-biru (DESIGN.md §2.6). */
 export const shellSurface =
-  "border-shell-border bg-shell text-foreground backdrop-blur-2xl backdrop-saturate-150 reduce-transparency:bg-background reduce-transparency:backdrop-blur-none";
+  "border-glass-edge bg-shell text-foreground backdrop-blur-2xl backdrop-saturate-150 reduce-transparency:bg-background reduce-transparency:backdrop-blur-none";
 
 export type SidebarUser = { name: string; email?: string; avatar_url?: string | null };
 
@@ -91,7 +91,7 @@ export function SidebarContent({
           aria-label={collapsed ? "Wavy" : undefined}
           className="flex min-w-0 items-center gap-2.5 rounded-[11px] px-1.5 outline-none focus-visible:ring-2 focus-visible:ring-ring"
         >
-          <span className="flex size-9 shrink-0 items-center justify-center rounded-[11px] border border-shell-border bg-card shadow-sm shadow-foreground/5">
+          <span className="flex size-9 shrink-0 items-center justify-center rounded-[11px] border border-glass-edge bg-glass shadow-sm shadow-foreground/5">
             <WavyIcon size={22} />
           </span>
           <AnimatePresence initial={false}>
@@ -180,7 +180,7 @@ export function SidebarContent({
           type="button"
           onClick={onLogout}
           aria-label={t("logout")}
-          className="group/item relative flex size-8 shrink-0 items-center justify-center rounded-[10px] text-muted-foreground outline-none transition-colors hover:bg-shell-hover hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
+          className="group/item relative flex size-8 shrink-0 items-center justify-center rounded-[10px] text-destructive outline-none transition-colors hover:bg-destructive/10 focus-visible:ring-2 focus-visible:ring-destructive"
         >
           <LogOut className="h-4 w-4" />
           {tooltip(t("logout"))}

@@ -5,6 +5,7 @@ import { seatLabelArgs } from "@/lib/venue/seat-label";
 import { useFormatter, useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import { cn } from "@/lib/utils";
+import { glassCard } from "@/components/account/account-ui";
 import type { Ticket } from "@/types/type";
 
 /** Status tiket — badge mono uppercase (DESIGN §6). */
@@ -48,7 +49,7 @@ export function TicketStub({ ticket, onTransfer }: { ticket: Ticket; onTransfer:
   });
 
   return (
-    <article className="flex flex-col overflow-hidden rounded-[18px] border border-glass-border bg-card shadow-sm shadow-foreground/[0.03] transition-shadow duration-200 hover:shadow-md hover:shadow-foreground/[0.06]">
+    <article className={cn(glassCard, "flex flex-col overflow-hidden transition-shadow duration-200 hover:shadow-xl hover:shadow-foreground/[0.07]")}>
       <div className="flex-1 space-y-3 p-5">
         <div className="flex items-start justify-between gap-2">
           <span className="min-w-0 truncate font-mono text-[11px] font-medium uppercase tracking-widest text-muted-foreground">
@@ -91,7 +92,7 @@ export function TicketStub({ ticket, onTransfer }: { ticket: Ticket; onTransfer:
               type="button"
               onClick={() => onTransfer(ticket)}
               aria-label={t("transfer.action")}
-              className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-border bg-background text-foreground hover:border-primary/50"
+              className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-glass-border bg-glass text-foreground hover:border-primary/50"
             >
               <Send className="h-4 w-4 text-primary" />
             </button>

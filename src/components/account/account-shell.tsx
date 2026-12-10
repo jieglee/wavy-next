@@ -13,7 +13,7 @@ import { updatePreferences } from "@/lib/preferences";
 import { cn } from "@/lib/utils";
 import { useAuthUser } from "@/hooks/use-auth-session";
 import { AccountDataProvider, useAccountData } from "./account-data";
-import { AccountUiContext, SPRING } from "./account-ui";
+import { AccountUiContext, glassSurface, SPRING } from "./account-ui";
 import { AccountWallpaper } from "./account-wallpaper";
 import { CommandPalette } from "./command-palette";
 import { Avatar, PANEL_W, RAIL_W, shellSurface, SidebarContent, SidebarToggle, type SidebarUser } from "./glass-sidebar";
@@ -21,8 +21,8 @@ import { ACCOUNT_NAV, isNavActive } from "./nav-config";
 import { NotificationsPanel } from "./notifications-panel";
 
 /**
- * Shell dasbor customer gaya macOS (DESIGN.md §2.6): latar netral dengan jejak samar poster konser terdekat, sidebar
- * netral menempel di kiri setinggi layar (rail 64px <-> panel 256px, spring), command palette ⌘K & notifikasi dari
+ * Shell dasbor customer (DESIGN.md §2.6): wallpaper putih/navy dengan cahaya pink-biru Wavy, sidebar kaca menempel di
+ * kiri setinggi layar (rail 64px <-> panel 256px, spring, toggle ‹/› di sidebar), command palette & notifikasi dari
  * header halaman. < lg: bottom tab bar menempel di bawah; tab Akun membuka sheet Profil/Pengaturan/Keluar.
  * Route, data, dan logika halaman akun tidak berubah; shell hanya membungkus.
  */
@@ -151,7 +151,7 @@ function ShellFrame({ children }: { children: ReactNode }) {
     <MotionConfig reducedMotion="user">
       <AccountUiContext.Provider value={ui}>
         <motion.div
-          className={cn("relative isolate min-h-dvh text-foreground", dark && "dark")}
+          className={cn("account-theme relative isolate min-h-dvh text-foreground", dark && "dark")}
           style={{ colorScheme: dark ? "dark" : "light", "--sb": `${width}px` } as CSSProperties}
           animate={{ "--sb": `${width}px` } as never}
           transition={userToggled ? SPRING : { duration: 0 }}
@@ -228,7 +228,7 @@ function ShellFrame({ children }: { children: ReactNode }) {
                   animate={{ y: 0 }}
                   exit={{ y: "100%" }}
                   transition={SPRING}
-                  className="absolute inset-x-0 bottom-0 rounded-t-[22px] border-t border-shell-border bg-background px-3 pt-2 text-foreground shadow-2xl"
+                  className={cn(glassSurface, "absolute inset-x-0 bottom-0 rounded-t-[22px] border-x-0 border-b-0 px-3 pt-2 text-foreground")}
                   style={{ paddingBottom: "max(12px, env(safe-area-inset-bottom))" }}
                 >
                   <div aria-hidden className="mx-auto mb-3 h-1 w-10 rounded-full bg-muted-foreground/30" />
