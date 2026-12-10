@@ -324,6 +324,14 @@ body {
   --venue-6: #A66BFF;
   --venue-sky: #1A1636;
   --venue-haze: #8E86C9;
+  /* Langit di luar stadion (bukan stadionnya): gradasi indigo → ungu → biru + cahaya pink & biru lembut.
+     Panel & header halaman venue memakai --venue-panel (navy), lewat .venue-theme. */
+  --venue-backdrop-top: #2A2563;
+  --venue-backdrop-mid: #3B2A72;
+  --venue-backdrop-bottom: #1B3366;
+  --venue-glow-pink: rgb(255 79 163 / 0.3);
+  --venue-glow-blue: rgb(70 150 255 / 0.28);
+  --venue-panel: #191838;
 
   --success: #047857;
   --warning: #B45309;
@@ -422,6 +430,12 @@ body {
     radial-gradient(55% 50% at 0% 100%, var(--aura-blue), transparent 72%),
     radial-gradient(40% 35% at 55% 50%, var(--aura-lilac), transparent 75%),
     linear-gradient(160deg, var(--wallpaper-from), var(--wallpaper-to));
+}
+
+/* Halaman venue (DESIGN.md §2.7): permukaan gelap DOM (header, panel, tooltip) jadi navy yang senada dengan langit
+   stadion. Stadion 3D membaca token dari :root, jadi warnanya tidak ikut berubah. */
+.venue-theme {
+  --stage: var(--venue-panel);
 }
 
 /* Turunan: dideklarasikan ulang di .dark agar ikut nilai gelap. */

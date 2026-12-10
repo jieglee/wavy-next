@@ -89,6 +89,47 @@ type Interaction = Pick<StadiumSceneProps, "info" | "hovered" | "selected" | "on
 const col = (c: string) => new THREE.Color(c);
 const mix = (a: string, b: string, t: number) => col(a).lerp(col(b), t);
 
+/**
+ * Langit di luar stadion: tekstur gradasi (indigo → ungu → biru) dengan cahaya pink di atas & kiri bawah dan biru di
+ * kanan bawah, dipakai sebagai scene.background (ikut juga di pratinjau dari kursi). Mode polos sedikit lebih terang.
+ * Stadion, kursi, dan warna kategori tidak berubah.
+ */
+function useBackdrop(palette: VenuePalette, concert: boolean) {
+  const texture = useMemo(() => {
+    const size = 512;
+    const canvas = document.createElement("canvas");
+    canvas.width = canvas.height = size;
+    const g = canvas.getContext("2d");
+    if (!g) return null;
+    const lin = g.createLinearGradient(0, 0, 0, size);
+    lin.addColorStop(0, palette["venue-backdrop-top"]);
+    lin.addColorStop(0.55, palette["venue-backdrop-mid"]);
+    lin.addColorStop(1, palette["venue-backdrop-bottom"]);
+    g.fillStyle = lin;
+    g.fillRect(0, 0, size, size);
+    const glow = (x: number, y: number, r: number, color: string) => {
+      const rad = g.createRadialGradient(x, y, 0, x, y, r);
+      rad.addColorStop(0, color);
+      rad.addColorStop(1, "transparent");
+      g.fillStyle = rad;
+      g.fillRect(0, 0, size, size);
+    };
+    glow(size * 0.5, 0, size * 0.6, palette["venue-glow-pink"]);
+    glow(size, size, size * 0.65, palette["venue-glow-blue"]);
+    glow(0, size * 0.9, size * 0.5, palette["venue-glow-pink"]);
+    if (!concert) {
+      g.globalAlpha = 0.14;
+      g.fillStyle = palette["venue-haze"];
+      g.fillRect(0, 0, size, size);
+    }
+    const tex = new THREE.CanvasTexture(canvas);
+    tex.colorSpace = THREE.SRGBColorSpace;
+    return tex;
+  }, [palette, concert]);
+  useEffect(() => () => texture?.dispose(), [texture]);
+  return texture;
+}
+
 /** Warna permukaan tribun/floor dari status section (kategori = warna cerah; habis = abu; tidak dijual = redup). */
 function surfaceColor(palette: VenuePalette, s: SectionInfo | undefined, hovered: boolean, selected: boolean) {
   const concrete = concreteColor(palette);
@@ -486,7 +527,12 @@ export default function StadiumScene({
     () => (concert ? col(palette["venue-sky"]) : mix(palette["venue-sky"], palette["venue-haze"], 0.3)),
     [palette, concert],
   );
-  const fogColor = useMemo(() => sky.clone().lerp(col(palette["venue-haze"]), 0.18), [sky, palette]);
+  // kabut ditarik ke arah warna tengah langit supaya tepi lantai menyatu dengan horizon
+  const fogColor = useMemo(
+    () => sky.clone().lerp(col(palette["venue-haze"]), 0.18).lerp(col(palette["venue-backdrop-mid"]), 0.5),
+    [sky, palette],
+  );
+  const backdrop = useBackdrop(palette, concert);
   const roof = roofHeight(layout);
   const controls = useRef<CameraControlsImpl>(null);
   const pose = useSeatPose(layout, sections, view);
@@ -509,7 +555,7 @@ export default function StadiumScene({
     >
       <PerformanceMonitor onDecline={onQualityDrop} flipflops={1} />
       <FpsMeter onFps={onFps} />
-      <color attach="background" args={[sky]} />
+      {backdrop ? <primitive attach="background" object={backdrop} /> : <color attach="background" args={[sky]} />}
       <fog attach="fog" args={[fogColor, R * 2.4, R * 9]} />
       <Stars radius={R * 4} depth={R} count={concert ? 2500 : 1200} factor={6} fade speed={0} />
       <ambientLight intensity={concert ? 0.95 : 1.25} />
