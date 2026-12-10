@@ -552,7 +552,7 @@ export default function VenuePicker({ concertId }: { concertId: string }) {
   );
 
   return (
-    <div className="flex h-dvh flex-col bg-stage text-white">
+    <div className="venue-theme flex h-dvh flex-col bg-stage text-white">
       <header className="flex items-center gap-3 border-b border-white/10 px-3 py-2 sm:px-5">
         <Link
           href={`/concerts/${concertId}`}

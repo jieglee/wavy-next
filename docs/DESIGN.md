@@ -190,8 +190,11 @@ dan gelap**. Didefinisikan di `src/app/globals.css` dan dipetakan ke Tailwind le
 | `--venue-4` | `#FFD43B` kuning | Kategori ke-4 |
 | `--venue-5` | `#22D3C5` toska | Kategori ke-5 |
 | `--venue-6` | `#A66BFF` ungu | Kategori ke-6 |
-| `--venue-sky` | `#1A1636` | Langit / latar scene 3D, campuran warna kursi ditahan |
+| `--venue-sky` | `#1A1636` | Dasar campuran lantai/kursi/kabut scene 3D, campuran warna kursi ditahan |
 | `--venue-haze` | `#8E86C9` | Kabut, section tanpa kategori, section habis |
+| `--venue-backdrop-top` / `-mid` / `-bottom` | `#2A2563` / `#3B2A72` / `#1B3366` | Langit di luar stadion: gradasi indigo → ungu → biru (tekstur `scene.background`, ikut di pratinjau dari kursi) |
+| `--venue-glow-pink` / `-blue` | pink / biru alpha ~0.3 | Cahaya lembut di langit: pink atas & kiri bawah, biru kanan bawah |
+| `--venue-panel` | `#191838` navy | Header, panel kategori, tooltip halaman venue (`.venue-theme` mengganti `--stage` di halaman ini saja) |
 
 Aturan:
 
