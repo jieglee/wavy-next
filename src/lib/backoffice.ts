@@ -15,6 +15,8 @@ export interface StudioEvent {
   artist_name?: string | null;
   title: string;
   category: string;
+  /** tipe event (migration 020), lib/event-types.ts */
+  event_type?: string;
   venue: string;
   date: string;
   poster_url: string;

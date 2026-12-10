@@ -26,8 +26,10 @@ import type { Concert } from "@/types/type";
 /**
  * Kategori event untuk modal Category dan filter di /concerts.
  *
- * Backend hanya menyimpan satu kolom `category` bebas (saat ini: Music, Conference, Workshop,
- * Comedy, Lifestyle), dan banyak event non-musik ikut ditandai "Music". Karena itu kategori
+ * Backend hanya menyimpan satu kolom `category` bebas (data lama: Music, Conference, Workshop,
+ * Comedy, Lifestyle; data LOKET: Musik, Komedi, Bisnis, Olahraga, Pendidikan, Agama, Travel, Kuliner,
+ * Keluarga, Hobi), dan banyak event non-musik lama ikut ditandai "Music". Tipe event (konser,
+ * festival, workshop, ...) ada di kolom terpisah `event_type`, lihat lib/event-types.ts. Karena itu kategori
  * dicocokkan dari dua sumber:
  *  1. nilai `category` di database (`db`), dan
  *  2. kata kunci di judul / artis / venue.
@@ -75,6 +77,7 @@ export const EVENT_CATEGORIES: CategoryRule[] = [
   {
     slug: "agama",
     icon: MoonStar,
+    db: ["agama"],
     title: /\b(worship|hillsong|rohani|religi|religious|sholawat|shalawat|kajian|pengajian|dzikir|natal|christmas|ramadh?an|gereja|church|spiritual|nasyid|snada)\b/i,
     artist: /\b(church|gereja|ministry|masjid)\b/i,
     aliases: ["agama"],
@@ -103,13 +106,14 @@ export const EVENT_CATEGORIES: CategoryRule[] = [
   {
     slug: "hobi",
     icon: Palette,
-    db: ["lifestyle"],
+    db: ["lifestyle", "hobi"],
     title: /\b(hobby|hobi|komunitas|community|gathering|workshop|craft|kerajinan|gaming|esports?|board ?games?|karaoke|photography|fotografi|lifestyle|gaya hidup|go-?kart|gokart)\b/i,
     aliases: ["hobi"],
   },
   {
     slug: "keluarga",
     icon: HeartHandshake,
+    db: ["keluarga"],
     title: /\b(family|keluarga|kids?|anak|children|parenting|bayi|baby|moms?|dads?)\b/i,
     aliases: ["keluarga"],
   },
@@ -122,7 +126,7 @@ export const EVENT_CATEGORIES: CategoryRule[] = [
   {
     slug: "komedi",
     icon: Drama,
-    db: ["comedy"],
+    db: ["comedy", "komedi"],
     title: /\b(comedy|komedi|stand ?up|standup|comika|roast|lawak|teater|theat(er|re)|drama|pertunjukan)\b/i,
     artist: /\b(comika)\b/i,
     aliases: ["komedi"],
@@ -136,6 +140,7 @@ export const EVENT_CATEGORIES: CategoryRule[] = [
   {
     slug: "kuliner",
     icon: UtensilsCrossed,
+    db: ["kuliner"],
     title: /\b(food|kuliner|culinary|dinner|lunch|brunch|makan|coffee|kopi|bazaa?r|wine|tasting|chef|cooking|masak)\b/i,
     aliases: ["kuliner", "makanan"],
   },
@@ -155,6 +160,7 @@ export const EVENT_CATEGORIES: CategoryRule[] = [
   {
     slug: "olahraga",
     icon: Dumbbell,
+    db: ["olahraga"],
     title: /\b(run|running|lari|berlari|marathon|padel|tennis|futsal|football|sepak ?bola|badminton|basket(ball)?|voli|volleyball|go-?kart|gokart|karting|cycling|sepeda|gowes|fitness|gym|pilates|sports?|olahraga|turnamen|tournament)\b/i,
     // "sports" sengaja tidak dicek di nama artis (terlalu umum)
     artist: /\b(padel|running|fitness)\b/i,
@@ -171,6 +177,7 @@ export const EVENT_CATEGORIES: CategoryRule[] = [
   {
     slug: "pendidikan",
     icon: GraduationCap,
+    db: ["pendidikan"],
     title: /\b(edu|education|edukasi|pendidikan|belajar|seminar|webinar|kelas|class|course|kursus|training|pelatihan|literasi|bootcamp)\b/i,
     aliases: ["pendidikan"],
   },
@@ -184,6 +191,7 @@ export const EVENT_CATEGORIES: CategoryRule[] = [
   {
     slug: "travel",
     icon: MountainSnow,
+    db: ["travel"],
     title: /\b(travel|trip|wisata|camping|hiking|trekking|outdoor|adventure|petualangan|pendakian)\b/i,
     aliases: ["travel"],
   },
@@ -196,6 +204,7 @@ export const EVENT_CATEGORIES: CategoryRule[] = [
   {
     slug: "seni-budaya",
     icon: Brush,
+    db: ["seni & budaya", "seni budaya"],
     title: /\b(arts?|seni|budaya|culture|cultural|exhibition|pameran|museum|gallery|galeri|tari|dance|wayang|batik|recital|showcase|puisi|poetry|sastra|heritage)\b/i,
     aliases: ["seni"],
   },

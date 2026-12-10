@@ -7,8 +7,10 @@ import {
   CalendarDays,
   ChevronLeft,
   ChevronRight,
+  Globe,
   MapPin,
   MonitorSmartphone,
+  Search,
   SearchX,
   Shapes,
   Users,
@@ -20,6 +22,7 @@ import { categoriesOf, matchesCategory, resolveCategorySlug, type EventCategoryS
 import {
   DATE_PRESETS,
   MODES,
+  ONLINE_LOC,
   PRICES,
   SORTS,
   applyFilters,
@@ -40,6 +43,7 @@ import { useApiResource } from "@/hooks/use-api-resource";
 import { ErrorState } from "@/components/states/async-states";
 import { cn } from "@/lib/utils";
 import type { Concert } from "@/types/type";
+import { EVENT_TYPES, eventTypeTone } from "@/lib/event-types";
 
 function extractConcerts(data: unknown): Concert[] {
   if (Array.isArray(data)) return data as Concert[];
@@ -87,6 +91,7 @@ const DEFAULTS: Record<string, string> = { type: "all", format: "all", date: "al
 function ConcertsPageInner() {
   const t = useTranslations("ConcertsExplore");
   const tf = useTranslations("ConcertsExplore.filters");
+  const tt = useTranslations("EventTypes");
   const locale = useLocale();
   const searchParams = useSearchParams();
 
@@ -131,15 +136,38 @@ function ConcertsPageInner() {
       ? new Date(`${f.day}T00:00:00`).toLocaleDateString(locale === "en" ? "en-GB" : "id-ID", { day: "numeric", month: "short", year: "numeric" })
       : tf(`date.${f.date}`);
 
-  const modeFilter = (key: "type" | "format", icon: typeof Shapes) => (
-    <FilterDropdown icon={icon} label={tf(`${key}.${f[key]}`)} active={f[key] !== "all"}>
+  const formatFilter = (
+    <FilterDropdown icon={MonitorSmartphone} label={tf(`format.${f.format}`)} active={f.format !== "all"}>
       {(close) =>
         MODES.map((m) => (
-          <FilterOption key={m} selected={f[key] === m} onSelect={() => { update({ [key]: m }); close(); }}>
-            {tf(`${key}.${m}`)}
+          <FilterOption key={m} selected={f.format === m} onSelect={() => { update({ format: m }); close(); }}>
+            {tf(`format.${m}`)}
           </FilterOption>
         ))
       }
+    </FilterDropdown>
+  );
+
+  // Semua Tipe ala LOKET: daftar tipe event dengan ikon kecil di kiri, titik di kanan untuk yang terpilih
+  const typeFilter = (
+    <FilterDropdown icon={Shapes} label={f.type === "all" ? tf("type.all") : tt(`names.${f.type}`)} active={f.type !== "all"} width={240}>
+      {(close) => (
+        <>
+          <FilterOption selected={f.type === "all"} onSelect={() => { update({ type: null }); close(); }} icon={<TypeIcon icon={Shapes} tone="bg-info-subtle text-info" />}>
+            {tf("type.all")}
+          </FilterOption>
+          {EVENT_TYPES.map((ty, i) => (
+            <FilterOption
+              key={ty.slug}
+              selected={f.type === ty.slug}
+              onSelect={() => { update({ type: ty.slug }); close(); }}
+              icon={<TypeIcon icon={ty.icon} tone={eventTypeTone(i)} />}
+            >
+              {tt(`names.${ty.slug}`)}
+            </FilterOption>
+          ))}
+        </>
+      )}
     </FilterDropdown>
   );
 
@@ -180,22 +208,15 @@ function ConcertsPageInner() {
 
             {/* Filter bar: satu baris; Urutkan di kanan. Di layar kecil bisa digeser horizontal. */}
             <div className="scrollbar-hide -mx-4 mt-5 flex gap-3 overflow-x-auto px-4 pb-2 sm:mx-0 sm:px-0">
-              {modeFilter("type", Shapes)}
-              {modeFilter("format", MonitorSmartphone)}
-              <FilterDropdown icon={MapPin} label={f.loc || tf("location.all")} active={!!f.loc}>
-                {(close) => (
-                  <>
-                    <FilterOption selected={!f.loc} onSelect={() => { update({ loc: null }); close(); }}>
-                      {tf("location.all")}
-                    </FilterOption>
-                    {cities.map((city) => (
-                      <FilterOption key={city} selected={f.loc.toLowerCase() === city.toLowerCase()} onSelect={() => { update({ loc: city }); close(); }}>
-                        {city}
-                      </FilterOption>
-                    ))}
-                    {cities.length === 0 && <p className="px-3 py-2.5 text-sm text-muted-foreground">{tf("location.empty")}</p>}
-                  </>
-                )}
+              {typeFilter}
+              {formatFilter}
+              <FilterDropdown
+                icon={MapPin}
+                label={f.loc === ONLINE_LOC ? tf("location.online") : f.loc || tf("location.all")}
+                active={!!f.loc}
+                width={240}
+              >
+                {(close) => <LocationMenu value={f.loc} cities={cities} onPick={(loc) => { update({ loc }); close(); }} />}
               </FilterDropdown>
               <FilterDropdown icon={CalendarDays} label={dateLabel} active={f.date !== "all"} width={304}>
                 {(close) => (
@@ -433,3 +454,58 @@ export default function ConcertsPage() {
   );
 }
 
+/** Ikon tipe event di kotak kecil berwarna (pengganti gambar ikon LOKET). */
+function TypeIcon({ icon: Icon, tone }: { icon: typeof Shapes; tone: string }) {
+  return (
+    <span aria-hidden className={cn("flex size-6 shrink-0 items-center justify-center rounded-md", tone)}>
+      <Icon className="size-3.5" />
+    </span>
+  );
+}
+
+/**
+ * Isi dropdown lokasi ala LOKET: kotak "Cari kota" di atas, lalu Semua Lokasi, Event Online, dan kota-kota
+ * (dari venue event yang tampil), masing-masing dengan ikon pin. Pencarian menyaring daftar kota saja.
+ */
+function LocationMenu({ value, cities, onPick }: { value: string; cities: string[]; onPick: (loc: string | null) => void }) {
+  const tf = useTranslations("ConcertsExplore.filters");
+  const [q, setQ] = useState("");
+  const needle = q.trim().toLowerCase();
+  const shown = needle ? cities.filter((c) => c.toLowerCase().includes(needle)) : cities;
+  const pin = <MapPin className="size-4 shrink-0 text-info" aria-hidden />;
+  return (
+    <>
+      <label className="sticky -top-2 z-10 -mx-2 -mt-2 mb-1 block bg-background px-2 pb-1 pt-2">
+        <span className="sr-only">{tf("location.search")}</span>
+        <span className="flex h-9 items-center gap-2 rounded-lg border border-border px-2.5 focus-within:border-info">
+          <input
+            autoFocus
+            value={q}
+            onChange={(e) => setQ(e.target.value)}
+            placeholder={tf("location.search")}
+            className="min-w-0 flex-1 bg-transparent text-sm text-foreground outline-none placeholder:text-muted-foreground"
+          />
+          <Search className="size-4 shrink-0 text-muted-foreground" aria-hidden />
+        </span>
+      </label>
+      {!needle && (
+        <>
+          <FilterOption selected={!value} onSelect={() => onPick(null)} icon={pin}>
+            {tf("location.all")}
+          </FilterOption>
+          <FilterOption selected={value === ONLINE_LOC} onSelect={() => onPick(ONLINE_LOC)} icon={<Globe className="size-4 shrink-0 text-info" aria-hidden />}>
+            {tf("location.online")}
+          </FilterOption>
+        </>
+      )}
+      {shown.map((city) => (
+        <FilterOption key={city} selected={value.toLowerCase() === city.toLowerCase()} onSelect={() => onPick(city)} icon={pin}>
+          {city}
+        </FilterOption>
+      ))}
+      {shown.length === 0 && (
+        <p className="px-3 py-2.5 text-sm text-muted-foreground">{needle ? tf("location.noMatch") : tf("location.empty")}</p>
+      )}
+    </>
+  );
+}

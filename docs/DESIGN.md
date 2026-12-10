@@ -284,7 +284,7 @@ Setiap halaman memakai satu grid system utama yang **sengaja terlihat**. Grid da
 | Landing — hero | **Axial** | Satu sumbu vertikal di tengah = sorot lampu. Judul, tanggal, CTA berjajar di sumbu itu. |
 | Landing — lineup / konser unggulan | **Diagonal** | Card poster tersusun miring mengikuti arah sorotan; saat scroll bergerak horizontal. |
 | Landing — cara beli / fitur | **Modular** | Bento 3×2, satu modul besar untuk poin utama. |
-| Browse konser | **Modular** | Grid kartu poster 4 → 2 → 1 kolom; filter sticky di atas. |
+| Browse konser | **Modular** | Grid kartu poster 4 → 2 → 1 kolom; filter ala LOKET di atas: **Semua Tipe** (11 tipe `event_type`, ikon kecil berlatar pink/biru/ungu bergantian, titik di kanan untuk yang terpilih), Semua Format, **Semua Lokasi** (kotak "Cari kota" + Semua Lokasi, Event Online, kota dari venue; ikon pin), Tanggal, Harga, Urutkan. Selama popup filter terbuka halaman dikunci (tidak ikut tergulir) dan daftar memakai `overscroll-contain`. |
 | Detail konser | **Hierarchical** | Poster besar dominan (kiri, 7 kolom), info + lineup di bawahnya; **kartu tiket sticky** di kanan (5 kolom). Mobile: poster → info → bar beli sticky di bawah layar. |
 | Checkout | **Column** | 2 kolom: form (8) + ringkasan order sticky (4). Mobile: ringkasan jadi bar bawah yang bisa dibuka. |
 | Tiket saya | **Modular** | Kartu tiket berbentuk tiket fisik (sobekan/perforasi), 3 → 1 kolom. |

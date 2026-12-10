@@ -9,6 +9,8 @@ import { cn } from "@/lib/utils";
  * panah di kanan; biru muda saat terbuka / bernilai selain default.
  * Popup memakai posisi `fixed` dari posisi tombol supaya tidak terpotong baris filter yang
  * bisa digeser horizontal di layar kecil, dan selalu dijepit di dalam layar.
+ * Selama popup terbuka halaman tidak bisa digulir (seperti menu LOKET) dan gulir di dalam daftar
+ * tidak "bocor" ke halaman di belakangnya (`overscroll-contain`).
  */
 export function FilterDropdown({
   icon: Icon,
@@ -57,8 +59,17 @@ export function FilterDropdown({
         btnRef.current?.focus();
       }
     };
-    // ikut bergerak saat halaman / baris filter digulir
-    const onMove = () => setPos(place());
+    // ikut bergerak saat baris filter digeser / layar berubah; gulir di dalam popup sendiri diabaikan
+    const onMove = (e: Event) => {
+      if (e.target instanceof Node && popRef.current?.contains(e.target)) return;
+      setPos(place());
+    };
+    // kunci gulir halaman selama terbuka; lebar scrollbar diganti padding supaya layout tidak bergeser
+    const root = document.documentElement;
+    const prev = { overflow: root.style.overflow, paddingRight: root.style.paddingRight };
+    const gutter = window.innerWidth - root.clientWidth;
+    root.style.overflow = "hidden";
+    if (gutter > 0) root.style.paddingRight = `${gutter}px`;
     document.addEventListener("pointerdown", onDown);
     document.addEventListener("keydown", onKey);
     window.addEventListener("scroll", onMove, true);
@@ -68,6 +79,8 @@ export function FilterDropdown({
       document.removeEventListener("keydown", onKey);
       window.removeEventListener("scroll", onMove, true);
       window.removeEventListener("resize", onMove);
+      root.style.overflow = prev.overflow;
+      root.style.paddingRight = prev.paddingRight;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps -- place() hanya membaca ref & props terkini
   }, [open]);
@@ -97,7 +110,7 @@ export function FilterDropdown({
           ref={popRef}
           id={popId}
           style={{ top: pos.top, left: pos.left, width: pos.width }}
-          className="fixed z-50 max-h-[min(26rem,calc(100vh-6rem))] overflow-y-auto rounded-2xl border border-border bg-background p-2 shadow-lg"
+          className="fixed z-50 max-h-[min(26rem,calc(100vh-6rem))] overflow-y-auto overscroll-contain rounded-xl border border-border bg-background p-2 shadow-lg shadow-foreground/10"
         >
           {children(close)}
         </div>
@@ -106,19 +119,30 @@ export function FilterDropdown({
   );
 }
 
-/** Satu pilihan di popup: teks biru + titik di kanan saat terpilih. */
-export function FilterOption({ selected, onSelect, children }: { selected: boolean; onSelect: () => void; children: ReactNode }) {
+/** Satu pilihan di popup: ikon opsional di kiri, teks biru + titik di kanan saat terpilih. */
+export function FilterOption({
+  selected,
+  onSelect,
+  icon,
+  children,
+}: {
+  selected: boolean;
+  onSelect: () => void;
+  icon?: ReactNode;
+  children: ReactNode;
+}) {
   return (
     <button
       type="button"
       aria-pressed={selected}
       onClick={onSelect}
       className={cn(
-        "flex w-full items-center justify-between gap-3 rounded-xl px-3 py-2.5 text-left text-sm transition-colors hover:bg-muted",
+        "flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-left text-sm transition-colors hover:bg-muted",
         selected ? "font-semibold text-info" : "text-foreground"
       )}
     >
-      <span className="min-w-0 truncate">{children}</span>
+      {icon}
+      <span className="min-w-0 flex-1 truncate">{children}</span>
       {selected && <span className="size-2 shrink-0 rounded-full bg-info" aria-hidden />}
     </button>
   );
