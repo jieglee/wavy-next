@@ -56,12 +56,13 @@
   --color-destructive: var(--destructive);
   --color-border: var(--border);
   --color-input: var(--input);
-  /* Dasbor akun (DESIGN.md §2.6): sidebar netral hangat, kartu kaca, wallpaper. */
+  /* Dasbor akun (DESIGN.md §2.6): sidebar & kartu kaca di atas wallpaper putih/navy dengan cahaya pink-biru. */
   --color-shell: var(--shell);
   --color-shell-border: var(--shell-border);
   --color-shell-hover: var(--shell-hover);
   --color-glass: var(--glass);
   --color-glass-border: var(--glass-border);
+  --color-glass-edge: var(--glass-edge);
   --color-scrim: var(--scrim);
   --color-wallpaper-from: var(--wallpaper-from);
   --color-wallpaper-to: var(--wallpaper-to);
@@ -343,15 +344,19 @@ body {
 
   --chart-3: #FF9AAE;
 
-  /* Dasbor akun (DESIGN.md §2.6) */
-  --shell: rgb(246 244 240 / 0.9);
-  --shell-border: rgb(41 37 36 / 0.08);
-  --shell-hover: rgb(41 37 36 / 0.05);
-  --glass: rgb(255 255 255 / 0.8);
-  --glass-border: rgb(41 37 36 / 0.07);
-  --scrim: rgb(248 246 243 / 0.9);
-  --wallpaper-from: #F8F6F3;
-  --wallpaper-to: #EEEBE6;
+  /* Dasbor akun (DESIGN.md §2.6): putih + cahaya pink & biru Wavy, kaca bening tipis */
+  --shell: rgb(255 255 255 / 0.62);
+  --shell-border: rgb(27 26 58 / 0.07);
+  --shell-hover: rgb(27 26 58 / 0.05);
+  --glass: rgb(255 255 255 / 0.58);
+  --glass-border: rgb(27 26 58 / 0.07);
+  --glass-edge: rgb(255 255 255 / 0.85);
+  --scrim: rgb(255 255 255 / 0.92);
+  --wallpaper-from: #FFFFFF;
+  --wallpaper-to: #F5F7FF;
+  --aura-pink: rgb(255 84 112 / 0.16);
+  --aura-blue: rgb(59 130 246 / 0.15);
+  --aura-lilac: rgb(167 139 250 / 0.1);
 }
 
 .dark {
@@ -386,14 +391,37 @@ body {
 
   --chart-3: #FFB3C1;
 
-  --shell: rgb(30 30 32 / 0.92);
-  --shell-border: rgb(255 255 255 / 0.07);
+  --shell: rgb(18 21 44 / 0.62);
+  --shell-border: rgb(255 255 255 / 0.08);
   --shell-hover: rgb(255 255 255 / 0.06);
-  --glass: rgb(38 38 41 / 0.78);
-  --glass-border: rgb(255 255 255 / 0.07);
-  --scrim: rgb(23 23 25 / 0.9);
-  --wallpaper-from: #1E1E20;
-  --wallpaper-to: #161617;
+  --glass: rgb(24 27 54 / 0.55);
+  --glass-border: rgb(255 255 255 / 0.08);
+  --glass-edge: rgb(255 255 255 / 0.1);
+  --scrim: rgb(13 15 34 / 0.94);
+  --wallpaper-from: #0D0F22;
+  --wallpaper-to: #110E24;
+  --aura-pink: rgb(255 84 112 / 0.2);
+  --aura-blue: rgb(59 130 246 / 0.22);
+  --aura-lilac: rgb(139 92 246 / 0.12);
+}
+
+/* Dasbor akun gelap: latar dasar ikut navy wallpaper supaya sheet/popover tidak abu-ungu. */
+.account-theme.dark {
+  --background: #0D0F22;
+  --surface: #161A36;
+  --surface-raised: #1C2042;
+  --muted: #1C2042;
+}
+
+/* Wallpaper dasbor akun: putih (terang) / navy (gelap) + cahaya pink & biru Wavy yang lembut. */
+.account-wallpaper {
+  background:
+    radial-gradient(55% 45% at 0% 0%, var(--aura-pink), transparent 70%),
+    radial-gradient(45% 40% at 100% 0%, var(--aura-blue), transparent 70%),
+    radial-gradient(50% 45% at 100% 100%, var(--aura-pink), transparent 72%),
+    radial-gradient(55% 50% at 0% 100%, var(--aura-blue), transparent 72%),
+    radial-gradient(40% 35% at 55% 50%, var(--aura-lilac), transparent 75%),
+    linear-gradient(160deg, var(--wallpaper-from), var(--wallpaper-to));
 }
 
 /* Turunan: dideklarasikan ulang di .dark agar ikut nilai gelap. */

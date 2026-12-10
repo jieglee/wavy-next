@@ -8,7 +8,7 @@ import toast from "react-hot-toast";
 import { Link, usePathname, useRouter } from "@/i18n/navigation";
 import { clearAuthSession } from "@/lib/api";
 import { useErrorMessage } from "@/lib/error-message";
-import { writeSidebarCollapsed, writeThemePref } from "@/lib/account-prefs";
+import { writeThemePref } from "@/lib/account-prefs";
 import { updatePreferences, type NotifyKey, type Preferences } from "@/lib/preferences";
 import { useAuthUser } from "@/hooks/use-auth-session";
 import { ErrorState, LoadingState } from "@/components/states/async-states";
@@ -23,7 +23,7 @@ type Group = "appearance" | "notifications";
 /**
  * Pengaturan (gaya System Settings, DESIGN.md §2.6). Semua pilihan tersimpan di akun (PATCH /me/preferences)
  * begitu diubah; gagal = kembali ke nilai lama + pesan error (tanpa toast sukses).
- * Tema & sidebar juga disalin ke perangkat supaya langsung berlaku.
+ * Tema juga disalin ke perangkat supaya langsung berlaku. Mode sidebar (lebar/ciut) diatur dari tombol ‹/› di sidebar.
  */
 export default function SettingsPage() {
   const t = useTranslations("Account.settings");
@@ -80,11 +80,6 @@ function SettingsForm({ value, onSaved }: { value: Preferences; onSaved: (p: Pre
     writeThemePref(theme);
     if (!(await save("appearance", { theme }))) writeThemePref(prev);
   };
-  const setSidebar = async (sidebar: Preferences["sidebar"]) => {
-    const prev = draft.sidebar;
-    writeSidebarCollapsed(sidebar === "rail");
-    if (!(await save("appearance", { sidebar }))) writeSidebarCollapsed(prev === "rail");
-  };
   const setLocale = async (next: "id" | "en") => {
     if (await save("appearance", { locale: next })) router.replace(`${pathname}${window.location.search}`, { locale: next });
   };
@@ -130,18 +125,6 @@ function SettingsForm({ value, onSaved }: { value: Preferences; onSaved: (p: Pre
             options={[
               { value: "id", label: tl("name.id") },
               { value: "en", label: tl("name.en") },
-            ]}
-          />
-        </InsetRow>
-        <InsetRow label={t("sidebar")} hint={t("sidebarHint")} stack>
-          <Segmented
-            label={t("sidebar")}
-            value={draft.sidebar}
-            onChange={setSidebar}
-            className="sm:w-56"
-            options={[
-              { value: "panel", label: t("sidebarPanel") },
-              { value: "rail", label: t("sidebarRail") },
             ]}
           />
         </InsetRow>

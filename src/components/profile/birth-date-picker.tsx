@@ -1,12 +1,15 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from "react";
+import { createPortal } from "react-dom";
 import { useLocale, useTranslations } from "next-intl";
 import { CalendarDays, ChevronLeft, ChevronRight } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 type View = "year" | "month" | "day";
 const YEARS_PER_PAGE = 12;
+const POPUP_W = 320;
+const GAP = 8;
 
 const pad = (n: number) => String(n).padStart(2, "0");
 const iso = (y: number, m: number, d: number) => `${y}-${pad(m + 1)}-${pad(d)}`;
@@ -20,6 +23,8 @@ const daysIn = (y: number, m: number) => new Date(y, m + 1, 0).getDate();
  * Date picker tanggal lahir bergaya LOKET: klik -> grid tahun (panah untuk pindah rentang 12 tahun)
  * -> grid bulan Januari–Desember -> kalender tanggal (panah bulan sebelum/berikut). Nilai & tampilan: YYYY-MM-DD.
  * Bukan native <input type="date">. `min`/`max` (YYYY-MM-DD) membatasi tahun, bulan, dan tanggal yang bisa dipilih.
+ * Popup dirender lewat portal (position fixed) supaya tidak terpotong kartu ber-`overflow-hidden` atau tertimpa kartu
+ * lain; posisinya mengikuti tombol saat scroll/resize dan membuka ke atas kalau ruang di bawah tidak cukup.
  */
 export function BirthDatePicker({
   id,
@@ -56,6 +61,35 @@ export function BirthDatePicker({
   const [pageStart, setPageStart] = useState(0);
   const rootRef = useRef<HTMLDivElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
+  const popupRef = useRef<HTMLDivElement>(null);
+  const [pos, setPos] = useState<CSSProperties | null>(null);
+  // class tema (.dark / .account-theme) dari leluhur tombol, supaya popup di portal tetap ikut tema dasbor
+  const [themeClass, setThemeClass] = useState("");
+
+  const place = useCallback(() => {
+    const btn = triggerRef.current;
+    if (!btn) return;
+    const r = btn.getBoundingClientRect();
+    const vw = window.innerWidth;
+    const vh = window.innerHeight;
+    const width = Math.min(POPUP_W, vw - 2 * GAP);
+    const left = Math.min(Math.max(GAP, r.left), vw - width - GAP);
+    const h = popupRef.current?.offsetHeight ?? 360;
+    const below = vh - r.bottom - GAP;
+    const up = below < h + GAP && r.top - GAP > below;
+    setPos(up ? { left, width, bottom: vh - r.top + GAP } : { left, width, top: r.bottom + GAP });
+  }, []);
+
+  useLayoutEffect(() => {
+    if (!open) return;
+    place();
+    window.addEventListener("resize", place);
+    window.addEventListener("scroll", place, true);
+    return () => {
+      window.removeEventListener("resize", place);
+      window.removeEventListener("scroll", place, true);
+    };
+  }, [open, view, place]);
 
   const pageOf = (y: number) => lo.y + Math.floor((y - lo.y) / YEARS_PER_PAGE) * YEARS_PER_PAGE;
 
@@ -65,6 +99,9 @@ export function BirthDatePicker({
     setMonth(selected?.m ?? 0);
     setPageStart(pageOf(y));
     setView("year");
+    const el = triggerRef.current;
+    setThemeClass([el?.closest(".dark") ? "dark" : "", el?.closest(".account-theme") ? "account-theme" : ""].join(" ").trim());
+    setPos(null);
     setOpen(true);
   }
 
@@ -77,7 +114,9 @@ export function BirthDatePicker({
   useEffect(() => {
     if (!open) return;
     const onDown = (e: MouseEvent | TouchEvent) => {
-      if (rootRef.current && !rootRef.current.contains(e.target as Node)) setOpen(false);
+      const target = e.target as Node;
+      if (rootRef.current?.contains(target) || popupRef.current?.contains(target)) return;
+      setOpen(false);
     };
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
@@ -182,114 +221,118 @@ export function BirthDatePicker({
         <CalendarDays className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden />
       </button>
 
-      {open && (
-        <div
-          role="dialog"
-          aria-label={t("dialog")}
-          className="absolute left-0 top-full z-40 mt-2 w-[min(20rem,calc(100vw-2.5rem))] rounded-xl border border-border bg-background p-3 shadow-lg"
-        >
-          <div className="mb-3 flex items-center justify-between gap-2">
-            <button type="button" onClick={header.prev} disabled={header.prevOff} aria-label={t(`prev.${view}`)} className={navBtn}>
-              <ChevronLeft className="h-4 w-4" />
-            </button>
-            {header.onLabel ? (
-              <button
-                type="button"
-                onClick={header.onLabel}
-                className="rounded-lg px-2 py-1 text-sm font-bold text-foreground hover:bg-muted"
-                aria-label={t(view === "month" ? "pickYear" : "pickMonth")}
-              >
-                {header.label}
+      {open &&
+        createPortal(
+          <div
+            ref={popupRef}
+            role="dialog"
+            aria-label={t("dialog")}
+            style={pos ?? { top: 0, left: 0, width: POPUP_W, visibility: "hidden" }}
+            className={cn(themeClass, "fixed z-[70] rounded-xl border border-border bg-popover p-3 text-foreground shadow-xl shadow-foreground/10")}
+          >
+            <div className="mb-3 flex items-center justify-between gap-2">
+              <button type="button" onClick={header.prev} disabled={header.prevOff} aria-label={t(`prev.${view}`)} className={navBtn}>
+                <ChevronLeft className="h-4 w-4" />
               </button>
-            ) : (
-              <span className="text-sm font-bold text-foreground" aria-live="polite">
-                {header.label}
-              </span>
+              {header.onLabel ? (
+                <button
+                  type="button"
+                  onClick={header.onLabel}
+                  className="rounded-lg px-2 py-1 text-sm font-bold text-foreground hover:bg-muted"
+                  aria-label={t(view === "month" ? "pickYear" : "pickMonth")}
+                >
+                  {header.label}
+                </button>
+              ) : (
+                <span className="text-sm font-bold text-foreground" aria-live="polite">
+                  {header.label}
+                </span>
+              )}
+              <button type="button" onClick={header.next} disabled={header.nextOff} aria-label={t(`next.${view}`)} className={navBtn}>
+                <ChevronRight className="h-4 w-4" />
+              </button>
+            </div>
+
+            {view === "year" && (
+              <div className="grid grid-cols-3 gap-2">
+                {Array.from({ length: YEARS_PER_PAGE }, (_, i) => pageStart + i).map((y) => (
+                  <button
+                    key={y}
+                    type="button"
+                    disabled={y < lo.y || y > hi.y}
+                    aria-pressed={selected?.y === y}
+                    onClick={() => {
+                      setYear(y);
+                      setView("month");
+                    }}
+                    className={cn(cell(selected?.y === y), "py-2.5 font-mono")}
+                  >
+                    {y}
+                  </button>
+                ))}
+              </div>
             )}
-            <button type="button" onClick={header.next} disabled={header.nextOff} aria-label={t(`next.${view}`)} className={navBtn}>
-              <ChevronRight className="h-4 w-4" />
-            </button>
-          </div>
 
-          {view === "year" && (
-            <div className="grid grid-cols-3 gap-2">
-              {Array.from({ length: YEARS_PER_PAGE }, (_, i) => pageStart + i).map((y) => (
-                <button
-                  key={y}
-                  type="button"
-                  disabled={y < lo.y || y > hi.y}
-                  aria-pressed={selected?.y === y}
-                  onClick={() => {
-                    setYear(y);
-                    setView("month");
-                  }}
-                  className={cn(cell(selected?.y === y), "py-2.5 font-mono")}
-                >
-                  {y}
-                </button>
-              ))}
-            </div>
-          )}
-
-          {view === "month" && (
-            <div className="grid grid-cols-3 gap-2">
-              {Array.from({ length: 12 }, (_, m) => (
-                <button
-                  key={m}
-                  type="button"
-                  disabled={monthOutOfRange(year, m)}
-                  aria-pressed={selected?.y === year && selected.m === m}
-                  aria-label={`${monthName(m, "long")} ${year}`}
-                  onClick={() => {
-                    setMonth(m);
-                    setView("day");
-                  }}
-                  className={cn(cell(selected?.y === year && selected.m === m), "py-2.5")}
-                >
-                  {monthName(m, "short")}
-                </button>
-              ))}
-            </div>
-          )}
-
-          {view === "day" && (
-            <div>
-              <div className="mb-1 grid grid-cols-7 gap-1">
-                {weekdays.map((w) => (
-                  <span key={w} className="py-1 text-center font-mono text-[10px] font-medium uppercase tracking-wider text-muted-foreground">
-                    {w}
-                  </span>
+            {view === "month" && (
+              <div className="grid grid-cols-3 gap-2">
+                {Array.from({ length: 12 }, (_, m) => (
+                  <button
+                    key={m}
+                    type="button"
+                    disabled={monthOutOfRange(year, m)}
+                    aria-pressed={selected?.y === year && selected.m === m}
+                    aria-label={`${monthName(m, "long")} ${year}`}
+                    onClick={() => {
+                      setMonth(m);
+                      setView("day");
+                    }}
+                    className={cn(cell(selected?.y === year && selected.m === m), "py-2.5")}
+                  >
+                    {monthName(m, "short")}
+                  </button>
                 ))}
               </div>
-              <div className="grid grid-cols-7 gap-1">
-                {Array.from({ length: lead }, (_, i) => (
-                  <span key={`lead-${i}`} aria-hidden />
-                ))}
-                {Array.from({ length: daysIn(year, month) }, (_, i) => i + 1).map((d) => {
-                  const v = iso(year, month, d);
-                  const active = value === v;
-                  return (
-                    <button
-                      key={d}
-                      type="button"
-                      disabled={dayOutOfRange(year, month, d)}
-                      aria-pressed={active}
-                      aria-label={v}
-                      onClick={() => {
-                        onChange(v);
-                        close();
-                      }}
-                      className={cn(cell(active), "aspect-square font-mono", v === max && !active && "ring-1 ring-inset ring-primary/40")}
-                    >
-                      {d}
-                    </button>
-                  );
-                })}
+            )}
+
+            {view === "day" && (
+              <div>
+                <div className="mb-1 grid grid-cols-7 gap-1">
+                  {weekdays.map((w) => (
+                    <span key={w} className="py-1 text-center font-mono text-[10px] font-medium uppercase tracking-wider text-muted-foreground">
+                      {w}
+                    </span>
+                  ))}
+                </div>
+                <div className="grid grid-cols-7 gap-1">
+                  {Array.from({ length: lead }, (_, i) => (
+                    <span key={`lead-${i}`} aria-hidden />
+                  ))}
+                  {Array.from({ length: daysIn(year, month) }, (_, i) => i + 1).map((d) => {
+                    const v = iso(year, month, d);
+                    const active = value === v;
+                    return (
+                      <button
+                        key={d}
+                        type="button"
+                        disabled={dayOutOfRange(year, month, d)}
+                        aria-pressed={active}
+                        aria-label={v}
+                        onClick={() => {
+                          onChange(v);
+                          close();
+                        }}
+                        className={cn(cell(active), "aspect-square font-mono", v === max && !active && "ring-1 ring-inset ring-primary/40")}
+                      >
+                        {d}
+                      </button>
+                    );
+                  })}
+                </div>
               </div>
-            </div>
-          )}
-        </div>
-      )}
+            )}
+          </div>,
+          document.body
+        )}
     </div>
   );
 }

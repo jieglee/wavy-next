@@ -7,6 +7,8 @@ import { OrderStatusBadge } from "@/components/orders/order-status-badge";
 import { formatIDR } from "@/lib/price";
 import { orderGrandTotal } from "@/lib/payment-config";
 import type { Order } from "@/types/type";
+import { glassSurface } from "@/components/account/account-ui";
+import { cn } from "@/lib/utils";
 
 /**
  * Riwayat order (DESIGN §4 Baseline, kartu dasbor akun §2.6): baris rapat, tanggal & kode mono rata kiri,
@@ -17,12 +19,15 @@ export function OrderHistoryList({ orders }: { orders: Order[] }) {
   const format = useFormatter();
 
   return (
-    <ul className="space-y-3 md:space-y-0 md:divide-y md:divide-glass-border md:overflow-hidden md:rounded-[18px] md:border md:border-glass-border md:bg-card md:shadow-sm md:shadow-foreground/[0.03]">
+    <ul className="space-y-3 md:space-y-0 md:divide-y md:divide-glass-border md:overflow-hidden md:rounded-[18px] md:border md:border-glass-edge md:bg-glass md:shadow-lg md:shadow-foreground/[0.04] md:backdrop-blur-2xl md:backdrop-saturate-150">
       {orders.map((o) => (
         <li key={o.id}>
           <Link
             href={`/orders/${o.id}`}
-            className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-2 rounded-[16px] border border-glass-border bg-card p-4 transition-colors hover:bg-foreground/[0.03] md:grid-cols-[180px_minmax(0,1fr)_auto_auto] md:rounded-none md:border-0 md:bg-transparent md:px-5 md:py-4"
+            className={cn(
+              glassSurface,
+              "grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-2 rounded-[16px] p-4 transition-colors hover:bg-foreground/[0.03] md:grid-cols-[180px_minmax(0,1fr)_auto_auto] md:rounded-none md:border-0 md:bg-transparent md:px-5 md:py-4 md:shadow-none md:backdrop-blur-none"
+            )}
           >
             <div className="min-w-0">
               <p className="font-mono text-sm font-bold text-foreground">{t("code", { id: o.id })}</p>

@@ -9,7 +9,7 @@ import { cn } from "@/lib/utils";
 
 /**
  * Header halaman dasbor akun (DESIGN.md §2.6): judul 28px semibold + subjudul abu kecil;
- * kanan: satu-satunya pintu search (kapsul + ⌘K, membuka command palette) dan notifikasi (lonceng).
+ * kanan: satu-satunya pintu search (kapsul, membuka command palette) dan notifikasi (lonceng).
  */
 export function AccountPageHeader({ title, subtitle, children }: { title: string; subtitle?: ReactNode; children?: ReactNode }) {
   const t = useTranslations("Account.shell");
@@ -30,18 +30,17 @@ export function AccountPageHeader({ title, subtitle, children }: { title: string
           aria-label={t("search")}
           className={cn(
             glassCard,
-            "flex h-10 w-10 items-center justify-center gap-2.5 rounded-full text-sm text-muted-foreground transition-colors hover:text-foreground sm:w-64 sm:justify-start sm:pl-3.5 sm:pr-2"
+            "flex h-10 w-10 items-center justify-center gap-2.5 rounded-full text-sm text-muted-foreground transition-colors hover:text-foreground sm:w-64 sm:justify-start sm:px-3.5"
           )}
         >
           <Search className="h-4 w-4 shrink-0" strokeWidth={2} />
           <span className="hidden flex-1 truncate text-left sm:block">{t("searchPlaceholder")}</span>
-          <kbd className="hidden rounded-md border border-glass-border bg-muted px-1.5 py-px font-sans text-[10.5px] text-muted-foreground sm:block">⌘K</kbd>
         </button>
         <button
           type="button"
           onClick={openNotifications}
           aria-label={unreadCount ? t("notificationsUnread", { count: unreadCount }) : t("notifications")}
-          className={cn(glassCard, "relative flex size-10 items-center justify-center rounded-full text-foreground transition-colors hover:bg-card")}
+          className={cn(glassCard, "relative flex size-10 items-center justify-center rounded-full text-foreground transition-colors hover:text-primary")}
         >
           <Bell className="h-[18px] w-[18px]" />
           {unreadCount > 0 && (
