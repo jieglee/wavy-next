@@ -7,6 +7,7 @@ import { TriangleAlert, BadgeCheck, Calculator, CheckCircle2, Info, Layers, Plus
 import { useReducedMotionSafe } from "@/hooks/use-reduced-motion-safe";
 import { WAVY_SERVICE_FEE, calcServiceFee, formatPercent, formatRupiah, type FeeBreakdown, type FeeModel } from "@/lib/service-fee";
 import { cn } from "@/lib/utils";
+import { siteImage } from "@/lib/site-assets";
 
 const CONTAINER = "mx-auto max-w-6xl px-4 sm:px-6 lg:px-8";
 const MAX_CATEGORIES = 10;
@@ -25,7 +26,7 @@ export function PricingBanner() {
   return (
     <section
       className="relative isolate overflow-hidden border-b border-border bg-background bg-cover bg-center bg-no-repeat"
-      style={{ backgroundImage: "url(/images/banner/background-creator-pricing.png)" }}
+      style={{ backgroundImage: `url(${siteImage("banner/background-creator-pricing")})` }}
     >
       {/* overlay tipis di sisi teks supaya judul & deskripsi tetap terbaca; terbatas di dalam hero */}
       <div
@@ -41,7 +42,7 @@ export function PricingBanner() {
           <p className="mt-3 text-base leading-7 text-foreground/70 sm:text-lg">{t("subtitle")}</p>
         </div>
         <div className="relative aspect-[2.2/1] w-[200px] shrink-0 overflow-hidden max-md:hidden lg:w-[260px]">
-          <Image src="/images/banner/wavy-creator.png" alt={t("logoAlt")} fill priority sizes="260px" className="object-cover" />
+          <Image src={siteImage("banner/wavy-creator")} alt={t("logoAlt")} fill priority sizes="260px" className="object-cover" />
         </div>
       </div>
     </section>

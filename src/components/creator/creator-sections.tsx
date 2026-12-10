@@ -25,6 +25,7 @@ import {
 import { Link } from "@/i18n/navigation";
 import { useReducedMotionSafe } from "@/hooks/use-reduced-motion-safe";
 import { cn } from "@/lib/utils";
+import { siteImage } from "@/lib/site-assets";
 
 const CONTAINER = "mx-auto max-w-7xl px-4 sm:px-6 lg:px-8";
 
@@ -279,10 +280,10 @@ type Testimonial = { quote: string; name: string; role: string; event: string };
 
 /** Urutan foto wajib: Lulu → Lilo → Chiko (mengikuti urutan items). */
 const TESTIMONIAL_AVATARS = [
-  { src: "/images/banner/lulu.png", className: "" },
-  { src: "/images/banner/lilo.png", className: "" },
+  { src: siteImage("banner/lulu"), className: "" },
+  { src: siteImage("banner/lilo"), className: "" },
   // PNG Chiko punya ruang kosong lebih banyak, jadi diperbesar agar tampak setara.
-  { src: "/images/banner/chiko.png", className: "scale-125 origin-bottom-left" },
+  { src: siteImage("banner/chiko"), className: "scale-125 origin-bottom-left" },
 ] as const;
 
 export function CreatorTestimonials() {
@@ -369,7 +370,7 @@ export function CreatorCta() {
               <div aria-hidden className="relative mx-auto w-full max-w-[19rem] max-md:hidden">
                 <div className="relative rounded-2xl border border-border bg-background p-6 shadow-[0_24px_48px_-28px_color-mix(in_oklab,var(--info)_60%,transparent)]">
                   <div className="relative mx-auto aspect-[2.2/1] w-full overflow-hidden">
-                    <Image src="/images/banner/wavy-creator.png" alt="" fill sizes="260px" className="object-cover" />
+                    <Image src={siteImage("banner/wavy-creator")} alt="" fill sizes="260px" className="object-cover" />
                   </div>
                   <div className="mt-4 flex gap-1.5">
                     <span className="h-1.5 w-14 rounded-full bg-primary" />

@@ -12,6 +12,7 @@ import { useErrorMessage } from "@/lib/error-message";
 import { WavyIcon } from "@/components/landing/wavy-icon";
 import { LocaleToggle } from "@/components/i18n/locale-switcher";
 import { WavyIconAnimated } from "../landing/wavy-icon-animated";
+import { siteImage } from "@/lib/site-assets";
 
 // satu alur masuk/daftar: email -> OTP -> (akun baru / nama kosong) isi nama
 type Step = "email" | "otp" | "name";
@@ -196,7 +197,7 @@ export default function LoginOtpCard() {
             {/* Panel kiri: full-bleed, background foto */}
             <div
                 className="relative hidden w-[55%] items-center justify-center overflow-hidden md:flex"
-                style={{ backgroundImage: "url(/images/login-otp.png)", backgroundSize: "cover", backgroundPosition: "center" }}
+                style={{ backgroundImage: `url(${siteImage("login-otp")})`, backgroundSize: "cover", backgroundPosition: "center" }}
             >
                 <motion.div layout className="relative z-10 flex items-center gap-3">
                     <motion.div layout transition={{ duration: 0.6, ease: "easeOut" }}>

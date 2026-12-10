@@ -9,6 +9,7 @@ import { Link } from "@/i18n/navigation";
 import { WavyIcon } from "@/components/landing/wavy-icon";
 import { LocaleToggle } from "@/components/i18n/locale-switcher";
 import { useReducedMotionSafe } from "@/hooks/use-reduced-motion-safe";
+import { siteImage } from "@/lib/site-assets";
 
 // Bagian bersama alur beli: header checkout (Pilih Tiket, Detail Pesanan, halaman bayar) dan modal waktu habis.
 
@@ -80,7 +81,7 @@ function TimeUpModal({ onRestart }: { onRestart: () => void }) {
           className="mx-auto w-full max-w-[400px]"
         >
           <Image
-            src="/images/banner/waktu-habis-1.png"
+            src={siteImage("banner/waktu-habis-1")}
             alt=""
             width={1536}
             height={1024}

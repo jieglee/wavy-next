@@ -7,14 +7,16 @@ import { Link } from "@/i18n/navigation";
 import { useReducedMotionSafe } from "@/hooks/use-reduced-motion-safe";
 import { EVENT_CATEGORIES, countByCategory } from "@/lib/event-categories";
 import { useLandingConcerts } from "./motion/landing-data";
+import { siteImage } from "@/lib/site-assets";
 
 /**
  * Discovery di landing (pengganti statistik): carousel banner promo + navigasi kategori.
- * Banner = aset di public/images/banner (rasio 3:1). Ganti/tambah banner cukup di BANNERS.
+ * Banner = aset Cloudinary wavy/site/banner (rasio 3:1). Ganti/tambah banner cukup di BANNERS.
  */
 const BANNERS = [
-  { id: "on-sale", src: "/images/banner/ticket-on-sale-now.png", w: 2145, h: 733, href: "/concerts" },
-  { id: "bts", src: "/images/banner/your-favorite-bts.png", w: 2172, h: 724, href: "/concerts?q=bts" },
+  { id: "on-sale", src: siteImage("banner/ticket-on-sale-now"), w: 2145, h: 733, href: "/concerts" },
+  { id: "bts", src: siteImage("banner/your-favorite-bts"), w: 2172, h: 724, href: "/concerts?q=bts" },
+  { id: "eventmu", src: siteImage("banner/tampilkan-eventmu"), w: 2172, h: 724, href: "/creator" },
 ] as const;
 
 const AUTO_MS = 6000;

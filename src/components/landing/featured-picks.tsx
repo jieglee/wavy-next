@@ -7,6 +7,7 @@ import { useApiResource } from "@/hooks/use-api-resource";
 import { EmptyState, ErrorState, LoadingState } from "@/components/states/async-states";
 import type { Concert } from "@/types/type";
 import { EventArtwork } from "@/components/concerts/event-poster";
+import { siteVideo } from "@/lib/site-assets";
 
 export interface PickEvent {
     id: string;
@@ -126,8 +127,7 @@ export default function FeaturedPicks({
             <div className="flex justify-end self-start">
                 <div className="group w-full max-w-[360px] translate-x-3 overflow-hidden rounded-3xl sm:max-w-[380px] md:translate-x-4">
                     <video
-                        src="/event4u.mp4"
-                        // Cloudinary URL after manual upload: https://res.cloudinary.com/pbzbhdg3/video/upload/v1/wavy/event4u.mp4
+                        src={siteVideo("event4u")}
                         autoPlay
                         loop
                         muted

@@ -5,6 +5,7 @@ import Footer from "@/components/landing/footer";
 import { vt323 } from "@/lib/fonts";
 import { cn } from "@/lib/utils";
 import { VerifyUrlCard } from "./verify-url-card";
+import { siteImage } from "@/lib/site-assets";
 
 type Step = { title: string; lead: string; body: string };
 
@@ -24,7 +25,7 @@ export function VerifyEventPage() {
         {/* Banner */}
         <section className="relative isolate h-[400px] overflow-hidden sm:h-[420px] lg:h-auto lg:aspect-[3/1] lg:max-h-[500px] lg:min-h-[420px]">
           <Image
-            src="/images/banner/verify-banner.png"
+            src={siteImage("banner/verify-banner")}
             alt={t("bannerAlt")}
             fill
             priority

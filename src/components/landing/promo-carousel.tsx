@@ -3,6 +3,7 @@
 import { useState, useEffect, useCallback, useMemo } from "react";
 import { Sparkles } from "lucide-react";
 import { useTranslations } from "next-intl";
+import { siteImage } from "@/lib/site-assets";
 
 interface PromoSlide {
   id: string;
@@ -70,7 +71,7 @@ export default function PromoCarousel() {
         ctaLabel: t("onSale.ctaLabel"),
         ctaHref: "/concerts",
         gradient: slideGradients[0],
-        image: "/images/banner/ticket-on-sale-now.png",
+        image: siteImage("banner/ticket-on-sale-now"),
         pill: `${t("onSale.pill")} `,
         pillCTA: t("onSale.pillCTA"),
       },
@@ -82,7 +83,7 @@ export default function PromoCarousel() {
         ctaLabel: t("onSale.ctaLabel"),
         ctaHref: "/concerts",
         gradient: slideGradients[0],
-        image: "/images/banner/your-favorite-bts.png",
+        image: siteImage("banner/your-favorite-bts"),
         pill: `${t("bts.pill")} `,
         pillCTA: t("bts.pillCTA"),
       },
