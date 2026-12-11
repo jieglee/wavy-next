@@ -1584,7 +1584,6 @@
                 "colMethod": "Metode Pembayaran",
                 "colFee": "Biaya Layanan",
                 "free": "Gratis",
-                "other": "Lainnya",
                 "feeFormula": "x Total Penjualan",
                 "minimum": "{min} / event",
                 "minimumLabel": "Minimal komisi",

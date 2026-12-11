@@ -1584,7 +1584,6 @@
                 "colMethod": "Payment Method",
                 "colFee": "Service Fee",
                 "free": "Free",
-                "other": "Other",
                 "feeFormula": "x Total Sales",
                 "minimum": "{min} / event",
                 "minimumLabel": "Minimum commission",
