@@ -12,8 +12,11 @@ import { siteImage } from "@/lib/site-assets";
 const CONTAINER = "mx-auto max-w-6xl px-4 sm:px-6 lg:px-8";
 const MAX_CATEGORIES = 10;
 const isFree = WAVY_SERVICE_FEE.rate === 0 && WAVY_SERVICE_FEE.minimum === 0;
-/** Metode pembayaran yang ditampilkan di tabel biaya (biayanya sama untuk semua metode). */
-const PAYMENT_METHODS = ["GoPay", "GoPay Later", "ShopeePay", "Shopee PayLater", "LinkAja", "Credit Card", "VA BCA", "Indomaret", "Bank Transfer"] as const;
+/**
+ * Metode pembayaran di tabel biaya (biayanya sama untuk semua metode): hanya yang aktif di Midtrans Snap
+ * (docs/MIDTRANS.md §4), sama dengan logo Payment Options di footer.
+ */
+const PAYMENT_METHODS = ["QRIS", "BCA", "GoPay", "Visa", "Mastercard"] as const;
 
 const digits = (v: string, max: number) => v.replace(/\D/g, "").slice(0, max);
 const num = (v: string) => Number(v || 0);
@@ -68,12 +71,12 @@ export function PricingFees() {
             {/* mobile: metode di atas, biaya di bawah; sm+: dua kolom */}
             <div role="row" className="grid flex-1 sm:grid-cols-[minmax(0,1fr)_13rem]">
               <div role="cell" className="flex items-center p-4 sm:p-5">
-                {/* 10 metode → 2 kolom × 5 baris, rata tanpa sisa */}
+                {/* 5 metode → 2 kolom; metode terakhir yang ganjil selebar baris supaya rata tanpa sisa */}
                 <ul className="grid w-full grid-cols-2 gap-2" aria-label={t("colMethod")}>
-                  {[...PAYMENT_METHODS, t("other")].map((m) => (
+                  {PAYMENT_METHODS.map((m) => (
                     <li
                       key={m}
-                      className="flex h-9 items-center justify-center whitespace-nowrap rounded-lg border border-border bg-surface px-2 text-center text-xs font-semibold text-foreground sm:text-[13px]"
+                      className="flex h-9 odd:last:col-span-2 items-center justify-center whitespace-nowrap rounded-lg border border-border bg-surface px-2 text-center text-xs font-semibold text-foreground sm:text-[13px]"
                     >
                       {m}
                     </li>
