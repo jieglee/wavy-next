@@ -307,10 +307,6 @@ export function PricingCalculator() {
                     <p className="text-sm font-bold leading-6 text-info">{t("commission.minimum", { min: formatRupiah(WAVY_SERVICE_FEE.minimum) })}</p>
                   )}
                 </div>
-                <p className="mt-4 flex items-center gap-2 rounded-lg border border-dashed border-border px-4 py-6 text-sm text-muted-foreground">
-                  <Calculator className="size-4 shrink-0" aria-hidden />
-                  {t("emptyHint")}
-                </p>
               </>
             ) : (
               <div>
