@@ -9,8 +9,12 @@ import { cn } from "@/lib/utils";
 /**
  * Kategori ala LOKET: ikon di atas, nama di bawah, lebar seragam, garis pembatas di bawah;
  * kategori aktif biru dengan garis bawah biru. Bisa digeser horizontal, dengan tombol panah
- * di kanan (dan kiri setelah digeser) untuk melihat kategori berikutnya.
+ * di kanan (dan kiri setelah digeser): satu klik = geser tepat satu kategori, dianimasikan mulus
+ * (ease-out). Klik beruntun menumpuk tujuan (2 klik cepat = 2 kategori) tanpa animasi tersendat.
  */
+const STEP_MS = 320;
+const easeOutCubic = (x: number) => 1 - (1 - x) ** 3;
+
 export function CategoryTabs({
   selected,
   onSelect,
@@ -22,6 +26,12 @@ export function CategoryTabs({
   const tc = useTranslations("EventCategories");
   const scroller = useRef<HTMLDivElement>(null);
   const [edges, setEdges] = useState({ start: true, end: false });
+  // animasi geser yang sedang berjalan: tujuan akhir + id frame, supaya klik beruntun melanjutkan dari tujuan terakhir
+  const anim = useRef<{ target: number; frame: number } | null>(null);
+
+  useEffect(() => () => {
+    if (anim.current) cancelAnimationFrame(anim.current.frame);
+  }, []);
 
   useEffect(() => {
     const el = scroller.current;
@@ -42,12 +52,33 @@ export function CategoryTabs({
   useEffect(() => {
     scroller.current
       ?.querySelector<HTMLElement>('[aria-pressed="true"]')
-      ?.scrollIntoView({ block: "nearest", inline: "nearest" });
+      ?.scrollIntoView({ block: "nearest", inline: "nearest", behavior: "smooth" });
   }, [selected]);
 
   const scrollBy = (dir: 1 | -1) => {
     const el = scroller.current;
-    if (el) el.scrollBy({ left: dir * el.clientWidth * 0.8, behavior: "smooth" });
+    const item = el?.firstElementChild as HTMLElement | null;
+    if (!el || !item) return;
+    const step = item.offsetWidth;
+    const max = el.scrollWidth - el.clientWidth;
+    // mulai dari tujuan animasi yang sedang jalan (bukan posisi tengah animasi), dibulatkan ke batas kategori
+    const from = anim.current ? anim.current.target : el.scrollLeft;
+    const target = Math.max(0, Math.min(max, Math.round(from / step) * step + dir * step));
+    if (anim.current) cancelAnimationFrame(anim.current.frame);
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      anim.current = null;
+      el.scrollLeft = target;
+      return;
+    }
+    const start = el.scrollLeft;
+    const t0 = performance.now();
+    const tick = (now: number) => {
+      const p = Math.min(1, (now - t0) / STEP_MS);
+      el.scrollLeft = start + (target - start) * easeOutCubic(p);
+      if (p < 1) anim.current = { target, frame: requestAnimationFrame(tick) };
+      else anim.current = null;
+    };
+    anim.current = { target, frame: requestAnimationFrame(tick) };
   };
 
   const items = [
@@ -59,7 +90,7 @@ export function CategoryTabs({
 
   return (
     <div className="relative border-b border-border">
-      <div ref={scroller} className="scrollbar-hide flex overflow-x-auto scroll-smooth">
+      <div ref={scroller} className="scrollbar-hide flex overflow-x-auto">
         {items.map(({ slug, icon: Icon, label }) => {
           const active = selected === slug;
           return (

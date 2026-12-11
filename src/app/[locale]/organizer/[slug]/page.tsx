@@ -23,6 +23,10 @@ import { cn } from "@/lib/utils";
 /**
  * Profil publik Event Creator (gaya Loket): banner, foto + info EO di kiri, event di kanan (tab Event Aktif / Event Lalu,
  * Urutkan, pagination). Data: GET /organizers/:slug dan /organizers/:slug/events — sama dengan Pengaturan Akun EO.
+ *
+ * <main> wajib `w-full`: <body> adalah flex kolom, tanpa itu lebar halaman menyusut mengikuti isi
+ * (tab Event Lalu yang kosong membuat seluruh halaman mengecil). Area daftar event punya tinggi minimum
+ * setinggi satu baris kartu supaya pindah tab / kosong / loading tidak menggeser tata letak.
  */
 export default function OrganizerProfilePage() {
   const { slug } = useParams<{ slug: string }>();
@@ -32,7 +36,7 @@ export default function OrganizerProfilePage() {
   return (
     <>
       <Navbar />
-      <main className="mx-auto min-h-[60vh] max-w-7xl px-4 pb-14 pt-6 sm:px-6 lg:px-8">
+      <main className="mx-auto min-h-[60vh] w-full max-w-7xl px-4 pb-14 pt-6 sm:px-6 lg:px-8">
         <AsyncContent resource={profile} isEmpty={() => false}>
           {(o) => <Profile organizer={o} slug={key} />}
         </AsyncContent>
@@ -54,10 +58,10 @@ function Profile({ organizer: o, slug }: { organizer: PublicOrganizer; slug: str
 
   return (
     <>
-      <div className="relative aspect-[3/1] w-full overflow-hidden rounded-lg bg-gradient-to-r from-info/25 via-info-subtle to-primary/25 sm:aspect-[4/1]">
+      <div className="relative z-0 aspect-[3/1] w-full overflow-hidden rounded-lg bg-gradient-to-r from-info/25 via-info-subtle to-primary/25 sm:aspect-[4/1]">
         {o.banner_url ? (
           // eslint-disable-next-line @next/next/no-img-element -- URL Cloudinary, rasio bebas
-          <img src={o.banner_url} alt={t("bannerAlt", { name: o.name })} className="size-full object-cover" />
+          <img src={o.banner_url} alt={t("bannerAlt", { name: o.name })} className="size-full object-cover object-center" />
         ) : (
           <div className="flex size-full items-center justify-center text-info/50" aria-hidden>
             <ImageIcon className="size-10" strokeWidth={1.5} />
@@ -65,12 +69,12 @@ function Profile({ organizer: o, slug }: { organizer: PublicOrganizer; slug: str
         )}
       </div>
 
-      <div className="grid gap-8 lg:grid-cols-[17rem_minmax(0,1fr)]">
-        <aside className="px-2 lg:px-0">
-          <span className="-mt-12 flex size-24 items-center justify-center overflow-hidden rounded-full border-4 border-background bg-muted text-muted-foreground shadow-md sm:-mt-14 sm:size-28">
+      <div className="grid gap-6 lg:grid-cols-[18rem_minmax(0,1fr)] lg:gap-10">
+        <aside className="min-w-0 px-2 lg:px-0">
+          <span className="relative z-10 -mt-12 flex size-24 shrink-0 items-center justify-center overflow-hidden rounded-full border-4 border-background bg-muted text-muted-foreground shadow-md ring-1 ring-border sm:-mt-14 sm:size-28">
             {o.avatar_url ? (
               // eslint-disable-next-line @next/next/no-img-element -- URL Cloudinary
-              <img src={o.avatar_url} alt={t("avatarAlt", { name: o.name })} className="size-full object-cover" />
+              <img src={o.avatar_url} alt={t("avatarAlt", { name: o.name })} className="size-full object-cover object-center" />
             ) : (
               <UserRound className="size-12" aria-hidden />
             )}
@@ -133,8 +137,8 @@ function Events({ organizer, slug }: { organizer: PublicOrganizer; slug: string 
   ];
 
   return (
-    <section className="min-w-0 pt-2 lg:pt-6">
-      <div role="tablist" aria-label={t("tabsLabel")} className="flex gap-6 border-b border-border">
+    <section className="w-full min-w-0 pt-2 lg:pt-6">
+      <div role="tablist" aria-label={t("tabsLabel")} className="scrollbar-hide flex gap-6 overflow-x-auto border-b border-border">
         {tabs.map((x) => (
           <button
             key={x.key}
@@ -146,7 +150,7 @@ function Events({ organizer, slug }: { organizer: PublicOrganizer; slug: string 
               setPage(1);
             }}
             className={cn(
-              "-mb-px border-b-2 pb-3 text-sm font-semibold transition-colors",
+              "-mb-px shrink-0 whitespace-nowrap border-b-2 pb-3 text-sm font-semibold transition-colors",
               tab === x.key ? "border-info text-info" : "border-transparent text-muted-foreground hover:text-foreground"
             )}
           >
@@ -156,7 +160,7 @@ function Events({ organizer, slug }: { organizer: PublicOrganizer; slug: string 
       </div>
 
       <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
-        <p className="text-sm text-muted-foreground" aria-live="polite">
+        <p className="min-h-5 text-sm text-muted-foreground" aria-live="polite">
           {events.data
             ? t("showing", {
                 from: events.data.total === 0 ? 0 : (events.data.page - 1) * events.data.limit + 1,
@@ -187,11 +191,11 @@ function Events({ organizer, slug }: { organizer: PublicOrganizer; slug: string 
         </label>
       </div>
 
-      <div className="mt-5">
+      <div className="mt-5 flex min-h-[18rem] flex-col">
         <AsyncContent resource={events} isEmpty={() => false} loadingRows={2}>
           {(res) =>
             res.items.length === 0 ? (
-              <p className="rounded-lg border border-dashed border-border py-12 text-center text-sm text-muted-foreground">{t("empty")}</p>
+              <p className="flex min-h-[18rem] flex-1 items-center justify-center rounded-lg border border-dashed border-border px-4 text-center text-sm text-muted-foreground">{t("empty")}</p>
             ) : (
               <>
                 <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-3">

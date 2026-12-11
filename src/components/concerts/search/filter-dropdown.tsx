@@ -8,10 +8,20 @@ import { cn } from "@/lib/utils";
  * Tombol filter ala LOKET: kapsul putih (radius 16px, border tipis, bayangan halus), ikon di kiri,
  * panah di kanan; biru muda saat terbuka / bernilai selain default.
  * Popup memakai posisi `fixed` dari posisi tombol supaya tidak terpotong baris filter yang
- * bisa digeser horizontal di layar kecil, dan selalu dijepit di dalam layar.
- * Selama popup terbuka halaman tidak bisa digulir (seperti menu LOKET) dan gulir di dalam daftar
- * tidak "bocor" ke halaman di belakangnya (`overscroll-contain`).
+ * bisa digeser horizontal di layar kecil, dan selalu dijepit di dalam layar: tingginya mengikuti
+ * sisa ruang di bawah tombol (atau membuka ke atas bila ruang bawah sempit), jadi semua pilihan
+ * selalu terjangkau dengan menggulir isi popup.
+ * Halaman tidak dikunci: gulir mouse/sentuh di atas popup menggerakkan isi popup saja
+ * (`overscroll-contain`, juga saat sudah mentok atas/bawah), di luar popup halaman tetap bergulir
+ * dan popup ikut menempel ke tombolnya; popup tertutup bila tombolnya keluar dari layar.
  */
+const GAP = 8; // jarak popup ke tombol
+const EDGE = 12; // jarak minimum popup ke tepi layar
+const MAX_H = 416; // 26rem
+const MIN_BELOW = 240; // ruang bawah lebih kecil dari ini → buka ke atas bila ruang atas lebih lega
+
+type PopPos = { top?: number; bottom?: number; left: number; width: number; maxHeight: number };
+
 export function FilterDropdown({
   icon: Icon,
   label,
@@ -30,19 +40,28 @@ export function FilterDropdown({
   /** isi popup; menerima fungsi `close` */
   children: (close: () => void) => ReactNode;
 }) {
-  const [pos, setPos] = useState<{ top: number; left: number; width: number } | null>(null);
+  const [pos, setPos] = useState<PopPos | null>(null);
   const btnRef = useRef<HTMLButtonElement>(null);
   const popRef = useRef<HTMLDivElement>(null);
   const popId = useId();
   const open = pos !== null;
 
-  const place = () => {
+  const place = (): PopPos | null => {
     const r = btnRef.current?.getBoundingClientRect();
     if (!r) return null;
     const vw = document.documentElement.clientWidth;
+    const vh = window.innerHeight;
+    // tombol sudah keluar layar (halaman digulir) → tutup, jangan biarkan popup melayang sendirian
+    if (r.bottom < 0 || r.top > vh) return null;
     const w = Math.min(width, vw - 16);
     const ideal = align === "right" ? r.right - w : r.left;
-    return { top: r.bottom + 8, left: Math.max(8, Math.min(ideal, vw - w - 8)), width: w };
+    const left = Math.max(8, Math.min(ideal, vw - w - 8));
+    const below = vh - r.bottom - GAP - EDGE;
+    const above = r.top - GAP - EDGE;
+    if (below < MIN_BELOW && above > below) {
+      return { bottom: vh - r.top + GAP, left, width: w, maxHeight: Math.min(MAX_H, above) };
+    }
+    return { top: r.bottom + GAP, left, width: w, maxHeight: Math.min(MAX_H, Math.max(below, 120)) };
   };
 
   const close = () => setPos(null);
@@ -64,12 +83,6 @@ export function FilterDropdown({
       if (e.target instanceof Node && popRef.current?.contains(e.target)) return;
       setPos(place());
     };
-    // kunci gulir halaman selama terbuka; lebar scrollbar diganti padding supaya layout tidak bergeser
-    const root = document.documentElement;
-    const prev = { overflow: root.style.overflow, paddingRight: root.style.paddingRight };
-    const gutter = window.innerWidth - root.clientWidth;
-    root.style.overflow = "hidden";
-    if (gutter > 0) root.style.paddingRight = `${gutter}px`;
     document.addEventListener("pointerdown", onDown);
     document.addEventListener("keydown", onKey);
     window.addEventListener("scroll", onMove, true);
@@ -79,8 +92,6 @@ export function FilterDropdown({
       document.removeEventListener("keydown", onKey);
       window.removeEventListener("scroll", onMove, true);
       window.removeEventListener("resize", onMove);
-      root.style.overflow = prev.overflow;
-      root.style.paddingRight = prev.paddingRight;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps -- place() hanya membaca ref & props terkini
   }, [open]);
@@ -109,8 +120,10 @@ export function FilterDropdown({
         <div
           ref={popRef}
           id={popId}
-          style={{ top: pos.top, left: pos.left, width: pos.width }}
-          className="fixed z-50 max-h-[min(26rem,calc(100vh-6rem))] overflow-y-auto overscroll-contain rounded-xl border border-border bg-background p-2 shadow-lg shadow-foreground/10"
+          // data-lenis-prevent: smooth scroll Lenis (landing) menangkap wheel; tanpa ini isi popup tidak bisa digulir
+          data-lenis-prevent
+          style={{ top: pos.top, bottom: pos.bottom, left: pos.left, width: pos.width, maxHeight: pos.maxHeight }}
+          className="fixed z-50 touch-pan-y overflow-y-auto overscroll-contain rounded-xl border border-border bg-background p-2 shadow-lg shadow-foreground/10 [-webkit-overflow-scrolling:touch]"
         >
           {children(close)}
         </div>
