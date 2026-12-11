@@ -1634,7 +1634,6 @@
                     "customer": "Estimasi pendapatan bersih jika biaya dibayar pelanggan"
                 },
                 "addHint": "Mau tambah tiket? Cukup tekan tombol di samping",
-                "emptyHint": "Isi harga & jumlah tiket, lalu tekan Hitung Pendapatan untuk melihat rinciannya.",
                 "invalid": "Isi harga dan jumlah tiket lebih dari 0 untuk {name}.",
                 "applied": {
                     "title": "Commission applied",
