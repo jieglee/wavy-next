@@ -4,7 +4,7 @@ import { useEffect, useMemo, useRef, type RefObject } from "react";
 import type { ThreeEvent } from "@react-three/fiber";
 import * as THREE from "three";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
-import { CameraControls, PerformanceMonitor, Stars } from "@react-three/drei";
+import { CameraControls, PerformanceMonitor } from "@react-three/drei";
 import type CameraControlsImpl from "camera-controls";
 import {
   buildSections,
@@ -23,7 +23,6 @@ import type { SectionInfo } from "@/lib/venue/sections";
 import { sectionSeats, type SeatSpot } from "@/lib/venue/seats";
 import { PREVIEW_H, PREVIEW_W, type SeatState } from "@/lib/venue/seat-pick";
 import { ellipseShapeGeometry, labelTexture, sectionGeometry } from "./geometry";
-import { Outdoor } from "./outdoor";
 import { ConcertStage, LIGHT_WHITE, Lightsticks, RoofLights, type FxQuality } from "./concert-fx";
 import {
   buildLightsticks,
@@ -178,6 +177,7 @@ function Bowl({ layout, sections, palette, ix }: { layout: VenueLayout; sections
         <mesh key={s.key} geometry={geometries[i]} {...sectionHandlers(s.key, ix)}>
           <meshStandardMaterial
             color={surfaceColor(palette, ix.info.get(s.key), ix.hovered === s.key, ix.selected === s.key)}
+            vertexColors
             roughness={0.8}
             side={THREE.DoubleSide}
           />
@@ -187,29 +187,55 @@ function Bowl({ layout, sections, palette, ix }: { layout: VenueLayout; sections
   );
 }
 
+/** Garis tepi persegi panjang (bidang XZ) seukuran w × d, berpusat di titik asal. */
+function rectOutline(w: number, d: number) {
+  const x = w / 2;
+  const z = d / 2;
+  const g = new THREE.BufferGeometry();
+  g.setAttribute(
+    "position",
+    new THREE.Float32BufferAttribute([-x, 0, -z, x, 0, -z, x, 0, -z, x, 0, z, x, 0, z, -x, 0, z, -x, 0, z, -x, 0, -z], 3),
+  );
+  return g;
+}
+
 function FloorBlocks({ layout, palette, ix }: { layout: VenueLayout; palette: VenuePalette; ix: Interaction }) {
+  // seperti peta kursi konser: tiap blok floor dibingkai garis kuning tipis
+  const outlines = useMemo(() => layout.floor.map((b) => rectOutline(b.w - 0.2, b.d - 0.2)), [layout.floor]);
+  useEffect(() => () => outlines.forEach((g) => g.dispose()), [outlines]);
+  const line = col(palette["venue-4"]);
   return (
     <group>
-      {layout.floor.map((b) => (
-        <mesh key={b.key} position={[b.x, 0.1, b.z]} {...sectionHandlers(b.key, ix)}>
-          <boxGeometry args={[b.w - 0.6, 0.2, b.d - 0.6]} />
-          <meshStandardMaterial
-            color={surfaceColor(palette, ix.info.get(b.key), ix.hovered === b.key, ix.selected === b.key)}
-            roughness={0.7}
-          />
-        </mesh>
+      {layout.floor.map((b, i) => (
+        <group key={b.key} position={[b.x, 0, b.z]}>
+          <mesh position={[0, 0.1, 0]} {...sectionHandlers(b.key, ix)}>
+            <boxGeometry args={[b.w - 0.6, 0.2, b.d - 0.6]} />
+            <meshStandardMaterial
+              color={surfaceColor(palette, ix.info.get(b.key), ix.hovered === b.key, ix.selected === b.key)}
+              roughness={0.7}
+            />
+          </mesh>
+          <lineSegments geometry={outlines[i]} position={[0, 0.24, 0]} raycast={() => null}>
+            <lineBasicMaterial color={line} toneMapped={false} />
+          </lineSegments>
+        </group>
       ))}
     </group>
   );
 }
 
-function Field({ layout, palette, concert, rich }: { layout: VenueLayout; palette: VenuePalette; concert: boolean; rich: boolean }) {
+function Field({ layout, palette, concert }: { layout: VenueLayout; palette: VenuePalette; concert: boolean }) {
   const pitch = useMemo(() => ellipseShapeGeometry(layout.rx, layout.rz), [layout.rx, layout.rz]);
+  const outer = outerRadii(layout);
+  const groundR = Math.max(outer.rx, outer.rz) * 8;
   useEffect(() => () => pitch.dispose(), [pitch]);
   return (
     <group>
-      {/* luar stadion: rumput, plaza, jalan lingkar, jalan setapak, pohon, lampu, gedung */}
-      <Outdoor layout={layout} palette={palette} rich={rich} />
+      {/* fokus ke stadion: di luar stadion hanya lantai gelap polos yang menyatu dengan langit */}
+      <mesh position={[0, -0.05, 0]} rotation={[-Math.PI / 2, 0, 0]} raycast={() => null}>
+        <circleGeometry args={[groundR, 64]} />
+        <meshStandardMaterial color={col(palette["venue-ground"])} roughness={1} />
+      </mesh>
       <mesh geometry={pitch} position={[0, 0.01, 0]}>
         <meshStandardMaterial
           color={
@@ -526,11 +552,8 @@ export default function StadiumScene({
     () => (concert ? col(palette["venue-sky"]) : mix(palette["venue-sky"], palette["venue-haze"], 0.3)),
     [palette, concert],
   );
-  // kabut ditarik ke arah warna tengah langit supaya tepi lantai menyatu dengan horizon
-  const fogColor = useMemo(
-    () => sky.clone().lerp(col(palette["venue-haze"]), 0.18).lerp(col(palette["venue-backdrop-mid"]), 0.5),
-    [sky, palette],
-  );
+  // kabut sewarna lantai luar supaya tepi lantai hilang ke latar gelap dan perhatian tetap di stadion
+  const fogColor = useMemo(() => col(palette["venue-ground"]).lerp(col(palette["venue-backdrop-mid"]), 0.35), [palette]);
   const backdrop = useBackdrop(palette, concert);
   const roof = roofHeight(layout);
   const controls = useRef<CameraControlsImpl>(null);
@@ -555,13 +578,12 @@ export default function StadiumScene({
       <PerformanceMonitor onDecline={onQualityDrop} flipflops={1} />
       <FpsMeter onFps={onFps} />
       {backdrop ? <primitive attach="background" object={backdrop} /> : <color attach="background" args={[sky]} />}
-      <fog attach="fog" args={[fogColor, R * 2.4, R * 9]} />
-      <Stars radius={R * 4} depth={R} count={concert ? 2500 : 1200} factor={6} fade speed={0} />
+      <fog attach="fog" args={[fogColor, R * 1.6, R * 5]} />
       <ambientLight intensity={concert ? 0.95 : 1.25} />
       <hemisphereLight args={[col(palette["venue-haze"]), col(palette["venue-sky"]), concert ? 0.9 : 1.1]} />
       <directionalLight position={[R, roof * 3, R * 0.5]} intensity={1.2} />
       <directionalLight position={[-R, roof * 2, -R * 0.4]} intensity={0.5} color={col(palette["venue-6"])} />
-      <Field layout={layout} palette={palette} concert={concert} rich={fx.rich} />
+      <Field layout={layout} palette={palette} concert={concert} />
       <Bowl layout={layout} sections={sections} palette={palette} ix={ix} />
       <FloorBlocks layout={layout} palette={palette} ix={ix} />
       <CrowdSeats

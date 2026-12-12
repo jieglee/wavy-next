@@ -192,14 +192,12 @@ dan gelap**. Didefinisikan di `src/app/globals.css` dan dipetakan ke Tailwind le
 | `--venue-6` | `#A66BFF` ungu | Kategori ke-6 |
 | `--venue-sky` | `#1A1636` | Dasar campuran lantai/kursi/kabut scene 3D, campuran warna kursi ditahan |
 | `--venue-haze` | `#8E86C9` | Kabut, section tanpa kategori, section habis |
-| `--venue-backdrop-top` / `-mid` / `-bottom` | `#2A2563` / `#3B2A72` / `#1B3366` | Langit di luar stadion: gradasi indigo → ungu → biru (tekstur `scene.background`, ikut di pratinjau dari kursi) |
-| `--venue-glow-pink` / `-blue` | pink / biru alpha ~0.3 | Cahaya lembut di langit: pink atas & kiri bawah, biru kanan bawah |
+| `--venue-backdrop-top` / `-mid` / `-bottom` | `#16123A` / `#1E1648` / `#0F1838` | Langit di luar stadion: gradasi indigo → ungu → biru (tekstur `scene.background`, ikut di pratinjau dari kursi) |
+| `--venue-glow-pink` / `-blue` | pink / biru alpha ~0.15 | Cahaya lembut di langit: pink atas & kiri bawah, biru kanan bawah |
 | `--venue-panel` | `#191838` navy | Header, panel kategori, tooltip halaman venue (`.venue-theme` mengganti `--stage` di halaman ini saja) |
-| `--venue-grass` / `-grass-dark` / `-grass-light` | hijau redup (malam) | Tanah bergradasi (terang di dekat stadion → gelap di tepi) & halaman rumput antara plaza dan jalan lingkar |
-| `--venue-tree` / `-tree-dark` / `--venue-conifer` / `--venue-trunk` / `--venue-hedge` | hijau daun / cemara / kayu | Pohon bulat, cemara, batang, pagar tanaman di tepi plaza |
-| `--venue-plaza` / `--venue-asphalt` / `--venue-water` / `--venue-lamp` | batu hangat / aspal / biru kolam / kuning hangat | Plaza, jalan setapak & tepi kolam / jalan lingkar / kolam / lampu taman & garis putus-putus jalan |
+| `--venue-ground` | `#0D0B22` navy sangat gelap | Lantai di luar stadion, polos dan menyatu dengan kabut & langit |
 
-Luar stadion ditata seperti taman kota (rapi & alami, tanpa gedung): plaza dibingkai pagar tanaman, empat jalan setapak diagonal berderet pohon dan lampu, rumpun pohon di antara jalan setapak, kolam di satu sisi, sabuk hutan di tepi yang menyamarkan batas tanah ke kabut.
+Fokus ke stadion (mengikuti simulator kursi konser): di luar stadion tidak ada rumput/gedung, hanya lantai gelap. Dinding depan & belakang tribun digelapkan (warna verteks) supaya yang menonjol tribun berwarna kategori; blok floor dibingkai garis `--venue-4`; penonton & lightstick diwarnai warna kategori section bercampur putih.
 
 Aturan:
 

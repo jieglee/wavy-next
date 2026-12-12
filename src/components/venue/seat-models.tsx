@@ -70,6 +70,14 @@ function spotKind(
   return crowded ? "occupied" : "free";
 }
 
+/**
+ * Warna cahaya lightstick penonton: warna kategori section dicampur putih, jadi dari jauh tiap section tetap terbaca
+ * warnanya (seperti peta kursi konser), bukan satu warna pink untuk seluruh stadion.
+ */
+export function crowdGlow(p: VenuePalette, info: SectionInfo | undefined) {
+  return freeSeatColor(p, info).lerp(LIGHT_WHITE, 0.3);
+}
+
 /** Data lightstick untuk semua penonton (kursi terjual + kepadatan section lain). */
 export function buildLightsticks(
   all: SectionSpots[],
@@ -80,17 +88,16 @@ export function buildLightsticks(
   const pos: number[] = [];
   const colors: number[] = [];
   const phases: number[] = [];
-  const pink = col(palette["venue-1"]);
-  const violet = col(palette["venue-6"]);
   for (const section of all) {
     const i = info.get(section.key);
+    const tint = crowdGlow(palette, i);
     for (const s of section.spots) {
       const k = spotKind(section, s, i, board, true);
       if (k !== "occupied" && k !== "sold" && k !== "standing") continue;
       const h = seatHash(section.key, s.row, s.seat);
       const tip = stickTip(s, h, k === "standing");
       pos.push(tip.x, tip.y, tip.z);
-      const c = h < 0.62 ? pink : h < 0.85 ? LIGHT_WHITE : violet;
+      const c = h < 0.75 ? tint : LIGHT_WHITE;
       colors.push(c.r, c.g, c.b);
       phases.push(h);
     }
@@ -457,7 +464,7 @@ export function stickTip(s: SeatSpot, h: number, standing: boolean) {
 
 /**
  * Penonton di kursi/area yang terisi (kursi terjual, kepadatan section, atau section habis): badan, kepala, dan
- * lightstick yang ujungnya menyala (warna pink/putih/ungu seperti cahaya mode konser). Tiga InstancedMesh tanpa
+ * lightstick yang ujungnya menyala (warna kategori section bercampur putih, sama dengan cahaya mode konser). Tiga InstancedMesh tanpa
  * raycast. Penonton dekat mata disembunyikan saat mode duduk (pemandangan tidak tertutup).
  */
 export function Audience({
@@ -480,19 +487,21 @@ export function Audience({
   const stickRef = useRef<THREE.InstancedMesh>(null);
   const tipRef = useRef<THREE.InstancedMesh>(null);
   const people = useMemo(() => {
-    const out: { s: SeatSpot; h: number; standing: boolean }[] = [];
+    const out: { s: SeatSpot; h: number; standing: boolean; cat: THREE.Color; glow: THREE.Color }[] = [];
     for (const section of all) {
       const i = info.get(section.key);
+      const cat = freeSeatColor(palette, i);
+      const glow = crowdGlow(palette, i);
       for (const s of section.spots) {
         const k = spotKind(section, s, i, board, concert);
         if (k !== "occupied" && k !== "sold" && k !== "standing") continue;
-        out.push({ s, h: seatHash(section.key, s.row, s.seat), standing: k === "standing" });
+        out.push({ s, h: seatHash(section.key, s.row, s.seat), standing: k === "standing", cat, glow });
       }
     }
     return out;
     // board.version mewakili isi board.state
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [all, info, board.version, concert]);
+  }, [all, info, board.version, concert, palette]);
   const nx = hideNear?.x;
   const nz = hideNear?.z;
   const nr = hideNear?.r;
@@ -505,10 +514,8 @@ export function Audience({
     const m = new THREE.Object3D();
     const zero = new THREE.Matrix4().makeScale(0, 0, 0);
     const dark = col(palette["venue-sky"]);
-    const cloth = mix(palette["venue-sky"], palette["venue-haze"], 0.35);
-    const skin = mix(palette["venue-haze"], palette.warning, 0.35);
-    const glow = [col(palette["venue-1"]), LIGHT_WHITE, col(palette["venue-6"])];
-    people.forEach(({ s, h, standing }, i) => {
+    const skin = mix(palette["venue-haze"], palette.warning, 0.35).lerp(LIGHT_WHITE, 0.35);
+    people.forEach(({ s, h, standing, cat, glow }, i) => {
       if (nr !== undefined && Math.hypot(s.x - nx!, s.z - nz!) < nr) {
         for (const mesh of [body, head, stick, tip]) mesh.setMatrixAt(i, zero);
         return;
@@ -519,12 +526,13 @@ export function Audience({
       m.position.set(s.x, base, s.z);
       m.updateMatrix();
       body.setMatrixAt(i, m.matrix);
-      body.setColorAt(i, dark.clone().lerp(cloth, h));
+      // baju bernuansa warna kategori section (gelap-terang acak), kepala terang: dari jauh section tetap terbaca
+      body.setColorAt(i, dark.clone().lerp(cat, 0.35 + h * 0.35));
       m.scale.set(1, 1, 1);
       m.position.set(s.x, base + (standing ? 0.72 : 0.58), s.z);
       m.updateMatrix();
       head.setMatrixAt(i, m.matrix);
-      head.setColorAt(i, skin.clone().lerp(dark, 0.35 + h * 0.3));
+      head.setColorAt(i, skin.clone().lerp(dark, h * 0.25));
       const t = stickTip(s, h, standing);
       const r = rightOf(s.rotY);
       // batang dari tangan (bahu kanan) ke ujung, sedikit miring ke luar
@@ -544,7 +552,7 @@ export function Audience({
       m.position.set(t.x, t.y, t.z);
       m.updateMatrix();
       tip.setMatrixAt(i, m.matrix);
-      tip.setColorAt(i, glow[h < 0.62 ? 0 : h < 0.85 ? 1 : 2]);
+      tip.setColorAt(i, h < 0.75 ? glow : LIGHT_WHITE);
     });
     for (const mesh of [body, head, stick, tip]) {
       mesh.instanceMatrix.needsUpdate = true;
