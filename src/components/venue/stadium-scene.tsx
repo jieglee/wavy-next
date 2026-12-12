@@ -24,6 +24,7 @@ import { sectionSeats, type SeatSpot } from "@/lib/venue/seats";
 import { PREVIEW_H, PREVIEW_W, type SeatState } from "@/lib/venue/seat-pick";
 import { ellipseShapeGeometry, labelTexture, sectionGeometry } from "./geometry";
 import { ConcertStage, LIGHT_WHITE, Lightsticks, RoofLights, type FxQuality } from "./concert-fx";
+import { GlassRoof } from "./glass-roof";
 import {
   buildLightsticks,
   concreteColor,
@@ -621,6 +622,8 @@ export default function StadiumScene({
       {view.mode !== "seat" && <Labels layout={layout} sections={sections} />}
       <ConcertStage layout={layout} palette={palette} title={title} concert={concert} quality={fx} />
       <RoofLights layout={layout} palette={palette} concert={concert} quality={fx} />
+      {/* atap kubah kaca dengan cincin lampu LED yang mengelilinginya */}
+      <GlassRoof layout={layout} palette={palette} concert={concert} quality={fx} />
       {/* mode duduk: jarak dikunci ~1 m sehingga geser = menoleh, tidak bisa zoom keluar dari kursi */}
       <CameraControls
         ref={controls}
