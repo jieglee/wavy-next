@@ -328,12 +328,28 @@ body {
   --venue-haze: #8E86C9;
   /* Langit di luar stadion (bukan stadionnya): gradasi indigo → ungu → biru + cahaya pink & biru lembut.
      Panel & header halaman venue memakai --venue-panel (navy), lewat .venue-theme. */
-  --venue-backdrop-top: #2A2563;
-  --venue-backdrop-mid: #3B2A72;
-  --venue-backdrop-bottom: #1B3366;
-  --venue-glow-pink: rgb(255 79 163 / 0.3);
-  --venue-glow-blue: rgb(70 150 255 / 0.28);
+  --venue-backdrop-top: #16123A;
+  --venue-backdrop-mid: #1E1648;
+  --venue-backdrop-bottom: #0F1838;
+  --venue-glow-pink: rgb(255 79 163 / 0.16);
+  --venue-glow-blue: rgb(70 150 255 / 0.14);
   --venue-panel: #191838;
+  /* Lantai terjauh di luar taman: gelap, menyatu dengan kabut & langit. */
+  --venue-ground: #0D0B22;
+  /* Luar stadion (outdoor.tsx), taman malam yang hidup: rumput, pohon, cemara, pagar tanaman, bunga, plaza batu, jalan,
+     kolam & air mancur, lampu taman, pengunjung & mobil. */
+  --venue-grass: #4C7E52;
+  --venue-grass-dark: #2A4D39;
+  --venue-grass-light: #578A5C;
+  --venue-tree: #5E9A66;
+  --venue-tree-dark: #2E5E46;
+  --venue-conifer: #2F5A47;
+  --venue-hedge: #3E714F;
+  --venue-trunk: #6A5242;
+  --venue-plaza: #C9C0B2;
+  --venue-asphalt: #3A3C48;
+  --venue-water: #4A90B8;
+  --venue-lamp: #FFE2A0;
 
   --success: #047857;
   --warning: #B45309;

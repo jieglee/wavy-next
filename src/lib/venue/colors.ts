@@ -27,6 +27,19 @@ const TOKENS = [
   "venue-backdrop-bottom",
   "venue-glow-pink",
   "venue-glow-blue",
+  "venue-ground",
+  "venue-grass",
+  "venue-grass-dark",
+  "venue-grass-light",
+  "venue-tree",
+  "venue-tree-dark",
+  "venue-conifer",
+  "venue-hedge",
+  "venue-water",
+  "venue-trunk",
+  "venue-plaza",
+  "venue-asphalt",
+  "venue-lamp",
 ] as const;
 
 export type VenueToken = (typeof TOKENS)[number];

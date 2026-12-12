@@ -4,7 +4,7 @@ import { useEffect, useMemo, useRef, type RefObject } from "react";
 import type { ThreeEvent } from "@react-three/fiber";
 import * as THREE from "three";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
-import { CameraControls, PerformanceMonitor, Stars } from "@react-three/drei";
+import { CameraControls, PerformanceMonitor } from "@react-three/drei";
 import type CameraControlsImpl from "camera-controls";
 import {
   buildSections,
@@ -24,9 +24,12 @@ import { sectionSeats, type SeatSpot } from "@/lib/venue/seats";
 import { PREVIEW_H, PREVIEW_W, type SeatState } from "@/lib/venue/seat-pick";
 import { ellipseShapeGeometry, labelTexture, sectionGeometry } from "./geometry";
 import { ConcertStage, LIGHT_WHITE, Lightsticks, RoofLights, type FxQuality } from "./concert-fx";
+import { RoofCanopy } from "./roof-canopy";
+import { Outdoor } from "./outdoor";
 import {
   buildLightsticks,
   concreteColor,
+  Audience,
   CrowdSeats,
   DetailSeats,
   NearChairs,
@@ -137,7 +140,7 @@ function surfaceColor(palette: VenuePalette, s: SectionInfo | undefined, hovered
   if (!s || s.status === "unmapped" || !s.token) c = concrete;
   else if (s.status === "soldout") c = concrete.lerp(col(palette["muted-foreground"]), 0.3);
   else if (s.status === "offsale") c = concrete.lerp(col(palette[s.token]), 0.18);
-  else c = concrete.lerp(col(palette[s.token]), 0.55);
+  else c = concrete.lerp(col(palette[s.token]), 0.78);
   const lift = selected ? 0.45 : hovered ? 0.28 : 0;
   if (lift) c.lerp(LIGHT_WHITE, lift);
   return c;
@@ -176,6 +179,7 @@ function Bowl({ layout, sections, palette, ix }: { layout: VenueLayout; sections
         <mesh key={s.key} geometry={geometries[i]} {...sectionHandlers(s.key, ix)}>
           <meshStandardMaterial
             color={surfaceColor(palette, ix.info.get(s.key), ix.hovered === s.key, ix.selected === s.key)}
+            vertexColors
             roughness={0.8}
             side={THREE.DoubleSide}
           />
@@ -185,32 +189,60 @@ function Bowl({ layout, sections, palette, ix }: { layout: VenueLayout; sections
   );
 }
 
+/** Garis tepi persegi panjang (bidang XZ) seukuran w × d, berpusat di titik asal. */
+function rectOutline(w: number, d: number) {
+  const x = w / 2;
+  const z = d / 2;
+  const g = new THREE.BufferGeometry();
+  g.setAttribute(
+    "position",
+    new THREE.Float32BufferAttribute([-x, 0, -z, x, 0, -z, x, 0, -z, x, 0, z, x, 0, z, -x, 0, z, -x, 0, z, -x, 0, -z], 3),
+  );
+  return g;
+}
+
 function FloorBlocks({ layout, palette, ix }: { layout: VenueLayout; palette: VenuePalette; ix: Interaction }) {
+  // seperti peta kursi konser: tiap blok floor dibingkai garis kuning tipis
+  const outlines = useMemo(() => layout.floor.map((b) => rectOutline(b.w - 0.2, b.d - 0.2)), [layout.floor]);
+  useEffect(() => () => outlines.forEach((g) => g.dispose()), [outlines]);
+  const line = col(palette["venue-4"]);
   return (
     <group>
-      {layout.floor.map((b) => (
-        <mesh key={b.key} position={[b.x, 0.1, b.z]} {...sectionHandlers(b.key, ix)}>
-          <boxGeometry args={[b.w - 0.6, 0.2, b.d - 0.6]} />
-          <meshStandardMaterial
-            color={surfaceColor(palette, ix.info.get(b.key), ix.hovered === b.key, ix.selected === b.key)}
-            roughness={0.7}
-          />
-        </mesh>
+      {layout.floor.map((b, i) => (
+        <group key={b.key} position={[b.x, 0, b.z]}>
+          <mesh position={[0, 0.1, 0]} {...sectionHandlers(b.key, ix)}>
+            <boxGeometry args={[b.w - 0.6, 0.2, b.d - 0.6]} />
+            <meshStandardMaterial
+              color={surfaceColor(palette, ix.info.get(b.key), ix.hovered === b.key, ix.selected === b.key)}
+              roughness={0.7}
+            />
+          </mesh>
+          <lineSegments geometry={outlines[i]} position={[0, 0.24, 0]} raycast={() => null}>
+            <lineBasicMaterial color={line} toneMapped={false} />
+          </lineSegments>
+        </group>
       ))}
     </group>
   );
 }
 
-function Field({ layout, palette, concert }: { layout: VenueLayout; palette: VenuePalette; concert: boolean }) {
-  const outer = outerRadii(layout);
+function Field({
+  layout,
+  palette,
+  concert,
+  quality,
+}: {
+  layout: VenueLayout;
+  palette: VenuePalette;
+  concert: boolean;
+  quality: FxQuality;
+}) {
   const pitch = useMemo(() => ellipseShapeGeometry(layout.rx, layout.rz), [layout.rx, layout.rz]);
-  const ground = useMemo(() => ellipseShapeGeometry(outer.rx + 40, outer.rz + 40), [outer.rx, outer.rz]);
-  useEffect(() => () => [pitch, ground].forEach((g) => g.dispose()), [pitch, ground]);
+  useEffect(() => () => pitch.dispose(), [pitch]);
   return (
     <group>
-      <mesh geometry={ground} position={[0, -0.05, 0]}>
-        <meshStandardMaterial color={mix(palette["venue-sky"], palette.stage, 0.4)} roughness={1} />
-      </mesh>
+      {/* luar stadion: taman malam yang hidup (pohon, kolam & air mancur, bunga, lampu, pengunjung, mobil) */}
+      <Outdoor layout={layout} palette={palette} rich={quality.rich} animate={quality.animate} />
       <mesh geometry={pitch} position={[0, 0.01, 0]}>
         <meshStandardMaterial
           color={
@@ -527,11 +559,8 @@ export default function StadiumScene({
     () => (concert ? col(palette["venue-sky"]) : mix(palette["venue-sky"], palette["venue-haze"], 0.3)),
     [palette, concert],
   );
-  // kabut ditarik ke arah warna tengah langit supaya tepi lantai menyatu dengan horizon
-  const fogColor = useMemo(
-    () => sky.clone().lerp(col(palette["venue-haze"]), 0.18).lerp(col(palette["venue-backdrop-mid"]), 0.5),
-    [sky, palette],
-  );
+  // kabut sewarna lantai luar supaya tepi lantai hilang ke latar gelap dan perhatian tetap di stadion
+  const fogColor = useMemo(() => col(palette["venue-ground"]).lerp(col(palette["venue-backdrop-mid"]), 0.35), [palette]);
   const backdrop = useBackdrop(palette, concert);
   const roof = roofHeight(layout);
   const controls = useRef<CameraControlsImpl>(null);
@@ -556,13 +585,12 @@ export default function StadiumScene({
       <PerformanceMonitor onDecline={onQualityDrop} flipflops={1} />
       <FpsMeter onFps={onFps} />
       {backdrop ? <primitive attach="background" object={backdrop} /> : <color attach="background" args={[sky]} />}
-      <fog attach="fog" args={[fogColor, R * 2.4, R * 9]} />
-      <Stars radius={R * 4} depth={R} count={concert ? 2500 : 1200} factor={6} fade speed={0} />
+      <fog attach="fog" args={[fogColor, R * 2.4, R * 8]} />
       <ambientLight intensity={concert ? 0.95 : 1.25} />
       <hemisphereLight args={[col(palette["venue-haze"]), col(palette["venue-sky"]), concert ? 0.9 : 1.1]} />
       <directionalLight position={[R, roof * 3, R * 0.5]} intensity={1.2} />
       <directionalLight position={[-R, roof * 2, -R * 0.4]} intensity={0.5} color={col(palette["venue-6"])} />
-      <Field layout={layout} palette={palette} concert={concert} />
+      <Field layout={layout} palette={palette} concert={concert} quality={fx} />
       <Bowl layout={layout} sections={sections} palette={palette} ix={ix} />
       <FloorBlocks layout={layout} palette={palette} ix={ix} />
       <CrowdSeats
@@ -576,6 +604,7 @@ export default function StadiumScene({
         hide={seatDetail?.key ?? null}
         hideNear={hideNear}
       />
+      <Audience all={all} info={ix.info} board={board} palette={palette} concert={concert} hideNear={hideNear} />
       {seatDetail && (
         <DetailSeats
           sectionKey={seatDetail.key}
@@ -599,6 +628,9 @@ export default function StadiumScene({
       {view.mode !== "seat" && <Labels layout={layout} sections={sections} />}
       <ConcertStage layout={layout} palette={palette} title={title} concert={concert} quality={fx} />
       <RoofLights layout={layout} palette={palette} concert={concert} quality={fx} />
+      {/* atap cincin ala Camp Nou (menaungi tribun, tengah terbuka); disembunyikan saat memilih kursi di satu section
+          supaya kursinya tidak tertutup */}
+      {view.mode !== "focus" && <RoofCanopy layout={layout} palette={palette} concert={concert} quality={fx} />}
       {/* mode duduk: jarak dikunci ~1 m sehingga geser = menoleh, tidak bisa zoom keluar dari kursi */}
       <CameraControls
         ref={controls}

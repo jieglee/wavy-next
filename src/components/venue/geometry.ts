@@ -17,6 +17,9 @@ const arcSteps = (a0: number, a1: number) =>
  * Permukaan tribun berundak untuk satu section: tiap baris = pijakan datar + tegakan, ditambah dinding depan
  * (ke lapangan) dan dinding belakang. Non-indexed supaya normal per sisi tegas (tampilan undakan).
  */
+const WALL = 0.22;
+const RISER = 0.72;
+
 export function sectionGeometry(
   layout: VenueLayout,
   s: Extract<VenueSection, { kind: "tier" }>,
@@ -29,8 +32,13 @@ export function sectionGeometry(
     const e = ellipsePoint(layout, a, off);
     return [e.x, y, e.z];
   };
-  const quad = (a: number[], b: number[], c: number[], d: number[]) =>
+  // warna verteks = pengali warna section: pijakan penuh, tegakan sedikit lebih gelap (baris terbaca), dinding depan &
+  // belakang gelap supaya perhatian ada di tribun berwarna, bukan di dinding luar stadion
+  const shade: number[] = [];
+  const quad = (a: number[], b: number[], c: number[], d: number[], k = 1) => {
     pos.push(...a, ...b, ...c, ...a, ...c, ...d);
+    for (let i = 0; i < 6; i++) shade.push(k, k, k);
+  };
   for (let i = 0; i < steps; i++) {
     const a0 = s.a0 + ((s.a1 - s.a0) * i) / steps;
     const a1 = s.a0 + ((s.a1 - s.a0) * (i + 1)) / steps;
@@ -40,6 +48,7 @@ export function sectionGeometry(
       p(a1, s.inner, 0),
       p(a1, s.inner, h(0)),
       p(a0, s.inner, h(0)),
+      WALL,
     );
     for (let r = 0; r < s.rows; r++) {
       const o0 = s.inner + r * rowDepth;
@@ -52,6 +61,7 @@ export function sectionGeometry(
         p(a1, o1, h(r)),
         p(a1, o1, h(r + 1)),
         p(a0, o1, h(r + 1)),
+        RISER,
       );
     }
     // dinding belakang
@@ -60,10 +70,12 @@ export function sectionGeometry(
       p(a0, s.outer, 0),
       p(a0, s.outer, h(s.rows) + 1.5),
       p(a1, s.outer, h(s.rows) + 1.5),
+      WALL,
     );
   }
   const g = new THREE.BufferGeometry();
   g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
+  g.setAttribute("color", new THREE.Float32BufferAttribute(shade, 3));
   g.computeVertexNormals();
   g.computeBoundingSphere();
   return g;
