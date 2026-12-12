@@ -197,7 +197,7 @@ dan gelap**. Didefinisikan di `src/app/globals.css` dan dipetakan ke Tailwind le
 | `--venue-panel` | `#191838` navy | Header, panel kategori, tooltip halaman venue (`.venue-theme` mengganti `--stage` di halaman ini saja) |
 | `--venue-ground` | `#0D0B22` navy sangat gelap | Lantai di luar stadion, polos dan menyatu dengan kabut & langit |
 
-Fokus ke stadion (mengikuti simulator kursi konser): di luar stadion tidak ada rumput/gedung, hanya lantai gelap. Dinding depan & belakang tribun digelapkan (warna verteks) supaya yang menonjol tribun berwarna kategori; blok floor dibingkai garis `--venue-4`; penonton & lightstick diwarnai warna kategori section bercampur putih. Stadion beratap kubah kaca tembus pandang (rusuk tipis) dengan cincin lampu LED yang mengelilingi kaca: putih hangat di mode biasa, berganti warna kategori di mode konser.
+Fokus ke stadion (mengikuti simulator kursi konser): di luar stadion tidak ada rumput/gedung, hanya lantai gelap. Dinding depan & belakang tribun digelapkan (warna verteks) supaya yang menonjol tribun berwarna kategori; blok floor dibingkai garis `--venue-4`; penonton & lightstick diwarnai warna kategori section bercampur putih. Atap cincin ala Camp Nou: membran tembus cahaya berpola bantalan yang menaungi seluruh tribun dari tepi luar sampai tepi lapangan, tengahnya terbuka; lampu LED di tepi dalam & luar (putih hangat di mode biasa, berganti warna kategori di mode konser, membran ikut menyala). Disembunyikan saat memilih kursi di satu section.
 
 Aturan:
 
