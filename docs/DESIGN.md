@@ -195,9 +195,11 @@ dan gelap**. Didefinisikan di `src/app/globals.css` dan dipetakan ke Tailwind le
 | `--venue-backdrop-top` / `-mid` / `-bottom` | `#2A2563` / `#3B2A72` / `#1B3366` | Langit di luar stadion: gradasi indigo → ungu → biru (tekstur `scene.background`, ikut di pratinjau dari kursi) |
 | `--venue-glow-pink` / `-blue` | pink / biru alpha ~0.3 | Cahaya lembut di langit: pink atas & kiri bawah, biru kanan bawah |
 | `--venue-panel` | `#191838` navy | Header, panel kategori, tooltip halaman venue (`.venue-theme` mengganti `--stage` di halaman ini saja) |
-| `--venue-grass` / `-grass-dark` / `--venue-tree` / `--venue-trunk` | hijau / kayu | Rumput & pohon luar stadion |
-| `--venue-plaza` / `--venue-asphalt` | beton lilac / aspal | Plaza di kaki stadion & jalan setapak / jalan lingkar |
-| `--venue-building` / `--venue-window` / `--venue-lamp` | ungu tua / kuning hangat | Gedung rendah, jendela menyala, lampu jalan |
+| `--venue-grass` / `-grass-dark` / `-grass-light` | hijau redup (malam) | Tanah bergradasi (terang di dekat stadion → gelap di tepi) & halaman rumput antara plaza dan jalan lingkar |
+| `--venue-tree` / `-tree-dark` / `--venue-conifer` / `--venue-trunk` / `--venue-hedge` | hijau daun / cemara / kayu | Pohon bulat, cemara, batang, pagar tanaman di tepi plaza |
+| `--venue-plaza` / `--venue-asphalt` / `--venue-water` / `--venue-lamp` | batu hangat / aspal / biru kolam / kuning hangat | Plaza, jalan setapak & tepi kolam / jalan lingkar / kolam / lampu taman & garis putus-putus jalan |
+
+Luar stadion ditata seperti taman kota (rapi & alami, tanpa gedung): plaza dibingkai pagar tanaman, empat jalan setapak diagonal berderet pohon dan lampu, rumpun pohon di antara jalan setapak, kolam di satu sisi, sabuk hutan di tepi yang menyamarkan batas tanah ke kabut.
 
 Aturan:
 

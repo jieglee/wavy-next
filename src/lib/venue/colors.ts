@@ -29,12 +29,15 @@ const TOKENS = [
   "venue-glow-blue",
   "venue-grass",
   "venue-grass-dark",
+  "venue-grass-light",
   "venue-tree",
+  "venue-tree-dark",
+  "venue-conifer",
+  "venue-hedge",
+  "venue-water",
   "venue-trunk",
   "venue-plaza",
   "venue-asphalt",
-  "venue-building",
-  "venue-window",
   "venue-lamp",
 ] as const;
 
