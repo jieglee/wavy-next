@@ -56,7 +56,9 @@
   --color-destructive: var(--destructive);
   --color-border: var(--border);
   --color-input: var(--input);
-  /* Dasbor akun (DESIGN.md §2.6): sidebar & kartu kaca di atas wallpaper putih/navy dengan cahaya pink-biru. */
+  /* Dasbor akun (DESIGN.md §2.6): identitas Wavy pink + biru royal + putih, bentuk lingkaran flat. */
+  --color-brand-indigo: var(--brand-indigo);
+  --color-brand-indigo-deep: var(--brand-indigo-deep);
   --color-shell: var(--shell);
   --color-shell-border: var(--shell-border);
   --color-shell-hover: var(--shell-hover);
@@ -352,19 +354,22 @@ body {
 
   --chart-3: #FF9AAE;
 
-  /* Dasbor akun (DESIGN.md §2.6): putih + cahaya pink & biru Wavy, kaca bening tipis */
-  --shell: rgb(255 255 255 / 0.62);
-  --shell-border: rgb(27 26 58 / 0.07);
-  --shell-hover: rgb(27 26 58 / 0.05);
-  --glass: rgb(255 255 255 / 0.58);
-  --glass-border: rgb(27 26 58 / 0.07);
-  --glass-edge: rgb(255 255 255 / 0.85);
+  /* Dasbor akun (DESIGN.md §2.6): identitas Wavy = pink (primary) + biru royal + putih, seperti art login.
+     Sidebar biru royal pekat, konten putih, kartu "konser berikutnya" pink; dekorasi lingkaran flat, bukan blur. */
+  --brand-indigo: #2A1F8F;
+  --brand-indigo-deep: #1A1466;
+  --sidebar-bg: var(--brand-indigo-deep);
+  --shell: rgb(255 255 255 / 0.85);
+  --shell-border: rgb(42 31 143 / 0.08);
+  --shell-hover: rgb(42 31 143 / 0.06);
+  --glass: rgb(255 255 255 / 0.82);
+  --glass-border: rgb(42 31 143 / 0.08);
+  --glass-edge: rgb(42 31 143 / 0.09);
   --scrim: rgb(255 255 255 / 0.92);
   --wallpaper-from: #FFFFFF;
-  --wallpaper-to: #F5F7FF;
-  --aura-pink: rgb(255 84 112 / 0.16);
-  --aura-blue: rgb(59 130 246 / 0.15);
-  --aura-lilac: rgb(167 139 250 / 0.1);
+  --wallpaper-to: #FFF6F9;
+  --deco-ring: rgb(255 84 112 / 0.1);
+  --deco-disc: rgb(42 31 143 / 0.06);
 }
 
 .dark {
@@ -399,37 +404,51 @@ body {
 
   --chart-3: #FFB3C1;
 
-  --shell: rgb(18 21 44 / 0.62);
+  --sidebar-bg: #0C0A33;
+  --shell: rgb(18 15 70 / 0.85);
   --shell-border: rgb(255 255 255 / 0.08);
   --shell-hover: rgb(255 255 255 / 0.06);
-  --glass: rgb(24 27 54 / 0.55);
+  --glass: rgb(255 255 255 / 0.05);
   --glass-border: rgb(255 255 255 / 0.08);
-  --glass-edge: rgb(255 255 255 / 0.1);
-  --scrim: rgb(13 15 34 / 0.94);
-  --wallpaper-from: #0D0F22;
-  --wallpaper-to: #110E24;
-  --aura-pink: rgb(255 84 112 / 0.2);
-  --aura-blue: rgb(59 130 246 / 0.22);
-  --aura-lilac: rgb(139 92 246 / 0.12);
+  --glass-edge: rgb(255 255 255 / 0.09);
+  --scrim: rgb(16 13 58 / 0.94);
+  --wallpaper-from: #110E3D;
+  --wallpaper-to: #110E3D;
+  --deco-ring: rgb(255 84 112 / 0.12);
+  --deco-disc: rgb(255 255 255 / 0.03);
 }
 
-/* Dasbor akun gelap: latar dasar ikut navy wallpaper supaya sheet/popover tidak abu-ungu. */
+/* Dasbor akun gelap: biru royal tua Wavy (flat), sheet & popover senada. */
 .account-theme.dark {
-  --background: #0D0F22;
-  --surface: #161A36;
-  --surface-raised: #1C2042;
-  --muted: #1C2042;
+  --background: #110E3D;
+  --surface: #1A1652;
+  --surface-raised: #221D63;
+  --muted: #221D63;
 }
 
-/* Wallpaper dasbor akun: putih (terang) / navy (gelap) + cahaya pink & biru Wavy yang lembut. */
+/* Sidebar dasbor: selalu biru royal pekat dengan teks putih (terang & gelap). */
+.account-sidebar {
+  --foreground: #FFFFFF;
+  --muted-foreground: rgb(255 255 255 / 0.62);
+  --muted: rgb(255 255 255 / 0.14);
+  --card: rgb(255 255 255 / 0.1);
+  --glass: rgb(255 255 255 / 0.1);
+  --glass-edge: rgb(255 255 255 / 0.14);
+  --shell-hover: rgb(255 255 255 / 0.08);
+  --shell-border: rgb(255 255 255 / 0.1);
+  --background: var(--sidebar-bg);
+  --destructive: #FF7A85;
+  background-color: var(--sidebar-bg);
+  color: var(--foreground);
+}
+
+/* Wallpaper dasbor akun: dasar putih / biru royal tua + dua bentuk flat ala art login Wavy
+   (cincin pink di kanan atas, cakram di kanan bawah). Tepi tegas, bukan blur. */
 .account-wallpaper {
   background:
-    radial-gradient(55% 45% at 0% 0%, var(--aura-pink), transparent 70%),
-    radial-gradient(45% 40% at 100% 0%, var(--aura-blue), transparent 70%),
-    radial-gradient(50% 45% at 100% 100%, var(--aura-pink), transparent 72%),
-    radial-gradient(55% 50% at 0% 100%, var(--aura-blue), transparent 72%),
-    radial-gradient(40% 35% at 55% 50%, var(--aura-lilac), transparent 75%),
-    linear-gradient(160deg, var(--wallpaper-from), var(--wallpaper-to));
+    radial-gradient(circle at 100% 0%, transparent 0 15rem, var(--deco-ring) calc(15rem + 1px) 19rem, transparent calc(19rem + 1px)),
+    radial-gradient(circle at 92% 108%, var(--deco-disc) 0 14rem, transparent calc(14rem + 1px)),
+    linear-gradient(180deg, var(--wallpaper-from), var(--wallpaper-to));
 }
 
 /* Halaman venue (DESIGN.md §2.7): permukaan gelap DOM (header, panel, tooltip) jadi navy yang senada dengan langit

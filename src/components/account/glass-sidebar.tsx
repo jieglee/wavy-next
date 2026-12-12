@@ -13,7 +13,7 @@ import { ACCOUNT_NAV, isNavActive, type AccountNavItem } from "./nav-config";
 export const RAIL_W = 64;
 export const PANEL_W = 256;
 
-/** Permukaan sidebar/bottom bar: kaca bening di atas wallpaper pink-biru (DESIGN.md §2.6). */
+/** Permukaan bottom bar (HP): kaca putih / biru royal tua. Sidebar desktop memakai `.account-sidebar` (DESIGN.md §2.6). */
 export const shellSurface =
   "border-glass-edge bg-shell text-foreground backdrop-blur-2xl backdrop-saturate-150 reduce-transparency:bg-background reduce-transparency:backdrop-blur-none";
 
@@ -59,7 +59,9 @@ export function SidebarContent({
   const rowClass = (active: boolean) =>
     cn(
       "group/item relative flex h-9 w-full items-center gap-3 rounded-[10px] px-3 text-[13.5px] outline-none transition-colors duration-150 focus-visible:ring-2 focus-visible:ring-ring",
-      active ? "bg-primary/10 font-medium text-primary" : "text-muted-foreground hover:bg-shell-hover hover:text-foreground"
+      active
+        ? "bg-primary font-medium text-primary-foreground shadow-md shadow-primary/30"
+        : "text-muted-foreground hover:bg-shell-hover hover:text-foreground"
     );
 
   const tooltip = (label: string) =>
@@ -140,7 +142,7 @@ export function SidebarContent({
                         {collapsed && n > 0 && (
                           <span
                             aria-hidden
-                            className="absolute -right-1.5 -top-1.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-primary px-1 text-[9.5px] font-semibold tabular-nums text-primary-foreground ring-2 ring-background"
+                            className="absolute -right-1.5 -top-1.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-primary px-1 text-[9.5px] font-semibold tabular-nums text-primary-foreground ring-2 ring-brand-indigo-deep"
                           >
                             {badgeText(n)}
                           </span>
@@ -148,7 +150,13 @@ export function SidebarContent({
                       </span>
                       {label(text)}
                       {!collapsed && n > 0 && (
-                        <motion.span {...fade} className="ml-auto rounded-full bg-primary px-1.5 py-px text-[11px] font-semibold tabular-nums text-primary-foreground">
+                        <motion.span
+                          {...fade}
+                          className={cn(
+                            "ml-auto rounded-full px-1.5 py-px text-[11px] font-semibold tabular-nums",
+                            active ? "bg-primary-foreground text-primary" : "bg-primary text-primary-foreground"
+                          )}
+                        >
                           {badgeText(n)}
                         </motion.span>
                       )}

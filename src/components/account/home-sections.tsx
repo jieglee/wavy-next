@@ -15,7 +15,7 @@ import { Bar } from "@/components/charts/bar";
 import type { ApiResource } from "@/hooks/use-api-resource";
 import type { Concert, Order, Ticket } from "@/types/type";
 import { isUpcoming, useAccountData } from "./account-data";
-import { CardTitle, GlassCard } from "./account-ui";
+import { CardTitle, GlassCard, staggerChild } from "./account-ui";
 
 const JKT = "Asia/Jakarta";
 const DAY = 86_400_000;
@@ -89,19 +89,26 @@ export function NextConcertCard({ now }: { now: number }) {
   const seat = seatLabelArgs(tk);
 
   return (
-    <GlassCard as="article" className="flex gap-4 p-4 sm:gap-5 sm:p-5" aria-labelledby="next-concert-title">
-      <div className="relative aspect-[4/5] w-[88px] shrink-0 overflow-hidden rounded-xl shadow-md shadow-foreground/10 sm:w-[148px]">
+    // Kartu brand Wavy: pink penuh + lingkaran flat (putih & biru royal) seperti art login; satu-satunya kartu berwarna.
+    <motion.article
+      variants={staggerChild}
+      aria-labelledby="next-concert-title"
+      className="relative isolate flex gap-4 overflow-hidden rounded-[18px] bg-primary p-4 text-primary-foreground shadow-lg shadow-primary/25 sm:gap-5 sm:p-5"
+    >
+      <span aria-hidden className="absolute -right-16 -top-20 -z-10 size-64 rounded-full border-[28px] border-primary-foreground/15" />
+      <span aria-hidden className="absolute -bottom-24 -right-10 -z-10 size-56 rounded-full bg-brand-indigo/85" />
+      <div className="relative aspect-[4/5] w-[88px] shrink-0 overflow-hidden rounded-xl shadow-lg shadow-brand-indigo-deep/30 ring-2 ring-primary-foreground/30 sm:w-[148px]">
         <EventArtwork poster={tk.poster_url} title={tk.title} ratio={4 / 5} size="md" loading="eager" />
       </div>
       <div className="flex min-w-0 flex-1 flex-col">
         <div className="flex flex-wrap items-center gap-2">
-          <span className="text-[11px] font-semibold uppercase tracking-[0.08em] text-muted-foreground">{t("eyebrow")}</span>
-          <span className="rounded-full bg-primary/10 px-2 py-0.5 text-[11px] font-semibold text-primary">{when}</span>
+          <span className="text-[11px] font-semibold uppercase tracking-[0.08em] text-primary-foreground/80">{t("eyebrow")}</span>
+          <span className="rounded-full bg-primary-foreground px-2 py-0.5 text-[11px] font-semibold text-primary">{when}</span>
         </div>
-        <h2 id="next-concert-title" className="mt-1.5 line-clamp-2 text-[17px] font-semibold leading-snug tracking-tight text-foreground sm:text-[20px]">
+        <h2 id="next-concert-title" className="mt-1.5 line-clamp-2 text-[17px] font-bold leading-snug tracking-tight sm:text-[20px]">
           {tk.title}
         </h2>
-        <ul className="mt-2.5 space-y-1.5 text-[13px] text-muted-foreground">
+        <ul className="mt-2.5 space-y-1.5 text-[13px] text-primary-foreground/85">
           <li className="flex items-center gap-2">
             <CalendarDays className="h-3.5 w-3.5 shrink-0" />
             <span className="truncate">
@@ -123,16 +130,19 @@ export function NextConcertCard({ now }: { now: number }) {
           </li>
         </ul>
         <div className="mt-auto flex flex-wrap gap-2 pt-4">
-          <Link href={`/tickets/${tk.id}`} className={pillDark}>
+          <Link href={`/tickets/${tk.id}`} className={cn(pill, "bg-primary-foreground font-semibold text-primary hover:bg-primary-foreground/90")}>
             <QrCode className="h-4 w-4" />
             {t("showQr")}
           </Link>
-          <Link href={`/concerts/${tk.event_id}`} className={cn(pillGhost, "hidden sm:inline-flex")}>
+          <Link
+            href={`/concerts/${tk.event_id}`}
+            className={cn(pill, "hidden border border-primary-foreground/50 text-primary-foreground hover:bg-primary-foreground/10 sm:inline-flex")}
+          >
             {t("details")}
           </Link>
         </div>
       </div>
-    </GlassCard>
+    </motion.article>
   );
 }
 
@@ -175,10 +185,10 @@ export function StatGrid({ now }: { now: number }) {
   const ratio = (a: number, b: number) => (b > 0 ? a / b : 0);
 
   const stats: Stat[] = [
-    { key: "activeTickets", value: active, hint: t("activeTicketsHint", { total: list.length }), progress: ratio(active, list.length), tone: "bg-success" },
+    { key: "activeTickets", value: active, hint: t("activeTicketsHint", { total: list.length }), progress: ratio(active, list.length), tone: "bg-primary" },
     { key: "pending", value: pendingCount, hint: pendingCount ? t("pendingHint") : t("pendingNone"), progress: ratio(pendingCount, all.length), tone: "bg-warning" },
-    { key: "artists", value: artists, hint: t("artistsHint"), tone: "bg-primary" },
-    { key: "orders", value: all.length, hint: t("ordersHint", { paid }), progress: ratio(paid, all.length), tone: "bg-foreground/70" },
+    { key: "artists", value: artists, hint: t("artistsHint"), tone: "bg-info" },
+    { key: "orders", value: all.length, hint: t("ordersHint", { paid }), progress: ratio(paid, all.length), tone: "bg-info" },
   ];
 
   return (
@@ -217,8 +227,8 @@ export function StatGrid({ now }: { now: number }) {
 
 // warna chart hanya --chart-1..5 (DESIGN.md §5)
 const STATUS_SERIES = [
-  { key: "paid", color: "var(--chart-5)" },
-  { key: "pending", color: "var(--chart-1)" },
+  { key: "paid", color: "var(--primary)" },
+  { key: "pending", color: "var(--warning)" },
   { key: "closed", color: "var(--chart-4)" },
   { key: "refunded", color: "var(--chart-3)" },
 ] as const;

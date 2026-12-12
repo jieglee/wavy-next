@@ -163,7 +163,7 @@ function ShellFrame({ children }: { children: ReactNode }) {
             id="account-sidebar"
             aria-label={t("navLabel")}
             style={{ width: "var(--sb)" }}
-            className={cn(shellSurface, "fixed inset-y-0 left-0 z-40 hidden border-r px-2 pb-3 pt-3 lg:block")}
+            className="account-sidebar fixed inset-y-0 left-0 z-40 hidden border-r border-shell-border px-2 pb-3 pt-3 lg:block"
           >
             <SidebarContent
               collapsed={collapsed}

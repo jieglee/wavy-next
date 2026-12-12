@@ -217,19 +217,24 @@ Aturan:
 Shell `src/components/account/account-shell.tsx` untuk `/home`, `/tickets`, `/orders`, `/me`, `/settings`.
 Tema terang/gelap/sistem dipasang sebagai class `.dark` di akar shell saja (halaman publik tidak berubah).
 
-- **Warna**: identitas Wavy putih, pink, biru. Terang = putih dengan cahaya pink & biru lembut di sudut; gelap = navy
-  (`.account-theme.dark` mengganti `--background/--surface/--muted` ke navy) dengan cahaya pink & biru yang sama. Tidak
-  ada cream/abu hangat. Aksen `primary` untuk item navigasi aktif, tombol utama, dan badge.
+- **Warna** (mengikuti art login & banner Wavy): pink `primary` + biru royal (`--brand-indigo` `#2A1F8F`,
+  `--brand-indigo-deep` `#1A1466`) + putih, warna flat bertepi tegas. Terang = konten putih (sedikit rona pink di bawah);
+  gelap = biru royal tua `#110E3D` (`.account-theme.dark`). Tidak ada cream, tidak ada cahaya blur warna-warni.
 - **Token** (`globals.css`, nilai terang & gelap): `--shell` + `--shell-border` + `--shell-hover` (sidebar & bottom
   bar), `--glass` (isi kaca) + `--glass-edge` (tepi terang kaca) + `--glass-border` (hairline pemisah di dalam kartu),
-  `--wallpaper-from/to` + `--aura-pink/-blue/-lilac` (latar). Tanpa hex di komponen.
-- **Wallpaper** (`.account-wallpaper`): gradient `wallpaper-from → wallpaper-to` + radial pink di kiri atas & kanan
-  bawah, biru di kanan atas & kiri bawah, lilac tipis di tengah. Statis, tanpa poster.
+  `--wallpaper-from/to` + `--deco-ring/-disc` (latar), `--sidebar-bg`. Tanpa hex di komponen.
+- **Wallpaper** (`.account-wallpaper`): dasar `wallpaper-from → wallpaper-to` + dua bentuk flat ala art login: cincin
+  pink di kanan atas, cakram (biru royal / putih tipis di gelap) di kanan bawah. Statis, tanpa poster.
+- **Sidebar** desktop selalu biru royal pekat (`.account-sidebar`: teks putih, `--sidebar-bg`), item aktif = pil pink
+  solid (`bg-primary` + teks putih), badge di item aktif putih-pink. Bottom bar HP tetap kaca (`shellSurface`).
+- **Kartu "Konser berikutnya"** = satu-satunya kartu berwarna: `bg-primary` penuh, teks putih, lingkaran flat putih 15%
+  di kanan atas + cakram `brand-indigo` di kanan bawah; tombol QR putih bertulisan pink, Detail = outline putih.
+- **Statistik**: bar progres pink (tiket aktif), kuning (menunggu bayar), biru `info` (artis, pesanan).
 - **Kaca natural, sama rata**: semua permukaan (kartu, tiket, daftar pesanan, detail pesanan/tiket, header search &
   lonceng, sidebar, bottom bar, sheet Akun) memakai `glassSurface`/`glassCard` dari `account-ui.tsx`: `bg-glass`
   semi-transparan + `backdrop-blur-2xl` + tepi `glass-edge` + bayangan lembut. Tidak ada kartu solid `bg-card` di
   dasbor. Overlay (command palette, notifikasi, popup kalender) lebih pekat (`bg-popover`) supaya teks tetap terbaca.
-- **Sidebar** (≥ `lg`): menempel di kiri, setinggi layar (`inset-y-0 left-0`), `bg-shell` + border kanan hairline.
+- **Sidebar** (≥ `lg`): menempel di kiri, setinggi layar (`inset-y-0 left-0`), `.account-sidebar` + border kanan hairline.
   Logo di atas (toggle ‹/› di sampingnya; di mode rail di bawah logo), menu mulai dari atas, kartu user di bawah
   (avatar + nama/email + tombol Keluar). Dua mode dengan spring: rail 64px (ikon, badge di pojok ikon, separator antar
   grup, tooltip) dan panel 256px (judul grup kapital kecil, badge pil). Mode hanya diganti lewat tombol ‹/› di sidebar
@@ -244,7 +249,7 @@ Tema terang/gelap/sistem dipasang sebagai class `.dark` di akar shell saja (hala
 - **Header halaman** (`AccountPageHeader`): judul 28px semibold (24px di HP) + subjudul abu; kanan search kapsul kaca
   (di HP tombol ikon; membuka command palette) dan tombol bulat notifikasi.
 - **Command palette**: ⌘K / Ctrl+K di seluruh dasbor; konser (GET `/concerts?q=`) + halaman, panah/Enter/Esc.
-- **Status pesanan**: Bklit `BarChart` horizontal stacked, warna `--chart-5` lunas, `--chart-1` menunggu,
+- **Status pesanan**: Bklit `BarChart` horizontal stacked, warna `--primary` lunas, `--warning` menunggu,
   `--chart-4` kedaluwarsa & batal, `--chart-3` refund; jumlah di legenda chip.
 - **Aksesibilitas**: `MotionConfig reducedMotion="user"`; `prefers-reduced-transparency` → varian
   `reduce-transparency:` membuat sidebar, bottom bar & kartu solid tanpa blur.
