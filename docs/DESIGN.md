@@ -195,9 +195,12 @@ dan gelap**. Didefinisikan di `src/app/globals.css` dan dipetakan ke Tailwind le
 | `--venue-backdrop-top` / `-mid` / `-bottom` | `#16123A` / `#1E1648` / `#0F1838` | Langit di luar stadion: gradasi indigo → ungu → biru (tekstur `scene.background`, ikut di pratinjau dari kursi) |
 | `--venue-glow-pink` / `-blue` | pink / biru alpha ~0.15 | Cahaya lembut di langit: pink atas & kiri bawah, biru kanan bawah |
 | `--venue-panel` | `#191838` navy | Header, panel kategori, tooltip halaman venue (`.venue-theme` mengganti `--stage` di halaman ini saja) |
-| `--venue-ground` | `#0D0B22` navy sangat gelap | Lantai di luar stadion, polos dan menyatu dengan kabut & langit |
+| `--venue-ground` | `#0D0B22` navy sangat gelap | Lantai terjauh di luar taman, menyatu dengan kabut & langit |
+| `--venue-grass` / `-grass-dark` / `-grass-light` | hijau redup (malam) | Tanah taman bergradasi & halaman rumput antara plaza dan jalan lingkar |
+| `--venue-tree` / `-tree-dark` / `--venue-conifer` / `--venue-trunk` / `--venue-hedge` | hijau daun / cemara / kayu | Pohon bulat, cemara, batang, pagar tanaman di tepi plaza |
+| `--venue-plaza` / `--venue-asphalt` / `--venue-water` / `--venue-lamp` | batu hangat / aspal / biru kolam / kuning hangat | Plaza & jalan setapak / jalan lingkar / kolam & air mancur / lampu taman, genangan cahaya & garis jalan |
 
-Fokus ke stadion (mengikuti simulator kursi konser): di luar stadion tidak ada rumput/gedung, hanya lantai gelap. Dinding depan & belakang tribun digelapkan (warna verteks) supaya yang menonjol tribun berwarna kategori; blok floor dibingkai garis `--venue-4`; penonton & lightstick diwarnai warna kategori section bercampur putih. Atap cincin ala Camp Nou: membran tembus cahaya berpola bantalan yang menaungi seluruh tribun dari tepi luar sampai tepi lapangan, tengahnya terbuka; lampu LED di tepi dalam & luar (putih hangat di mode biasa, berganti warna kategori di mode konser, membran ikut menyala). Disembunyikan saat memilih kursi di satu section.
+Luar stadion = taman malam yang hidup (outdoor.tsx + outdoor-life.tsx): plaza berpagar tanaman, empat jalan setapak berderet pohon & lampu dengan genangan cahaya, rumpun pohon, kolam dengan air mancur & petak bunga, sabuk hutan di tepi, pengunjung berjalan di plaza & jalan setapak, mobil melaju di jalan lingkar (diam bila prefers-reduced-motion). Dinding depan & belakang tribun digelapkan (warna verteks) supaya yang menonjol tribun berwarna kategori; blok floor dibingkai garis `--venue-4`; penonton & lightstick diwarnai warna kategori section bercampur putih. Atap cincin ala Camp Nou: membran tembus cahaya berpola bantalan yang menaungi seluruh tribun dari tepi luar sampai tepi lapangan, tengahnya terbuka; lampu LED di tepi dalam & luar (putih hangat di mode biasa, berganti warna kategori di mode konser, membran ikut menyala). Disembunyikan saat memilih kursi di satu section.
 
 Aturan:
 
