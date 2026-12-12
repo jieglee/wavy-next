@@ -195,8 +195,19 @@ dan gelap**. Didefinisikan di `src/app/globals.css` dan dipetakan ke Tailwind le
 | `--venue-backdrop-top` / `-mid` / `-bottom` | `#2A2563` / `#3B2A72` / `#1B3366` | Langit di luar stadion: gradasi indigo → ungu → biru (tekstur `scene.background`, ikut di pratinjau dari kursi) |
 | `--venue-glow-pink` / `-blue` | pink / biru alpha ~0.3 | Cahaya lembut di langit: pink atas & kiri bawah, biru kanan bawah |
 | `--venue-panel` | `#191838` navy | Header, panel kategori, tooltip halaman venue (`.venue-theme` mengganti `--stage` di halaman ini saja) |
+| `--venue-grass` / `-grass-dark` / `--venue-tree` / `--venue-trunk` | hijau / kayu | Rumput & pohon luar stadion |
+| `--venue-plaza` / `--venue-asphalt` | beton lilac / aspal | Plaza di kaki stadion & jalan setapak / jalan lingkar |
+| `--venue-building` / `--venue-window` / `--venue-lamp` | ungu tua / kuning hangat | Gedung rendah, jendela menyala, lampu jalan |
 
 Aturan:
+
+- **Luar stadion** (`outdoor.tsx`): rumput melingkar, plaza beton di kaki stadion, jalan lingkar aspal bergaris tepi,
+  8 jalan setapak lurus ke luar, pohon (low-poly, jumlah ikut kualitas), lampu jalan menyala di sisi luar jalan, dan
+  gedung rendah berjendela menyala di pinggir. Tanpa raycast, posisi deterministik.
+- **Penonton** (`Audience` di `seat-models.tsx`): setiap kursi/area yang terisi (kursi terjual, kepadatan section,
+  section habis) diisi orang low-poly (badan + kepala) yang memegang lightstick dengan ujung menyala pink/putih/ungu;
+  di mode konser cahaya lightstick beranimasi tetap di ujung yang sama (`stickTip`). Kursi berpenonton tetap berwarna
+  kategori (digelapkan 45%), permukaan section memakai 78% warna kategori supaya tiap section terbaca dari jauh.
 
 - **Warna kategori** diberikan berurutan sesuai urutan kategori dari API (`CATEGORY_TOKENS` di
   `src/lib/venue/colors.ts`); kategori ke-7 dan seterusnya mengulang dari `--venue-1`. Warna yang sama dipakai di peta

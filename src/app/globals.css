@@ -332,6 +332,16 @@ body {
   --venue-glow-pink: rgb(255 79 163 / 0.3);
   --venue-glow-blue: rgb(70 150 255 / 0.28);
   --venue-panel: #191838;
+  /* Luar stadion (outdoor.tsx): rumput & pohon, plaza beton, jalan aspal, gedung, jendela & lampu jalan. */
+  --venue-grass: #2E7D4F;
+  --venue-grass-dark: #1F5E3A;
+  --venue-tree: #3FA266;
+  --venue-trunk: #6B4A3A;
+  --venue-plaza: #9C98B8;
+  --venue-asphalt: #3B3F57;
+  --venue-building: #514F7D;
+  --venue-window: #FFD98A;
+  --venue-lamp: #FFE7A8;
 
   --success: #047857;
   --warning: #B45309;

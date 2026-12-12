@@ -23,10 +23,12 @@ import type { SectionInfo } from "@/lib/venue/sections";
 import { sectionSeats, type SeatSpot } from "@/lib/venue/seats";
 import { PREVIEW_H, PREVIEW_W, type SeatState } from "@/lib/venue/seat-pick";
 import { ellipseShapeGeometry, labelTexture, sectionGeometry } from "./geometry";
+import { Outdoor } from "./outdoor";
 import { ConcertStage, LIGHT_WHITE, Lightsticks, RoofLights, type FxQuality } from "./concert-fx";
 import {
   buildLightsticks,
   concreteColor,
+  Audience,
   CrowdSeats,
   DetailSeats,
   NearChairs,
@@ -137,7 +139,7 @@ function surfaceColor(palette: VenuePalette, s: SectionInfo | undefined, hovered
   if (!s || s.status === "unmapped" || !s.token) c = concrete;
   else if (s.status === "soldout") c = concrete.lerp(col(palette["muted-foreground"]), 0.3);
   else if (s.status === "offsale") c = concrete.lerp(col(palette[s.token]), 0.18);
-  else c = concrete.lerp(col(palette[s.token]), 0.55);
+  else c = concrete.lerp(col(palette[s.token]), 0.78);
   const lift = selected ? 0.45 : hovered ? 0.28 : 0;
   if (lift) c.lerp(LIGHT_WHITE, lift);
   return c;
@@ -201,16 +203,13 @@ function FloorBlocks({ layout, palette, ix }: { layout: VenueLayout; palette: Ve
   );
 }
 
-function Field({ layout, palette, concert }: { layout: VenueLayout; palette: VenuePalette; concert: boolean }) {
-  const outer = outerRadii(layout);
+function Field({ layout, palette, concert, rich }: { layout: VenueLayout; palette: VenuePalette; concert: boolean; rich: boolean }) {
   const pitch = useMemo(() => ellipseShapeGeometry(layout.rx, layout.rz), [layout.rx, layout.rz]);
-  const ground = useMemo(() => ellipseShapeGeometry(outer.rx + 40, outer.rz + 40), [outer.rx, outer.rz]);
-  useEffect(() => () => [pitch, ground].forEach((g) => g.dispose()), [pitch, ground]);
+  useEffect(() => () => pitch.dispose(), [pitch]);
   return (
     <group>
-      <mesh geometry={ground} position={[0, -0.05, 0]}>
-        <meshStandardMaterial color={mix(palette["venue-sky"], palette.stage, 0.4)} roughness={1} />
-      </mesh>
+      {/* luar stadion: rumput, plaza, jalan lingkar, jalan setapak, pohon, lampu, gedung */}
+      <Outdoor layout={layout} palette={palette} rich={rich} />
       <mesh geometry={pitch} position={[0, 0.01, 0]}>
         <meshStandardMaterial
           color={
@@ -562,7 +561,7 @@ export default function StadiumScene({
       <hemisphereLight args={[col(palette["venue-haze"]), col(palette["venue-sky"]), concert ? 0.9 : 1.1]} />
       <directionalLight position={[R, roof * 3, R * 0.5]} intensity={1.2} />
       <directionalLight position={[-R, roof * 2, -R * 0.4]} intensity={0.5} color={col(palette["venue-6"])} />
-      <Field layout={layout} palette={palette} concert={concert} />
+      <Field layout={layout} palette={palette} concert={concert} rich={fx.rich} />
       <Bowl layout={layout} sections={sections} palette={palette} ix={ix} />
       <FloorBlocks layout={layout} palette={palette} ix={ix} />
       <CrowdSeats
@@ -576,6 +575,7 @@ export default function StadiumScene({
         hide={seatDetail?.key ?? null}
         hideNear={hideNear}
       />
+      <Audience all={all} info={ix.info} board={board} palette={palette} concert={concert} hideNear={hideNear} />
       {seatDetail && (
         <DetailSeats
           sectionKey={seatDetail.key}
