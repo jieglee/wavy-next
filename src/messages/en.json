@@ -1256,40 +1256,296 @@
             ]
         },
         "terms": {
-            "title": "Terms & conditions",
-            "updated": "November 28, 2026",
-            "intro": "Wavy is a school competency exam (UKK) project for a concert ticketing system. By using Wavy you agree to these terms.",
-            "sections": [
+            "title": "Terms and Conditions",
+            "updated": "December 14, 2026",
+            "back": "Back",
+            "intro": "WAVY Terms and Conditions for Buyers and Event Creators. By using Wavy you agree to these terms.",
+            "parts": [
                 {
-                    "title": "Service status",
-                    "body": [
-                        "Wavy is built for learning and demonstration. Events, prices, and transactions do not represent real ticket sales.",
-                        "Payments run on Midtrans sandbox mode, so no real money is charged."
+                    "title": "Buyer",
+                    "intro": [
+                        {
+                            "type": "p",
+                            "text": "Wavy is a school competency exam (UKK) project for a concert ticketing system. By using Wavy you agree to these terms."
+                        }
+                    ],
+                    "sections": [
+                        {
+                            "title": "A. Service Status",
+                            "blocks": [
+                                {
+                                    "type": "ol",
+                                    "items": [
+                                        {
+                                            "text": "Wavy is built for learning and demonstration. Events, prices, and transactions do not represent real ticket sales."
+                                        },
+                                        {
+                                            "text": "Payments run on Midtrans sandbox mode, so no real money is charged."
+                                        }
+                                    ]
+                                }
+                            ]
+                        },
+                        {
+                            "title": "B. Account",
+                            "blocks": [
+                                {
+                                    "type": "ol",
+                                    "items": [
+                                        {
+                                            "text": "You are responsible for the email you sign in with. Never share your OTP code."
+                                        }
+                                    ]
+                                }
+                            ]
+                        },
+                        {
+                            "title": "C. Orders",
+                            "blocks": [
+                                {
+                                    "type": "ol",
+                                    "items": [
+                                        {
+                                            "text": "One order holds one ticket category, up to 4 tickets."
+                                        },
+                                        {
+                                            "text": "Orders not paid within 15 minutes expire automatically."
+                                        },
+                                        {
+                                            "text": "Orders are rejected when:",
+                                            "sub": [
+                                                "sales have not opened;",
+                                                "sales have closed; or",
+                                                "the quota is not enough."
+                                            ]
+                                        }
+                                    ]
+                                }
+                            ]
+                        },
+                        {
+                            "title": "D. Tickets",
+                            "blocks": [
+                                {
+                                    "type": "ol",
+                                    "items": [
+                                        {
+                                            "text": "A ticket is valid for one entry."
+                                        },
+                                        {
+                                            "text": "A scanned QR cannot be used again."
+                                        },
+                                        {
+                                            "text": "Transferring a ticket to another account invalidates the old QR."
+                                        }
+                                    ]
+                                }
+                            ]
+                        },
+                        {
+                            "title": "E. Events & Tickets",
+                            "blocks": [
+                                {
+                                    "type": "ol",
+                                    "items": [
+                                        {
+                                            "text": "Event details, schedules, ticket categories, and quotas are managed by the Wavy team."
+                                        },
+                                        {
+                                            "text": "The Wavy team can change an event, close its sales, or reopen them."
+                                        }
+                                    ]
+                                }
+                            ]
+                        }
                     ]
                 },
                 {
-                    "title": "Account",
-                    "body": [
-                        "You are responsible for the email you sign in with. Never share your OTP code."
-                    ]
-                },
-                {
-                    "title": "Orders",
-                    "body": [
-                        "One order holds one ticket category, up to 4 tickets. Orders not paid within 15 minutes expire automatically.",
-                        "Orders are rejected when sales have not opened, have closed, or the quota is not enough."
-                    ]
-                },
-                {
-                    "title": "Tickets",
-                    "body": [
-                        "A ticket is valid for one entry. A scanned QR cannot be used again. Transferring a ticket to another account invalidates the old QR."
-                    ]
-                },
-                {
-                    "title": "Events & tickets",
-                    "body": [
-                        "Event details, schedules, ticket categories, and quotas are managed by the Wavy team. The Wavy team can change an event, close its sales, or reopen them."
+                    "title": "Event Creator",
+                    "intro": [
+                        {
+                            "type": "p",
+                            "text": "Hello, welcome to wavy.com, which is managed and owned by the company operating WAVY, as the owner of the WAVY brand (the \"Site\")."
+                        },
+                        {
+                            "type": "p",
+                            "text": "WAVY is a technology platform that provides services to make it easier for users, and give them the best experience, in enjoying a wide range of events, and that helps event creators hold and manage events (hereinafter referred to as \"WAVY\" or \"We\")."
+                        },
+                        {
+                            "type": "p",
+                            "text": "Every individual or legal entity that uses, accesses, utilizes and/or creates an account on Our Site (hereinafter referred to as \"You\") is deemed to have understood, read, accepted, and agreed to the terms of use of the Site and WAVY services as set out below (hereinafter referred to as the \"Terms of Use\")."
+                        },
+                        {
+                            "type": "p",
+                            "text": "These Terms of Use constitute a valid and binding agreement between You and WAVY. Please cancel Your account and/or leave the Site and do not use, access, and/or utilize this Site if You do not agree to, or do not wish to be bound by, these Terms of Use."
+                        },
+                        {
+                            "type": "strong",
+                            "text": "PLEASE READ THE WAVY TERMS OF USE AND PRIVACY POLICY CAREFULLY BEFORE USING THE WAVY SITE AND SERVICES FOR THE FIRST TIME. BY REGISTERING, CREATING AN ACCOUNT AND/OR USING THE WAVY SITE OR SERVICES, YOU PERSONALLY AND/OR THE LEGAL ENTITY YOU REPRESENT DECLARE THAT YOU HAVE UNDERSTOOD AND AGREE TO COMPLY WITH AND BE BOUND BY ALL OF THESE TERMS OF USE AND THE WAVY PRIVACY POLICY. YOU ALSO REPRESENT AND WARRANT THAT YOU ARE AN INDIVIDUAL OR A REPRESENTATIVE OF A LEGAL ENTITY WHO IS LEGALLY VALID AND AUTHORIZED TO ACT AND TO BIND YOURSELF TO THIS AGREEMENT."
+                        }
+                    ],
+                    "sections": [
+                        {
+                            "title": "A. Definitions & Interpretations",
+                            "blocks": [
+                                {
+                                    "type": "ol",
+                                    "items": [
+                                        {
+                                            "text": "\"Event Creator\" means You, an individual or legal entity that registers as an event organizer on the Site and has been approved by WAVY."
+                                        },
+                                        {
+                                            "text": "\"Backstage\" means the management area of the Site that Event Creators use to manage their own events, artists, ticket categories, sales, attendees, and staff."
+                                        },
+                                        {
+                                            "text": "\"Event\" means an event created and managed by an Event Creator through Backstage."
+                                        },
+                                        {
+                                            "text": "\"Buyer\" means a user who purchases Tickets through the Site or the WAVY app."
+                                        },
+                                        {
+                                            "text": "\"Ticket\" means an electronic ticket containing a QR code and ticket code issued by WAVY for an Event."
+                                        },
+                                        {
+                                            "text": "\"Staff\" means gate officers created and assigned by an Event Creator to scan Tickets through the WAVY app."
+                                        },
+                                        {
+                                            "text": "\"Admin\" means the WAVY team that manages the platform, including verifying Event Creators."
+                                        }
+                                    ]
+                                }
+                            ]
+                        },
+                        {
+                            "title": "B. Registration & Account",
+                            "blocks": [
+                                {
+                                    "type": "ol",
+                                    "items": [
+                                        {
+                                            "text": "Event Creator registration takes two steps:",
+                                            "sub": [
+                                                "filling in the organizer details; and",
+                                                "verifying the email with an OTP code."
+                                            ]
+                                        },
+                                        {
+                                            "text": "After registering, Your account awaits Admin approval. Admin may approve or reject the registration, stating the reason."
+                                        },
+                                        {
+                                            "text": "Your account status (pending, rejected with its reason, or suspended) is shown when You sign in to Backstage."
+                                        },
+                                        {
+                                            "text": "You sign in to Backstage with an email and password. You are responsible for the email and password You use."
+                                        }
+                                    ]
+                                }
+                            ]
+                        },
+                        {
+                            "title": "C. Event Management",
+                            "blocks": [
+                                {
+                                    "type": "ol",
+                                    "items": [
+                                        {
+                                            "text": "You can only view and manage Your own data, including events, artists, ticket categories, and staff."
+                                        },
+                                        {
+                                            "text": "An Event can only be published if it has a description and at least one active ticket category."
+                                        },
+                                        {
+                                            "text": "Each ticket category has a sales period and an active status. The sales status is calculated automatically:",
+                                            "sub": [
+                                                "inactive categories are hidden from Buyers;",
+                                                "categories of an unpublished event are closed;",
+                                                "outside the sales period, a category is upcoming or closed; and",
+                                                "a category whose quota has run out is sold out."
+                                            ]
+                                        },
+                                        {
+                                            "text": "The specific terms and conditions of each Event are filled in by You and shown to Buyers on the event page."
+                                        }
+                                    ]
+                                }
+                            ]
+                        },
+                        {
+                            "title": "D. Sales & Payments",
+                            "blocks": [
+                                {
+                                    "type": "ol",
+                                    "items": [
+                                        {
+                                            "text": "One order holds one ticket category, up to 4 tickets. Orders not paid within 15 minutes expire automatically."
+                                        },
+                                        {
+                                            "text": "Used quota is calculated from paid orders and pending orders that have not expired, so tickets are never sold beyond the quota."
+                                        },
+                                        {
+                                            "text": "Payments run on Midtrans sandbox mode. Payments can also be verified manually by Admin or by the Event Creator who owns the event, and every verification is recorded together with the party who made it."
+                                        },
+                                        {
+                                            "text": "Refunds are not automatic and are processed through the Sales menu in Backstage."
+                                        }
+                                    ]
+                                }
+                            ]
+                        },
+                        {
+                            "title": "E. Staff & Ticket Validation",
+                            "blocks": [
+                                {
+                                    "type": "ol",
+                                    "items": [
+                                        {
+                                            "text": "You can create, assign, and deactivate Staff for Your Events."
+                                        },
+                                        {
+                                            "text": "Ticket QR codes are digitally signed. Each Ticket is valid for one entry, and duplicate scans are recorded and shown in the Validation menu."
+                                        },
+                                        {
+                                            "text": "Staff can scan Tickets without an internet connection. Ticket data stored on a Staff device holds only minimum data, without email, phone number, or national ID number (NIK)."
+                                        },
+                                        {
+                                            "text": "Ticket data on a Staff device is deleted when the Event ends, when the Staff is deactivated, or when the Staff signs out of the app."
+                                        }
+                                    ]
+                                }
+                            ]
+                        },
+                        {
+                            "title": "F. Account Suspension",
+                            "blocks": [
+                                {
+                                    "type": "ol",
+                                    "items": [
+                                        {
+                                            "text": "Admin may suspend an Event Creator account, stating the reason. The suspension takes effect immediately, and the account can be reactivated. A notification is sent to Your email."
+                                        },
+                                        {
+                                            "text": "While the account is suspended, Your Events are hidden from Buyers and new orders are rejected. Tickets already issued remain valid and can be scanned."
+                                        }
+                                    ]
+                                }
+                            ]
+                        },
+                        {
+                            "title": "G. Service Status",
+                            "blocks": [
+                                {
+                                    "type": "ol",
+                                    "items": [
+                                        {
+                                            "text": "WAVY is built for learning and demonstration (a school competency exam project). Events, prices, and transactions do not represent real ticket sales."
+                                        },
+                                        {
+                                            "text": "Payments run on Midtrans sandbox mode, so no real money is charged."
+                                        }
+                                    ]
+                                }
+                            ]
+                        }
                     ]
                 }
             ]
