@@ -1,14 +1,10 @@
 import { Fragment } from "react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import Footer from "@/components/landing/footer";
 import { TermsBackButton } from "@/components/info/terms-back-button";
+import { getTermsParts, type TermsBlock } from "@/content/terms";
 
-type ListItem = { text: string; sub?: string[] };
-type Block = { type: "p"; text: string } | { type: "strong"; text: string } | { type: "ol"; items: ListItem[] };
-type Section = { title: string; blocks: Block[] };
-type Part = { title: string; intro: Block[]; sections: Section[] };
-
-function Blocks({ blocks }: { blocks: Block[] }) {
+function Blocks({ blocks }: { blocks: TermsBlock[] }) {
   return blocks.map((b, i) => {
     if (b.type === "ol") {
       return (
@@ -25,9 +21,23 @@ function Blocks({ blocks }: { blocks: Block[] }) {
                   ))}
                 </ol>
               )}
+              {item.paras && (
+                <div className="mt-3 space-y-3">
+                  {item.paras.map((s, k) => (
+                    <p key={k}>{s}</p>
+                  ))}
+                </div>
+              )}
             </li>
           ))}
         </ol>
+      );
+    }
+    if (b.type === "h") {
+      return (
+        <p key={i} className="pt-1 font-bold text-foreground">
+          {b.text}
+        </p>
       );
     }
     return (
@@ -40,13 +50,13 @@ function Blocks({ blocks }: { blocks: Block[] }) {
 
 /**
  * Syarat dan Ketentuan: satu dokumen legal panjang (Pembeli + Kreator Event), dibaca dengan scroll.
- * Grid: baseline — satu kolom baca max ~42rem, header sticky dengan tombol kembali.
- * Konten di messages `InfoPages.terms` (title, updated, back, parts[] → intro[] + sections[] → blocks[]).
+ * Grid: baseline — satu kolom baca max ~42rem, header sticky dengan tombol kembali, teks rata kanan-kiri.
+ * Label UI di messages `InfoPages.terms`; isi dokumen di `src/content/terms` (id/en, dipilih dari locale).
  */
 export function TermsDocument() {
   const t = useTranslations("InfoPages.terms");
   const common = useTranslations("InfoPages");
-  const parts = t.raw("parts") as Part[];
+  const parts = getTermsParts(useLocale());
 
   return (
     <div className="flex min-h-screen flex-col bg-background">
@@ -57,11 +67,11 @@ export function TermsDocument() {
         </div>
       </header>
 
-      <main className="mx-auto w-full max-w-2xl flex-1 px-7 pb-16 pt-8 text-base leading-7 text-foreground/80 [overflow-wrap:anywhere] sm:pt-10 sm:text-[17px] sm:leading-8">
-        <h1 className="font-display text-[26px] font-bold leading-tight tracking-tight text-foreground sm:text-[32px]">
+      <main className="mx-auto w-full max-w-2xl flex-1 px-7 pb-16 pt-8 text-justify text-base leading-7 text-foreground/80 hyphens-auto [overflow-wrap:anywhere] sm:pt-10 sm:text-[17px] sm:leading-8">
+        <h1 className="text-left font-display text-[26px] font-bold leading-tight tracking-tight text-foreground sm:text-[32px]">
           {t("title")}
         </h1>
-        <p className="mt-2 text-sm text-muted-foreground">{common("updated", { date: t("updated") })}</p>
+        <p className="mt-2 text-left text-sm text-muted-foreground">{common("updated", { date: t("updated") })}</p>
 
         {parts.map((part, i) => (
           <Fragment key={part.title}>
@@ -69,14 +79,14 @@ export function TermsDocument() {
             <section aria-labelledby={`terms-part-${i}`} className="space-y-5">
               <h2
                 id={`terms-part-${i}`}
-                className="font-display text-2xl font-bold leading-tight tracking-tight text-foreground sm:text-[28px]"
+                className="text-left font-display text-2xl font-bold leading-tight tracking-tight text-foreground sm:text-[28px]"
               >
                 {part.title}
               </h2>
               <Blocks blocks={part.intro} />
               {part.sections.map((s) => (
                 <div key={s.title} className="space-y-4 pt-3">
-                  <h3 className="font-display text-lg font-bold leading-snug text-foreground sm:text-xl">{s.title}</h3>
+                  <h3 className="text-left font-display text-lg font-bold leading-snug text-foreground sm:text-xl">{s.title}</h3>
                   <Blocks blocks={s.blocks} />
                 </div>
               ))}
