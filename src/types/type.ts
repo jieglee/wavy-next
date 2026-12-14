@@ -6,6 +6,8 @@ export interface Concert {
   event_type?: string;
   venue: string;
   date: string;
+  /** jam selesai opsional (migration 022); null = hanya jam mulai yang ditampilkan */
+  end_date?: string | null;
   poster_url: string;
   banner_url?: string;
   status: string;

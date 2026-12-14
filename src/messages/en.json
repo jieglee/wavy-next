@@ -651,6 +651,7 @@
         "priceFrom": "Price starting from",
         "priceFromShort": "From",
         "schedule": "{date}, {start} - {end} WIB",
+        "scheduleStart": "{date}, {start} WIB",
         "performer": "Performer",
         "seatmap": "Seat map",
         "defaultTerms": "- Purchased tickets cannot be exchanged or refunded.\n- The promoter is not responsible for tickets bought outside the official platform.\n- Fan benefits apply only to certain ticket categories.\n- Professional cameras & livestreaming are not allowed without permission.\n- No admission for infants & children below 7 years old.",
@@ -1964,6 +1965,9 @@
             "imageOptional": "Images are optional; without one, a cover with the event title is shown.",
             "date": "Start date & time (WIB)",
             "dateHint": "The event is considered over 24 hours after it starts.",
+            "endDate": "End time (WIB)",
+            "endDateHint": "Optional. Shown as a time range on the event detail, e.g. 20:00 - 22:30 WIB.",
+            "errEndBeforeStart": "End time must be after the start time.",
             "venue": "Venue",
             "venueHint": "Place and city, e.g. Hall Cempaka, Surabaya.",
             "salesInfo": "This window limits every ticket category. Each category can have its own period inside it (Ticket categories menu).",
@@ -2014,7 +2018,8 @@
                 "checkin": "Check-in statistics",
                 "scan": "Scan QR",
                 "staff": "Event staff",
-                "venue": "Venue & sections"
+                "venue": "Venue & sections",
+                "seatmap": "Seat map"
             },
             "publish": "Publish",
             "published": "Event published",
@@ -2181,7 +2186,17 @@
             "previewDraft": "Draft preview — not visible to customers yet. Inactive categories are hidden.",
             "previewLive": "Preview of the concert page as customers see it. Inactive categories are hidden.",
             "previewClose": "Close preview",
-            "previewTitle": "Concert page preview"
+            "previewTitle": "Concert page preview",
+            "seatmapTitle": "Seat map",
+            "seatmapHint": "Seat map & price list images, up to {max}. Shown in the Seat Map menu in the app and on the concert page. Click Save when done.",
+            "seatmapName": "Caption (optional)",
+            "seatmapNamePlaceholder": "E.g. Istora Senayan seat map",
+            "seatmapSave": "Save seat map",
+            "seatmapSaving": "Saving...",
+            "seatmapSaved": "Seat map saved",
+            "seatmapEmpty": "No seat map images yet",
+            "seatmapEmptyText": "Without images, the Seat Map menu only shows the category price list.",
+            "seatmapAlt": "Seat map image {n}"
         },
         "reports": {
             "title": "Reports",
