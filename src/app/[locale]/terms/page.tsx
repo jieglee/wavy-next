@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
-import { InfoPage } from "@/components/info/info-page";
+import { TermsDocument } from "@/components/info/terms-document";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale } = await params;
@@ -9,5 +9,5 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
 }
 
 export default function TermsPage() {
-  return <InfoPage page="terms" />;
+  return <TermsDocument />;
 }
