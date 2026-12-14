@@ -13,7 +13,7 @@ export function TermsBackButton({ label }: { label: string }) {
       onClick={() => (window.history.length > 1 ? router.back() : router.push("/"))}
       className="-ml-2 grid h-10 w-10 shrink-0 place-items-center rounded-full text-foreground transition hover:bg-muted focus-visible:outline-2 focus-visible:outline-primary"
     >
-      <ArrowLeft className="h-6 w-6" strokeWidth={2.2} />
+      <ArrowLeft className="h-7 w-7" strokeWidth={2.2} />
     </button>
   );
 }

@@ -1259,7 +1259,10 @@
             "title": "Syarat dan Ketentuan",
             "updated": "14 Desember 2026",
             "back": "Kembali",
-            "intro": "Syarat dan Ketentuan WAVY untuk Pembeli dan Kreator Event. Dengan memakai Wavy, kamu menyetujui ketentuan berikut."
+            "intro": "Syarat dan Ketentuan WAVY untuk Pembeli dan Kreator Event. Dengan memakai Wavy, kamu menyetujui ketentuan berikut.",
+            "home": "Beranda",
+            "breadcrumb": "Navigasi halaman",
+            "navLabel": "Bagian dokumen"
         },
         "privacy": {
             "title": "Kebijakan privasi",
