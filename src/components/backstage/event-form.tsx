@@ -29,6 +29,7 @@ type FormState = {
   event_type: string;
   venue: string;
   date: string;
+  end_date: string;
   poster_url: string;
   banner_url: string;
   sales_start_at: string;
@@ -39,7 +40,7 @@ type FieldKey = keyof FormState;
 // field -> tab tempat field itu berada (untuk pindah ke tab yang berisi error)
 const FIELDS_BY_TAB: Record<Tab, FieldKey[]> = {
   general: ["organizer_id", "title", "artist_id", "category", "event_type", "poster_url", "banner_url"],
-  schedule: ["venue", "date"],
+  schedule: ["venue", "date", "end_date"],
   sales: ["sales_start_at", "sales_end_at"],
 };
 const TAB_OF = Object.fromEntries(
@@ -54,6 +55,7 @@ const fromEvent = (ev: StudioEvent | undefined, organizerId?: number): FormState
   event_type: ev?.event_type && isEventType(ev.event_type) ? ev.event_type : "lainnya",
   venue: ev?.venue ?? "",
   date: toWibInput(ev?.date),
+  end_date: toWibInput(ev?.end_date),
   poster_url: ev?.poster_url ?? "",
   banner_url: ev?.banner_url ?? "",
   sales_start_at: toWibInput(ev?.sales_start_at),
@@ -102,6 +104,7 @@ export function EventForm({ event, onSaved }: { event?: StudioEvent & { descript
     if (!form.category.trim()) out.category = t("errRequired");
     if (!form.venue.trim()) out.venue = t("errRequired");
     if (!form.date) out.date = t("errRequired");
+    if (form.date && form.end_date && form.end_date <= form.date) out.end_date = t("errEndBeforeStart");
     if (form.sales_start_at && form.sales_end_at && form.sales_end_at <= form.sales_start_at) out.sales_end_at = t("errSalesOrder");
     if (form.date && form.sales_end_at && form.sales_end_at > form.date) out.sales_end_at = t("errSalesAfterEvent");
     if (form.date && form.sales_start_at && form.sales_start_at >= form.date) out.sales_start_at = t("errSalesStartAfterEvent");
@@ -127,6 +130,7 @@ export function EventForm({ event, onSaved }: { event?: StudioEvent & { descript
       event_type: form.event_type,
       venue: form.venue.trim(),
       date: fromWibInput(form.date),
+      end_date: fromWibInput(form.end_date),
       poster_url: form.poster_url.trim(),
       banner_url: form.banner_url.trim(),
       description: event?.description ?? "",
@@ -284,6 +288,16 @@ export function EventForm({ event, onSaved }: { event?: StudioEvent & { descript
             <>
               <Field label={t("date")} htmlFor="ev-date" hint={t("dateHint")} error={errors.date}>
                 <input id="ev-date" type="datetime-local" className={`${inputCls} font-mono`} value={form.date} onChange={onInput("date")} />
+              </Field>
+              <Field label={t("endDate")} htmlFor="ev-end-date" hint={t("endDateHint")} error={errors.end_date}>
+                <input
+                  id="ev-end-date"
+                  type="datetime-local"
+                  className={`${inputCls} font-mono`}
+                  value={form.end_date}
+                  min={form.date || undefined}
+                  onChange={onInput("end_date")}
+                />
               </Field>
               <Field label={t("venue")} htmlFor="ev-venue" hint={t("venueHint")} error={errors.venue}>
                 <input id="ev-venue" className={inputCls} value={form.venue} onChange={onInput("venue")} maxLength={300} />

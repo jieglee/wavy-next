@@ -20,12 +20,13 @@ export default function ConcertHero({ concert }: { concert: ConcertDetail }) {
   const t = useTranslations("ConcertDetail");
   const format = useFormatter();
   const dateObj = new Date(concert.date);
-  const endDate = new Date(dateObj.getTime() + 2 * 60 * 60 * 1000);
+  // jam selesai hanya ditampilkan bila diisi EO (tidak ditebak)
+  const endDate = concert.end_date ? new Date(concert.end_date) : null;
   const time = { hour: "2-digit", minute: "2-digit", hour12: false, timeZone: "Asia/Jakarta" } as const;
-  const schedule = t("schedule", {
+  const schedule = t(endDate ? "schedule" : "scheduleStart", {
     date: format.dateTime(dateObj, { day: "numeric", month: "short", year: "numeric", timeZone: "Asia/Jakarta" }),
     start: format.dateTime(dateObj, time),
-    end: format.dateTime(endDate, time),
+    end: endDate ? format.dateTime(endDate, time) : "",
   });
 
   return (

@@ -651,6 +651,7 @@
         "priceFrom": "Harga mulai dari",
         "priceFromShort": "Mulai dari",
         "schedule": "{date}, {start} - {end} WIB",
+        "scheduleStart": "{date}, {start} WIB",
         "performer": "Penampil",
         "seatmap": "Denah tempat duduk",
         "defaultTerms": "- Tiket yang sudah dibeli tidak dapat ditukar atau dikembalikan.\n- Promotor tidak bertanggung jawab atas tiket di luar platform resmi.\n- Fan benefit hanya berlaku untuk kategori tiket tertentu.\n- Kamera profesional & livestream tidak diizinkan tanpa izin.\n- Anak di bawah 7 tahun tidak diperbolehkan masuk.",
@@ -1967,6 +1968,9 @@
             "imageOptional": "Gambar opsional; tanpa gambar dipakai sampul bertuliskan judul event.",
             "date": "Tanggal & jam mulai (WIB)",
             "dateHint": "Event dianggap selesai 24 jam setelah jam mulai.",
+            "endDate": "Jam selesai (WIB)",
+            "endDateHint": "Opsional. Ditampilkan sebagai rentang jam di detail event, mis. 20.00 - 22.30 WIB.",
+            "errEndBeforeStart": "Jam selesai harus setelah jam mulai.",
             "venue": "Lokasi",
             "venueHint": "Nama tempat dan kota, mis. Hall Cempaka, Surabaya.",
             "salesInfo": "Tenggat ini membatasi semua kategori tiket. Tiap kategori bisa punya periode sendiri di dalam tenggat ini (menu Kategori tiket).",
@@ -2017,7 +2021,8 @@
                 "checkin": "Statistik check-in",
                 "scan": "Scan QR",
                 "staff": "Staff event",
-                "venue": "Venue & section"
+                "venue": "Venue & section",
+                "seatmap": "Denah kursi"
             },
             "publish": "Publish",
             "published": "Event dipublikasikan",
@@ -2184,7 +2189,17 @@
             "previewDraft": "Pratinjau draft — belum terlihat pelanggan. Kategori nonaktif disembunyikan.",
             "previewLive": "Pratinjau halaman konser seperti yang dilihat pelanggan. Kategori nonaktif disembunyikan.",
             "previewClose": "Tutup pratinjau",
-            "previewTitle": "Pratinjau halaman konser"
+            "previewTitle": "Pratinjau halaman konser",
+            "seatmapTitle": "Denah kursi",
+            "seatmapHint": "Gambar denah & daftar harga, maksimal {max}. Tampil di menu Denah Kursi di app dan halaman konser. Klik Simpan setelah selesai.",
+            "seatmapName": "Keterangan (opsional)",
+            "seatmapNamePlaceholder": "Mis. Denah Istora Senayan",
+            "seatmapSave": "Simpan denah",
+            "seatmapSaving": "Menyimpan...",
+            "seatmapSaved": "Denah kursi disimpan",
+            "seatmapEmpty": "Belum ada gambar denah",
+            "seatmapEmptyText": "Tanpa gambar, menu Denah Kursi hanya menampilkan daftar harga kategori.",
+            "seatmapAlt": "Gambar denah {n}"
         },
         "reports": {
             "title": "Rekap data",

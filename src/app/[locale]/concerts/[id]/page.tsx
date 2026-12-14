@@ -138,12 +138,13 @@ export default function ConcertDetailPage({ params }: { params: Promise<{ id: st
   const hasSeatmap = !!(concert.seatmap?.images?.length);
 
   const dateObj = new Date(concert.date);
-  const endDate = new Date(dateObj.getTime() + 2 * 60 * 60 * 1000);
+  // jam selesai hanya ditampilkan bila diisi EO (tidak ditebak)
+  const endDate = concert.end_date ? new Date(concert.end_date) : null;
   const hourFmt = { hour: "2-digit", minute: "2-digit", hour12: false, timeZone: "Asia/Jakarta" } as const;
-  const schedule = tDetail("schedule", {
+  const schedule = tDetail(endDate ? "schedule" : "scheduleStart", {
     date: format.dateTime(dateObj, { day: "numeric", month: "short", year: "numeric", timeZone: "Asia/Jakarta" }),
     start: format.dateTime(dateObj, hourFmt),
-    end: format.dateTime(endDate, hourFmt),
+    end: endDate ? format.dateTime(endDate, hourFmt) : "",
   });
 
   const tabs = [

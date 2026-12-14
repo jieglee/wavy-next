@@ -19,6 +19,8 @@ export interface StudioEvent {
   event_type?: string;
   venue: string;
   date: string;
+  /** jam selesai opsional (migration 022); null = belum diisi */
+  end_date?: string | null;
   poster_url: string;
   /** landscape (mis. 1920x1080); "" = tidak ada */
   banner_url?: string;
@@ -69,6 +71,8 @@ export interface StudioEventDetail extends StudioEvent {
   lineup: LineupArtist[];
   terms: TermsGroup[];
   terms_conditions: string;
+  /** gambar denah kursi; null = belum ada */
+  seatmap?: { name: string; images: string[] } | null;
 }
 
 export interface StudioArtist {
