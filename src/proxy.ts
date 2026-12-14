@@ -3,6 +3,7 @@ import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 import { routing } from "./i18n/routing";
 import { BACKSTAGE_TOKEN_COOKIE, backstageTokenRole } from "./lib/backstage-token";
+import { STAFF_TOKEN_COOKIE, staffTokenValid } from "./lib/staff-token";
 
 const intlProxy = createMiddleware(routing);
 
@@ -25,14 +26,24 @@ function split(pathname: string, savedLocale: string | undefined) {
  *   /backstage/*            tanpa sesi -> /creator/login (EO) — admin masuk lewat /admin/login
  *   /creator/login, /admin/login dengan sesi -> /backstage/dashboard
  *   /admin, /admin/*        (portal admin v2) -> /backstage/* yang setara
+ * Mode staff (petugas gate) memakai cookie sendiri:
+ *   /staff/*                tanpa sesi staff -> /staff/login
+ *   /staff/login            dengan sesi staff -> /staff
  */
 export function proxy(request: NextRequest) {
   const { locale, path } = split(request.nextUrl.pathname, request.cookies.get("NEXT_LOCALE")?.value);
   const role = backstageTokenRole(request.cookies.get(BACKSTAGE_TOKEN_COOKIE)?.value);
   const hasCookie = request.cookies.has(BACKSTAGE_TOKEN_COOKIE);
 
+  const staffOk = staffTokenValid(request.cookies.get(STAFF_TOKEN_COOKIE)?.value);
+  const staffCookie = request.cookies.has(STAFF_TOKEN_COOKIE);
+
   let target: string | null = null;
-  if (path === "/backstage" || path.startsWith("/backstage/")) {
+  if (path === "/staff/login") {
+    if (staffOk) target = "/staff";
+  } else if (path === "/staff" || path.startsWith("/staff/")) {
+    if (!staffOk) target = "/staff/login";
+  } else if (path === "/backstage" || path.startsWith("/backstage/")) {
     if (!role) target = "/creator/login";
     else if (path === "/backstage") target = "/backstage/dashboard";
     else if (role !== "admin" && ADMIN_ONLY.test(path)) target = "/backstage/dashboard";
@@ -51,6 +62,7 @@ export function proxy(request: NextRequest) {
     const res = NextResponse.redirect(url);
     // cookie kedaluwarsa/rusak dibersihkan supaya tidak terus dicek
     if (!role && hasCookie) res.cookies.delete(BACKSTAGE_TOKEN_COOKIE);
+    if (target === "/staff/login" && staffCookie) res.cookies.delete(STAFF_TOKEN_COOKIE);
     return res;
   }
 

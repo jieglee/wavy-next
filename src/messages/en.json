@@ -168,7 +168,8 @@
         "nameTooShort": "Name must be at least 2 characters.",
         "nameTooLong": "Name must be at most {max} characters.",
         "welcomeNew": "Welcome to Wavy, {name}!",
-        "otpDigit": "OTP digit {n}"
+        "otpDigit": "OTP digit {n}",
+        "staffPortal": "Sign in as staff"
     },
     "FeaturedEvents": {
         "title": "Exciting Events For You",
@@ -2311,7 +2312,7 @@
         "staff": {
             "title": "Staff",
             "subtitle": "Gate staff accounts for scanning tickets in the mobile app.",
-            "mobileInfo": "Staff sign in to the Wavy app (Sign in as staff) with this email & password and only see their assigned events. Scanning works without internet.",
+            "mobileInfo": "Staff sign in with this email & password in the Wavy app (Sign in as staff, scanning works offline) or on the web via Sign in as staff on the login page (needs internet), and only see their assigned events.",
             "add": "Add staff",
             "formNew": "New staff",
             "formEdit": "Edit {name}",
@@ -3230,6 +3231,94 @@
             "tur": "Tours & Travel",
             "turnamen": "Tournaments & Competitions",
             "workshop": "Workshops & Training"
+        }
+    },
+    "StaffWeb": {
+        "brand": "Gate staff",
+        "nav": {
+            "events": "Assigned events",
+            "history": "History",
+            "account": "Account"
+        },
+        "login": {
+            "title": "Sign in as staff",
+            "subtitle": "Use the staff email & password from the event organizer.",
+            "email": "Email",
+            "password": "Password",
+            "showPassword": "Show password",
+            "hidePassword": "Hide password",
+            "submit": "Sign in",
+            "submitting": "Processing...",
+            "invalid": "Wrong email or password.",
+            "tooMany": "Too many attempts. Try again in a few minutes.",
+            "inactive": "This staff account has been deactivated by the organizer.",
+            "expired": "Your staff session has ended. Please sign in again.",
+            "back": "Back to customer sign in",
+            "appHint": "No internet at the gate? Use the Wavy app (Sign in as staff), which can scan offline."
+        },
+        "events": {
+            "title": "Assigned events",
+            "subtitle": "Events from {organizer} assigned to you.",
+            "empty": "No events assigned yet",
+            "emptyText": "Ask the organizer to assign you in the event's Staff menu.",
+            "active": "Ongoing & upcoming",
+            "ended": "Ended",
+            "checkin": "{done} of {total} tickets checked in",
+            "scan": "Start scanning",
+            "view": "View",
+            "today": "Today",
+            "endedBadge": "Ended"
+        },
+        "event": {
+            "back": "Assigned events",
+            "tickets": "Tickets issued",
+            "checkedIn": "Checked in",
+            "mine": "My scans",
+            "online": "Web mode needs internet: every scan is checked by the server right away.",
+            "ended": "This event has ended, scanning is closed.",
+            "refresh": "Refresh"
+        },
+        "history": {
+            "title": "Scan history",
+            "subtitle": "Every scan you made, from the web or the app.",
+            "all": "All events",
+            "filter": "Event",
+            "empty": "No scans yet",
+            "emptyText": "Scan results will appear here.",
+            "valid": "Valid",
+            "rejected": "Rejected",
+            "via": "via {device}",
+            "web": "web",
+            "app": "app",
+            "reasons": {
+                "already_scanned": "Already used",
+                "lost_first_scan": "Beaten by another scan",
+                "revoked": "Ticket no longer valid",
+                "not_assigned": "Not assigned",
+                "staff_inactive": "Account inactive",
+                "wrong_event": "Ticket for another event"
+            }
+        },
+        "account": {
+            "title": "Account",
+            "profile": "Profile",
+            "name": "Name",
+            "email": "Email",
+            "organizer": "Organizer",
+            "saveName": "Save name",
+            "saved": "Name saved",
+            "password": "Change password",
+            "current": "Current password",
+            "new": "New password",
+            "newHint": "At least 8 characters.",
+            "changePassword": "Change password",
+            "passwordChanged": "Password changed",
+            "logout": "Sign out",
+            "logoutHint": "Sign out of staff mode in this browser."
+        },
+        "errors": {
+            "NOT_ASSIGNED": "You are not assigned to this event.",
+            "STAFF_INACTIVE": "This staff account has been deactivated."
         }
     }
 }

@@ -168,7 +168,8 @@
         "nameTooShort": "Nama minimal 2 karakter.",
         "nameTooLong": "Nama maksimal {max} karakter.",
         "welcomeNew": "Selamat datang di Wavy, {name}!",
-        "otpDigit": "Digit OTP ke-{n}"
+        "otpDigit": "Digit OTP ke-{n}",
+        "staffPortal": "Masuk sebagai petugas"
     },
     "FeaturedEvents": {
         "title": "Event Seru Untukmu",
@@ -2311,7 +2312,7 @@
         "staff": {
             "title": "Staff",
             "subtitle": "Akun petugas gate untuk scan tiket di app mobile.",
-            "mobileInfo": "Staff masuk di app Wavy (Masuk sebagai petugas) dengan email & kata sandi ini, lalu hanya melihat event yang ditugaskan. Scan tetap jalan tanpa internet.",
+            "mobileInfo": "Staff masuk dengan email & kata sandi ini di app Wavy (Masuk sebagai petugas, scan tetap jalan tanpa internet) atau di web lewat Masuk sebagai petugas di halaman login (butuh internet), lalu hanya melihat event yang ditugaskan.",
             "add": "Tambah staff",
             "formNew": "Staff baru",
             "formEdit": "Ubah {name}",
@@ -3230,6 +3231,94 @@
             "tur": "Tur & Perjalanan",
             "turnamen": "Turnamen & Kompetisi",
             "workshop": "Workshop & Pelatihan"
+        }
+    },
+    "StaffWeb": {
+        "brand": "Petugas gate",
+        "nav": {
+            "events": "Event tugas",
+            "history": "Riwayat",
+            "account": "Akun"
+        },
+        "login": {
+            "title": "Masuk sebagai petugas",
+            "subtitle": "Pakai email & kata sandi petugas dari penyelenggara event.",
+            "email": "Email",
+            "password": "Kata sandi",
+            "showPassword": "Tampilkan kata sandi",
+            "hidePassword": "Sembunyikan kata sandi",
+            "submit": "Masuk",
+            "submitting": "Memproses...",
+            "invalid": "Email atau kata sandi salah.",
+            "tooMany": "Terlalu banyak percobaan. Coba lagi beberapa menit lagi.",
+            "inactive": "Akun petugas ini sudah dinonaktifkan penyelenggara.",
+            "expired": "Sesi petugas berakhir. Silakan masuk lagi.",
+            "back": "Kembali ke login pelanggan",
+            "appHint": "Gate tanpa internet? Pakai app Wavy (Masuk sebagai petugas) yang tetap bisa scan offline."
+        },
+        "events": {
+            "title": "Event tugas",
+            "subtitle": "Event dari {organizer} yang ditugaskan kepadamu.",
+            "empty": "Belum ada event yang ditugaskan",
+            "emptyText": "Minta penyelenggara menugaskanmu di menu Staff event.",
+            "active": "Berlangsung & akan datang",
+            "ended": "Sudah selesai",
+            "checkin": "{done} dari {total} tiket masuk",
+            "scan": "Mulai scan",
+            "view": "Lihat",
+            "today": "Hari ini",
+            "endedBadge": "Selesai"
+        },
+        "event": {
+            "back": "Event tugas",
+            "tickets": "Tiket terbit",
+            "checkedIn": "Sudah masuk",
+            "mine": "Scan saya",
+            "online": "Mode web butuh internet: setiap scan langsung dicek server.",
+            "ended": "Event sudah selesai, scan ditutup.",
+            "refresh": "Perbarui"
+        },
+        "history": {
+            "title": "Riwayat scan",
+            "subtitle": "Semua scan yang kamu lakukan, dari web maupun app.",
+            "all": "Semua event",
+            "filter": "Event",
+            "empty": "Belum ada scan",
+            "emptyText": "Hasil scan akan muncul di sini.",
+            "valid": "Valid",
+            "rejected": "Ditolak",
+            "via": "lewat {device}",
+            "web": "web",
+            "app": "app",
+            "reasons": {
+                "already_scanned": "Sudah dipakai",
+                "lost_first_scan": "Didahului scan lain",
+                "revoked": "Tiket tidak berlaku",
+                "not_assigned": "Tidak bertugas",
+                "staff_inactive": "Akun nonaktif",
+                "wrong_event": "Tiket event lain"
+            }
+        },
+        "account": {
+            "title": "Akun",
+            "profile": "Profil",
+            "name": "Nama",
+            "email": "Email",
+            "organizer": "Penyelenggara",
+            "saveName": "Simpan nama",
+            "saved": "Nama disimpan",
+            "password": "Ganti kata sandi",
+            "current": "Kata sandi sekarang",
+            "new": "Kata sandi baru",
+            "newHint": "Minimal 8 karakter.",
+            "changePassword": "Ganti kata sandi",
+            "passwordChanged": "Kata sandi diganti",
+            "logout": "Keluar",
+            "logoutHint": "Keluar dari mode petugas di browser ini."
+        },
+        "errors": {
+            "NOT_ASSIGNED": "Kamu tidak bertugas di event ini.",
+            "STAFF_INACTIVE": "Akun petugas sudah dinonaktifkan."
         }
     }
 }
