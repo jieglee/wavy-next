@@ -432,8 +432,14 @@ export default function LoginOtpCard() {
                     </AnimatePresence>
                 </div>
                 </div>
-                {/* jalan masuk ke panel admin tanpa mengetik URL; sengaja kecil & di luar alur pelanggan */}
-                <div className="pb-6 text-center">
+                {/* jalan masuk petugas gate & panel admin tanpa mengetik URL; sengaja kecil & di luar alur pelanggan */}
+                <div className="flex justify-center gap-4 pb-6 text-center">
+                    <Link
+                        href="/staff/login"
+                        className="text-xs text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
+                    >
+                        {t("staffPortal")}
+                    </Link>
                     <Link
                         href="/admin/login"
                         className="text-xs text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"

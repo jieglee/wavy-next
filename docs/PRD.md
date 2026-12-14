@@ -24,7 +24,7 @@ Proyek UKK Rekayasa Perangkat Lunak.
 | Pelanggan | web + mobile | Email → OTP; akun baru isi nama | Katalog, checkout, tiket QR, riwayat, profil |
 | EO | web | `/creator/login`, email + password; daftar 2 tahap di `/creator/register` | Backstage: hanya data **miliknya** |
 | Admin | web | `/admin/login`, email + password | Backstage: semua EO + Verifikasi EO, Pengguna, Dashboard platform |
-| Staff | **mobile saja** | Email + password (dibuat EO/admin) | Event yang ditugaskan: unduh data, scan, riwayat, sinkron |
+| Staff | mobile + web | Email + password (dibuat EO/admin); web: `/staff/login` | Event yang ditugaskan: scan, riwayat; app: unduh data & sinkron offline, web: online |
 
 EO & admin memakai satu portal (`/backstage`) dengan menu per role. Menu yang bukan hak role tidak tampil, dan endpoint-nya menolak (403).
 Tidak ada role superadmin terpisah. Event buatan admin tanpa EO dimiliki EO bawaan **Wavy Official**.
@@ -54,6 +54,14 @@ Tidak ada role superadmin terpisah. Event buatan admin tanpa EO dimiliki EO bawa
 - Event yang ditugaskan; unduh data tiket (manifest); scan Kamera / Input kode dengan hasil VALID / SUDAH DIPAKAI /
   TIDAK VALID + getar + bunyi; riwayat scan; sinkron otomatis & manual; akun (nama, password, keluar)
 - Bekerja penuh tanpa internet (§4.10)
+
+### Staff (web)
+- Masuk lewat "Masuk sebagai petugas" di login pelanggan (`/staff/login`); sesi sendiri (cookie `wavy_staff_token`),
+  akun nonaktif tidak bisa masuk
+- Event tugas (berlangsung/akan datang vs selesai, progres check-in); halaman event: statistik + scan Kamera / Input kode
+  yang **diputuskan server saat itu juga** (`POST /staff/events/:id/scan`, aturan sama dengan sinkron app; scan ganda
+  tercatat di Validasi); riwayat scan dari server (`GET /staff/scans`, web & app); akun (nama, password, keluar)
+- Butuh internet; untuk gate tanpa internet tetap pakai app
 
 ## 4. Aturan bisnis (wajib ditegakkan di backend)
 

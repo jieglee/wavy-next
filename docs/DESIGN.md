@@ -348,6 +348,13 @@ di HP (unduh/perbarui), statistik, status sinkron, "Mulai scan". Layar scan laya
 bingkai, tab Kamera/Input kode, panel hasil besar `bg-success` / `bg-warning` / `bg-destructive` dengan teks
 `primary-foreground`, ikon 64px, getar + bunyi. Banner `info-subtle` saat perlu login ulang, `destructive/10` saat akun nonaktif.
 
+### Web — mode staff (`/staff`, petugas gate)
+
+Masuk dari link "Masuk sebagai petugas" di login pelanggan → `/staff/login` (`BackstageAuthLayout`). Shell `StaffShell`:
+header tipis (logo, chip "Petugas gate" `bg-stage`, nama petugas + EO); navigasi Event tugas / Riwayat / Akun di header
+(desktop) dan bar bawah (HP). Event tugas: **Modular** kartu banner 16:7 + progres check-in + "Mulai scan". Halaman event:
+**Column** 5 + 7 — info & KPI kiri, `ScanStation` (komponen yang sama dengan Scan QR Backstage) kanan. Riwayat: **Baseline**.
+
 ### Login customer
 
 Satu alur, tiga langkah di kartu yang sama: email → OTP 6 kotak (muat di 360px, label per digit) → isi nama
