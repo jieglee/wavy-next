@@ -1259,7 +1259,10 @@
             "title": "Terms and Conditions",
             "updated": "December 14, 2026",
             "back": "Back",
-            "intro": "WAVY Terms and Conditions for Buyers and Event Creators. By using Wavy you agree to these terms."
+            "intro": "WAVY Terms and Conditions for Buyers and Event Creators. By using Wavy you agree to these terms.",
+            "home": "Home",
+            "breadcrumb": "Breadcrumb",
+            "navLabel": "Document sections"
         },
         "privacy": {
             "title": "Privacy policy",
