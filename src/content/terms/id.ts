@@ -1,7 +1,7 @@
 // Syarat dan Ketentuan WAVY — Bahasa Indonesia. Format: lihat ./parse.ts. Struktur wajib sama dengan ./en.ts.
 export const termsId = `
 # Pembeli
-p: Syarat & Ketentuan ini menjadi perjanjian yang mengikat antara WAVY dengan Anda (“Pengguna”). Untuk itu, Pengguna WAJIB MEMBACA TERLEBIH DAHULU Syarat & Ketentuan ini. Dengan menggunakan situs WAVY.COM, maka Pengguna SETUJU dan TUNDUK serta TERIKAT SECARA LANGSUNG dengan Syarat & Ketentuan dan Kebijakan Privasi ini.
+p: Syarat & Ketentuan ini menjadi perjanjian yang mengikat antara PT Wavy Musik (“WAVY”) dengan Anda (“Pengguna”). Untuk itu, Pengguna WAJIB MEMBACA TERLEBIH DAHULU Syarat & Ketentuan ini. Dengan menggunakan situs WAVY.COM, maka Pengguna SETUJU dan TUNDUK serta TERIKAT SECARA LANGSUNG dengan Syarat & Ketentuan dan Kebijakan Privasi ini.
 
 ## A. Penggunaan Situs Wavy.com
 1. Situs WAVY.COM (“Situs”) dan layanan yang tersedia di dalamnya hanya dapat digunakan oleh Pengguna untuk penggunaan pribadi dan bertujuan untuk pemesanan dan/atau pembayaran.
@@ -125,18 +125,18 @@ p: Segala sengketa yang timbul diantara Wavy dan Pengguna sehubungan dengan peng
 4. Ketentuan Penggunaan ini dapat Kami ubah, modifikasi, tambah, hapus atau koreksi (“perubahan”) dari waktu ke waktu. Kami akan menggunakan upaya dan jangka waktu yang wajar untuk memberitahu Kamu tentang segala perubahan material pada Ketentuan Penggunaan ini secara elektronik dimana Kamu dapat memilih untuk melanjutkan penggunaan Situs atau menolak untuk tunduk dengan menghentikan penggunaan Situs ini dengan segera. Namun, Kamu memahami dan setuju bahwa Kamu bertanggung jawab untuk meninjau Ketentuan Penggunaan ini secara berkala dan penggunaan Situs oleh Kamu yang berkelanjutan merupakan bentuk penerimaan Kamu terhadap setiap perubahan atas Ketentuan Penggunaan Situs.
 
 ## L. PUSAT BANTUAN
-p: Cara terbaik menghubungi Kami adalah melalui surat elektronik di alamat support@wavy.com.
+p: Cara terbaik menghubungi Kami adalah melalui surat elektronik di alamat support@wavy.com. Nomor telepon yang dapat Anda hubungi adalah +62 878-3961-5005.
 h: Layanan Pengaduan Konsumen
 p: DIREKTORAT JENDERAL PERLINDUNGAN KONSUMEN DAN TERTIB NIAGA KEMENTERIAN PERDAGANGAN RI
 
 # Kreator Event
-p: Halo, selamat datang di situs www.wavy.com yang dikelola dan dimiliki oleh WAVY, selaku pemilik brand WAVY (“Situs”). WAVY bergerak di bidang teknologi yaitu penyediaan piranti lunak (software) berupa platform untuk memudahkan dan membuat pengalaman penggunaan terbaik dalam menikmati event bagi kamu dan event creator (untuk selanjutnya disebut “WAVY” atau “Kami”). Setiap orang atau badan hukum yang menggunakan, mengakses, memanfaatkan dan/atau membuat akun di Situs Kami (untuk selanjutnya disebut “Kamu”) dengan ini dianggap telah memahami, membaca, menerima dan setuju akan ketentuan penggunaan Situs dan layanan WAVY, sebagaimana akan diuraikan di bawah ini (untuk selanjutnya disebut “Ketentuan Penggunaan”).
+p: Halo, selamat datang di situs www.wavy.com yang dikelola dan dimiliki oleh PT Wavy Musik, selaku pemilik brand WAVY (“Situs”). PT Wavy Musik adalah perseroan terbatas yang bergerak di bidang teknologi yaitu penyediaan piranti lunak (software) berupa platform untuk memudahkan dan membuat pengalaman penggunaan terbaik dalam menikmati event bagi kamu dan event creator (untuk selanjutnya disebut “WAVY” atau “Kami”). Setiap orang atau badan hukum yang menggunakan, mengakses, memanfaatkan dan/atau membuat akun di Situs Kami (untuk selanjutnya disebut “Kamu”) dengan ini dianggap telah memahami, membaca, menerima dan setuju akan ketentuan penggunaan Situs dan layanan WAVY, sebagaimana akan diuraikan di bawah ini (untuk selanjutnya disebut “Ketentuan Penggunaan”).
 p: Ketentuan Penggunaan ini adalah perjanjian yang sah dan mengikat antara Kamu dan WAVY. Silahkan untuk membatalkan akun Kamu dan/atau keluar dari Situs serta tidak menggunakan, mengakses dan/atau memanfaatkan Situs ini jika Kamu tidak setuju atau tidak ingin terikat dengan Ketentuan Penggunaan ini.
 !: MOHON MEMERIKSA KETENTUAN PENGGUNAAN DAN KEBIJAKAN PRIVASI WAVY DENGAN SEKSAMA SEBELUM MENGGUNAKAN SITUS DAN LAYANAN WAVY UNTUK PERTAMA KALI. DENGAN MENDAFTAR, MEMBUAT AKUN DAN/ATAU MENGGUNAKAN SITUS ATAU LAYANAN WAVY, KAMU SECARA PRIBADI DAN/ATAU BADAN HUKUM YANG KAMU WAKILI TELAH MEMAHAMI DAN SETUJU UNTUK TUNDUK SERTA TERIKAT PADA SELURUH SYARAT DAN KETENTUAN PENGGUNAAN INI DAN KEBIJAKAN PRIVASI WAVY. DENGAN INI KAMU MENYATAKAN SERTA MENJAMIN KEPADA WAVY BAHWA KAMU ADALAH PERORANGAN ATAU PERWAKILAN BADAN HUKUM YANG SAH DAN BERHAK UNTUK BERTINDAK SERTA MENGIKATKAN DIRI DALAM PERJANJIAN INI.
 
 ## A. Definisi & Interpretasi
 1. Kecuali konteksnya menentukan lain, ungkapan berikut akan memiliki arti sebagai berikut dalam Ketentuan Penggunaan ini:
-  - “WAVY”, “kita”, atau “kami” merujuk kepada WAVY.
+  - “WAVY”, “kita”, atau “kami” merujuk kepada PT Wavy Musik, sebuah perseroan terbatas yang didirikan berdasarkan hukum Indonesia.
   - “Kamu” atau “Pengguna” merujuk pada setiap orang atau badan hukum yang menggunakan, mengakses, memanfaatkan dan/atau membuat akun di www.wavy.com termasuk namun tidak terbatas pada Event Creator dan Pembeli.
   - “Situs” berarti www.wavy.com yang dikelola dan dimiliki oleh WAVY.
   - “Platform” berarti Situs kami, versi mobile dari Situs kami, saluran suara dan data, teknologi, piranti lunak, sistem dan media lain yang dimiliki dan dikelola oleh WAVY dari waktu ke waktu.

@@ -1,7 +1,7 @@
 // WAVY Terms and Conditions — English. Format: see ./parse.ts. Structure must match ./id.ts.
 export const termsEn = `
 # Buyer
-p: These Terms & Conditions constitute a binding agreement between WAVY and You (the “User”). Therefore, the User MUST FIRST READ these Terms & Conditions. By using the WAVY.COM site, the User AGREES to, SUBMITS to and is DIRECTLY BOUND by these Terms & Conditions and this Privacy Policy.
+p: These Terms & Conditions constitute a binding agreement between PT Wavy Musik (“WAVY”) and You (the “User”). Therefore, the User MUST FIRST READ these Terms & Conditions. By using the WAVY.COM site, the User AGREES to, SUBMITS to and is DIRECTLY BOUND by these Terms & Conditions and this Privacy Policy.
 
 ## A. Use of the Wavy.com Site
 1. The WAVY.COM site (the “Site”) and the services available on it may only be used by the User for personal use and for the purpose of ordering and/or payment.
@@ -125,18 +125,18 @@ p: Any dispute arising between Wavy and the User in connection with the use of t
 4. We may change, modify, add to, delete or correct (“changes”) these Terms of Use from time to time. We will use reasonable efforts and time to notify You of any material changes to these Terms of Use electronically, whereupon You may choose to continue using the Site or refuse to be bound by immediately stopping your use of this Site. However, You understand and agree that You are responsible for reviewing these Terms of Use periodically, and Your continued use of the Site constitutes Your acceptance of any changes to the Site’s Terms of Use.
 
 ## L. HELP CENTER
-p: The best way to contact Us is by e-mail at support@wavy.com.
+p: The best way to contact Us is by e-mail at support@wavy.com. The telephone number You can call is +62 878-3961-5005.
 h: Consumer Complaint Service
 p: DIRECTORATE GENERAL OF CONSUMER PROTECTION AND TRADE COMPLIANCE, MINISTRY OF TRADE OF THE REPUBLIC OF INDONESIA
 
 # Event Creator
-p: Hello, welcome to the www.wavy.com site, which is managed and owned by WAVY, as the owner of the WAVY brand (the “Site”). WAVY operates in the field of technology, namely providing software in the form of a platform to make it easier and to create the best user experience in enjoying events for you and event creators (hereinafter referred to as “WAVY” or “We”). Every individual or legal entity that uses, accesses, utilizes and/or creates an account on Our Site (hereinafter referred to as “You”) is hereby deemed to have understood, read, accepted and agreed to the terms of use of the Site and WAVY services, as set out below (hereinafter referred to as the “Terms of Use”).
+p: Hello, welcome to the www.wavy.com site, which is managed and owned by PT Wavy Musik, as the owner of the WAVY brand (the “Site”). PT Wavy Musik is a limited liability company operating in the field of technology, namely providing software in the form of a platform to make it easier and to create the best user experience in enjoying events for you and event creators (hereinafter referred to as “WAVY” or “We”). Every individual or legal entity that uses, accesses, utilizes and/or creates an account on Our Site (hereinafter referred to as “You”) is hereby deemed to have understood, read, accepted and agreed to the terms of use of the Site and WAVY services, as set out below (hereinafter referred to as the “Terms of Use”).
 p: These Terms of Use are a valid and binding agreement between You and WAVY. Please cancel Your account and/or leave the Site and do not use, access and/or utilize this Site if You do not agree to or do not wish to be bound by these Terms of Use.
 !: PLEASE REVIEW THE WAVY TERMS OF USE AND PRIVACY POLICY CAREFULLY BEFORE USING THE WAVY SITE AND SERVICES FOR THE FIRST TIME. BY REGISTERING, CREATING AN ACCOUNT AND/OR USING THE WAVY SITE OR SERVICES, YOU PERSONALLY AND/OR THE LEGAL ENTITY YOU REPRESENT HAVE UNDERSTOOD AND AGREE TO COMPLY WITH AND BE BOUND BY ALL OF THESE TERMS AND CONDITIONS OF USE AND THE WAVY PRIVACY POLICY. YOU HEREBY REPRESENT AND WARRANT TO WAVY THAT YOU ARE AN INDIVIDUAL OR A REPRESENTATIVE OF A LEGAL ENTITY THAT IS LEGALLY VALID AND ENTITLED TO ACT AND TO BIND YOURSELF TO THIS AGREEMENT.
 
 ## A. Definitions & Interpretations
 1. Unless the context requires otherwise, the following expressions have the following meanings in these Terms of Use:
-  - “WAVY”, “us”, or “we” refers to WAVY.
+  - “WAVY”, “us”, or “we” refers to PT Wavy Musik, a limited liability company established under the laws of Indonesia.
   - “You” or “User” refers to every individual or legal entity that uses, accesses, utilizes and/or creates an account on www.wavy.com, including but not limited to Event Creators and Buyers.
   - “Site” means www.wavy.com, which is managed and owned by WAVY.
   - “Platform” means our Site, the mobile version of our Site, voice and data channels, technology, software, systems and other media owned and managed by WAVY from time to time.
