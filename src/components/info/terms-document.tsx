@@ -1,6 +1,7 @@
 import { Fragment } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import Footer from "@/components/landing/footer";
+import Navbar from "@/components/landing/navbar";
 import { TermsBackButton } from "@/components/info/terms-back-button";
 import { TermsNav, type TermsNavItem } from "@/components/info/terms-nav";
 import { Link } from "@/i18n/navigation";
@@ -57,7 +58,7 @@ const partId = (i: number) => PART_IDS[i] ?? `part-${i}`;
 /**
  * Syarat dan Ketentuan: satu dokumen legal panjang (Kreator Event + Pembeli), dibaca dengan scroll.
  * Mobile (< lg): header sticky 84px (kembali + judul), satu kolom px-7 rata kiri, garis pemisah antarbagian.
- * Desktop (lg+): breadcrumb + judul kapital, garis selebar halaman, lalu dua kolom 35/65 — navigasi bagian (sticky) dan dokumen.
+ * Desktop (lg+): navbar situs, breadcrumb + judul kapital 36px, garis selebar halaman, lalu dua kolom 35/65 — navigasi bagian (sticky) dan dokumen.
  * Label UI di messages `InfoPages.terms`; isi dokumen di `src/content/terms` (id/en, dipilih dari locale).
  */
 export function TermsDocument() {
@@ -67,6 +68,10 @@ export function TermsDocument() {
 
   return (
     <div className="flex min-h-screen flex-col bg-background">
+      {/* Navbar situs hanya di desktop (mobile pakai header kembali); `contents` agar sticky-nya tetap terhadap halaman. */}
+      <div className="hidden lg:contents">
+        <Navbar />
+      </div>
       <header className="sticky top-0 z-30 border-b border-border bg-background shadow-sm lg:hidden">
         <div className="mx-auto flex h-[84px] w-full max-w-3xl items-center gap-3 px-7">
           <TermsBackButton label={t("back")} />
@@ -75,7 +80,7 @@ export function TermsDocument() {
       </header>
 
       <div className="hidden border-b border-border lg:block">
-        <div className="mx-auto w-full max-w-7xl px-10 pb-12 pt-10">
+        <div className="mx-auto w-full max-w-7xl px-10 pb-10 pt-8">
           <nav aria-label={t("breadcrumb")} className="text-base">
             <ol className="flex items-center gap-2 text-muted-foreground">
               <li>
@@ -89,7 +94,7 @@ export function TermsDocument() {
               </li>
             </ol>
           </nav>
-          <h1 className="mt-12 font-display text-[52px] font-extrabold uppercase leading-[1.1] tracking-tight text-foreground">
+          <h1 className="mt-6 font-display text-4xl font-extrabold uppercase leading-tight tracking-tight text-foreground">
             {t("title")}
           </h1>
         </div>
@@ -109,11 +114,11 @@ export function TermsDocument() {
               <section
                 id={partId(i)}
                 aria-labelledby={`${partId(i)}-title`}
-                className="scroll-mt-28 space-y-5 lg:scroll-mt-10 lg:space-y-6"
+                className="scroll-mt-28 space-y-5 lg:scroll-mt-24 lg:space-y-6"
               >
                 <h2
                   id={`${partId(i)}-title`}
-                  className="text-left font-display text-[34px] font-bold leading-tight tracking-tight text-foreground/85 lg:text-[46px] lg:text-foreground"
+                  className="text-left font-display text-[34px] font-bold leading-tight tracking-tight text-foreground/85 lg:text-[32px] lg:text-foreground"
                 >
                   {part.title}
                 </h2>

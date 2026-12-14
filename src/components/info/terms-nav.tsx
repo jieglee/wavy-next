@@ -36,7 +36,7 @@ export function TermsNav({ items, initial, label }: { items: TermsNavItem[]; ini
   }, [items, initial]);
 
   return (
-    <nav aria-label={label} className="sticky top-10">
+    <nav aria-label={label} className="sticky top-28">
       <ul className="space-y-6">
         {items.map((item) => {
           const on = item.id === active;
