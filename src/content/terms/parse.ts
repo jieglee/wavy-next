@@ -1,6 +1,6 @@
 /**
  * Format teks Syarat dan Ketentuan (satu baris = satu blok):
- *   # Judul bagian        → bagian (Pembeli / Kreator Event)
+ *   # Judul bagian        → bagian (Kreator Event / Pembeli)
  *   ## Judul pasal        → pasal (A, B, C, ...)
  *   p: teks               → paragraf
  *   !: teks               → paragraf tebal (penekanan dari sumber)

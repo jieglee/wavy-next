@@ -50,12 +50,12 @@ function Blocks({ blocks }: { blocks: TermsBlock[] }) {
   });
 }
 
-// Anchor bagian sesuai urutan di dokumen (Pembeli lalu Kreator Event, sama di id/en).
-const PART_IDS = ["buyer", "event-creator"];
+// Anchor bagian sesuai urutan di dokumen (Kreator Event lalu Pembeli, sama di id/en).
+const PART_IDS = ["event-creator", "buyer"];
 const partId = (i: number) => PART_IDS[i] ?? `part-${i}`;
 
 /**
- * Syarat dan Ketentuan: satu dokumen legal panjang (Pembeli + Kreator Event), dibaca dengan scroll.
+ * Syarat dan Ketentuan: satu dokumen legal panjang (Kreator Event + Pembeli), dibaca dengan scroll.
  * Mobile (< lg): header sticky 84px (kembali + judul), satu kolom px-7 rata kiri, garis pemisah antarbagian.
  * Desktop (lg+): breadcrumb + judul kapital, garis selebar halaman, lalu dua kolom 35/65 — navigasi bagian (sticky) dan dokumen.
  * Label UI di messages `InfoPages.terms`; isi dokumen di `src/content/terms` (id/en, dipilih dari locale).
@@ -63,8 +63,7 @@ const partId = (i: number) => PART_IDS[i] ?? `part-${i}`;
 export function TermsDocument() {
   const t = useTranslations("InfoPages.terms");
   const parts = getTermsParts(useLocale());
-  // Urutan navigasi mengikuti referensi: Kreator Event dulu, lalu Pembeli.
-  const nav: TermsNavItem[] = parts.map((p, i) => ({ id: partId(i), label: p.title })).reverse();
+  const nav: TermsNavItem[] = parts.map((p, i) => ({ id: partId(i), label: p.title }));
 
   return (
     <div className="flex min-h-screen flex-col bg-background">
