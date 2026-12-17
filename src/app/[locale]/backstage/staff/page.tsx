@@ -14,6 +14,7 @@ import { useAdminError } from "@/hooks/use-admin-error";
 import { AsyncContent, EmptyState } from "@/components/states/async-states";
 import { AdminPageHeader, btn, inputCls, labelCls } from "@/components/admin/admin-ui";
 import { OrganizerFilter, organizerQuery, useOrganizerFilter, useOrganizerOptions } from "@/components/backstage/organizer-filter";
+import { PasswordInput } from "@/components/auth/password-input";
 
 type Draft = { name: string; email: string; password: string; organizer_id: string };
 const empty: Draft = { name: "", email: "", password: "", organizer_id: "" };
@@ -160,9 +161,8 @@ export default function StaffPage() {
             <label htmlFor="st-password" className={labelCls}>
               {editing === "new" ? t("password") : t("newPassword")}
             </label>
-            <input
+            <PasswordInput
               id="st-password"
-              type="password"
               autoComplete="new-password"
               className={inputCls}
               value={draft.password}

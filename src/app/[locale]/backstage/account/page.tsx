@@ -13,6 +13,7 @@ import { AsyncContent } from "@/components/states/async-states";
 import { AdminPageHeader, btn, inputCls, labelCls } from "@/components/admin/admin-ui";
 import { OrganizerProfileForm } from "@/components/backstage/organizer-profile-form";
 import type { OrganizerProfile } from "@/lib/organizer-profile";
+import { PasswordInput } from "@/components/auth/password-input";
 
 /**
  * Pengaturan akun. EO: profil publik (gaya Loket, data sama dengan /organizer/:slug) + ubah password.
@@ -195,7 +196,7 @@ function PasswordCard() {
             <label htmlFor={id} className={labelCls}>
               {label}
             </label>
-            <input id={id} type="password" autoComplete={auto} className={inputCls} value={value} onChange={(e) => setter(e.target.value)} />
+            <PasswordInput id={id} autoComplete={auto} className={inputCls} value={value} onChange={(e) => setter(e.target.value)} />
           </div>
         ))}
         {error && (
