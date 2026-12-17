@@ -8,6 +8,7 @@ import { ApiError } from "@/lib/api";
 import type QrScannerType from "qr-scanner";
 import { cn } from "@/lib/utils";
 import { formatWib } from "@/lib/backoffice";
+import { playScanSound, unlockScanSound } from "@/lib/scan-sound";
 import { btn, inputCls, labelCls } from "@/components/admin/admin-ui";
 
 export type ScanTicket = {
@@ -86,6 +87,7 @@ export function ScanStation({
         const ticket = await check(kind === "code" ? { code: qr.toUpperCase() } : { qr_code: qr });
         r = { ok: true, ticket, at: new Date() };
         navigator.vibrate?.(80);
+        playScanSound("valid");
       } catch (err) {
         const used = err instanceof ApiError && err.code === "ALREADY_SCANNED";
         r = {
@@ -96,6 +98,7 @@ export function ScanStation({
           at: new Date(),
         };
         navigator.vibrate?.(used ? [120, 60, 120] : [60, 60, 60]);
+        playScanSound("rejected");
       }
       setResult(r);
       setHistory((h) => [r, ...h].slice(0, 10));
@@ -107,6 +110,7 @@ export function ScanStation({
 
   async function startCamera() {
     if (!videoRef.current) return;
+    unlockScanSound();
     setCamera("starting");
     setCameraDetail("");
     // getUserMedia hanya ada di secure context (HTTPS / http://localhost); di http://192.168.x.x undefined
@@ -182,6 +186,7 @@ export function ScanStation({
   async function onManual(e: React.FormEvent) {
     e.preventDefault();
     lastCodeRef.current = null;
+    unlockScanSound();
     await validate(manual, "code");
     setManual("");
   }
