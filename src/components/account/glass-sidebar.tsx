@@ -1,6 +1,6 @@
 "use client";
 
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { ChevronLeft, ChevronRight, LogOut } from "lucide-react";
 import { useTranslations } from "next-intl";
@@ -20,9 +20,11 @@ export const shellSurface =
 export type SidebarUser = { name: string; email?: string; avatar_url?: string | null };
 
 export function Avatar({ user, className }: { user: SidebarUser; className?: string }) {
-  return user.avatar_url ? (
-    // eslint-disable-next-line @next/next/no-img-element -- foto profil Cloudinary milik pengguna
-    <img src={user.avatar_url} alt="" className={cn("shrink-0 rounded-full object-cover ring-1 ring-shell-border", className)} />
+  // foto gagal dimuat (URL kedaluwarsa / ditolak): tampilkan inisial, bukan ikon gambar rusak
+  const [failed, setFailed] = useState<string | null>(null);
+  return user.avatar_url && failed !== user.avatar_url ? (
+    // eslint-disable-next-line @next/next/no-img-element -- foto profil pengguna (Cloudinary, atau foto Google dari login Google; tanpa referrer supaya Google tidak menolak)
+    <img src={user.avatar_url} alt="" referrerPolicy="no-referrer" onError={() => setFailed(user.avatar_url ?? null)} className={cn("shrink-0 rounded-full object-cover ring-1 ring-shell-border", className)} />
   ) : (
     <span
       aria-hidden
