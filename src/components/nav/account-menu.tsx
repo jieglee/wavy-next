@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, type ComponentType } from "react";
+import { useId, useState, type ComponentType } from "react";
 import { ChevronDown, ChevronRight, CircleHelp, ClipboardList, LogOut, Settings, ShieldCheck, Ticket } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { Link, usePathname } from "@/i18n/navigation";
@@ -13,9 +13,11 @@ import { cn } from "@/lib/utils";
 type StoredUser = { name?: string; email?: string; avatar_url?: string | null };
 
 function Avatar({ name, url, className }: { name: string; url?: string | null; className?: string }) {
-  return url ? (
-    // eslint-disable-next-line @next/next/no-img-element -- URL Cloudinary dinamis milik pengguna
-    <img src={url} alt="" className={cn("shrink-0 rounded-full object-cover", className)} />
+  // foto gagal dimuat: tampilkan inisial, bukan ikon gambar rusak
+  const [failed, setFailed] = useState<string | null>(null);
+  return url && failed !== url ? (
+    // eslint-disable-next-line @next/next/no-img-element -- foto profil pengguna (Cloudinary, atau foto Google dari login Google; tanpa referrer supaya Google tidak menolak)
+    <img src={url} alt="" referrerPolicy="no-referrer" onError={() => setFailed(url)} className={cn("shrink-0 rounded-full object-cover", className)} />
   ) : (
     <span className={cn("flex shrink-0 items-center justify-center rounded-full bg-primary font-bold text-primary-foreground", className)}>
       {name.charAt(0).toUpperCase() || "U"}

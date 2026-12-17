@@ -272,8 +272,8 @@ export function ProfileHero({ profile, onSaved }: { profile: AccountProfile; onS
         className="group relative size-24 overflow-hidden rounded-full bg-muted ring-1 ring-glass-border outline-none focus-visible:ring-2 focus-visible:ring-primary sm:size-28"
       >
         {src ? (
-          // eslint-disable-next-line @next/next/no-img-element -- pratinjau draft (data URL) / URL Cloudinary milik pengguna
-          <img src={src} alt="" className="h-full w-full object-cover" />
+          // eslint-disable-next-line @next/next/no-img-element -- pratinjau draft (data URL) / foto profil pengguna (Cloudinary atau foto Google; tanpa referrer)
+          <img src={src} alt="" referrerPolicy="no-referrer" className="h-full w-full object-cover" />
         ) : (
           <span className="flex h-full w-full items-center justify-center bg-foreground text-4xl font-semibold text-background">
             {name.charAt(0).toUpperCase()}
