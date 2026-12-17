@@ -89,26 +89,24 @@ export function NextConcertCard({ now }: { now: number }) {
   const seat = seatLabelArgs(tk);
 
   return (
-    // Kartu brand Wavy: pink penuh + lingkaran flat (putih & biru royal) seperti art login; satu-satunya kartu berwarna.
+    // Kartu konser berikutnya: navy polos seperti pita navy detail event di app mobile; satu-satunya kartu berwarna.
     <motion.article
       variants={staggerChild}
       aria-labelledby="next-concert-title"
-      className="relative isolate flex gap-4 overflow-hidden rounded-[18px] bg-primary p-4 text-primary-foreground shadow-lg shadow-primary/25 sm:gap-5 sm:p-5"
+      className="relative isolate flex gap-4 overflow-hidden rounded-xl bg-navy p-4 text-primary-foreground sm:gap-5 sm:p-5"
     >
-      <span aria-hidden className="absolute -right-16 -top-20 -z-10 size-64 rounded-full border-[28px] border-primary-foreground/15" />
-      <span aria-hidden className="absolute -bottom-24 -right-10 -z-10 size-56 rounded-full bg-brand-indigo/85" />
-      <div className="relative aspect-[4/5] w-[88px] shrink-0 overflow-hidden rounded-xl shadow-lg shadow-brand-indigo-deep/30 ring-2 ring-primary-foreground/30 sm:w-[148px]">
+      <div className="relative aspect-[4/5] w-[88px] shrink-0 overflow-hidden rounded-lg ring-1 ring-primary-foreground/15 sm:w-[148px]">
         <EventArtwork poster={tk.poster_url} title={tk.title} ratio={4 / 5} size="md" loading="eager" />
       </div>
       <div className="flex min-w-0 flex-1 flex-col">
         <div className="flex flex-wrap items-center gap-2">
-          <span className="text-[11px] font-semibold uppercase tracking-[0.08em] text-primary-foreground/80">{t("eyebrow")}</span>
-          <span className="rounded-full bg-primary-foreground px-2 py-0.5 text-[11px] font-semibold text-primary">{when}</span>
+          <span className="text-[11px] font-semibold uppercase tracking-[0.08em] text-primary-foreground/70">{t("eyebrow")}</span>
+          <span className="rounded-full bg-primary px-2 py-0.5 text-[11px] font-semibold text-primary-foreground">{when}</span>
         </div>
         <h2 id="next-concert-title" className="mt-1.5 line-clamp-2 text-[17px] font-bold leading-snug tracking-tight sm:text-[20px]">
           {tk.title}
         </h2>
-        <ul className="mt-2.5 space-y-1.5 text-[13px] text-primary-foreground/85">
+        <ul className="mt-2.5 space-y-1.5 text-[13px] text-primary-foreground/80">
           <li className="flex items-center gap-2">
             <CalendarDays className="h-3.5 w-3.5 shrink-0" />
             <span className="truncate">
@@ -130,13 +128,13 @@ export function NextConcertCard({ now }: { now: number }) {
           </li>
         </ul>
         <div className="mt-auto flex flex-wrap gap-2 pt-4">
-          <Link href={`/tickets/${tk.id}`} className={cn(pill, "bg-primary-foreground font-semibold text-primary hover:bg-primary-foreground/90")}>
+          <Link href={`/tickets/${tk.id}`} className={cn(pill, "bg-info font-semibold text-info-foreground hover:brightness-110")}>
             <QrCode className="h-4 w-4" />
             {t("showQr")}
           </Link>
           <Link
             href={`/concerts/${tk.event_id}`}
-            className={cn(pill, "hidden border border-primary-foreground/50 text-primary-foreground hover:bg-primary-foreground/10 sm:inline-flex")}
+            className={cn(pill, "hidden border border-primary-foreground/40 text-primary-foreground hover:bg-primary-foreground/10 sm:inline-flex")}
           >
             {t("details")}
           </Link>

@@ -33,7 +33,7 @@ export default function ReservationsPage() {
   }, [router]);
 
   const browse = (
-    <Link href="/concerts" className="rounded-lg bg-primary px-5 py-2 text-xs font-bold text-primary-foreground hover:brightness-110">
+    <Link href="/concerts" className="rounded-lg bg-info px-5 py-2 text-xs font-bold text-info-foreground hover:brightness-110">
       {t("browse")}
     </Link>
   );

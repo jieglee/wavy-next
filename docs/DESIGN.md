@@ -231,18 +231,20 @@ Aturan:
 Shell `src/components/account/account-shell.tsx` untuk `/home`, `/tickets`, `/orders`, `/me`, `/settings`.
 Tema terang/gelap/sistem dipasang sebagai class `.dark` di akar shell saja (halaman publik tidak berubah).
 
-- **Warna** (mengikuti art login & banner Wavy): pink `primary` + biru royal (`--brand-indigo` `#2A1F8F`,
-  `--brand-indigo-deep` `#1A1466`) + putih, warna flat bertepi tegas. Terang = konten putih (sedikit rona pink di bawah);
-  gelap = biru royal tua `#110E3D` (`.account-theme.dark`). Tidak ada cream, tidak ada cahaya blur warna-warni.
+- **Warna** (sama dengan app mobile, `wavy-mobile/src/theme/tokens.js`): putih bersih, teks `foreground`, garis
+  `border` tipis. Pink `primary` hanya aksen kecil (ikon menu aktif, badge, chip "x hari lagi", bar progres); tombol
+  aksi = biru `info` (sama dengan tombol biru app); satu warna gelap = `--navy` `#1C2654` (pita navy detail event app).
+  Gelap = token `.dark` biasa (`#14131C`), bukan biru royal. Tanpa gradien, tanpa bayangan berwarna, tanpa dekorasi.
 - **Token** (`globals.css`, nilai terang & gelap): `--shell` + `--shell-border` + `--shell-hover` (sidebar & bottom
-  bar), `--glass` (isi kaca) + `--glass-edge` (tepi terang kaca) + `--glass-border` (hairline pemisah di dalam kartu),
-  `--wallpaper-from/to` + `--deco-ring/-disc` (latar), `--sidebar-bg`. Tanpa hex di komponen.
-- **Wallpaper** (`.account-wallpaper`): dasar `wallpaper-from → wallpaper-to` + dua bentuk flat ala art login: cincin
-  pink di kanan atas, cakram (biru royal / putih tipis di gelap) di kanan bawah. Statis, tanpa poster.
-- **Sidebar** desktop selalu biru royal pekat (`.account-sidebar`: teks putih, `--sidebar-bg`), item aktif = pil pink
-  solid (`bg-primary` + teks putih), badge di item aktif putih-pink. Bottom bar HP tetap kaca (`shellSurface`).
-- **Kartu "Konser berikutnya"** = satu-satunya kartu berwarna: `bg-primary` penuh, teks putih, lingkaran flat putih 15%
-  di kanan atas + cakram `brand-indigo` di kanan bawah; tombol QR putih bertulisan pink, Detail = outline putih.
+  bar), `--glass` + `--glass-edge` + `--glass-border` (kartu), `--wallpaper-from/to` (latar polos), `--sidebar-bg`
+  (= `background`), `--navy`. `--brand-indigo(-deep)` dan `--deco-ring/-disc` tinggal alias/transparan untuk kompatibilitas.
+- **Wallpaper** (`.account-wallpaper`): polos `background`, tanpa cincin/cakram.
+- **Sidebar** desktop putih (gelap: `background`) dengan border kanan; item aktif = `bg-muted` + teks tebal + ikon pink,
+  hover = `shell-hover` (abu tipis). Badge pink. Bottom bar HP sama.
+- **Kartu "Konser berikutnya"** = satu-satunya kartu berwarna: `bg-navy` polos, teks putih, chip "x hari lagi" pink,
+  tombol QR biru `info`, Detail = outline putih. Tanpa bentuk dekorasi.
+- **Tombol aksi** di dasbor (Simpan profil, Jelajahi konser, bayar/lihat di detail pesanan) = `bg-info`; pilihan aktif
+  (jenis kelamin) = `border-info bg-info-subtle text-info`.
 - **Statistik**: bar progres pink (tiket aktif), kuning (menunggu bayar), biru `info` (artis, pesanan).
 - **Kaca natural, sama rata**: semua permukaan (kartu, tiket, daftar pesanan, detail pesanan/tiket, header search &
   lonceng, sidebar, bottom bar, sheet Akun) memakai `glassSurface`/`glassCard` dari `account-ui.tsx`: `bg-glass`
@@ -253,7 +255,7 @@ Tema terang/gelap/sistem dipasang sebagai class `.dark` di akar shell saja (hala
   (avatar + nama/email + tombol Keluar). Dua mode dengan spring: rail 64px (ikon, badge di pojok ikon, separator antar
   grup, tooltip) dan panel 256px (judul grup kapital kecil, badge pil). Mode hanya diganti lewat tombol ‹/› di sidebar
   (tidak ada pilihan Sidebar di Pengaturan); pilihan tetap disimpan (`wavy_sidebar_collapsed` + preferensi akun).
-  Item aktif = `primary/10` + teks `primary`, hover = `shell-hover`.
+  Item aktif = `bg-muted` + teks tebal + ikon `primary`, hover = `shell-hover`.
 - **Satu pintu per fungsi**: search hanya kapsul di header halaman (tanpa chip ⌘K; pintasan ⌘K/Ctrl+K tetap jalan), notifikasi hanya lonceng di header halaman,
   Profil & Pengaturan hanya di grup Akun. Tidak ada menu "…" di kartu user.
 - **< `lg`**: bottom tab bar menempel di bawah (border atas, safe-area), 5 tab: Beranda, Tiket, Pesanan, Konser, Akun.
