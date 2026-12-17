@@ -249,7 +249,7 @@
         "eventCreator": "Event Creator",
         "creatorPricing": "Biaya",
         "partnerWithUs": "Kerjasama dengan kami",
-        "aboutUs": "Tentang Kami",
+        "aboutUs": "Tentang Wavy",
         "howToBuy": "Cara Beli Tiket",
         "ticketProtection": "Ticket Protection",
         "privacy": "Kebijakan Privasi",
@@ -1305,30 +1305,27 @@
         },
         "about": {
             "title": "Tentang Wavy",
-            "updated": "28 November 2026",
-            "intro": "Wavy adalah platform tiket konser yang dibuat sebagai proyek Uji Kompetensi Keahlian (UKK).",
-            "ctaText": "Lihat konser yang sedang dijual.",
-            "ctaLabel": "Jelajahi konser",
-            "sections": [
+            "home": "Beranda",
+            "breadcrumb": "Breadcrumb",
+            "intro": "Wavy, platform pemesanan tiket konser yang lahir dari sebuah project pendidikan dengan tujuan menghadirkan pengalaman pemesanan tiket yang mudah, praktis, dan menyenangkan.",
+            "facts": [
                 {
-                    "title": "Apa yang bisa dilakukan",
-                    "body": [
-                        "Customer membeli tiket dan menyimpan e-tiket ber-QR. Tim Wavy membuat event, mengatur kategori tiket dan kuota, memverifikasi pembayaran, dan memindai tiket di gate."
-                    ]
+                    "label": "Mulai dikembangkan",
+                    "value": "19 Desember 2026"
                 },
                 {
-                    "title": "Aturan yang dijaga sistem",
-                    "body": [
-                        "Penjualan hanya terbuka di dalam tenggat yang diatur tim Wavy, kuota tidak bisa terjual melebihi batas, dan pesanan yang tidak dibayar dalam 15 menit atau dibatalkan dilepas kembali."
-                    ]
-                },
-                {
-                    "title": "Jujur soal batasan",
-                    "body": [
-                        "Pembayaran memakai Midtrans mode sandbox, jadi tidak ada uang sungguhan. Sebagian data event berasal dari data contoh untuk demo."
-                    ]
+                    "label": "Berawal dari",
+                    "value": "Uji Level Kelas XII, SMK Taruna Bhakti Depok"
                 }
-            ]
+            ],
+            "paragraphs": [
+                "Wavy mulai dikembangkan pada 19 Desember 2026, berawal dari kegiatan Uji Level Kelas XII Semester 5 di SMK Taruna Bhakti Depok. Dalam kegiatan tersebut, siswa mendapat tugas untuk membuat sebuah aplikasi pemesanan tiket konser sebagai bentuk penerapan ilmu dan keterampilan yang telah dipelajari selama menempuh pendidikan.",
+                "Dari tugas itulah lahir ide untuk membangun Wavy. Bukan sekadar aplikasi untuk memenuhi penilaian, Wavy dikembangkan menjadi platform ticketing dengan identitas dan konsep brand sendiri, yang dirancang untuk mempermudah proses pencarian event, pemesanan tiket, hingga pengelolaan event bagi penyelenggara.",
+                "Wavy dikembangkan dengan tujuan menghadirkan pengalaman pemesanan tiket konser yang lebih praktis dan terorganisir. Tidak hanya berfokus pada pembeli tiket, Wavy juga dirancang untuk membantu event creator mempublikasikan dan mengelola event mereka melalui satu platform.",
+                "Lebih dari sekadar project aplikasi, Wavy menjadi bentuk penerapan kreativitas, inovasi, dan kemampuan teknologi yang diperoleh selama proses pembelajaran. Dengan memadukan desain antarmuka yang menarik dan fitur ticketing yang terintegrasi, Wavy berupaya menghadirkan pengalaman event yang lebih mudah dan berkesan."
+            ],
+            "closingLead": "Berawal dari sebuah tugas,",
+            "closing": "Wavy menjadi langkah kecil untuk menghadirkan pengalaman baru dalam dunia ticketing. Karena setiap konser memiliki cerita, dan setiap cerita layak dimulai dengan pengalaman yang menyenangkan."
         }
     },
     "Landing": {

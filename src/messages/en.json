@@ -249,7 +249,7 @@
         "eventCreator": "Event Creator",
         "creatorPricing": "Pricing",
         "partnerWithUs": "Partner with us",
-        "aboutUs": "About Us",
+        "aboutUs": "About Wavy",
         "howToBuy": "How to Buy Tickets",
         "ticketProtection": "Ticket Protection",
         "privacy": "Privacy Policy",
@@ -1305,30 +1305,27 @@
         },
         "about": {
             "title": "About Wavy",
-            "updated": "November 28, 2026",
-            "intro": "Wavy is a concert ticketing platform built as a school competency exam (UKK) project.",
-            "ctaText": "See concerts on sale.",
-            "ctaLabel": "Browse concerts",
-            "sections": [
+            "home": "Home",
+            "breadcrumb": "Breadcrumb",
+            "intro": "Wavy is a concert ticketing platform born from an education project, built to make booking tickets easy, practical, and enjoyable.",
+            "facts": [
                 {
-                    "title": "What it does",
-                    "body": [
-                        "Customers buy tickets and keep QR e-tickets. The Wavy team creates events, sets ticket categories and quotas, verifies payments, and scans tickets at the gate."
-                    ]
+                    "label": "Development started",
+                    "value": "December 19, 2026"
                 },
                 {
-                    "title": "Rules the system enforces",
-                    "body": [
-                        "Sales only open within the window set by the Wavy team, quotas cannot be oversold, and orders unpaid after 15 minutes or cancelled are released."
-                    ]
-                },
-                {
-                    "title": "Honest about limits",
-                    "body": [
-                        "Payments use Midtrans sandbox mode, so no real money moves. Some event data is sample data for the demo."
-                    ]
+                    "label": "Where it began",
+                    "value": "Grade XII Level Exam, SMK Taruna Bhakti Depok"
                 }
-            ]
+            ],
+            "paragraphs": [
+                "Wavy began development on December 19, 2026, starting from the Grade XII Semester 5 Level Exam at SMK Taruna Bhakti Depok. As part of the exam, students were tasked with building a concert ticket booking app to put into practice the knowledge and skills they had gained throughout their studies.",
+                "That assignment sparked the idea for Wavy. Rather than an app built only to be graded, Wavy grew into a ticketing platform with its own identity and brand concept, designed to make it easier to discover events, book tickets, and help organizers manage their events.",
+                "Wavy was built to make booking concert tickets more practical and organized. Beyond focusing on ticket buyers, Wavy is also designed to help event creators publish and manage their events on a single platform.",
+                "More than just an app project, Wavy is an expression of the creativity, innovation, and technical skills gained along the way. By combining an engaging interface with integrated ticketing features, Wavy aims to make every event experience easier and more memorable."
+            ],
+            "closingLead": "It started as an assignment.",
+            "closing": "Now Wavy is a small step toward a new kind of ticketing experience. Because every concert has a story, and every story deserves to begin with a great experience."
         }
     },
     "Landing": {
