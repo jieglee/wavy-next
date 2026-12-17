@@ -5,10 +5,10 @@ import Footer from "@/components/landing/footer";
 
 type Section = { title: string; body: string[] };
 
-export type InfoPageKey = "howToBuy" | "privacy" | "about";
+export type InfoPageKey = "howToBuy" | "privacy";
 
 /**
- * Halaman informasi statis (Cara Beli, Privasi, Tentang). S&K memakai `TermsDocument`.
+ * Halaman informasi statis (Cara Beli, Privasi). S&K memakai `TermsDocument`, Tentang memakai `AboutPage`.
  * Grid: baseline — satu kolom baca ~65ch, nomor section mono di kiri (desktop) agar ritme terasa.
  * Konten di messages `InfoPages.<key>` (title, intro, updated, sections[], cta?).
  */
