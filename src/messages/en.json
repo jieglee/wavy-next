@@ -1267,41 +1267,11 @@
             "navLabel": "Document sections"
         },
         "privacy": {
-            "title": "Privacy policy",
-            "updated": "November 28, 2026",
-            "intro": "This page explains what data Wavy stores and why. Wavy is a school (UKK) project, not a commercial service.",
-            "sections": [
-                {
-                    "title": "What we store",
-                    "body": [
-                        "Your sign-in email, plus the buyer details you enter at checkout: name, phone number, ID number, date of birth, and gender."
-                    ]
-                },
-                {
-                    "title": "How it is used",
-                    "body": [
-                        "Your data is used to create orders and issue tickets, and is seen by the Wavy team to verify payments and check tickets at the gate."
-                    ]
-                },
-                {
-                    "title": "Payments",
-                    "body": [
-                        "Payments are processed by Midtrans (sandbox). Wavy never stores card numbers or bank details; we only keep the transaction code and payment method."
-                    ]
-                },
-                {
-                    "title": "OTP codes",
-                    "body": [
-                        "OTP codes are sent to your email and expire quickly. We never ask for your OTP by chat or phone."
-                    ]
-                },
-                {
-                    "title": "A note",
-                    "body": [
-                        "Because this is a school project, avoid entering your real ID details when trying the app."
-                    ]
-                }
-            ]
+            "title": "Privacy Policy",
+            "home": "Home",
+            "breadcrumb": "Breadcrumb",
+            "toc": "Table of Contents",
+            "intro": "How Wavy collects, uses, stores and protects the Personal Information of users and Event Creators."
         },
         "about": {
             "title": "About Wavy",
