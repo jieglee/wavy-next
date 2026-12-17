@@ -3,14 +3,14 @@
 import { useState } from "react";
 import { useTranslations } from "next-intl";
 import toast from "react-hot-toast";
-import { KeyRound, LogOut, Save } from "lucide-react";
+import { KeyRound, LogOut, Save, UserRound } from "lucide-react";
 import { stPatch, stPost, type StaffAccount } from "@/lib/staff-session";
 import { btn, inputCls, labelCls } from "@/components/admin/admin-ui";
 import { LoadingState } from "@/components/states/async-states";
 import { useStaff, useStaffError } from "@/components/staff/staff-shell";
 import { PasswordInput } from "@/components/auth/password-input";
 
-const cardCls = "rounded-2xl border border-border bg-background p-5";
+const cardCls = "rounded-xl border border-border bg-background p-4 md:p-5";
 
 /** Akun petugas: ubah nama, ganti kata sandi, keluar. */
 export default function StaffAccountPage() {
@@ -18,10 +18,20 @@ export default function StaffAccountPage() {
   const { account, signOut } = useStaff();
   if (!account) return <LoadingState rows={3} />;
   return (
-    <div className="mx-auto max-w-xl space-y-4">
-      <h1 className="font-display text-2xl font-bold tracking-tight text-foreground">{t("title")}</h1>
-      <ProfileCard key={account.id} account={account} />
-      <PasswordCard />
+    <div className="mx-auto max-w-2xl space-y-4">
+      <div className="flex items-center gap-3">
+        <div className="flex h-10 w-10 items-center justify-center rounded-full bg-primary/10">
+          <UserRound className="h-5 w-5 text-primary" />
+        </div>
+        <div>
+          <h1 className="font-display text-xl font-bold tracking-tight text-foreground md:text-2xl">{t("title")}</h1>
+          <p className="text-xs text-muted-foreground">{account.email}</p>
+        </div>
+      </div>
+      <div className="grid gap-4 md:grid-cols-2">
+        <ProfileCard key={account.id} account={account} />
+        <PasswordCard />
+      </div>
       <section className={cardCls}>
         <p className="text-sm text-muted-foreground">{t("logoutHint")}</p>
         <button type="button" className={`${btn.danger} mt-3`} onClick={() => signOut()}>
@@ -56,9 +66,9 @@ function ProfileCard({ account }: { account: StaffAccount }) {
   }
 
   return (
-    <form onSubmit={save} className={`${cardCls} space-y-4`}>
-      <h2 className="font-display text-base font-bold text-foreground">{t("profile")}</h2>
-      <dl className="grid grid-cols-2 gap-3 text-sm">
+    <form onSubmit={save} className={`${cardCls} flex flex-col gap-3`}>
+      <h2 className="font-display text-sm font-bold uppercase tracking-wider text-muted-foreground">{t("profile")}</h2>
+      <dl className="grid grid-cols-1 gap-2 text-sm sm:grid-cols-2">
         <div>
           <dt className={labelCls}>{t("email")}</dt>
           <dd className="truncate text-foreground">{account.email}</dd>
@@ -77,7 +87,7 @@ function ProfileCard({ account }: { account: StaffAccount }) {
           {error}
         </p>
       )}
-      <button type="submit" className={btn.primary} disabled={busy || name.trim().length < 2 || name.trim() === account.name}>
+      <button type="submit" className={`${btn.primary} mt-auto`} disabled={busy || name.trim().length < 2 || name.trim() === account.name}>
         <Save className="h-4 w-4" />
         {t("saveName")}
       </button>
@@ -110,8 +120,8 @@ function PasswordCard() {
   }
 
   return (
-    <form onSubmit={save} className={`${cardCls} space-y-4`}>
-      <h2 className="font-display text-base font-bold text-foreground">{t("password")}</h2>
+    <form onSubmit={save} className={`${cardCls} flex flex-col gap-3`}>
+      <h2 className="font-display text-sm font-bold uppercase tracking-wider text-muted-foreground">{t("password")}</h2>
       <label className="block">
         <span className={labelCls}>{t("current")}</span>
         <PasswordInput autoComplete="current-password" className={inputCls} value={current} onChange={(e) => setCurrent(e.target.value)} />
@@ -126,7 +136,7 @@ function PasswordCard() {
           {error}
         </p>
       )}
-      <button type="submit" className={btn.dark} disabled={busy || !current || next.length < 8}>
+      <button type="submit" className={`${btn.dark} mt-auto`} disabled={busy || !current || next.length < 8}>
         <KeyRound className="h-4 w-4" />
         {t("changePassword")}
       </button>
