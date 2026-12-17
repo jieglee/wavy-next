@@ -123,7 +123,7 @@ function GroupForm({
           <button
             type="submit"
             disabled={saving || !dirty}
-            className="inline-flex h-8 items-center gap-1.5 rounded-[9px] bg-primary px-4 text-[13px] font-semibold text-primary-foreground transition hover:brightness-110 disabled:opacity-40"
+            className="inline-flex h-8 items-center gap-1.5 rounded-[9px] bg-info px-4 text-[13px] font-semibold text-info-foreground transition hover:brightness-110 disabled:opacity-40"
           >
             {saving && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
             {saving ? t("saving") : t("save")}
@@ -315,7 +315,7 @@ export function ProfileHero({ profile, onSaved }: { profile: AccountProfile; onS
             type="button"
             onClick={save}
             disabled={busy}
-            className="h-8 rounded-[9px] bg-primary px-3 text-[13px] font-semibold text-primary-foreground hover:brightness-110 disabled:opacity-50"
+            className="h-8 rounded-[9px] bg-info px-3 text-[13px] font-semibold text-info-foreground hover:brightness-110 disabled:opacity-50"
           >
             {busy ? t("uploading") : ta("savePhoto")}
           </button>
@@ -324,7 +324,7 @@ export function ProfileHero({ profile, onSaved }: { profile: AccountProfile; onS
         <button
           type="button"
           onClick={() => fileRef.current?.click()}
-          className="mt-3 text-[13px] font-medium text-primary hover:underline"
+          className="mt-3 text-[13px] font-medium text-info hover:underline"
         >
           {t("changeAvatar")}
         </button>
@@ -437,7 +437,7 @@ export function PersonalGroup({ profile, onSaved }: { profile: AccountProfile; o
               onClick={() => setGender(v)}
               className={cn(
                 "h-10 rounded-[10px] border text-[14px] font-medium transition-colors",
-                gender === v ? "border-primary bg-primary/10 text-primary" : "border-input bg-background text-foreground hover:bg-muted"
+                gender === v ? "border-info bg-info-subtle text-info" : "border-input bg-background text-foreground hover:bg-muted"
               )}
             >
               {t(v === "L" ? "male" : "female")}

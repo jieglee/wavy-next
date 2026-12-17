@@ -56,7 +56,8 @@
   --color-destructive: var(--destructive);
   --color-border: var(--border);
   --color-input: var(--input);
-  /* Dasbor akun (DESIGN.md §2.6): identitas Wavy pink + biru royal + putih, bentuk lingkaran flat. */
+  /* Dasbor akun (DESIGN.md §2.6): warna sama dengan app mobile (putih, navy, aksen pink, tombol biru). */
+  --color-navy: var(--navy);
   --color-brand-indigo: var(--brand-indigo);
   --color-brand-indigo-deep: var(--brand-indigo-deep);
   --color-shell: var(--shell);
@@ -370,22 +371,24 @@ body {
 
   --chart-3: #FF9AAE;
 
-  /* Dasbor akun (DESIGN.md §2.6): identitas Wavy = pink (primary) + biru royal + putih, seperti art login.
-     Sidebar biru royal pekat, konten putih, kartu "konser berikutnya" pink; dekorasi lingkaran flat, bukan blur. */
-  --brand-indigo: #2A1F8F;
-  --brand-indigo-deep: #1A1466;
-  --sidebar-bg: var(--brand-indigo-deep);
-  --shell: rgb(255 255 255 / 0.85);
-  --shell-border: rgb(42 31 143 / 0.08);
-  --shell-hover: rgb(42 31 143 / 0.06);
-  --glass: rgb(255 255 255 / 0.82);
-  --glass-border: rgb(42 31 143 / 0.08);
-  --glass-edge: rgb(42 31 143 / 0.09);
+  /* Dasbor akun (DESIGN.md §2.6): warna sama dengan app mobile. Putih bersih, teks navy gelap, garis abu tipis;
+     pink hanya untuk aksen kecil (ikon menu aktif, badge), tombol aksi biru (info), kartu "konser berikutnya" navy
+     (sama dengan pita navy detail event di app). Tanpa wallpaper bermotif. */
+  --navy: #1C2654;
+  --brand-indigo: var(--navy);
+  --brand-indigo-deep: var(--navy);
+  --sidebar-bg: var(--background);
+  --shell: rgb(255 255 255 / 0.92);
+  --shell-border: var(--border);
+  --shell-hover: var(--surface);
+  --glass: #FFFFFF;
+  --glass-border: var(--border);
+  --glass-edge: var(--border);
   --scrim: rgb(255 255 255 / 0.92);
   --wallpaper-from: #FFFFFF;
-  --wallpaper-to: #FFF6F9;
-  --deco-ring: rgb(255 84 112 / 0.1);
-  --deco-disc: rgb(42 31 143 / 0.06);
+  --wallpaper-to: #FFFFFF;
+  --deco-ring: transparent;
+  --deco-disc: transparent;
 }
 
 .dark {
@@ -420,40 +423,22 @@ body {
 
   --chart-3: #FFB3C1;
 
-  --sidebar-bg: #0C0A33;
-  --shell: rgb(18 15 70 / 0.85);
-  --shell-border: rgb(255 255 255 / 0.08);
-  --shell-hover: rgb(255 255 255 / 0.06);
-  --glass: rgb(255 255 255 / 0.05);
-  --glass-border: rgb(255 255 255 / 0.08);
-  --glass-edge: rgb(255 255 255 / 0.09);
-  --scrim: rgb(16 13 58 / 0.94);
-  --wallpaper-from: #110E3D;
-  --wallpaper-to: #110E3D;
-  --deco-ring: rgb(255 84 112 / 0.12);
-  --deco-disc: rgb(255 255 255 / 0.03);
+  --sidebar-bg: var(--background);
+  --shell: rgb(20 19 28 / 0.92);
+  --shell-border: var(--border);
+  --shell-hover: rgb(255 255 255 / 0.05);
+  --glass: var(--surface);
+  --glass-border: var(--border);
+  --glass-edge: var(--border);
+  --scrim: rgb(20 19 28 / 0.94);
+  --wallpaper-from: var(--background);
+  --wallpaper-to: var(--background);
+  --deco-ring: transparent;
+  --deco-disc: transparent;
 }
 
-/* Dasbor akun gelap: biru royal tua Wavy (flat), sheet & popover senada. */
-.account-theme.dark {
-  --background: #110E3D;
-  --surface: #1A1652;
-  --surface-raised: #221D63;
-  --muted: #221D63;
-}
-
-/* Sidebar dasbor: selalu biru royal pekat dengan teks putih (terang & gelap). */
+/* Sidebar dasbor: putih (terang) / gelap (gelap) seperti konten, dipisah garis tipis, sama dengan app mobile. */
 .account-sidebar {
-  --foreground: #FFFFFF;
-  --muted-foreground: rgb(255 255 255 / 0.62);
-  --muted: rgb(255 255 255 / 0.14);
-  --card: rgb(255 255 255 / 0.1);
-  --glass: rgb(255 255 255 / 0.1);
-  --glass-edge: rgb(255 255 255 / 0.14);
-  --shell-hover: rgb(255 255 255 / 0.08);
-  --shell-border: rgb(255 255 255 / 0.1);
-  --background: var(--sidebar-bg);
-  --destructive: #FF7A85;
   background-color: var(--sidebar-bg);
   color: var(--foreground);
 }

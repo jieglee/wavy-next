@@ -62,7 +62,7 @@ export function SidebarContent({
     cn(
       "group/item relative flex h-9 w-full items-center gap-3 rounded-[10px] px-3 text-[13.5px] outline-none transition-colors duration-150 focus-visible:ring-2 focus-visible:ring-ring",
       active
-        ? "bg-primary font-medium text-primary-foreground shadow-md shadow-primary/30"
+        ? "bg-muted font-semibold text-foreground [&_svg]:text-primary"
         : "text-muted-foreground hover:bg-shell-hover hover:text-foreground"
     );
 
@@ -95,7 +95,7 @@ export function SidebarContent({
           aria-label={collapsed ? "Wavy" : undefined}
           className="flex min-w-0 items-center gap-2.5 rounded-[11px] px-1.5 outline-none focus-visible:ring-2 focus-visible:ring-ring"
         >
-          <span className="flex size-9 shrink-0 items-center justify-center rounded-[11px] border border-glass-edge bg-glass shadow-sm shadow-foreground/5">
+          <span className="flex size-9 shrink-0 items-center justify-center rounded-[11px] border border-border bg-background">
             <WavyIcon size={22} />
           </span>
           <AnimatePresence initial={false}>
@@ -144,7 +144,7 @@ export function SidebarContent({
                         {collapsed && n > 0 && (
                           <span
                             aria-hidden
-                            className="absolute -right-1.5 -top-1.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-primary px-1 text-[9.5px] font-semibold tabular-nums text-primary-foreground ring-2 ring-brand-indigo-deep"
+                            className="absolute -right-1.5 -top-1.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-primary px-1 text-[9.5px] font-semibold tabular-nums text-primary-foreground ring-2 ring-background"
                           >
                             {badgeText(n)}
                           </span>
@@ -156,7 +156,7 @@ export function SidebarContent({
                           {...fade}
                           className={cn(
                             "ml-auto rounded-full px-1.5 py-px text-[11px] font-semibold tabular-nums",
-                            active ? "bg-primary-foreground text-primary" : "bg-primary text-primary-foreground"
+                            "bg-primary text-primary-foreground"
                           )}
                         >
                           {badgeText(n)}

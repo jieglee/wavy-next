@@ -179,7 +179,7 @@ export default function OrderDetailPage({ params }: { params: Promise<{ id: stri
                 <p className="text-xs text-muted-foreground">{tOrder("expiredBody")}</p>
                 <Link
                   href={`/concerts/${order.event_id}`}
-                  className="inline-flex rounded-lg bg-primary px-4 py-2 text-xs font-bold text-primary-foreground hover:brightness-110"
+                  className="inline-flex rounded-lg bg-info px-4 py-2 text-xs font-bold text-info-foreground hover:brightness-110"
                 >
                   {tOrder("orderAgain")}
                 </Link>
@@ -196,7 +196,7 @@ export default function OrderDetailPage({ params }: { params: Promise<{ id: stri
                 <p className="text-xs text-muted-foreground">{tOrder("cancelledBody")}</p>
                 <Link
                   href={`/concerts/${order.event_id}`}
-                  className="inline-flex rounded-lg bg-primary px-4 py-2 text-xs font-bold text-primary-foreground hover:brightness-110"
+                  className="inline-flex rounded-lg bg-info px-4 py-2 text-xs font-bold text-info-foreground hover:brightness-110"
                 >
                   {tOrder("orderAgain")}
                 </Link>
@@ -328,7 +328,7 @@ export default function OrderDetailPage({ params }: { params: Promise<{ id: stri
                 {mode === "simulation" && (
                   <Link
                     href={`/orders/${order.id}/pay`}
-                    className="flex w-full items-center justify-center gap-2 rounded-lg bg-primary py-3.5 text-sm font-bold text-primary-foreground transition hover:brightness-110"
+                    className="flex w-full items-center justify-center gap-2 rounded-lg bg-info py-3.5 text-sm font-bold text-info-foreground transition hover:brightness-110"
                   >
                     <CreditCard className="h-4 w-4" />
                     {tOrder("pay.cta")}
@@ -363,7 +363,7 @@ export default function OrderDetailPage({ params }: { params: Promise<{ id: stri
               <div className="mt-8 space-y-3">
                 <Link
                   href="/tickets"
-                  className="flex w-full items-center justify-center gap-2 rounded-lg bg-primary py-3.5 text-center text-sm font-bold text-primary-foreground hover:brightness-110"
+                  className="flex w-full items-center justify-center gap-2 rounded-lg bg-info py-3.5 text-center text-sm font-bold text-info-foreground hover:brightness-110"
                 >
                   <Ticket className="h-4 w-4" />
                   {tOrder("openTickets")}
