@@ -1370,7 +1370,9 @@
         }
     },
     "Common": {
-        "scrollTop": "Kembali ke atas"
+        "scrollTop": "Kembali ke atas",
+        "showPassword": "Tampilkan kata sandi",
+        "hidePassword": "Sembunyikan kata sandi"
     },
     "Creator": {
         "metaTitle": "Kerja sama dengan Wavy — Jual tiket konsermu",
@@ -3212,16 +3214,18 @@
             "subtitle": "Pakai email & kata sandi petugas dari penyelenggara event.",
             "email": "Email",
             "password": "Kata sandi",
-            "showPassword": "Tampilkan kata sandi",
-            "hidePassword": "Sembunyikan kata sandi",
             "submit": "Masuk",
             "submitting": "Memproses...",
             "invalid": "Email atau kata sandi salah.",
             "tooMany": "Terlalu banyak percobaan. Coba lagi beberapa menit lagi.",
             "inactive": "Akun petugas ini sudah dinonaktifkan penyelenggara.",
             "expired": "Sesi petugas berakhir. Silakan masuk lagi.",
-            "back": "Kembali ke login pelanggan",
-            "appHint": "Gate tanpa internet? Pakai app Wavy (Masuk sebagai petugas) yang tetap bisa scan offline."
+            "appHint": "Gate tanpa internet? Pakai app Wavy (Masuk sebagai petugas) yang tetap bisa scan offline.",
+            "backShort": "Kembali",
+            "customerPortal": "Masuk sebagai pelanggan",
+            "adminPortal": "Portal Admin",
+            "emailPlaceholder": "Email petugas",
+            "passwordPlaceholder": "Kata sandi"
         },
         "events": {
             "title": "Event tugas",
@@ -3286,6 +3290,8 @@
         "errors": {
             "NOT_ASSIGNED": "Kamu tidak bertugas di event ini.",
             "STAFF_INACTIVE": "Akun petugas sudah dinonaktifkan."
-        }
+        },
+        "role": "Petugas gate",
+        "language": "Bahasa"
     }
 }

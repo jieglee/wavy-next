@@ -2,7 +2,7 @@
 
 import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from "react";
 import { useTranslations } from "next-intl";
-import { CalendarCheck, History, UserRound, type LucideIcon } from "lucide-react";
+import { CalendarCheck, History, LogOut, UserRound, type LucideIcon } from "lucide-react";
 import { Link, usePathname, useRouter } from "@/i18n/navigation";
 import { ApiError } from "@/lib/api";
 import { cn } from "@/lib/utils";
@@ -38,9 +38,9 @@ const NAV: { href: "/staff" | "/staff/history" | "/staff/account"; key: "events"
 ];
 
 /**
- * Kerangka mode staff web (petugas gate). Header tipis dengan merek + nama petugas; navigasi di header (desktop)
- * dan bar bawah (HP, karena dipakai di gate). Sesi dicek ke GET /staff/me: token habis -> login lagi,
- * akun dinonaktifkan -> keluar.
+ * Kerangka mode staff web (petugas gate), sama dengan Backstage: sidebar kiri di desktop (merek, identitas petugas,
+ * menu, bahasa, Keluar); di HP header tipis + bar bawah (dipegang satu tangan di gate). Sesi dicek ke
+ * GET /staff/me: token habis -> login lagi, akun dinonaktifkan -> keluar.
  */
 export function StaffShell({ children }: { children: ReactNode }) {
   const t = useTranslations("StaffWeb");
@@ -71,47 +71,86 @@ export function StaffShell({ children }: { children: ReactNode }) {
 
   const active = (href: string) => (href === "/staff" ? pathname === "/staff" || pathname.startsWith("/staff/events") : pathname.startsWith(href));
 
+  const brand = (
+    <Link href="/staff" className="flex items-center gap-2">
+      <WavyIcon size={26} />
+      <span className="font-display text-lg font-bold tracking-tight text-foreground">Wavy</span>
+      <span className="font-mono text-[10px] font-medium uppercase tracking-widest text-muted-foreground">{t("brand")}</span>
+    </Link>
+  );
+
   return (
     <StaffContext.Provider value={{ account, setAccount, signOut }}>
-      <div className="min-h-dvh bg-surface pb-24 md:pb-10">
-        <header className="sticky top-0 z-30 border-b border-border bg-background/90 backdrop-blur">
-          <div className="mx-auto flex h-14 max-w-5xl items-center gap-3 px-4">
-            <Link href="/staff" className="flex items-center gap-2">
-              <WavyIcon size={24} />
-              <span className="font-display text-lg font-bold tracking-tight text-foreground">Wavy</span>
-            </Link>
-            <span className="rounded-full bg-stage px-2.5 py-1 font-mono text-[10px] font-semibold uppercase tracking-widest text-primary-foreground">
-              {t("brand")}
-            </span>
-            <nav aria-label={t("brand")} className="ml-6 hidden items-center gap-1 md:flex">
-              {NAV.map(({ href, key, icon: Icon }) => (
-                <Link
-                  key={key}
-                  href={href}
-                  aria-current={active(href) ? "page" : undefined}
-                  className={cn(
-                    "inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-sm font-semibold transition",
-                    active(href) ? "bg-foreground text-background" : "text-muted-foreground hover:bg-surface hover:text-foreground"
-                  )}
-                >
-                  <Icon className="h-4 w-4" />
-                  {t(`nav.${key}`)}
-                </Link>
-              ))}
-            </nav>
-            <div className="ml-auto flex items-center gap-3">
-              {account && (
-                <div className="hidden text-right leading-tight sm:block">
-                  <p className="text-sm font-semibold text-foreground">{account.name}</p>
-                  <p className="text-xs text-muted-foreground">{account.organizer.name}</p>
-                </div>
+      <div className="flex min-h-dvh bg-surface">
+        <aside className="sticky top-0 hidden h-dvh w-60 shrink-0 flex-col justify-between overflow-y-auto border-r border-border bg-background p-4 md:flex">
+          <div className="space-y-6">
+            <div className="px-2 pt-2">{brand}</div>
+            <div className="rounded-xl border border-border bg-surface px-3 py-2">
+              <p className="font-mono text-[10px] font-medium uppercase tracking-widest text-muted-foreground">{t("role")}</p>
+              {account ? (
+                <>
+                  <p className="truncate text-sm font-semibold text-foreground">{account.name}</p>
+                  <p className="truncate text-xs text-muted-foreground">{account.organizer.name}</p>
+                </>
+              ) : (
+                <div className="mt-1 h-8 w-28 animate-pulse rounded bg-muted" aria-hidden />
               )}
+            </div>
+            <nav aria-label={t("brand")}>
+              <ul className="space-y-0.5">
+                {NAV.map(({ href, key, icon: Icon }) => (
+                  <li key={key}>
+                    <Link
+                      href={href}
+                      aria-current={active(href) ? "page" : undefined}
+                      className={cn(
+                        "flex items-center gap-3 rounded-lg px-3 py-2 text-sm transition-colors duration-150",
+                        active(href)
+                          ? "bg-muted font-semibold text-foreground"
+                          : "font-medium text-muted-foreground hover:bg-surface hover:text-foreground"
+                      )}
+                    >
+                      <Icon className={cn("h-4 w-4 shrink-0", active(href) && "text-primary")} />
+                      <span className="min-w-0 flex-1 truncate">{t(`nav.${key}`)}</span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </nav>
+          </div>
+          <div className="space-y-2">
+            <div className="flex items-center justify-between gap-2 px-3">
+              <span className="font-mono text-[10px] font-medium uppercase tracking-widest text-muted-foreground">{t("language")}</span>
               <LocaleToggle />
             </div>
+            <button
+              type="button"
+              onClick={() => signOut()}
+              className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium text-destructive transition-colors hover:bg-destructive/10"
+            >
+              <LogOut className="h-4 w-4" />
+              {t("account.logout")}
+            </button>
           </div>
-        </header>
+        </aside>
 
-        <main className="mx-auto w-full max-w-5xl px-4 py-6 md:py-8">{children}</main>
+        <div className="flex min-w-0 flex-1 flex-col">
+          <header className="sticky top-0 z-30 flex items-center justify-between gap-3 border-b border-border bg-background/95 px-4 py-3 backdrop-blur md:hidden">
+            {brand}
+            <div className="flex items-center gap-1">
+              <LocaleToggle />
+              <button
+                type="button"
+                onClick={() => signOut()}
+                aria-label={t("account.logout")}
+                className="rounded-lg p-2 text-destructive hover:bg-destructive/10"
+              >
+                <LogOut className="h-5 w-5" />
+              </button>
+            </div>
+          </header>
+          <main className="mx-auto w-full max-w-5xl flex-1 px-4 pb-24 pt-6 sm:px-6 md:pb-10 md:pt-8 lg:px-8">{children}</main>
+        </div>
 
         {/* bar bawah di HP: petugas memegang HP dengan satu tangan di gate */}
         <nav

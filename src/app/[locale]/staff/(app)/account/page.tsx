@@ -8,6 +8,7 @@ import { stPatch, stPost, type StaffAccount } from "@/lib/staff-session";
 import { btn, inputCls, labelCls } from "@/components/admin/admin-ui";
 import { LoadingState } from "@/components/states/async-states";
 import { useStaff, useStaffError } from "@/components/staff/staff-shell";
+import { PasswordInput } from "@/components/auth/password-input";
 
 const cardCls = "rounded-2xl border border-border bg-background p-5";
 
@@ -113,11 +114,11 @@ function PasswordCard() {
       <h2 className="font-display text-base font-bold text-foreground">{t("password")}</h2>
       <label className="block">
         <span className={labelCls}>{t("current")}</span>
-        <input type="password" autoComplete="current-password" className={inputCls} value={current} onChange={(e) => setCurrent(e.target.value)} />
+        <PasswordInput autoComplete="current-password" className={inputCls} value={current} onChange={(e) => setCurrent(e.target.value)} />
       </label>
       <label className="block">
         <span className={labelCls}>{t("new")}</span>
-        <input type="password" autoComplete="new-password" className={inputCls} value={next} onChange={(e) => setNext(e.target.value)} />
+        <PasswordInput autoComplete="new-password" className={inputCls} value={next} onChange={(e) => setNext(e.target.value)} />
         <span className="mt-1 block text-xs text-muted-foreground">{t("newHint")}</span>
       </label>
       {error && (

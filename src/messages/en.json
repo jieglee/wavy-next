@@ -1370,7 +1370,9 @@
         }
     },
     "Common": {
-        "scrollTop": "Back to top"
+        "scrollTop": "Back to top",
+        "showPassword": "Show password",
+        "hidePassword": "Hide password"
     },
     "Creator": {
         "metaTitle": "Partner with Wavy — Sell tickets for your concert",
@@ -3212,16 +3214,18 @@
             "subtitle": "Use the staff email & password from the event organizer.",
             "email": "Email",
             "password": "Password",
-            "showPassword": "Show password",
-            "hidePassword": "Hide password",
             "submit": "Sign in",
             "submitting": "Processing...",
             "invalid": "Wrong email or password.",
             "tooMany": "Too many attempts. Try again in a few minutes.",
             "inactive": "This staff account has been deactivated by the organizer.",
             "expired": "Your staff session has ended. Please sign in again.",
-            "back": "Back to customer sign in",
-            "appHint": "No internet at the gate? Use the Wavy app (Sign in as staff), which can scan offline."
+            "appHint": "No internet at the gate? Use the Wavy app (Sign in as staff), which can scan offline.",
+            "backShort": "Back",
+            "customerPortal": "Sign in as customer",
+            "adminPortal": "Admin Portal",
+            "emailPlaceholder": "Staff email",
+            "passwordPlaceholder": "Password"
         },
         "events": {
             "title": "Assigned events",
@@ -3286,6 +3290,8 @@
         "errors": {
             "NOT_ASSIGNED": "You are not assigned to this event.",
             "STAFF_INACTIVE": "This staff account has been deactivated."
-        }
+        },
+        "role": "Gate staff",
+        "language": "Language"
     }
 }
