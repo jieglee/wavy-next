@@ -104,13 +104,13 @@ export function StaffShell({ children }: { children: ReactNode }) {
                       href={href}
                       aria-current={active(href) ? "page" : undefined}
                       className={cn(
-                        "flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors duration-150",
+                        "flex items-center gap-3 rounded-lg px-3 py-2 text-sm transition-colors duration-150",
                         active(href)
-                          ? "bg-gradient-to-r from-primary to-primary-glow font-semibold text-primary-foreground shadow-md shadow-primary/20"
-                          : "text-muted-foreground hover:bg-info-subtle hover:text-info"
+                          ? "bg-muted font-semibold text-foreground"
+                          : "font-medium text-muted-foreground hover:bg-surface hover:text-foreground"
                       )}
                     >
-                      <Icon className="h-4 w-4 shrink-0" />
+                      <Icon className={cn("h-4 w-4 shrink-0", active(href) && "text-primary")} />
                       <span className="min-w-0 flex-1 truncate">{t(`nav.${key}`)}</span>
                     </Link>
                   </li>
