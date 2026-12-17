@@ -35,14 +35,14 @@ const STATUS_DOT: Record<SectionStatus, string> = {
   available: "bg-success",
   low: "bg-warning",
   soldout: "bg-muted-foreground",
-  offsale: "bg-white/30",
-  unmapped: "bg-white/15",
+  offsale: "bg-muted-foreground/40",
+  unmapped: "bg-muted-foreground/25",
 };
 
 export function StatusBadge({ status }: { status: SectionStatus }) {
   const t = useTranslations("Venue.status");
   return (
-    <span className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-2 py-0.5 text-xs font-medium text-white/90">
+    <span className="inline-flex items-center gap-1.5 rounded-full bg-muted px-2 py-0.5 text-xs font-medium text-foreground/90">
       <span className={cn("h-2 w-2 rounded-full", STATUS_DOT[status])} />
       {t(status)}
     </span>
@@ -55,7 +55,7 @@ export function StatusLegend({ className }: { className?: string }) {
     <ul
       aria-label={t("legend")}
       className={cn(
-        "flex flex-wrap gap-x-3 gap-y-1 rounded-xl bg-stage/80 px-3 py-2 text-[11px] text-white/80 backdrop-blur",
+        "flex flex-wrap gap-x-3 gap-y-1 rounded-xl bg-background shadow-sm px-3 py-2 text-[11px] text-foreground/80 backdrop-blur",
         className,
       )}
     >
@@ -74,7 +74,7 @@ function CategoryFacts({ info }: { info: SectionInfo }) {
   const t = useTranslations("Venue");
   const sales = useSalesText();
   const c = info.category;
-  if (!c) return <p className="text-sm text-white/70">{t("unmappedHint")}</p>;
+  if (!c) return <p className="text-sm text-foreground/70">{t("unmappedHint")}</p>;
   return (
     <div className="space-y-1.5">
       <p className="flex items-center gap-2 font-bold">
@@ -84,13 +84,13 @@ function CategoryFacts({ info }: { info: SectionInfo }) {
         />
         {c.name}
       </p>
-      {c.benefits && <p className="text-xs text-white/70">{c.benefits}</p>}
+      {c.benefits && <p className="text-xs text-foreground/70">{c.benefits}</p>}
       <p className="text-lg font-bold">{formatIDR(Number(c.price))}</p>
       {info.status === "available" || info.status === "low" ? (
         <p
           className={cn(
             "text-xs",
-            info.status === "low" ? "text-warning" : "text-white/70",
+            info.status === "low" ? "text-warning" : "text-foreground/70",
           )}
         >
           {t("remaining", { count: c.remaining })}
@@ -98,7 +98,7 @@ function CategoryFacts({ info }: { info: SectionInfo }) {
       ) : info.status === "offsale" &&
         c.sales_status !== "open" &&
         c.sales_status !== "sold_out" ? (
-        <p className="text-xs text-white/70">
+        <p className="text-xs text-foreground/70">
           {sales.notOpen(c.sales_status, c.sales_start_at)}
         </p>
       ) : null}
@@ -121,7 +121,7 @@ export function SectionTooltip({
       role="tooltip"
       aria-hidden={!info}
       className={cn(
-        "pointer-events-none absolute left-0 top-0 z-10 w-56 rounded-xl border border-white/10 bg-stage/95 p-3 text-white shadow-xl transition-opacity",
+        "pointer-events-none absolute left-0 top-0 z-10 w-56 rounded-xl border border-border bg-background shadow-sm p-3 text-foreground shadow-xl transition-opacity",
         info ? "opacity-100" : "opacity-0",
       )}
     >
@@ -131,7 +131,7 @@ export function SectionTooltip({
             <span className="text-sm font-bold">
               {info.key}
               {area && (
-                <span className="ml-1.5 font-normal text-white/60">{area}</span>
+                <span className="ml-1.5 font-normal text-foreground/60">{area}</span>
               )}
             </span>
             <StatusBadge status={info.status} />
@@ -159,11 +159,11 @@ export function SectionDetail({
   return (
     <aside
       aria-label={t("detailTitle", { key: info.key })}
-      className="max-h-[42dvh] shrink-0 overflow-y-auto border-t border-white/10 bg-stage p-4 lg:max-h-none lg:w-[360px] lg:border-l lg:border-t-0 lg:p-5"
+      className="max-h-[42dvh] shrink-0 overflow-y-auto border-t border-border bg-background p-4 lg:max-h-none lg:w-[360px] lg:border-l lg:border-t-0 lg:p-5"
     >
       <div className="mb-3 flex items-start justify-between gap-3">
         <div>
-          <p className="text-xs text-white/60">{area}</p>
+          <p className="text-xs text-foreground/60">{area}</p>
           <h2 className="text-xl font-bold">
             {t("sectionName", { key: info.key })}
           </h2>
@@ -174,7 +174,7 @@ export function SectionDetail({
             type="button"
             onClick={onClose}
             aria-label={t("closeDetail")}
-            className="rounded-lg p-1.5 text-white/70 hover:bg-white/10 hover:text-white"
+            className="rounded-lg p-1.5 text-foreground/70 hover:bg-muted hover:text-foreground"
           >
             <X className="h-4 w-4" />
           </button>
@@ -197,12 +197,12 @@ export function QuantityPicker({
 }) {
   const t = useTranslations("Venue");
   const btn =
-    "flex h-9 w-9 items-center justify-center rounded-lg border border-white/20 hover:bg-white/10 disabled:opacity-40 disabled:hover:bg-transparent";
+    "flex h-9 w-9 items-center justify-center rounded-lg border border-border hover:bg-muted disabled:opacity-40 disabled:hover:bg-transparent";
   return (
     <div className="flex items-center justify-between gap-3">
       <div>
         <p className="text-sm font-medium">{t("quantity")}</p>
-        <p className="text-xs text-white/60">{t("quantityMax", { max })}</p>
+        <p className="text-xs text-foreground/60">{t("quantityMax", { max })}</p>
       </div>
       <div className="flex items-center gap-2">
         <button
@@ -247,12 +247,12 @@ export function CategoryList({
   return (
     <aside
       aria-label={t("categories")}
-      className="max-h-[36dvh] shrink-0 overflow-y-auto border-t border-white/10 bg-stage p-4 lg:max-h-none lg:w-[360px] lg:border-l lg:border-t-0 lg:p-5"
+      className="max-h-[36dvh] shrink-0 overflow-y-auto border-t border-border bg-background p-4 lg:max-h-none lg:w-[360px] lg:border-l lg:border-t-0 lg:p-5"
     >
       <h2 className="text-base font-bold">{t("categories")}</h2>
-      <p className="mb-3 text-xs text-white/60">{t("categoriesHint")}</p>
+      <p className="mb-3 text-xs text-foreground/60">{t("categoriesHint")}</p>
       {items.length === 0 ? (
-        <p className="text-sm text-white/70">{t("noMappedCategory")}</p>
+        <p className="text-sm text-foreground/70">{t("noMappedCategory")}</p>
       ) : (
         <ul className="space-y-2">
           {items.map(({ category: c, token, sections }) => {
@@ -262,7 +262,7 @@ export function CategoryList({
                 <button
                   type="button"
                   onClick={() => onPick(sections)}
-                  className="flex w-full items-center gap-3 rounded-xl border border-white/10 p-3 text-left hover:bg-white/5"
+                  className="flex w-full items-center gap-3 rounded-xl border border-border p-3 text-left hover:bg-muted/60"
                 >
                   <span
                     className="h-8 w-1.5 shrink-0 rounded-full"
@@ -272,7 +272,7 @@ export function CategoryList({
                     <span className="block truncate text-sm font-bold">
                       {c.name}
                     </span>
-                    <span className="block truncate text-xs text-white/60">
+                    <span className="block truncate text-xs text-foreground/60">
                       {t("sectionCount", { count: sections.length })} ·{" "}
                       {sections.slice(0, 4).join(", ")}
                       {sections.length > 4 ? "…" : ""}
@@ -307,13 +307,13 @@ export function PriceLegend({
   const t = useTranslations("Venue");
   if (!items.length) return null;
   return (
-    <section aria-label={t("priceLegend")} className={cn("rounded-xl border border-white/10 p-3", className)}>
-      <h3 className="mb-2 text-xs font-semibold uppercase tracking-wide text-white/60">{t("priceLegend")}</h3>
+    <section aria-label={t("priceLegend")} className={cn("rounded-xl border border-border p-3", className)}>
+      <h3 className="mb-2 text-xs font-semibold uppercase tracking-wide text-foreground/60">{t("priceLegend")}</h3>
       <ul className="space-y-1.5">
         {items.map(({ category: c, token }) => (
           <li key={c.id} className="flex items-center gap-2 text-xs">
             <span aria-hidden className="h-2.5 w-2.5 shrink-0 rounded-full" style={{ background: tokenVar(token) }} />
-            <span className="min-w-0 flex-1 truncate text-white/85">{c.name}</span>
+            <span className="min-w-0 flex-1 truncate text-foreground/85">{c.name}</span>
             <span className="shrink-0 font-semibold">{formatIDR(Number(c.price))}</span>
           </li>
         ))}
@@ -331,11 +331,11 @@ export function ConcertToggle({ on, onChange }: { on: boolean; onChange: (v: boo
       role="switch"
       aria-checked={on}
       onClick={() => onChange(!on)}
-      className="inline-flex items-center gap-2 rounded-lg bg-stage/80 px-3 py-2 text-xs font-medium text-white backdrop-blur hover:bg-stage"
+      className="inline-flex items-center gap-2 rounded-lg bg-background shadow-sm px-3 py-2 text-xs font-medium text-foreground backdrop-blur hover:bg-background"
     >
       <span
         aria-hidden
-        className={cn("relative inline-block h-4 w-7 shrink-0 rounded-full transition-colors", on ? "bg-primary" : "bg-white/25")}
+        className={cn("relative inline-block h-4 w-7 shrink-0 rounded-full transition-colors", on ? "bg-primary" : "bg-input")}
       >
         <span
           className={cn(

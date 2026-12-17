@@ -194,7 +194,7 @@ dan gelap**. Didefinisikan di `src/app/globals.css` dan dipetakan ke Tailwind le
 | `--venue-haze` | `#8E86C9` | Kabut, section tanpa kategori, section habis |
 | `--venue-backdrop-top` / `-mid` / `-bottom` | `#16123A` / `#1E1648` / `#0F1838` | Langit di luar stadion: gradasi indigo → ungu → biru (tekstur `scene.background`, ikut di pratinjau dari kursi) |
 | `--venue-glow-pink` / `-blue` | pink / biru alpha ~0.15 | Cahaya lembut di langit: pink atas & kiri bawah, biru kanan bawah |
-| `--venue-panel` | `#191838` navy | Header, panel kategori, tooltip halaman venue (`.venue-theme` mengganti `--stage` di halaman ini saja) |
+| `--venue-panel` | `#191838` navy | Tidak dipakai lagi untuk DOM: header, panel kategori, pil, tooltip, minimap halaman venue putih (`.venue-theme` mengganti `--stage` jadi `background`, teks `foreground`) |
 | `--venue-ground` | `#0D0B22` navy sangat gelap | Lantai terjauh di luar taman, menyatu dengan kabut & langit |
 | `--venue-grass` / `-grass-dark` / `-grass-light` | hijau redup (malam) | Tanah taman bergradasi & halaman rumput antara plaza dan jalan lingkar |
 | `--venue-tree` / `-tree-dark` / `--venue-conifer` / `--venue-trunk` / `--venue-hedge` | hijau daun / cemara / kayu | Pohon bulat, cemara, batang, pagar tanaman di tepi plaza |
