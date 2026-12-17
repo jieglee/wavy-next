@@ -1267,41 +1267,11 @@
             "navLabel": "Bagian dokumen"
         },
         "privacy": {
-            "title": "Kebijakan privasi",
-            "updated": "28 November 2026",
-            "intro": "Halaman ini menjelaskan data apa yang disimpan Wavy dan untuk apa. Wavy adalah proyek UKK, bukan layanan komersial.",
-            "sections": [
-                {
-                    "title": "Data yang kami simpan",
-                    "body": [
-                        "Email untuk masuk, serta data pemesan yang kamu isi saat checkout: nama, nomor HP, nomor identitas, tanggal lahir, dan jenis kelamin."
-                    ]
-                },
-                {
-                    "title": "Untuk apa data dipakai",
-                    "body": [
-                        "Data dipakai untuk membuat pesanan, menerbitkan tiket, dan dilihat tim Wavy untuk verifikasi pembayaran dan pemeriksaan tiket di gate."
-                    ]
-                },
-                {
-                    "title": "Pembayaran",
-                    "body": [
-                        "Pembayaran diproses oleh Midtrans (sandbox). Wavy tidak menyimpan nomor kartu atau data rekening; kami hanya menyimpan kode transaksi dan metode bayar."
-                    ]
-                },
-                {
-                    "title": "Kode OTP",
-                    "body": [
-                        "Kode OTP dikirim ke email dan hanya berlaku sebentar. Kami tidak pernah meminta kode OTP lewat chat atau telepon."
-                    ]
-                },
-                {
-                    "title": "Catatan",
-                    "body": [
-                        "Karena ini proyek sekolah, hindari memasukkan data identitas asli saat mencoba aplikasi."
-                    ]
-                }
-            ]
+            "title": "Kebijakan Privasi",
+            "home": "Beranda",
+            "breadcrumb": "Breadcrumb",
+            "toc": "Daftar Isi",
+            "intro": "Bagaimana Wavy mengumpulkan, menggunakan, menyimpan, dan melindungi Informasi Pribadi pengguna dan Event Creator."
         },
         "about": {
             "title": "Tentang Wavy",
