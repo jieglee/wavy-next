@@ -467,10 +467,10 @@ body {
     linear-gradient(180deg, var(--wallpaper-from), var(--wallpaper-to));
 }
 
-/* Halaman venue (DESIGN.md §2.7): permukaan gelap DOM (header, panel, tooltip) jadi navy yang senada dengan langit
-   stadion. Stadion 3D membaca token dari :root, jadi warnanya tidak ikut berubah. */
+/* Halaman venue (DESIGN.md §2.7): header, panel kategori, pil & minimap putih seperti halaman lain (bukan navy/ungu).
+   Stadion 3D membaca token dari :root, jadi warnanya tidak ikut berubah. */
 .venue-theme {
-  --stage: var(--venue-panel);
+  --stage: var(--background);
 }
 
 /* Turunan: dideklarasikan ulang di .dark agar ikut nilai gelap. */

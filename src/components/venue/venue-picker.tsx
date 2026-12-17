@@ -62,7 +62,7 @@ function SceneLoading() {
   return (
     <LoadingState
       label={t("loadingScene")}
-      className="h-full justify-center text-white"
+      className="h-full justify-center text-foreground"
     />
   );
 }
@@ -552,11 +552,11 @@ export default function VenuePicker({ concertId }: { concertId: string }) {
   );
 
   return (
-    <div className="venue-theme flex h-dvh flex-col bg-stage text-white">
-      <header className="flex items-center gap-3 border-b border-white/10 px-3 py-2 sm:px-5">
+    <div className="venue-theme flex h-dvh flex-col bg-background text-foreground">
+      <header className="flex items-center gap-3 border-b border-border px-3 py-2 sm:px-5">
         <Link
           href={`/concerts/${concertId}`}
-          className="inline-flex items-center gap-1.5 rounded-lg px-2 py-1.5 text-sm text-white/80 hover:bg-white/10 hover:text-white"
+          className="inline-flex items-center gap-1.5 rounded-lg px-2 py-1.5 text-sm text-foreground/80 hover:bg-muted hover:text-foreground"
         >
           <ArrowLeft className="h-4 w-4" />
           {t("back")}
@@ -566,14 +566,14 @@ export default function VenuePicker({ concertId }: { concertId: string }) {
             {concert.data?.title ?? t("title")}
           </h1>
           {venue.data?.template && (
-            <p className="truncate text-xs text-white/60">
+            <p className="truncate text-xs text-foreground/60">
               {venue.data.template.name}
             </p>
           )}
         </div>
         <Link
           href={listHref}
-          className="inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-white/20 px-3 py-1.5 text-xs font-medium text-white/90 hover:bg-white/10"
+          className="inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-border px-3 py-1.5 text-xs font-medium text-foreground/90 hover:bg-muted"
         >
           <List className="h-4 w-4" />
           {t("listView")}
@@ -583,7 +583,7 @@ export default function VenuePicker({ concertId }: { concertId: string }) {
         {loading ? (
           <LoadingState
             label={t("loading")}
-            className="h-full w-full justify-center text-white"
+            className="h-full w-full justify-center text-foreground"
           />
         ) : error !== undefined || !venue.data || !concert.data ? (
           <div className="mx-auto max-w-md p-6 text-foreground">
@@ -626,7 +626,7 @@ export default function VenuePicker({ concertId }: { concertId: string }) {
                 />
               ) : (
                 <div className="flex h-full flex-col items-center justify-center gap-3 overflow-y-auto p-4">
-                  <p role="status" className="max-w-md text-center text-xs text-white/70">
+                  <p role="status" className="max-w-md text-center text-xs text-foreground/70">
                     {t("noWebgl")}
                   </p>
                   <div className="w-full max-w-2xl">
@@ -677,7 +677,7 @@ export default function VenuePicker({ concertId }: { concertId: string }) {
                       <button
                         type="button"
                         onClick={clear}
-                        className="inline-flex items-center gap-1.5 rounded-lg bg-stage/80 px-3 py-2 text-xs font-medium text-white backdrop-blur hover:bg-stage"
+                        className="inline-flex items-center gap-1.5 rounded-lg bg-background shadow-sm px-3 py-2 text-xs font-medium text-foreground backdrop-blur hover:bg-background"
                       >
                         <Maximize2 className="h-3.5 w-3.5" />
                         <span className="sr-only sm:not-sr-only">{t("overview")}</span>
@@ -689,13 +689,13 @@ export default function VenuePicker({ concertId }: { concertId: string }) {
               {holdRanOut && (
                 <p
                   role="alert"
-                  className="absolute left-1/2 top-16 z-10 w-[calc(100%-1.5rem)] max-w-md -translate-x-1/2 rounded-xl border border-destructive/40 bg-stage/95 px-3 py-2 text-center text-xs text-white"
+                  className="absolute left-1/2 top-16 z-10 w-[calc(100%-1.5rem)] max-w-md -translate-x-1/2 rounded-xl border border-destructive/40 bg-background shadow-sm px-3 py-2 text-center text-xs text-foreground"
                 >
                   {ts("holdExpiredReturn")}
                 </p>
               )}
               {view.mode === "seat" && (
-                <p className="pointer-events-none absolute left-1/2 top-24 z-10 -translate-x-1/2 whitespace-nowrap sm:top-16 rounded-full bg-stage/85 px-4 py-1.5 text-sm font-semibold text-white backdrop-blur">
+                <p className="pointer-events-none absolute left-1/2 top-24 z-10 -translate-x-1/2 whitespace-nowrap sm:top-16 rounded-full bg-background shadow-sm px-4 py-1.5 text-sm font-semibold text-foreground backdrop-blur">
                   {fullscreenSeat
                     ? ts("seatTitle", { section: view.key, row: fullscreenSeat.row, seat: fullscreenSeat.seat })
                     : ts("viewFromSection", { section: view.key })}
@@ -725,7 +725,7 @@ export default function VenuePicker({ concertId }: { concertId: string }) {
                   <button
                     type="button"
                     onClick={() => setView({ mode: "focus", key: view.key })}
-                    className="inline-flex items-center justify-center gap-1.5 rounded-lg bg-stage/90 px-3 py-2 text-xs font-medium backdrop-blur hover:bg-stage"
+                    className="inline-flex items-center justify-center gap-1.5 rounded-lg bg-background shadow-sm px-3 py-2 text-xs font-medium backdrop-blur hover:bg-background"
                   >
                     <Undo2 className="h-3.5 w-3.5" />
                     {ts("backToMap")}
@@ -736,7 +736,7 @@ export default function VenuePicker({ concertId }: { concertId: string }) {
               )}
               <div
                 className={cn(
-                  "absolute bottom-3 right-3 w-24 rounded-xl bg-stage/80 p-1.5 backdrop-blur sm:w-40",
+                  "absolute bottom-3 right-3 w-24 rounded-xl bg-background shadow-sm p-1.5 backdrop-blur sm:w-40",
                   focusSeat && "hidden lg:block",
                   (!webgl || view.mode === "seat") && "hidden lg:hidden",
                 )}
@@ -760,7 +760,7 @@ export default function VenuePicker({ concertId }: { concertId: string }) {
                   <div className="mt-4 space-y-3">
                     <SeatLegend />
                     {!status.loaded && status.error === undefined && (
-                      <p className="text-xs text-white/60">{ts("loading")}</p>
+                      <p className="text-xs text-foreground/60">{ts("loading")}</p>
                     )}
                     {status.error !== undefined && (
                       <p role="alert" className="text-xs text-destructive">
@@ -769,7 +769,7 @@ export default function VenuePicker({ concertId }: { concertId: string }) {
                     )}
                     {isBuyable(selectedInfo) && (
                       <>
-                        <p className="text-xs text-white/70">{ts("hint")}</p>
+                        <p className="text-xs text-foreground/70">{ts("hint")}</p>
                         <SeatJump
                           seats={spots}
                           value={focusSeat}
@@ -783,7 +783,7 @@ export default function VenuePicker({ concertId }: { concertId: string }) {
                           type="button"
                           onClick={pickBest}
                           disabled={pending || !status.loaded}
-                          className="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-white/20 px-4 py-2.5 text-sm font-medium hover:bg-white/10 disabled:opacity-40"
+                          className="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-border px-4 py-2.5 text-sm font-medium hover:bg-muted disabled:opacity-40"
                         >
                           <Sparkles className="h-4 w-4" />
                           {ts("best", { n: qty })}
@@ -867,7 +867,7 @@ export default function VenuePicker({ concertId }: { concertId: string }) {
                     <button
                       type="button"
                       onClick={() => setView({ mode: "focus", key: selected })}
-                      className="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-white/20 px-4 py-2.5 text-sm font-medium hover:bg-white/10"
+                      className="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-border px-4 py-2.5 text-sm font-medium hover:bg-muted"
                     >
                       <Undo2 className="h-4 w-4" />
                       {t("leaveSeatView")}
@@ -876,7 +876,7 @@ export default function VenuePicker({ concertId }: { concertId: string }) {
                     <button
                       type="button"
                       onClick={() => setView({ mode: "seat", key: selected })}
-                      className="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-white/20 px-4 py-2.5 text-sm font-medium hover:bg-white/10"
+                      className="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-border px-4 py-2.5 text-sm font-medium hover:bg-muted"
                     >
                       <Eye className="h-4 w-4" />
                       {t("seatView")}
@@ -904,7 +904,7 @@ export default function VenuePicker({ concertId }: { concertId: string }) {
         ) : (
           <LoadingState
             label={t("toList")}
-            className="h-full w-full justify-center text-white"
+            className="h-full w-full justify-center text-foreground"
           />
         )}
       </main>
